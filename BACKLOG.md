@@ -4,6 +4,27 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
+## Ripper delivery priority - common runtime integration, 21 November
+
+Keep movement and attacks in the ordinary Mecc path deliverable independently of
+unfinished death fragments/trails and health-item presentation. The NPC/main
+source merge is built at `94ad75de5209953130277a967eeef5103fb85123`, executable
+SHA256 `fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`.
+Its rendered supplied-command The Wife run exits0: both classes move, twelve
+enemy shots launch, reciprocal damage occurs, two Rippers die and retire, and
+both real cancellation/re-entry cycles release all residents/registrations/ECS
+entities. The inspected endpoint is the normal mission-selection menu.
+
+This is bounded acceptance: one attacker is quarantined when the missing lethal
+Mecc continuation is reached; independent AI continues. Both death graphs hold
+their unsupported child initializer and health items remain unrendered. The
+first audio-release snapshot has a pending request. No complete encounter,
+all-queues-empty, audible or OS-aimed combat claim follows. Actual Windows input
+only confirms the start menu and F10 exit on this executable. Unfinished FX work
+is preserved privately and excluded from this merge. Main owns the next common
+preview/dashboard; the fixed .14.2 download is unchanged. Prioritize its actual
+delivery or a reproduced ordinary movement/attack blocker before effect research.
+
 ## Kabuto startup dependency - 21 November 2026
 
 Kabuto lane follow-up, 21 November 2026: common mission preparation now supplies

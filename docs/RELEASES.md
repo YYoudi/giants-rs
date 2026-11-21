@@ -1,5 +1,22 @@
 # Preview releases and milestone integration
 
+## Ripper common-source integration - 21 November 2026
+
+Current main and the NPC contribution are combined in runtime
+`94ad75de5209953130277a967eeef5103fb85123`; executable SHA256
+`fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`.
+The rendered The Wife diagnostic observes ordinary movement/attacks, reciprocal
+damage, two actual Ripper deaths/core retirements and two clean scope returns.
+It supplies player/menu commands, not NPC poses or successful services. One
+attacker reaches the unsupported lethal Mecc continuation and is quarantined;
+the other AI continues. Fragment/trail and health presentation remain incomplete.
+The inspected endpoint is mission selection; Windows checks cover only the
+start menu and F10 exit. See OWNED_NPCS.md for exact scope and validation.
+
+This source/local-build milestone publishes no competing Windows preview. The
+fixed .14.2 download/receipts remain unchanged. Main retains common build and
+dashboard publication; do not defer supported living interaction for FX research.
+
 ## Kabuto owned resource-action prefix - source dependency
 
 The action prefix now consumes the actual completed reaction caller and retained

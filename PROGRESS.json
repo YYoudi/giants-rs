@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 includes Ripper movement/ranged attacks, partial-pistol injury and unsupported-lethal-contact protection. A 21 November recheck of the actual public executable observes 112.4 units of movement, class90 shots, reciprocal nonlethal damage and continued AI with supplied player commands in a rendered encounter. Separate Windows inputs check menu, skip, brief movement/fire and return/re-entry. Lethal combat, death/cleanup, special close attacks and manually aimed full encounters remain incomplete. See OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Preview .14.2 includes Ripper movement/ranged attacks, partial-pistol injury and unsupported-lethal-contact protection. A 21 November recheck of the actual public executable observes movement, shots and reciprocal nonlethal damage with supplied player commands. The later common-source local build additionally observes two Ripper deaths/core retirements and clean re-entry cycles; one attacker refuses the missing lethal Mecc continuation. Death FX, health-item presentation, full player death and OS-aimed encounters remain incomplete. This later receipt does not update the .14.2 download. See OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",

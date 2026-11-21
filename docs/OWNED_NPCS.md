@@ -9,6 +9,37 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Current common-source integration, 21 November 2026
+
+The NPC branch merges current main without unfinished fragment/trail work.
+Build runtime `94ad75de5209953130277a967eeef5103fb85123`, executable SHA256
+`fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`, runs the
+ordinary The Wife owners with supplied movement/look/fire and menu commands.
+Both classes move: maximum sampled horizontal displacement is 461.3 for class230
+and 174.3 for class73. Twelve actual enemy shots launch; class90 inflicts 10
+damage and class73 melee inflicts 25 per accepted hit. Seven nonlethal pistol
+hits and two actual lethal Ripper callbacks occur. Each corpse releases one
+resident, 88 bytes and three registrations. Both canonical cancellations detach
+combat ownership and release all Session storage/registrations/ECS entities;
+the inspected final render is normal mission selection. Exit0, about 337 seconds.
+
+This is not refusal-free combat: the first ticket reaches the missing lethal
+Mecc continuation, quarantining that attacker while independent AI continues.
+The pilot then fights another source actor. Keep that refusal in acceptance,
+rather than interpreting process exit0 as complete player death. Both death
+graphs still hold their child initializer; health items have no ordinary draw
+or collection. The first audio snapshot retains a pending request. Supplied
+commands are not Windows combat. Separate Windows observation confirms only
+the ordinary start menu and actual F10 exit; mission clicks were unconfirmed.
+
+Validation: 1,122 portable Rust tests pass/285 ignored, strict workspace/all-target
+Clippy and format checks pass; the installed authored-declaration control passes.
+The Python suite's 40 unaffected tests pass; its five publication tests initially
+hit temporary Git-init errors (eight subcase errors), then all five pass on the
+scoped retry. No native implementation or prototype PS2 attribution changes.
+Unfinished effect research is preserved privately. Main owns preview/dashboard
+publication; this receipt does not update the .14.2 download.
+
 ### Playable baseline included in the common .14.2 build
 
 Downloaded public-package check, 21 November 2026: ZIP SHA256
