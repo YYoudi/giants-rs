@@ -15,6 +15,63 @@ dependency, not new playable controls. Next on Kabuto's ordinary path: live
 animation/input/physical frame ownership and camera/startup admission; all four
 initializer requirements remain pending. Attack/feed/growth follow basic movement.
 
+The body-buffer dependency now consumes Kabuto's completed ANM epoch into shared
+body position/normal buffers, with explicit stale/failure/retirement guards and
+separate Delphi provenance. Installed independent-context controls are CPU
+evidence; the common App does not yet call this path. Ordinary frame scheduling,
+earlier action admission and real world/camera/context producers remain required.
+Do not transplant fixture marker resets into the controller. A continuous native
+control retained its first graphics-resource refusal before a grounded walking
+loop was established; no procedural-material identity is assigned from that
+failure alone.
+
+The completed resource phase now owns its caller-local checkpoint, and the
+retained-reference filter can return the actual consumed clock word for that
+same owner's handoff. Separate native/source controls cover these components;
+the enclosing frame, reaction/charge admission and
+ordinary App producer/consumer order remain unfinished. The resource checkpoint
+must not be passed directly to the selector as proof of those missing phases.
+
+The owned query stage now composes ordered Session candidates, the retained-target
+filter and the actual consumed caller clock. Target identities and scalar storage
+have one canonical owner, with current factory/frame/lifetime guards and retained
+prefix effects on refusal. Five installed controls cover success, late failure,
+removal, replacement Session and callback mutation; the refactored filter retains
+its separate 512-case native comparison. Ray/bounds/clock/geometry and publication
+services are still required producers, supplied explicitly by these CPU controls.
+The final-effect feedback now consumes the completed owned query and its retained
+clock, updating the real final effect's scalar, flags and transform/position.
+Its transform producer is required, not a successful default. A separate native
+control covers the caller arithmetic and supplied transform boundary; it does
+not acquire that transform helper's body or a live renderer.
+The owned query continuation now binds scalar/mode publication, the existing
+animation/effect transition and geometry-header projection on that same frame.
+It consumes the actual command packet, raw global interval, current contacts,
+model/affine state and existing ANM contexts/RNG/stamp. Cold header state has its
+acquired constructor producer. Notifications observe published actor state;
+projection inputs remain required and lazy. A nonzero resulting mode requests
+the primary tail instead of admitting ordinary reaction/locomotion work.
+Three installed supplied-context controls cover the ordinary mode, selected
+camera projection and late refusal; separate native mode/header comparisons
+remain component evidence. The common reaction caller now consumes those real
+owner/frame outputs and retained resource decision/caller values. It preserves
+flag-history stores, directed queued-selection/tail exits, sound/notification
+alias ordering and the conditional object-clock cooldown/rate update. Held,
+global-request, special action/clip/definition-event and flagged-target bodies
+remain explicit required continuations; missing producers are never defaults.
+The resource-driven action prefix now consumes that completed reaction and the
+retained resource charge/previous selection. The previous selection is distinct
+from the earlier animation clip. Required status/RNG/target-marker providers
+observe published caller/actor state; missing providers or cold definitions
+refuse, retain prefix effects and quarantine replay. Owned action stores refresh
+the physical cache; the selected-target relationship stays typed. Flagged-policy,
+animation-policy and check-selection results still require actual consumers.
+Next: acquire and bind the following ordinary animation policies before the
+locomotion selector, then ordinary App
+input/camera/world and continuous frame completion. Stable supplied contexts are
+not real-input availability. No complete reaction/primary is claimed.
+This does not advance startup gates, acknowledge history or make Kabuto playable.
+
 ## Source naming and continuation requirement
 
 Owner clarification, 11 November 2026: contributors familiar with prototype PS2

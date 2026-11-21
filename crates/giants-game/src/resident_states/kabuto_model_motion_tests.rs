@@ -28,6 +28,203 @@ fn source_kabuto_animation_gravity_uses_model_phase_and_retains_primary() {
     run_model(true, false, false, None);
 }
 #[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; real completed ANM/model buffers, stale/failed/foreign phase guards; supplied independent physical contexts, no GPU or gameplay claim"]
+fn source_kabuto_body_uses_completed_animation_buffers_and_refuses_stale_phases() {
+    run_model_with_body(true, false, false, None, true, None);
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; composed owned query/filter with supplied ray/bounds/world entries; no App/GPU/input claim"]
+fn source_kabuto_owned_query_publishes_target_and_caller_before_services() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Success),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; late marker refusal must retain query and clock prefix and quarantine replay"]
+fn source_kabuto_owned_query_retains_late_refusal() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Failure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; removed owner cannot be restored after a required query service"]
+fn source_kabuto_owned_query_does_not_restore_removed_owner() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Clear),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; query must reread real reference and pose after mutating marker entry"]
+fn source_kabuto_owned_query_rereads_marker_effects() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Mutate),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; a replacement Session must not inherit the old query failure"]
+fn source_kabuto_owned_query_does_not_quarantine_replacement_session() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Replace),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; composed query/effect publication with supplied transform; no GPU or input claim"]
+fn source_kabuto_query_feedback_updates_real_final_effect() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Feedback),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; required feedback transform refusal retains query prefix and prevents replay"]
+fn source_kabuto_query_feedback_retains_transform_refusal() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::FeedbackFailure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; ordered query/feedback/mode/transition/header on actual Session, no ordinary input/GPU claim"]
+fn source_kabuto_query_geometry_preserves_ordinary_mode_and_laziness() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::GeometryIdle),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; supplied active commands/raw clock/camera, current phase contexts and early-tail result"]
+fn source_kabuto_query_geometry_publishes_mode_and_camera_header() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::GeometryCamera),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; late camera refusal retains mode/transition effects and disabled header"]
+fn source_kabuto_query_geometry_retains_late_projection_refusal() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::GeometryFailure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; real query/geometry->common reaction producer/consumer, supplied sound/network/clock entries"]
+fn source_kabuto_reaction_admission_uses_retained_caller_and_live_state() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Reaction),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; late sound-provider refusal retains flags and query/mode prefix"]
+fn source_kabuto_reaction_admission_retains_provider_refusal() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::ReactionFailure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; unacquired global request must stop before sound/clock/charge"]
+fn source_kabuto_reaction_admission_refuses_unacquired_request() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::ReactionDeferred),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; actual reaction/resource caller into the no-edge action prefix"]
+fn source_kabuto_action_charge_preserves_owned_caller() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Charge),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; real retained charge, target provider effects and refusal quarantine"]
+fn source_kabuto_action_charge_retains_provider_refusal() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::ChargeFailure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; real retained charge and owned action stores, supplied status entry"]
+fn source_kabuto_action_charge_produces_directed_selection() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::ChargeSelect),
+    );
+}
+#[test]
 #[ignore = "Requires GIANTS_KABUTO_ROOT; optional private post-gravity control inputs/receipts; no window or sound"]
 fn source_kabuto_control_force_uses_owned_animated_state_and_preserves_primary() {
     run_model(true, true, false, None);
@@ -191,7 +388,32 @@ fn run_model(
     resources: bool,
     handoff: Option<super::held_reference_tests::Case>,
 ) {
-    let (factory, _) = super::transition_tests::factories();
+    run_model_with_body(animation, control, resources, handoff, false, None);
+}
+fn run_model_with_body(
+    animation: bool,
+    control: bool,
+    resources: bool,
+    handoff: Option<super::held_reference_tests::Case>,
+    body: bool,
+    query: Option<super::reference_frame_tests::Case>,
+) {
+    let (mut factory, _) = super::transition_tests::factories();
+    if matches!(
+        query,
+        Some(
+            super::reference_frame_tests::Case::Charge
+                | super::reference_frame_tests::Case::ChargeFailure
+                | super::reference_frame_tests::Case::ChargeSelect
+        )
+    ) {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
+        let executable = std::env::var_os("GIANTS_KABUTO_EXECUTABLE")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| root.join("Giants.exe"));
+        let definitions = crate::kabuto_animation_cache::Definitions::read(&executable).unwrap();
+        factory.prepare_animation_definitions(&definitions).unwrap();
+    }
     let (foreign, _) = super::transition_tests::factories();
     let mut s = Session::new(991);
     let id = factory
@@ -209,6 +431,7 @@ fn run_model(
         .unwrap();
     let mut resource_controls = resource_tests::Controls::default();
     resource_controls.handoff = handoff;
+    resource_controls.query = query;
     let mut commits = super::animation_commit_tests::Controls::default();
     let mut actions = super::action_select_tests::Controls::default();
     let mut tails = super::primary_tail_tests::Controls::default();
@@ -225,6 +448,22 @@ fn run_model(
     let mut targeted = 0;
     let radius = s.kabuto_group(id).unwrap().radius;
     let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
+    let body_plan = body.then(|| {
+        let source = crate::world_source::resolve(&root, "Kstory1").unwrap();
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin").join(source.catalog)).unwrap(),
+            u32::MAX,
+            true,
+        )
+        .unwrap();
+        crate::mission_loading::prepare(&root, menu.request("Kstory1", 0).unwrap())
+            .unwrap()
+            .instance_plan(&root, "English")
+            .unwrap()
+    });
+    let mut previous_body: Option<crate::player_body::Prepared> = None;
+    let mut body_samples = 0;
+    let mut changed_body_samples = 0;
     let globals =
         giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
             .unwrap();
@@ -297,6 +536,21 @@ fn run_model(
             p[0x12c..0x130].copy_from_slice(&u32::from(case % 3 != 0).to_le_bytes());
             p[0x128..0x12c].copy_from_slice(&[0f32, 0.5][case % 2].to_le_bytes());
             p[0x130..0x134].copy_from_slice(&0.2f32.to_le_bytes());
+            if case == 511
+                && matches!(
+                    query,
+                    Some(
+                        super::reference_frame_tests::Case::ChargeFailure
+                            | super::reference_frame_tests::Case::ChargeSelect
+                    )
+                )
+            {
+                // Supply the resource producer's input, never its output View.
+                p[0x15c..0x160].copy_from_slice(&3f32.to_le_bytes());
+                p[0x134..0x138].copy_from_slice(&1f32.to_le_bytes());
+                p[0x140..0x144].copy_from_slice(&0f32.to_le_bytes());
+                p[0x13c..0x140].copy_from_slice(&globals.scalar(0x9e0).unwrap().to_le_bytes());
+            }
         }
         if stopped_action {
             // Declared idle inputs to the preceding real motion/model phases,
@@ -705,6 +959,18 @@ fn run_model(
                     .is_err()
             );
             assert_eq!(before, super::motion_tests::snapshot(&s, id));
+            if let Some(plan) = &body_plan {
+                assert!(previous_body.as_ref().is_none_or(|b| !b.current(&s)));
+                assert!(
+                    crate::player_body::Prepared::from_kabuto_frame(
+                        plan.resources(),
+                        &mut s,
+                        id,
+                        number,
+                    )
+                    .is_err()
+                );
+            }
             let view = factory
                 .advance_animation_gravity(
                     &mut s,
@@ -746,6 +1012,90 @@ fn run_model(
             assert_eq!(view.stamp, services.stamp.0);
             assert_eq!(s.counts(), counts);
             assert_eq!((0..15).map(|i| s.list(i)).collect::<Vec<_>>(), lists);
+            if let Some(plan) = &body_plan {
+                let snapshot = super::motion_tests::snapshot(&s, id);
+                assert!(
+                    crate::player_body::Prepared::from_kabuto_frame(
+                        plan.resources(),
+                        &mut s,
+                        id,
+                        0,
+                    )
+                    .is_err()
+                );
+                assert!(
+                    crate::player_body::Prepared::from_kabuto_frame(
+                        plan.resources(),
+                        &mut s,
+                        id,
+                        number + 1,
+                    )
+                    .is_err()
+                );
+                assert!(
+                    crate::player_body::Prepared::from_delphi_frame(
+                        plan.resources(),
+                        &mut s,
+                        id,
+                        number,
+                    )
+                    .is_err()
+                );
+                let rendered = crate::player_body::Prepared::from_kabuto_frame(
+                    plan.resources(),
+                    &mut s,
+                    id,
+                    number,
+                )
+                .unwrap();
+                if previous_body
+                    .as_ref()
+                    .is_some_and(|old| old.positions != rendered.positions)
+                {
+                    changed_body_samples += 1;
+                }
+                assert!(rendered.current(&s));
+                assert_eq!(
+                    rendered.positions.len(),
+                    rendered.model.mesh.positions.len()
+                );
+                assert_eq!(
+                    rendered.positions,
+                    s.actor_model_positions(id, 0).unwrap().unwrap()
+                );
+                assert!(rendered.positions.iter().flatten().all(|v| v.is_finite()));
+                assert!(!rendered.vertices(0).is_empty());
+                assert_eq!(snapshot, super::motion_tests::snapshot(&s, id));
+                // This negative control invalidates a completed partial phase;
+                // it does not supply a runtime failure/recovery producer.
+                s.residents
+                    .get_mut(&id.serial)
+                    .unwrap()
+                    .kabuto_group
+                    .as_mut()
+                    .unwrap()
+                    .geometry_transition_failure = Some("body refusal control".into());
+                assert!(!rendered.current(&s));
+                assert!(
+                    crate::player_body::Prepared::from_kabuto_frame(
+                        plan.resources(),
+                        &mut s,
+                        id,
+                        number,
+                    )
+                    .is_err()
+                );
+                s.residents
+                    .get_mut(&id.serial)
+                    .unwrap()
+                    .kabuto_group
+                    .as_mut()
+                    .unwrap()
+                    .geometry_transition_failure = None;
+                assert!(rendered.current(&s));
+                previous_body = Some(rendered);
+                body_samples += 1;
+            }
             assert!(
                 factory
                     .advance_animation_gravity(
@@ -821,8 +1171,16 @@ fn run_model(
                         .is_err()
                 );
                 if resources {
-                    resource_controls
-                        .advance(&factory, &foreign, &mut s, id, number, seconds, &globals);
+                    resource_controls.advance(
+                        &factory,
+                        &foreign,
+                        &mut s,
+                        id,
+                        number,
+                        seconds,
+                        &globals,
+                        &mut services,
+                    );
                     if let Some(
                         kind @ (super::held_reference_tests::Case::Actions
                         | super::held_reference_tests::Case::ActionGate
@@ -909,6 +1267,15 @@ fn run_model(
     actions.finish();
     tails.finish();
     assert!(moving > 300);
+    if body {
+        assert!(body_samples > 500);
+        assert!(
+            changed_body_samples > 0,
+            "completed animation samples must change body vertices"
+        );
+        s.clear();
+        assert!(!previous_body.unwrap().current(&s));
+    }
     if let Some(p) = std::env::var_os("GIANTS_KABUTO_MODEL_INPUTS") {
         std::fs::write(p, inputs).unwrap();
     }

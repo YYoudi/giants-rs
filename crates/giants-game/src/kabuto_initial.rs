@@ -49,6 +49,10 @@ pub struct Group {
     pub(crate) resource_phase_view: Option<crate::kabuto_resource_phase::View>,
     /// Typed current/held identities; raw pointer cells in the payload stay zero.
     pub(crate) reference_links: [Option<Id>; 3],
+    pub(crate) reference_query: crate::kabuto_reference_frame::Phase,
+    pub(crate) query_geometry: crate::kabuto_query_geometry::Phase,
+    pub(crate) reaction: crate::kabuto_reaction_admission::Phase,
+    pub(crate) charge: crate::kabuto_action_charge::Phase,
     pub(crate) held_reference_entered: Option<u64>,
     pub(crate) held_reference_running: bool,
     pub(crate) held_reference_completed: Option<u64>,
@@ -245,6 +249,18 @@ impl Factory {
         session.captured_kabuto_held_input(owner, &self.resources, number)
     }
 
+    /// Retain the actual caller locals at the completed resource checkpoint.
+    /// This is not selector admission: intervening query/reaction/charge writes
+    /// and their real providers must still execute in the native order.
+    pub fn captured_resource_scratch(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_action_select::Scratch, String> {
+        session.captured_kabuto_resource_scratch(owner, &self.resources, number)
+    }
+
     /// Use the owning resource phase's retained caller sample. Later live
     /// channel/mode changes cannot replace these earlier decision/counter words.
     /// Intervening primary work and real backend services remain prerequisites;
@@ -294,6 +310,120 @@ impl Factory {
         bounds: impl FnMut(&Session, Id) -> Result<([f32; 3], [f32; 3]), String>,
     ) -> Result<crate::kabuto_reference_query::Selection<Id>, String> {
         session.query_kabuto_reference(owner, &self.resources, number, ray, bounds)
+    }
+    /// Ordered query and retained-target publication on this actual owner/frame.
+    /// Caller geometry and world services are required; no primary is completed.
+    pub fn advance_reference_query(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        ray: crate::kabuto_reference_query::Ray,
+        services: &mut impl crate::kabuto_reference_frame::Services,
+    ) -> Result<crate::kabuto_reference_frame::View, String> {
+        session.advance_kabuto_reference_query(owner, &self.resources, number, ray, services)
+    }
+    pub fn captured_query_frame(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_reference_frame::View, String> {
+        session.captured_kabuto_query_frame(owner, &self.resources, number)
+    }
+    /// Final-effect scalar/transform publication after this frame's real query.
+    /// The following mode, transition and reaction phases remain required.
+    pub fn advance_query_feedback(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut impl crate::kabuto_query_feedback::Services,
+    ) -> Result<crate::kabuto_query_feedback::View, String> {
+        session.advance_kabuto_query_feedback(owner, &self.resources, number, services)
+    }
+    pub fn captured_query_feedback(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_query_feedback::View, String> {
+        session.captured_kabuto_query_feedback(owner, &self.resources, number)
+    }
+    /// Mode, animation/effect transition and geometry-header publication on
+    /// this actual query frame. World/animation services remain required.
+    #[allow(clippy::too_many_arguments)]
+    pub fn advance_query_geometry(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        extra: &crate::kabuto_auxiliary::ExtraFactory,
+        frame: crate::kabuto_query_geometry::Frame<'_>,
+        animation: &mut crate::actor_animation_phase::Services<'_>,
+        services: &mut impl crate::kabuto_query_geometry::Services,
+    ) -> Result<crate::kabuto_query_geometry::View, String> {
+        session.advance_kabuto_query_geometry(
+            owner,
+            &self.resources,
+            number,
+            extra,
+            frame,
+            animation,
+            services,
+        )
+    }
+    pub fn captured_query_geometry(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_query_geometry::View, String> {
+        session.captured_kabuto_query_geometry(owner, &self.resources, number)
+    }
+    /// Common reaction admission after the actual query/geometry continuation.
+    /// Resource charge, following policies and selection remain separate.
+    pub fn advance_reaction_admission(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut impl crate::kabuto_reaction_admission::Services,
+    ) -> Result<crate::kabuto_reaction_admission::View, String> {
+        session.advance_kabuto_reaction_admission(
+            owner,
+            &self.resources,
+            &self.globals,
+            number,
+            services,
+        )
+    }
+    pub fn captured_reaction_admission(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_reaction_admission::View, String> {
+        session.captured_kabuto_reaction_admission(owner, &self.resources, number)
+    }
+    /// Resource-driven action prefix after actual common reaction admission.
+    /// Following policies and selection remain separate continuations.
+    pub fn advance_action_charge(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut impl crate::kabuto_action_charge::Services,
+    ) -> Result<crate::kabuto_action_charge::View, String> {
+        session.advance_kabuto_action_charge(owner, &self.resources, number, services)
+    }
+    pub fn captured_action_charge(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_action_charge::View, String> {
+        session.captured_kabuto_action_charge(owner, &self.resources, number)
     }
     pub fn advance_resources(
         &self,
@@ -645,6 +775,10 @@ impl Factory {
             resource_phase_completed: None,
             resource_phase_view: None,
             reference_links: [None; 3],
+            reference_query: crate::kabuto_reference_frame::Phase::default(),
+            query_geometry: crate::kabuto_query_geometry::Phase::cold(),
+            reaction: crate::kabuto_reaction_admission::Phase::default(),
+            charge: crate::kabuto_action_charge::Phase::default(),
             held_reference_entered: None,
             held_reference_running: false,
             held_reference_completed: None,

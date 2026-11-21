@@ -1,5 +1,77 @@
 # Build on Windows with MinGW
 
+For the owned resource-driven action prefix, set `GIANTS_KABUTO_ROOT` to the
+compatible installation and `GIANTS_KABUTO_EXECUTABLE` to its compatible external
+metadata executable when needed, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_action_charge --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls compose the preceding resource/query/geometry/reaction stages,
+use real cold definitions and retained charge, and check directed output and late
+provider refusal. World status remains supplied. They do not exercise a full
+primary, ordinary controls or a GPU; all four initializer gates remain pending.
+
+For the owned common reaction caller, set `GIANTS_KABUTO_ROOT` to the compatible
+supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_reaction_admission --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These three CPU controls compose the preceding query/mode/geometry stages,
+consume retained caller data, check real flag/physics-cache stores and supplied
+sound/transport/clock effects, and refuse an unacquired request without advancing
+charge or selection. They do not exercise ordinary input, a GPU or a full primary.
+
+The owned query-to-geometry continuation has three installed CPU controls. With
+`GIANTS_KABUTO_ROOT` set to the compatible supplied installation, run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_query_geometry --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+They reuse the actual preceding phase's animation contexts/RNG/stamp, supply
+explicit command/clock/notification/camera inputs, check notification ordering,
+header publication, early-tail selection and retained effects on late refusal.
+Unused attachment/bounds services must not run on idle/camera paths. These are
+independent CPU contexts, not ordinary controls, a render device or gameplay.
+
+The final-effect query feedback has two installed CPU controls. Set
+`GIANTS_KABUTO_ROOT` to the supplied installation, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_query_feedback --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+They compose the actual preceding query with an explicitly supplied analytic
+transform result, check the final effect's scalar/flags/pose/cache and preserve
+the query prefix on required-provider refusal. They exercise no GPU or real input.
+
+For the composed owned Kabuto query stage, set `GIANTS_KABUTO_ROOT` to a
+compatible supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_owned_query --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These five CPU controls supply analytic ray/bounds and explicit world services.
+They check target/clock publication, callback mutations, late refusal, owner
+removal and replacement Session isolation. They do not exercise ordinary input,
+live camera/scene producers or a completed continuous primary.
+
+For the owned Kabuto resource/caller checkpoint, set `GIANTS_KABUTO_ROOT` to the
+compatible supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_resources_publish_before_services_and_preserve_primary --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The portable `successful_query_carries_its_clock` control verifies the scalar
+handoff without another time query or foreign-owner publication. These remain
+component controls; they do not admit an ordinary controller or complete frames.
+
 Kabuto cold animation data in the common mission payload uses the supplied
 installation's `Giants.exe`; `GIANTS_KABUTO_EXECUTABLE` overrides that metadata
 file. It is read only, never launched. Run the installed lifecycle controls with
@@ -13,6 +85,17 @@ These controls exercise ordinary menu request/spawn ownership, cold definitions,
 cache release/fresh entry, missing-file refusal and explicit diagnostic camera
 reuse. They do not exercise real input, live animation, GPU fidelity or gameplay
 admission. Four initializers remain pending.
+
+The acquired Kabuto animation-to-body buffer consumer has a separate installed
+CPU control, with the same `GIANTS_KABUTO_ROOT` input:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_body_uses_completed_animation_buffers --target x86_64-pc-windows-gnu -- --ignored
+```
+
+This uses independent supplied physical contexts and real preceding ANM phases,
+checks changing body vertices and rejects stale/failed/wrong-family phases. It
+does not run a continuous controller, a render device or ordinary input.
 
 ## Build and launch the ordinary menu
 

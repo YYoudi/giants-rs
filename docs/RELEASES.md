@@ -1,5 +1,114 @@
 # Preview releases and milestone integration
 
+## Kabuto owned resource-action prefix - source dependency
+
+The action prefix now consumes the actual completed reaction caller and retained
+resource charge/selection. It preserves live callback ordering, actual payload
+and physical-cache stores, cold-definition ownership and typed target output.
+Required status/RNG/marker entries remain external providers; following policies
+and directed selection are not acknowledged by this prefix. Three installed
+controls cover the ordinary no-edge exit, partial-resource selection and late
+status refusal. Non-null selection/full-resource world integration remains
+unvalidated. The separate 1,024-case native/source kernel comparison remains
+component evidence. All four initializer gates, ordinary Kabuto controls and
+continuous primary completion remain open. Preview .14.2 is unchanged; this adds
+no GPU/input acceptance, screenshot or Windows download.
+
+Validation: 1,120 portable Rust tests pass (275 ignored), all three installed
+action-prefix controls and the preceding three reaction controls pass. The
+bounded native comparison agrees on 1,024 cases/980,271 words. Format, strict
+workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto common reaction caller - source dependency
+
+The common reaction caller now consumes actual owned query/geometry and retained
+resource/caller state. It preserves flag-history stores, directed selection/tail
+exits, required sound/transport alias ordering and conditional cooldown/rate
+updates. Specialized reaction bodies remain explicit missing continuations.
+The separate 512-case native/source prefix comparison and three installed
+composition/refusal controls do not establish a complete reaction, primary or
+ordinary controls. The existing action prefix/following animation policies,
+ordinary App producers and continuous frame completion remain open. All four
+initializer gates remain pending. Preview .14.2 is unchanged; no new screenshot,
+GPU/input acceptance or Windows download is claimed.
+
+Validation: 1,120 portable Rust tests pass (272 ignored), all three installed
+reaction controls and the preceding three query-geometry controls pass. The
+bounded native comparison agrees on 512 cases/11,640 words. Format, strict
+workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto owned mode and geometry continuation - source dependency
+
+The owned query/feedback frame now drives the existing scalar/mode,
+animation/effect transition and geometry-header projection. It retains actual
+actor stores, cold header ownership, shared animation contexts and the
+early-tail gate; projection inputs remain required and lazy. Three installed
+controls cover ordinary mode, supplied camera projection and late refusal.
+Separate 768-case mode and 384-case header comparisons remain component proof.
+Reaction/action admission, ordinary App providers and continuous frame completion
+still block playable Kabuto. All four initializer gates and preview .14.2 remain
+unchanged; no new GPU/input acceptance, screenshot or download is claimed.
+
+Validation: 1,120 portable Rust tests pass (269 ignored), all three installed
+query-geometry controls and the existing transition regression pass. Separate
+native comparisons agree on 768 cases/7,816 mode words and 384 cases/4,992 header words.
+Format, strict workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto query final-effect feedback - source dependency
+
+The completed owned query now drives its actual final effect's scalar/flags and
+required transform/position publication. The cold scalar producer is retained;
+a missing transform provider refuses with the query prefix preserved. A bounded
+native comparison covers both caller branches and the strict narrowed-value
+clamp, using a supplied transform entry. Two installed controls cover owned
+publication and refusal. Scalar/mode, geometry transition/early tail and reaction
+admission still need ordered frame binding before ordinary movement. This adds
+no real-input/GPU acceptance, screenshot or download; preview .14.2 is unchanged.
+
+Validation: 1,119 portable Rust tests pass (266 ignored), both installed feedback
+controls and the five preceding query controls pass. The bounded feedback
+comparison agrees on 512 cases/12,544 words. Format, strict workspace Clippy,
+45 Python tests and site/JavaScript checks pass. These remain component checks.
+
+## Kabuto owned query stage - source dependency
+
+The ordered Session query now feeds the retained-target filter and actual caller
+clock checkpoint on the same actor/frame. Five installed CPU controls cover
+successful publication, late refusal, owner removal, replacement Session and
+callback mutations. The filter's separate 512-case native comparison still
+agrees after this composition. Ordinary App ray/world/camera/input producers,
+post-query reaction/action admission and continuous primary completion remain
+unfinished. All four initializer gates remain pending. This adds no playable
+controls, screenshot, GPU acceptance or Windows download; preview .14.2 and its
+immutable receipt remain unchanged.
+
+Validation: 1,118 portable Rust tests pass (264 ignored), all five installed
+query controls pass, and format, strict workspace Clippy, 45 Python tests and
+site/JavaScript checks pass. These establish component and regression coverage,
+not ordinary gameplay acceptance.
+
+## Kabuto retained caller values - source dependency
+
+The resource phase now retains its actual caller-local checkpoint, and the
+reference-target filter can return its consumed clock word without recomputation.
+Two independent 512-case native/source component controls agree, with installed
+factory/frame/retained-capture guards and a portable wrong-owner handoff check.
+The existing filter API is preserved. Earlier query/reaction/charge scheduling
+and ordinary controller admission remain open; these values do not complete a
+primary, history or initializer. No new GPU/input acceptance, screenshot or
+Windows preview is claimed. The frozen .14.2 receipt is unchanged.
+
+## Kabuto completed-animation body buffers - CPU dependency
+
+The shared body snapshot can now consume Kabuto's actual completed ANM/gravity
+epoch and model buffers. Stale, failed and wrong-family phases are refused;
+Delphi retains its own completion contract. The installed control verifies
+changing finite vertices, buffer ownership and retirement across independent
+physical contexts, alongside the Delphi physical/body regression. This consumer
+is not yet called by an ordinary Kabuto controller. It acknowledges no native
+primary completion or initializer and adds no GPU/input acceptance, capture or
+Windows preview. The .14.2 package and its receipt remain unchanged.
+
 ## Kabuto cold animation payload - later source dependency
 
 The common menu-to-mission preparation now loads external cold animation

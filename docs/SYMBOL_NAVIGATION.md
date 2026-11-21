@@ -1,5 +1,21 @@
 # Original symbol navigation
 
+The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
+**unknown** search route to the PC resource/caller components in
+[`kabuto_resource_timers`](../crates/giants-game/src/kabuto_resource_timers.rs)
+and [`kabuto_reference_target`](../crates/giants-game/src/kabuto_reference_target.rs),
+with owned query feedback in
+[`kabuto_query_feedback`](../crates/giants-game/src/kabuto_query_feedback.rs)
+and the mode/geometry continuation in
+[`kabuto_query_geometry`](../crates/giants-game/src/kabuto_query_geometry.rs),
+then the bounded common reaction caller in
+[`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs)
+and the resource-driven action prefix in
+[`kabuto_action_charge`](../crates/giants-game/src/kabuto_action_charge.rs).
+They retain acquired caller locals and the consumed query clock. This assigns
+no prototype routine identity, ABI or complete controller implementation; its
+signature interpretation remains unassigned.
+
 Kabuto navigation candidate: the literal prototype PS2 name `kabuto_init` is
 searchable in [`kabuto_animation_cache`](../crates/giants-game/src/kabuto_animation_cache.rs).
 Its relationship to the acquired PC cold cache prefix remains **unknown**. This
