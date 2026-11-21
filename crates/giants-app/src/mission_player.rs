@@ -142,6 +142,10 @@ fn delphi_entry(
     view: Res<crate::source_view::SourceView>,
     mut materials: crate::world_scene::SceneMaterials,
 ) {
+    // Avoid marking the scene/upload assets changed on every unrelated frame.
+    if !runtime.delphi_entry_pending() {
+        return;
+    }
     let Some(mut scene) = scene else { return };
     match runtime.enter_delphi_scene(&mut scene, &view, &mut materials.buffers) {
         Ok(true) => crate::world_scene::apply_camera(&scene, &mut materials),
@@ -689,8 +693,7 @@ mod delphi_entry_tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
 
-    #[test]
-    fn delphi_entry_system_borrows_shared_buffers_once() {
+    fn world() -> World {
         let mut world = World::new();
         world.init_resource::<Runtime>();
         world.init_resource::<Assets<bevy::render::storage::ShaderBuffer>>();
@@ -701,6 +704,49 @@ mod delphi_entry_tests {
         world.init_resource::<Assets<crate::world_composition::Presentation>>();
         world.init_resource::<Assets<crate::water_scene::Material>>();
         world.init_resource::<Assets<crate::water_texture::Material>>();
+        world
+    }
+
+    #[test]
+    fn delphi_entry_system_borrows_shared_buffers_once() {
+        let mut world = world();
         world.run_system_once(delphi_entry).unwrap();
+    }
+
+    #[test]
+    #[ignore = "Requires GIANTS_DELPHI_ROOT; inactive shared scene change detection, no graphics/input"]
+    fn source_delphi_entry_leaves_unrelated_scene_and_uploads_unchanged() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_DELPHI_ROOT").unwrap());
+        let mut world = world();
+        world.insert_resource(crate::world_scene::Scene {
+            asset: std::sync::Arc::new(giants_game::load_world(&root, "Rstory1").unwrap()),
+            oblique: false,
+            validation_camera: None,
+            camera_source: "test_unrelated_scene",
+            camera_origin: None,
+            cinematic_capture_ready: false,
+            no_fog: false,
+            render_terrain: true,
+            render_sky: true,
+            render_underside: false,
+            reflection_profile: false,
+            water: None,
+            render_water: false,
+        });
+        world.clear_trackers();
+        world.run_system_once(delphi_entry).unwrap();
+        assert!(
+            !world
+                .get_resource_ref::<crate::world_scene::Scene>()
+                .unwrap()
+                .is_changed()
+        );
+        assert!(
+            !world
+                .get_resource_ref::<Assets<bevy::render::storage::ShaderBuffer>>()
+                .unwrap()
+                .is_changed()
+        );
+        assert!(!world.get_resource_ref::<Runtime>().unwrap().is_changed());
     }
 }

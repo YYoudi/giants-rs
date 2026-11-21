@@ -159,6 +159,16 @@ impl player_camera::Sink for Sink<'_> {
     }
 }
 impl Runtime {
+    pub(crate) fn delphi_entry_pending(&self) -> bool {
+        self.active.as_ref().is_some_and(|active| {
+            active
+                .payload
+                .delphi_entry
+                .as_ref()
+                .is_some_and(|state| state.pending)
+        })
+    }
+
     /// Consume an actual scene and source-view buffers. Projection/view requests
     /// reach Bevy's upload resources; GPU/render acceptance remains separate.
     pub(crate) fn enter_delphi_scene(
