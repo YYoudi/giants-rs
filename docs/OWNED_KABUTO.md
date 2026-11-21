@@ -356,6 +356,24 @@ path and are not acknowledged by this field proof.
 
 ## Resource caller checkpoint and query-clock handoff
 
+`Factory::advance_action_policy` consumes the actual completed resource-action
+prefix and its latest caller. The ordinary flag-latch/animation policy reads
+vertical velocity from the existing motion producer, floor from contact, current
+height from the actor and thresholds from the same external globals. Required
+sound/transport entries observe published state, including their distinct caller
+packet aliases. Subsequent reads remain live after these callbacks.
+
+`select_admitted_actions` admits the existing locomotion selector using that
+owned caller. `resolve_action_policy` instead consumes an actual directed
+selection through the common gate; it never marks the skipped selector complete.
+Both routes can feed the existing shared ANM commit. Three installed controls
+exercise that composition and a late sound refusal; transport entries remain
+supplied, not playback/network proof. The separate 512-case finite native policy
+control covers the acquired prefix and stops at nine declared continuation
+frontiers. Special flagged/clip/recovery/action/definition bodies still refuse.
+This establishes no complete primary/history, ordinary input, readiness or GPU
+acceptance. All four initializer requirements remain pending.
+
 `Factory::advance_action_charge` now consumes the completed common reaction's
 actual caller and the retained resource decision on the same owner/frame. The
 previous definition comes from the old payload selection, independently of the

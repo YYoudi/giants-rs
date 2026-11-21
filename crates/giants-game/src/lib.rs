@@ -46,6 +46,7 @@ pub mod held_weapon;
 pub mod hit_routing;
 pub mod instances;
 pub mod kabuto_action_charge;
+pub mod kabuto_action_policy;
 pub mod kabuto_action_select;
 pub mod kabuto_animation_cache;
 pub mod kabuto_animation_commit;

@@ -1,0 +1,308 @@
+use super::*;
+use crate::{kabuto_action_policy as policy, kabuto_action_select as select};
+impl Session {
+    pub(crate) fn captured_kabuto_action_policy(
+        &self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+    ) -> Result<policy::View, String> {
+        self.captured_kabuto_action_charge(owner, resources, number)?;
+        let p = &self.kabuto_group(owner).unwrap().action_policy;
+        if p.running || p.completed != Some(number) {
+            return Err("Kabuto action policy is not completed on this owner/frame".into());
+        }
+        p.view
+            .ok_or_else(|| "Kabuto action policy view absent".into())
+    }
+    pub(crate) fn advance_kabuto_action_policy(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        globals: &giants_formats::global_data::GlobalData,
+        number: u64,
+        world: &mut impl policy::Services,
+    ) -> Result<policy::View, String> {
+        let charge = self.captured_kabuto_action_charge(owner, resources, number)?;
+        let g = self.kabuto_group(owner).unwrap();
+        if g.action_policy.entered.is_some()
+            || g.action_select_entered.is_some()
+            || g.action_gate_completed.is_some()
+            || g.held_reference_entered.is_some()
+            || g.animation_commit_entered.is_some()
+            || g.primary_tail_entered.is_some()
+        {
+            return Err("Kabuto action policy requires unconsumed ordered caller work".into());
+        }
+        let decision = g
+            .resource_phase_view
+            .and_then(|v| v.resources)
+            .ok_or("Kabuto action policy retained decision absent")?;
+        let input = match charge.next {
+            crate::kabuto_action_charge::Next::CheckSelection => None,
+            next => Some(policy::Input {
+                entry: match next {
+                    crate::kabuto_action_charge::Next::FlaggedPolicy => {
+                        policy::Entry::FlaggedPolicy
+                    }
+                    crate::kabuto_action_charge::Next::AnimationPolicy => {
+                        policy::Entry::AnimationPolicy
+                    }
+                    _ => unreachable!(),
+                },
+                entry_flags: charge.entry_flags,
+                previous_clip: decision.slot,
+                previous_definition: decision.previous_selection as i32,
+                wrapped: decision.wrapped,
+            }),
+        };
+        let mut caller = charge.caller;
+        let p = &mut self
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .kabuto_group
+            .as_mut()
+            .unwrap()
+            .action_policy;
+        p.entered = Some(number);
+        p.running = true;
+        p.caller = Some(caller);
+        let result = match input {
+            Some(input) => policy::advance(
+                &mut caller,
+                input,
+                &mut Adapter {
+                    session: self,
+                    owner,
+                    resources,
+                    globals,
+                    number,
+                    world,
+                },
+            ),
+            None => Ok(policy::Next::Selection(select::Next::CheckSelection)),
+        }
+        .and_then(|next| {
+            if let policy::Next::Required(required) = next {
+                Err(format!(
+                    "Kabuto action policy requires acquired {required:?} continuation"
+                ))
+            } else {
+                Ok(policy::View {
+                    owner,
+                    number,
+                    input,
+                    caller,
+                    next,
+                })
+            }
+        });
+        if let Some(g) = self
+            .residents
+            .get_mut(&owner.serial)
+            .and_then(|a| a.kabuto_group.as_mut())
+            .filter(|g| {
+                g.owner == owner
+                    && g.action_policy.entered == Some(number)
+                    && Arc::ptr_eq(&g.declared_class, &resources.specification)
+            })
+        {
+            g.action_policy.running = false;
+            g.action_policy.caller = Some(caller);
+            match &result {
+                Ok(view) => {
+                    g.action_policy.completed = Some(number);
+                    g.action_policy.view = Some(*view);
+                }
+                Err(error) => {
+                    g.geometry_transition_failure
+                        .get_or_insert_with(|| error.clone());
+                }
+            }
+        }
+        result?;
+        self.captured_kabuto_action_policy(owner, resources, number)
+    }
+    pub(crate) fn select_kabuto_admitted_actions(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        world: &mut impl select::Services,
+    ) -> Result<select::Next, String> {
+        let view = self.captured_kabuto_action_policy(owner, resources, number)?;
+        if view.next != policy::Next::Locomotion {
+            return Err("Kabuto action policy requires its directed selection consumer".into());
+        }
+        let mut caller = view.caller;
+        self.select_kabuto_actions(owner, resources, number, &mut caller, world)
+    }
+    pub(crate) fn resolve_kabuto_action_policy(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+    ) -> Result<select::Continuation, String> {
+        let view = self.captured_kabuto_action_policy(owner, resources, number)?;
+        let policy::Next::Selection(next) = view.next else {
+            return Err("Kabuto policy requires locomotion selection before its gate".into());
+        };
+        let g = self.kabuto_group(owner).unwrap();
+        if g.action_select_entered.is_some()
+            || g.action_gate_completed.is_some()
+            || g.animation_commit_entered.is_some()
+            || g.primary_tail_entered.is_some()
+        {
+            return Err("Kabuto directed selection gate already consumed or out of order".into());
+        }
+        let earlier_slot = g
+            .resource_phase_view
+            .and_then(|v| v.resources)
+            .ok_or("Kabuto policy resource slot absent")?
+            .slot;
+        let mut caller = view.caller;
+        let result = select::resolve(&mut caller, next, earlier_slot);
+        let g = self
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .kabuto_group
+            .as_mut()
+            .unwrap();
+        g.action_select_scratch = Some(caller);
+        g.action_gate_completed = Some(number);
+        g.action_gate_next = Some(result);
+        // No action_select_completed store: the native directed route skipped it.
+        Ok(result)
+    }
+}
+struct Adapter<'a, W> {
+    session: &'a mut Session,
+    owner: Id,
+    resources: &'a Resources,
+    globals: &'a giants_formats::global_data::GlobalData,
+    number: u64,
+    world: &'a mut W,
+}
+impl<W: policy::Services> Adapter<'_, W> {
+    fn check(&self) -> Result<(), String> {
+        self.session
+            .check_kabuto_reference_owner(self.owner, self.resources, self.number)?;
+        let g = self.session.kabuto_group(self.owner).unwrap();
+        if !g.action_policy.running
+            || g.action_policy.entered != Some(self.number)
+            || g.charge.completed != Some(self.number)
+            || g.physics.is_none()
+        {
+            return Err("Kabuto action policy owner/phase changed during a provider".into());
+        }
+        Ok(())
+    }
+    fn word(&self, at: usize) -> Result<u32, String> {
+        self.check()?;
+        let p = self
+            .session
+            .get(self.owner)
+            .unwrap()
+            .seed
+            .storage
+            .data()
+            .unwrap();
+        Ok(u32::from_le_bytes(p[at..at + 4].try_into().unwrap()))
+    }
+}
+impl<W: policy::Services> policy::World for Adapter<'_, W> {
+    fn flags(&self) -> Result<u32, String> {
+        self.word(0)
+    }
+    fn set_flags(&mut self, flags: u32) -> Result<(), String> {
+        self.check()?;
+        let a = self.session.residents.get_mut(&self.owner.serial).unwrap();
+        let p = a.seed.storage.data_mut().unwrap();
+        p[..4].copy_from_slice(&flags.to_le_bytes());
+        a.kabuto_group.as_mut().unwrap().physics =
+            Some(crate::kabuto_physics::Physics::from_owned_payload(p));
+        Ok(())
+    }
+    fn scalar(&self, f: policy::Scalar) -> Result<f32, String> {
+        self.check()?;
+        let a = self.session.get(self.owner).unwrap();
+        let g = a.kabuto_group.as_ref().unwrap();
+        match f {
+            policy::Scalar::VerticalVelocity => Ok(g.motion.velocity[2]),
+            policy::Scalar::Height => Ok(a.construction_fields.as_ref().unwrap().position[2]),
+            policy::Scalar::Floor => Ok(g.contact.floor),
+            policy::Scalar::VelocityThreshold => {
+                self.globals.scalar(0x6ec).map_err(|e| e.to_string())
+            }
+            policy::Scalar::LowerVelocityThreshold => {
+                self.globals.scalar(0x6e8).map_err(|e| e.to_string())
+            }
+            policy::Scalar::SignalA => self.word(0x318).map(f32::from_bits),
+            policy::Scalar::SignalB => self.word(0x31c).map(f32::from_bits),
+        }
+    }
+    fn physics_flags(&self) -> Result<u32, String> {
+        self.word(0xe4)
+    }
+    fn buttons(&self) -> Result<u32, String> {
+        self.check()?;
+        Ok(u32::from_le_bytes(
+            self.session
+                .kabuto_group(self.owner)
+                .unwrap()
+                .motion
+                .commands[4..8]
+                .try_into()
+                .unwrap(),
+        ))
+    }
+    fn checkpoint(&mut self, caller: select::Scratch) -> Result<(), String> {
+        self.check()?;
+        self.session
+            .residents
+            .get_mut(&self.owner.serial)
+            .unwrap()
+            .kabuto_group
+            .as_mut()
+            .unwrap()
+            .action_policy
+            .caller = Some(caller);
+        Ok(())
+    }
+    fn sound(&mut self, kind: select::Sound, id: u32) -> Result<(), String> {
+        self.check()?;
+        let result = self.world.sound(self.session, self.owner, kind, id);
+        result.and(self.check())
+    }
+    fn notifications(&mut self) -> Result<bool, String> {
+        self.check()?;
+        let n = self.world.network(self.session, self.owner)?;
+        if n.owner_word
+            != self
+                .session
+                .get(self.owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .dispatch_context
+        {
+            return Err("Kabuto action policy notification owner word differs".into());
+        }
+        n.eligible()
+    }
+    fn notify(
+        &mut self,
+        kind: select::Sound,
+        alias: select::PacketWord,
+        packet: &mut u32,
+    ) -> Result<(), String> {
+        self.check()?;
+        let result = self
+            .world
+            .notify(self.session, self.owner, kind, alias, packet);
+        result.and(self.check())
+    }
+}

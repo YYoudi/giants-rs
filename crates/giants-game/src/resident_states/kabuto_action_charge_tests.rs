@@ -54,6 +54,7 @@ pub(super) fn probe(
     owner: Id,
     number: u64,
     case: Case,
+    animation: &mut crate::actor_animation_phase::Services<'_>,
 ) {
     let earlier = factory
         .captured_reaction_admission(s, owner, number)
@@ -128,7 +129,7 @@ pub(super) fn probe(
         // This alias is deliberately overwritten by the acquired charge entry.
         assert_eq!(view.caller.retained_time, 0);
         assert_ne!(earlier.caller.retained_time, 0);
-        if case == Case::Charge {
+        if matches!(case, Case::Charge | Case::Policy | Case::PolicyFailure) {
             assert_eq!(view.entry_flags & 0xa, 0);
             assert_eq!(view.next, charge::Next::FlaggedPolicy);
             assert_eq!(world.calls, 0);
@@ -173,4 +174,10 @@ pub(super) fn probe(
             .is_err()
     );
     assert_eq!(world.calls, calls);
+    if matches!(
+        case,
+        Case::Policy | Case::PolicyFailure | Case::PolicySelection
+    ) {
+        super::action_policy_tests::probe(factory, foreign, s, owner, number, case, animation);
+    }
 }

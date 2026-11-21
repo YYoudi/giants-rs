@@ -53,6 +53,7 @@ pub struct Group {
     pub(crate) query_geometry: crate::kabuto_query_geometry::Phase,
     pub(crate) reaction: crate::kabuto_reaction_admission::Phase,
     pub(crate) charge: crate::kabuto_action_charge::Phase,
+    pub(crate) action_policy: crate::kabuto_action_policy::Phase,
     pub(crate) held_reference_entered: Option<u64>,
     pub(crate) held_reference_running: bool,
     pub(crate) held_reference_completed: Option<u64>,
@@ -425,6 +426,51 @@ impl Factory {
     ) -> Result<crate::kabuto_action_charge::View, String> {
         session.captured_kabuto_action_charge(owner, &self.resources, number)
     }
+    /// Ordinary following policy or the preceding charge's directed selection.
+    /// Does not complete a selector, primary or initializer.
+    pub fn advance_action_policy(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut impl crate::kabuto_action_policy::Services,
+    ) -> Result<crate::kabuto_action_policy::View, String> {
+        session.advance_kabuto_action_policy(
+            owner,
+            &self.resources,
+            &self.globals,
+            number,
+            services,
+        )
+    }
+    pub fn captured_action_policy(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_action_policy::View, String> {
+        session.captured_kabuto_action_policy(owner, &self.resources, number)
+    }
+    /// Consume actual policy admission, preserving its latest caller values.
+    pub fn select_admitted_actions(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut impl crate::kabuto_action_select::Services,
+    ) -> Result<crate::kabuto_action_select::Next, String> {
+        session.select_kabuto_admitted_actions(owner, &self.resources, number, services)
+    }
+    /// Resolve an actual directed policy/charge selection without pretending
+    /// that the locomotion selector executed.
+    pub fn resolve_action_policy(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        session.resolve_kabuto_action_policy(owner, &self.resources, number)
+    }
     pub fn advance_resources(
         &self,
         session: &mut Session,
@@ -779,6 +825,7 @@ impl Factory {
             query_geometry: crate::kabuto_query_geometry::Phase::cold(),
             reaction: crate::kabuto_reaction_admission::Phase::default(),
             charge: crate::kabuto_action_charge::Phase::default(),
+            action_policy: crate::kabuto_action_policy::Phase::default(),
             held_reference_entered: None,
             held_reference_running: false,
             held_reference_completed: None,
