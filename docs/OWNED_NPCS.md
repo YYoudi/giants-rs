@@ -40,6 +40,21 @@ scoped retry. No native implementation or prototype PS2 attribution changes.
 Unfinished effect research is preserved privately. Main owns preview/dashboard
 publication; this receipt does not update the .14.2 download.
 
+The integration lane's existing BN5 executable is independently checked without
+altering its worktree: runtime `712f579661bf126b0142af55e2aeef4795deff5b`, SHA256
+`c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
+The supplied ordinary encounter observes class73 owner164 move142.4 horizontal
+units, class230 move777.3, fifteen launches, pistol damage12/24/36 and actual
+enemy damage/recoil. Four attackers eventually reach the unsupported lethal Mecc
+continuation and are individually quarantined. The stricter continued-primary
+endpoint cannot pass; this run is deliberately stopped, with no endpoint image,
+menu-cleanup or complete-encounter acceptance. A preceding diagnostic selected
+the wrong navigation/endpoint profile and was stopped separately; neither stop
+is reported as a native crash. The ordinary living paths are connected in this
+main-lane executable; the real lethal-player consumer is the next combat blocker.
+Do not hide that boundary with forced NPC movement, fake health or provider
+success, and do not defer it for fragment/trail refinements.
+
 ### Playable baseline included in the common .14.2 build
 
 Downloaded public-package check, 21 November 2026: ZIP SHA256
