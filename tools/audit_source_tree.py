@@ -152,6 +152,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b60d231c0acf95fcf2
 # Reviewed concurrent minimal retirement/animation-clock navigation: explicit
 # unknown attributions, source links and limits; no raw research records.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Reviewed concurrent held-pose/marker/world-pose navigation: selected unknown
+# source routes only, explicitly excluding prototype layouts and full entry.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742')
 # Reviewed action-prefix source link under the existing unknown parent route.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d576051453116907eda42433c8ccbcc2d2711507d60b2e458774ef1387197f62')
 # Reviewed concurrent pub-body navigation update: minimal source links and
