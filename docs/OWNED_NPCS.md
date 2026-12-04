@@ -44,6 +44,19 @@ earlier runtime1515560 Windows menu/input/re-entry receipt remains separate.
 
 ### Common-source build recheck, 4 December 2026
 
+The lethal-Mecc follow-up retains the health arithmetic state before its final
+cap. Three complete original-PC melee/hurt/death controls cover an exactly fatal
+hit, accumulated damage and excess damage. The native death callback observes
+the uncapped damage before the final health cap; the Rust comparison passes.
+Controls supply source/health, a cold current-model selection and empty sound
+registries; they establish neither live audio nor a rendered death.
+This is a required contract correction, not an ordinary death delivery. The
+actual death callback, its audio/state owners, controller dead branch and failure
+continuation still require wiring. Prototype PS2 naming remains unknown and
+the raw controls remain private. Living gameplay and the main receipt above
+remain independently identified; do not resume fragment work in place of this
+combat blocker.
+
 Targeted runtime `151556006343ac0dc2adf0090f975b167f952fc5`, executable SHA256
 `3422961465b95272d064dbeea777ba8cbb52236277f990497376afbb0e408eee`,
 waits for an actual retained failed shot before supplying pistol fire. The first

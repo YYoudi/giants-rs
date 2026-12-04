@@ -20,6 +20,10 @@ and actual recoil; inspected image shows the encounter. Radial-hit consumers
 remain incomplete. Its Windows menu is observed, but input activation fails
 twice; no new OS-input acceptance is claimed. Resume with the lethal Mecc or
 reproduced ordinary combat blocker, after the required prototype PS2 lookup.
+The current lethal follow-up preserves uncapped callback health separately from
+final capped health, checked against three complete original-PC death calls.
+The next step is its actual death-service/controller/failure consumer; no
+ordinary player-death or new preview acceptance follows from this correction.
 
 4 December follow-up: the reproduced corpse hold comes from a retained failed
 enemy projectile's source-owner link. The bounded common reference pass now
