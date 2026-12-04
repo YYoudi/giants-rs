@@ -2199,14 +2199,15 @@ pub(super) fn update(
                             let frame = controller.state.enemy_hit_frame()?;
                             let sounds = runtime
                                 .advance_normal_rippers_with_player(ticket, step, frame, device)?;
+                            runtime.retain_normal_ripper_sounds(ticket, sounds)?;
                             runtime.prepare_ripper_impact_geometry(view)?;
-                            Ok(sounds)
+                            Ok(())
                         },
                     )
                 });
             match advanced {
-                Ok(sounds) => {
-                    for event in sounds {
+                Ok(()) => {
+                    for event in runtime.take_normal_ripper_sounds(controller.ticket) {
                         audio.local.write(crate::mission_audio::Request {
                             ticket: controller.ticket,
                             event,

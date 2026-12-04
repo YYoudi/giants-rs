@@ -6,6 +6,28 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Current-main combination `8481363` retains the guard-barracks delivery and
+passes a new rendered actual Ripper melee/player-death encounter: four 25-point
+hits, health 0, completed callback and drawn clip 144. OWNED_NPCS.md pins the
+executable and graphical/Windows boundaries. Integrate this supported callback
+without waiting for death fragments. The .12.04.1 download already contains
+PR #37 movement/attacks; this later correction needs the next common package.
+The identical executable also passes two rendered Ripper death/cleanup/menu/
+fresh-entry cycles, both returns leaving zero entities/assets and no pending
+audio. This remains separate from retry after Mecc death.
+Next player-visible work remains the actual failure/countdown/menu/retry path.
+
+Local follow-up `6c5085e`: bounded ordinary Mecc death is connected and observed
+in rendered The Wife gameplay after four real25-point Ripper melee hits, with
+health0, callback receipt, dead clip144 and real muted death voices. The same
+executable passes the existing two Ripper death/cleanup/menu/re-entry cycles,
+with zero remaining entities/assets and no pending audio. OWNED_NPCS.md pins
+the exact build and supplied-input/Windows limits. This branch is not main or
+a new preview. Next connect the actual failure counter/clock/menu/reset owners;
+do not clear process failure merely on cancellation or fresh scenario entry.
+Excess damage still requires the source Mecc fragment/body-retirement consumer,
+and hot relationships/large pointed impacts retain their explicit requirements.
+
 4 December main delivery: PR #37 is merged at `0a9cde5`. Its exact local
 MinGW executable passes two rendered The Wife death/cleanup/menu/re-entry cycles:
 both classes move, ten enemy shots launch, six pistol injuries and two deaths
@@ -20,6 +42,10 @@ and actual recoil; inspected image shows the encounter. Radial-hit consumers
 remain incomplete. Its Windows menu is observed, but input activation fails
 twice; no new OS-input acceptance is claimed. Resume with the lethal Mecc or
 reproduced ordinary combat blocker, after the required prototype PS2 lookup.
+The current lethal follow-up preserves uncapped callback health separately from
+final capped health, checked against three complete original-PC death calls.
+The bounded death-service/controller consumer is now connected in the local
+follow-up above; failure-menu/reset and broader death consumers remain required.
 
 4 December follow-up: the reproduced corpse hold comes from a retained failed
 enemy projectile's source-owner link. The bounded common reference pass now

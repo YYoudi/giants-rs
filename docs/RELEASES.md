@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Ripper lethal-hit source follow-up - 4 December 2026
+
+Combined runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` retains the current
+guard-barracks main work and connects bounded ordinary Mecc death. The Wife
+rendered encounter observes four actual Ripper melee hits, Mecc health 0, a
+completed callback and drawn death clip 144. A separate rendered control on the
+same executable passes two Ripper death/cleanup/menu/fresh-entry cycles with
+zero remaining owned entities/assets and no pending audio after both returns.
+OWNED_NPCS.md pins the exact executable, menu path and limitations. These are
+supplied player/menu commands; Windows activation fails, so no OS-aimed combat
+is claimed. Failure/retry, unsupported death/impact branches and full native
+fidelity remain open. No new prototype PS2 identity is confirmed. This is a
+source/local-build milestone; the .12.04.1 download and receipts are unchanged.
+
 ## Published preview .12.04.1 — guard barracks
 
 [Windows preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1) adds the

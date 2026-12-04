@@ -16,6 +16,7 @@ pub(crate) struct RipperInputSnapshot {
     pub mecc_damage: Option<f32>,
     pub mecc_remaining: Option<f32>,
     pub mecc_limit: Option<f32>,
+    pub player_death: Option<(giants_game::resident_states::Id, u64, bool)>,
     pub quarantine_step: Option<u64>,
     pub pistol_hit: Option<(giants_game::resident_states::Id, u32, u64)>,
     pub pistol_target_health: Option<(f32, f32)>,
@@ -86,6 +87,9 @@ impl Runtime {
         let pistol = component.and_then(|c| c.pistol_hit_snapshot());
         let pistol_hit = pistol.map(|(id, serial, step, _)| (id, serial, step));
         Ok(RipperInputSnapshot {
+            player_death: active
+                .controlled_mecc_owner
+                .and_then(|id| session.controlled_mecc_death(id)),
             failed_shot: session.list(0).into_iter().find(|&id| {
                 session.enemy_projectile(id).is_some_and(|meta| {
                     meta.phase == giants_game::enemy_projectile::Phase::Failed

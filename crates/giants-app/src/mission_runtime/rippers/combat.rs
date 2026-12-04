@@ -54,8 +54,51 @@ pub(in crate::mission_runtime) struct Normal<'a, 'p, D> {
     pub device: &'a mut D,
     pub globals: Option<&'a mut giants_game::mission_guard_state::Process>,
     pub guard_binding: Result<(), String>,
+    pub death_delay: Result<f32, String>,
+    pub stops: &'a mut Vec<crate::mission_audio::Event>,
 }
 impl<D: giants_game::resident_states::MeccImpactVoice> MeccEnemyHitServices for Normal<'_, '_, D> {
+    fn preflight_death(
+        &mut self,
+        session: &Session,
+        target: Id,
+        step: u64,
+        lethal: giants_game::mecc_damage::State,
+    ) -> Result<f32, String> {
+        if giants_game::mecc_death::fragmented_damage(lethal.damage, lethal.limit)? {
+            return Err("ordinary Mecc fragmented death requires its real effect and body-retirement consumer".into());
+        }
+        self.guard_binding.as_ref().map_err(Clone::clone)?;
+        if target != self.owner || session.controlled_mecc_motion(target, step).is_err() {
+            return Err("death owner differs from the current controlled Mecc frame".into());
+        }
+        self.globals
+            .as_ref()
+            .ok_or("death process owner absent")?
+            .receiver_gates(target.ticket())?;
+        self.death_delay.clone()
+    }
+    fn stop_voice(&mut self, session: &Session, target: Id, cue: u32) -> Result<(), String> {
+        if target != self.owner {
+            return Err("death cue owner is foreign".into());
+        }
+        self.device.stop(session, target, cue)?;
+        self.stops
+            .push(crate::mission_audio::Event::StopActorSound {
+                owner: target,
+                sound: cue,
+            });
+        Ok(())
+    }
+    fn death_failure(&mut self, session: &Session, target: Id, step: u64) -> Result<(), String> {
+        if target != self.owner {
+            return Err("death failure owner is foreign".into());
+        }
+        self.globals
+            .as_deref_mut()
+            .ok_or("death process owner absent")?
+            .record_controlled_death(session, target, step)
+    }
     fn gates(&mut self, session: &Session, target: Id) -> Result<MeccEnemyHitGates, String> {
         if target != self.owner || session.get(target).is_none() {
             return Err("Ripper receiver differs from the current normal Mecc owner".into());

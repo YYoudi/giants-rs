@@ -28,6 +28,11 @@ pub struct Hit {
 pub struct Result {
     pub state: State,
     pub died: bool,
+    /// Arithmetic state before the final damage cap on a newly fatal hit.
+    /// The debug-PC death callback observes this state and distinguishes excess
+    /// damage. Equivalent callback ordering is unverified for other profiles.
+    /// This receipt does not execute or acknowledge a death callback.
+    pub lethal_state: Option<State>,
     pub shield_disabled: bool,
     pub effective_amount: f32,
 }
@@ -75,6 +80,7 @@ impl State {
         let mut result = Result {
             state: self,
             died: false,
+            lethal_state: None,
             shield_disabled: false,
             effective_amount: hit.amount,
         };
@@ -118,10 +124,107 @@ impl State {
         }
         if result.state.damage >= result.state.limit {
             result.died = !was_dead;
+            if result.died {
+                result.lethal_state = Some(result.state);
+            }
             result.state.damage = result.state.limit;
         } else if result.state.damage < 0. {
             result.state.damage = 0.;
         }
         Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state_storage::Profile;
+
+    fn hit(amount: f32) -> Hit {
+        Hit {
+            kind: 3,
+            amount,
+            globally_disabled: false,
+            cutscene: false,
+            allowed: true,
+            shield_percent: 0.,
+        }
+    }
+
+    #[test]
+    fn fatal_receipt_keeps_callback_damage_separate_from_final_health() {
+        // The complete original debug-PC melee/hurt/death chain observes250
+        // on entry to the death callback and100 after returning from the hit.
+        let result = State::cold().apply_for(Profile::Debug, hit(250.)).unwrap();
+        assert!(result.died);
+        assert_eq!(result.state.damage, 100.);
+        assert_eq!(result.lethal_state.unwrap().damage, 250.);
+        assert_eq!(result.lethal_state.unwrap().limit, 100.);
+        assert_eq!(result.lethal_state.unwrap().flags, 0);
+
+        let mut state = State::cold();
+        state.damage = 90.;
+        let result = state.apply_for(Profile::Debug, hit(35.)).unwrap();
+        assert_eq!(result.lethal_state.unwrap().damage, 125.);
+        assert_eq!(result.state.damage, 100.);
+    }
+
+    #[test]
+    fn suppression_healing_and_already_dead_calls_do_not_create_a_death_receipt() {
+        for request in [
+            hit(12.),
+            hit(-5.),
+            Hit {
+                cutscene: true,
+                ..hit(250.)
+            },
+            Hit {
+                allowed: false,
+                ..hit(250.)
+            },
+            Hit {
+                globally_disabled: true,
+                ..hit(250.)
+            },
+        ] {
+            let result = State::cold().apply_for(Profile::Debug, request).unwrap();
+            assert!(!result.died);
+            assert!(result.lethal_state.is_none());
+        }
+        let mut dead = State::cold();
+        dead.damage = dead.limit;
+        let result = dead.apply_for(Profile::Debug, hit(35.)).unwrap();
+        assert!(!result.died);
+        assert!(result.lethal_state.is_none());
+    }
+
+    #[test]
+    #[ignore = "requires GIANTS_MECC_LETHAL_CONTROLS; complete original debug-PC melee/hurt/death chain with supplied incoming amount and initial health; no runtime death claim"]
+    fn original_lethal_callback_health_and_final_cap_are_distinct() {
+        let contents = std::fs::read_to_string(
+            std::env::var("GIANTS_MECC_LETHAL_CONTROLS").expect("private lethal controls path"),
+        )
+        .unwrap();
+        let mut count = 0;
+        for line in contents.lines().filter(|line| !line.is_empty()) {
+            let row: Vec<u32> = line
+                .split_whitespace()
+                .map(|s| u32::from_str_radix(s, 16).unwrap())
+                .collect();
+            assert_eq!(row.len(), 7);
+            let mut initial = State::cold();
+            initial.damage = f32::from_bits(row[0]);
+            initial.flags = row[4];
+            let result = initial
+                .apply_for(Profile::Debug, hit(f32::from_bits(row[1])))
+                .unwrap();
+            assert!(result.died);
+            assert_eq!(row[6], 1, "exactly one original death callback");
+            assert_eq!(result.lethal_state.unwrap().damage.to_bits(), row[2]);
+            assert_eq!(result.state.damage.to_bits(), row[3]);
+            assert_eq!(result.state.flags, row[5]);
+            count += 1;
+        }
+        assert_eq!(count, 3);
     }
 }

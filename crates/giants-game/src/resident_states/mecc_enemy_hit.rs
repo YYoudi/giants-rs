@@ -21,6 +21,21 @@ pub trait Services {
         response: crate::controlled_mecc::HitResponse,
     ) -> Result<(), String>;
     fn voice(&mut self, session: &Session, target: Id, cue: u32) -> Result<(), String>;
+    fn preflight_death(
+        &mut self,
+        _: &Session,
+        _: Id,
+        _: u64,
+        _: crate::mecc_damage::State,
+    ) -> Result<f32, String> {
+        Err("Mecc death requires actual process, source delay and audio owners".into())
+    }
+    fn stop_voice(&mut self, _: &Session, _: Id, _: u32) -> Result<(), String> {
+        Err("Mecc death requires its actual owner-cue stop consumer".into())
+    }
+    fn death_failure(&mut self, _: &Session, _: Id, _: u64) -> Result<(), String> {
+        Err("Mecc death requires the actual offline process writer".into())
+    }
 }
 pub(super) struct Hit {
     pub source: Id,
@@ -236,6 +251,7 @@ impl Session {
             services,
             source: request.source,
             origin: request.origin,
+            death_delay: None,
             controller: crate::controlled_mecc::HitState {
                 health,
                 velocity: motion.velocity,
@@ -304,6 +320,7 @@ struct Bridge<'a, S> {
     services: &'a mut S,
     source: Id,
     origin: crate::controlled_mecc::HitOrigin,
+    death_delay: Option<f32>,
     controller: crate::controlled_mecc::HitState,
 }
 impl<S: Services> Bridge<'_, S> {
@@ -330,6 +347,45 @@ impl<S: Services> Bridge<'_, S> {
     }
 }
 impl<S: Services> receiver::Services<Id> for Bridge<'_, S> {
+    fn preflight_death(
+        &mut self,
+        request: &receiver::Request<Id>,
+        lethal: crate::mecc_damage::State,
+    ) -> Result<(), String> {
+        self.session.preflight_controlled_mecc_death(
+            self.target,
+            self.step,
+            request.kind,
+            request.amount,
+            request.impact,
+        )?;
+        let delay = self
+            .services
+            .preflight_death(self.session, self.target, self.step, lethal)?;
+        if !delay.is_finite() {
+            return Err("Mecc death source delay is nonfinite".into());
+        }
+        self.death_delay = Some(delay);
+        Ok(())
+    }
+    fn death(&mut self, state: &mut receiver::State, random: &mut Random) -> Result<(), String> {
+        let delay = self
+            .death_delay
+            .take()
+            .ok_or("Mecc death was not preflighted")?;
+        self.session
+            .publish_enemy_mecc_state(self.target, self.step, *state)?;
+        let result = self.session.complete_controlled_mecc_death(
+            self.target,
+            self.source,
+            self.step,
+            delay,
+            random,
+            self.services,
+        );
+        state.health.flags = self.session.mecc_health(self.target)?.flags;
+        result
+    }
     fn retaliation(&mut self, _: Id, _: Option<Id>) -> Result<(), String> {
         Err("cold Mecc callback unexpectedly requested an associated-player store".into())
     }

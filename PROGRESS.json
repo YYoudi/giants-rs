@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .12.04.1 includes merged Ripper movement/ranged attacks, bounded reciprocal nonlethal damage and the acquired death/cleanup source from PR #37. The NPC lane exact main0a9cde5 executable separately passes two rendered supplied-command The Wife death/cleanup/menu/re-entry cycles with both classes moving and attacking and zero owned entities after both returns. These separate receipts do not certify complete encounters on the new preview. Death FX, health-item presentation, lethal Mecc continuation and Windows-aimed encounters remain incomplete; that second audio snapshot retains a pending request. See OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Preview .12.04.1 includes PR #37 Ripper movement/attacks, bounded reciprocal damage and acquired death/cleanup. The later combined-source8481363 executable separately renders four real melee hits, Mecc health0 and its completed bounded death callback/pose; this does not update the download. Failure/restart, excess-damage fragments, hot death relationships, Ripper death FX, health-item presentation and Windows-aimed encounters remain incomplete. See OWNED_NPCS.md and BACKLOG.md for exact receipts and separate cleanup/re-entry results."
     },
     {
       "id": "wildlife",
