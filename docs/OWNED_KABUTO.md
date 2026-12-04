@@ -356,6 +356,24 @@ path and are not acknowledged by this field proof.
 
 ## Resource caller checkpoint and query-clock handoff
 
+`Factory::complete_frame` validates the actual same-frame ordinary phase chain,
+the executed selector or directed selection, and the selected/skipped ANM route
+before invoking required tail services. Successful tail/epoch/reference/affine
+validation seals a `kabuto_frame::Completed` receipt. It acknowledges only that
+acquired component schedule, not initializers, complete native/world scheduling
+or playable admission.
+
+A later nonzero history number requires the still-current completed receipt and
+the existing actual primary-wrapper gate. Frame guards compare invocation numbers
+instead of erasing prior receipts. Targets, geometry, payload, motion/contact and
+typed links persist; current-frame captures require their own real producers.
+The component receipt remains current between frames and becomes stale at the
+next real entry; body snapshots retain their own pose/cache guards. Installed
+controls connect both admitted action routes through the
+tail, preserve late failure, and exercise next-frame motion/contact without
+fixture resets. Full second-frame scheduling, real App providers, ordinary input
+and GPU acceptance remain unfinished; all four initializer gates stay pending.
+
 `Factory::advance_action_policy` consumes the actual completed resource-action
 prefix and its latest caller. The ordinary flag-latch/animation policy reads
 vertical velocity from the existing motion producer, floor from contact, current

@@ -83,11 +83,11 @@ impl Session {
         let a = self.get(owner).unwrap();
         let g = a.kabuto_group.as_ref().unwrap();
         if g.reference_query.running
-            || g.reference_query.entered.is_some()
-            || g.action_select_entered.is_some()
-            || g.held_reference_entered.is_some()
-            || g.animation_commit_entered.is_some()
-            || g.primary_tail_entered.is_some()
+            || g.reference_query.entered == Some(number)
+            || g.action_select_entered == Some(number)
+            || g.held_reference_entered == Some(number)
+            || g.animation_commit_entered == Some(number)
+            || g.primary_tail_entered == Some(number)
             || a.construction_fields.as_ref().unwrap().object_flags & 0x8000 != 0
         {
             return Err("Kabuto query entry requires unconsumed ordered caller work".into());

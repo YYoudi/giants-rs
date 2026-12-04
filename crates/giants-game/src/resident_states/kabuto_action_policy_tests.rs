@@ -242,7 +242,10 @@ pub(super) fn probe(
     } else {
         let view = result.unwrap();
         assert_eq!((view.owner, view.number), (owner, number));
-        if case == Case::PolicySelection {
+        if matches!(
+            case,
+            Case::PolicySelection | Case::FrameSelection | Case::FrameStale
+        ) {
             assert!(view.input.is_none());
             assert_eq!(world.calls, 0);
             assert_eq!(
@@ -328,4 +331,10 @@ pub(super) fn probe(
         s.begin_kabuto_motion_history(owner, number + 1, [0; 8])
             .is_err()
     );
+    if matches!(
+        case,
+        Case::Frame | Case::FrameTailFailure | Case::FrameSelection | Case::FrameStale
+    ) {
+        super::frame_tests::probe(factory, foreign, s, owner, number, case, animation.stamp);
+    }
 }

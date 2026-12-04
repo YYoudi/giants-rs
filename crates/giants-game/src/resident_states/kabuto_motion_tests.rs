@@ -9,7 +9,7 @@ impl crate::kabuto_classification::Peers for EmptyPeers {
         Err("no peer support backend supplied")
     }
 }
-fn classify(
+pub(super) fn classify(
     factory: &crate::kabuto_initial::Factory,
     s: &mut Session,
     owner: Id,

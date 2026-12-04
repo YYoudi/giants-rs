@@ -81,6 +81,30 @@ The public .14.2 package and dashboard capture receipt remain unchanged.
 
 Validation on the combined source: 1,118 portable Rust tests (261 ignored), three targeted installed
 controls, strict workspace Clippy, formatting and all 45 Python tests pass.
+
+## Kabuto earned component-frame completion - source dependency
+
+The acquired ordinary Session schedule now validates real phase/selection/ANM
+receipts, invokes required tail services and seals its actual animation epoch.
+Only that completed receipt permits a later history entry through the existing
+wrapper gate. Numbered phase guards preserve prior state without fixture resets.
+Installed controls cover both admission routes, late refusal and the next
+motion/contact entry with persistent targets, geometry and payload. This is not
+a complete second frame, full native/world schedule or ordinary gameplay.
+Actual App input/world/camera providers and initializer/startup consumers remain
+unfinished. All four initializer gates remain pending. The published .21.1 package is retained; no additional
+GPU/input acceptance, screenshot or Windows download is claimed.
+
+Validation before main synchronization: 1,120 portable Rust tests pass (282 ignored). Four installed frame
+controls, ten preceding action controls and three reaction controls pass. Format,
+strict workspace Clippy, 45 Python tests and site/JavaScript checks pass. These
+remain component checks with required world providers supplied explicitly.
+
+Combined validation with the retained .21.1 building milestone: 1,121 portable
+Rust tests pass (286 ignored), all four frame controls and both installed pub
+body/runtime controls pass. Strict Clippy, formatting, 45 Python tests and
+site/JavaScript checks pass. The immutable .21.1 runtime receipt remains separate.
+
 ## Kabuto ordinary policy to shared animation - source dependency
 
 The bounded ordinary policy now consumes the actual reaction/resource-action

@@ -57,6 +57,7 @@ pub mod kabuto_camera_inspection;
 pub mod kabuto_classification;
 pub mod kabuto_contact;
 pub mod kabuto_control_force;
+pub mod kabuto_frame;
 pub mod kabuto_geometry;
 pub mod kabuto_geometry_mode;
 pub mod kabuto_geometry_registry;

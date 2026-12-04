@@ -72,11 +72,11 @@ impl Session {
     ) -> Result<feedback::View, String> {
         let query = self.captured_kabuto_query_frame(owner, resources, number)?;
         let g = self.kabuto_group(owner).unwrap();
-        if g.reference_query.feedback_entered.is_some()
-            || g.action_select_entered.is_some()
-            || g.held_reference_entered.is_some()
-            || g.animation_commit_entered.is_some()
-            || g.primary_tail_entered.is_some()
+        if g.reference_query.feedback_entered == Some(number)
+            || g.action_select_entered == Some(number)
+            || g.held_reference_entered == Some(number)
+            || g.animation_commit_entered == Some(number)
+            || g.primary_tail_entered == Some(number)
         {
             return Err("Kabuto query feedback requires unconsumed ordered work".into());
         }

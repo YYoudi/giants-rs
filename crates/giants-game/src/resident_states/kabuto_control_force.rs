@@ -26,7 +26,7 @@ impl Session {
             || group.model_motion_completed != Some(number)
             || group.animation_gravity_entered != Some(number)
             || group.animation_gravity_completed != Some(number)
-            || group.control_force_completed.is_some()
+            || group.control_force_completed == Some(number)
             || !Arc::ptr_eq(&group.declared_class, &resources.specification)
             || self
                 .specification(owner)

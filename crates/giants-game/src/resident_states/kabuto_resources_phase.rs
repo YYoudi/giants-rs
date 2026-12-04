@@ -229,8 +229,8 @@ impl Session {
             || g.geometry_transition_failure.is_some()
             || g.motion_history != Some(number)
             || g.control_force_completed != Some(number)
-            || g.resource_phase_entered.is_some()
-            || g.resource_phase_completed.is_some()
+            || g.resource_phase_entered == Some(number)
+            || g.resource_phase_completed == Some(number)
             || !Arc::ptr_eq(&g.declared_class, &resources.specification)
             || self
                 .specification(owner)

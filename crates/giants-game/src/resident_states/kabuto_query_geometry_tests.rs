@@ -270,8 +270,12 @@ pub(super) fn probe(
             | Case::ChargeFailure
             | Case::ChargeSelect
             | Case::Policy
+            | Case::Frame
+            | Case::FrameTailFailure
             | Case::PolicyFailure
             | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale
     ) {
         super::reaction_admission_tests::probe(factory, foreign, s, owner, number, case, animation);
     }
