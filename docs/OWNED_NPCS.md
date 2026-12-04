@@ -19,31 +19,31 @@ is not merged or included in a new downloadable preview.
 Earlier runtime `0d30f07331604987d11be156d24e2b23d898343d`, executable SHA256
 `adc48aa94896ff4550ef3990f29899417e99144698f5fa99982f5de7c8cce440`,
 renders the real Retry Mission?/Yes/No menu after an actual Mecc death, retaining
-the underlying world. The inspected capture and exit0 control take152.4seconds.
+the underlying world. The inspected capture and exit 0 control take 152.4 seconds.
 It supplies an Escape during the death delay; the same ticket reaches the
 actual menu. A separate control observes the real retry, old Session release
-and new health100 construction; it is deliberately stopped before a complete
+and new health 100 construction; it is deliberately stopped before a complete
 second-death/quit result while final build validation is prepared. No complete
 loop or Windows-input acceptance follows from those bounded observations.
 
 Final candidate `90a57b57c7a84c28fc85fb09e57346019057444e`, executable SHA256
 `69471b56b2c6632185b53a1c3fba6dc76040a577239e7783a8fba1e901282b89`,
 includes the later Bevy-system Clippy annotation. Its exact graphical controls
-are unsuccessful: target73 reaches the24000-step navigation bound in207.8seconds
-after following retreat over water-height poses, with an actual class90 hit;
-target230 reaches unacquired mode69 at step7994 and quarantines owner160, then
-the replay reaches its time bound in306.6seconds. Both exit101 as explicit
+are unsuccessful: target 73 reaches the 24000-step navigation bound in 207.8 seconds
+after following retreat over water-height poses, with an actual class 90 hit;
+target 230 reaches unacquired mode 69 at step 7994 and quarantines owner 160, then
+the replay reaches its time bound in 306.6 seconds. Both exit 101 as explicit
 diagnostic assertions, not a passed encounter. Active radial/peer-hit refusals
 are retained. Do not transfer earlier executable acceptance to this candidate.
 The complete rendered death/retry/death/quit loop remains unverified.
 
-The pinned PC mode69/70 continuation uses contact selection and held-target/
+The pinned PC mode 69/70 continuation uses contact selection and held-target/
 throw services. Its eligibility, ownership, Mecc/controller response, impulse,
 damage and cleanup need their actual source-backed owners. Neither a forced
 ordinary melee choice nor a successful empty-contact provider is acceptable.
 Fresh prototype PS2 lookups preserve unknown attribution for this work.
 
-The source passes1128 portable Rust tests (923game,108formats,97App),45Python
+The source passes 1128 portable Rust tests (923 game, 108 formats, 97 App), 45 Python
 tests, strict workspace/all-target Clippy and formatting. These do not replace
 the missing graphical acceptance. Main's earlier `83624b4` Windows workflow
 now passes independently; the .12.04.1 download remains unchanged.

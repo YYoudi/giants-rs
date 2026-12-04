@@ -7,17 +7,17 @@ automatically wired into the main menu-to-mission build.
 ## Ripper delivery priority - common runtime integration, 21 November
 
 Local failure-loop follow-up, 5 December: the sourced failure menu renders and
-an initial ordinary retry releases the old Session and constructs health100
+an initial ordinary retry releases the old Session and constructs health 100
 again. The final candidate is `90a57b5`; full rendered death/retry/death/quit
-acceptance is **not established**. One class73 navigation control reaches its
-step bound while following retreat; a class230 control reaches unacquired
-mode69 and quarantines that actor. OWNED_NPCS.md pins both positive and failed
+acceptance is **not established**. One class 73 navigation control reaches its
+step bound while following retreat; a class 230 control reaches unacquired
+mode 69 and quarantines that actor. OWNED_NPCS.md pins both positive and failed
 receipts. Keep this follow-up off main/preview until the complete loop passes.
 
-**Next ordinary blocker:** acquire class230 modes69/70's real contact selection,
+**Next ordinary blocker:** acquire class 230 modes 69/70's real contact selection,
 held-target ownership and throw continuation, with the shared Session/controller
 and actual animation/frame services. Do not substitute empty contacts, force
-mode68, alter RNG or acknowledge a missing grab/throw consumer. Class73 close
+mode 68, alter RNG or acknowledge a missing grab/throw consumer. Class 73 close
 encounter/retreat reliability and active radial/peer-hit consumers also remain
 open. Finish that playable interaction before returning to fragment refinements.
 
