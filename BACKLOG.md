@@ -8,6 +8,30 @@ The owner's active main-lane objective remains ordinary building collision and
 damage below. Concurrent Kabuto dependency notes retain their separate source
 and acceptance scope; they do not replace that objective or update the download.
 
+## Kabuto ordinary entry ownership - 4 December 2026
+
+The common mission completion path now gives its actual Kabuto owner a scoped
+geometry registry and generated CPU texture using the mission random stream.
+Entry polling cannot replay draws or failed setup. Cold cancellation executes
+its registered cleanup before the shared Session release; a new ticket receives
+fresh resources. This does not acknowledge GPU material routing or native reset.
+
+Ordinary entry also requests its external Kabuto camera profile, retains the
+shared camera lifecycle and runs the existing floor/chase/mesh kernel against
+the loaded terrain and common declared static mesh cohort. Unknown mesh families
+are reported as omissions; complete native/live camera collision is unverified.
+The camera command and motion prefix now read and publish the same owned look
+angle, so the first input cannot replace the view command with a cold snapshot.
+F7 keeps its separate diagnostic context. No new prototype identity is confirmed.
+
+**First remaining playable blocker:** connect the actual ordinary Kabuto input,
+physical/animation frame driver and its required world services to the common
+player schedule, then publish current body/camera results through the renderer.
+Device material routing and initializer consumers remain open. Admission still
+refuses; no movement preview, gameplay, native fidelity or new download is claimed.
+Validate continuous held controls, release, camera, contact, cancellation and fresh
+entry before declaring this owner request delivered. Attack/feed/growth follow.
+
 ## Kabuto startup dependency - 21 November 2026
 
 Kabuto lane follow-up, 21 November 2026: common mission preparation now supplies

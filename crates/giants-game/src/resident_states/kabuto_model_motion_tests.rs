@@ -652,6 +652,7 @@ fn run_model_with_body(
             p[0xfc..0x108].fill(0);
         }
         let physics = crate::kabuto_physics::Physics::from_owned_payload(p);
+        a.camera_look_angle = Some(0.);
         let g = a.kabuto_group.as_mut().unwrap();
         g.physics = Some(physics);
         g.radius = radius;

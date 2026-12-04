@@ -1,5 +1,23 @@
 # Preview releases and milestone integration
 
+## Kabuto source checkpoint - 4 December 2026
+
+Common mission completion now owns Kabuto's CPU geometry registration and texture
+on the mission random stream, prepares its external-profile entry camera over
+loaded terrain and declared static meshes, and retires the cold registration on
+exit. Unknown mesh families remain reported omissions. The camera mode writer
+and motion prefix share their current owned look angle. Admission still refuses
+the absent live input/physical frame driver and device material routing; all four
+native initializer requirements remain pending. This is a startup dependency,
+not playable Kabuto or native/world/collision fidelity.
+
+Validation: three installed common-entry/cancellation/re-entry controls, two
+motion/angle controls and four component-frame regressions; the 384-case bounded
+original-PC motion comparison has no differences. The combined source passes
+1,121 portable Rust tests (287 ignored), strict workspace Clippy, formatting and
+45 Python tests. No new prototype identity or Windows download is claimed.
+The immutable published preview .21.1 remains the current playable receipt.
+
 ## Published preview .21.1 - solid pub and common building regressions
 
 [Windows preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1)
