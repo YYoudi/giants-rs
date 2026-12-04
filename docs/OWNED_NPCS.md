@@ -9,6 +9,36 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Current-main combination, 4 December 2026
+
+Runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` combines the bounded Mecc
+death follow-up with current main, retaining the guard-barracks preview work.
+Its MinGW executable SHA256 is
+`1b43a18e70c52bc389440132703863c0e4733cbb0b0a7246bb5284440639a891`.
+The rendered supplied-command The Wife encounter exits0 in103.3 seconds:
+class73 owner164 inflicts four actual25-point melee hits, canonical/controller
+health reaches0, the actual death callback completes and death clip144 draws.
+The inspected capture shows the dead Mecc and HUD health0; the pose intersects
+the hillside, so this is not complete death/contact fidelity. Actual muted
+sinks start cues1506/1687. No damage, NPC pose or successful service is supplied.
+
+On the identical executable, two rendered ordinary pistol/death/cleanup/menu/
+fresh-entry cycles exit0 in225.3 seconds. Both corpse cores release1 resident,
+88payload bytes and3registrations. Both Session returns leave zero owned
+entities; both audio snapshots have no pending request and zero tracked assets.
+The final inspected image is mission selection. These supplied player/menu
+commands do not establish restart after the player's own death or full death FX.
+The combined source passes1,126 portable Rust tests,45Python tests, strict
+workspace/all-target Clippy, formatting and the reviewed source-history audit.
+
+The ordinary Windows menu is observed on this exact executable. Input reports
+`failed to activate captured window`, including the one fresh-window recovery;
+the owned test is stopped deliberately. No Windows encounter is established.
+The existing .12.04.1 download already includes PR #37 movement/attacks, but
+does not contain this later Mecc death correction. No competing preview is
+published here. The failure-menu/restart continuation remains the next common
+player-visible blocker; the bounded death callback does not implement it.
+
 ### Local Mecc death follow-up, 4 December 2026
 
 Runtime `6c5085e4f0e5f1604a4151a9a62ccbd6a8514c74`, MinGW executable SHA256
