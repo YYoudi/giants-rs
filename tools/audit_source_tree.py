@@ -279,6 +279,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # Reviewed minimal class686 navigation extension; existing aliases retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('924148ccebcd12d6c3f6f1c55429afda388f8a727038a32750fa56953edb5e87')
 
+# Reviewed exact concurrent swimming navigation extension; names remain unknown
+# and bounded PC controls do not establish ABI or complete gameplay fidelity.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('715eeba5c09c251e28aa754842b406c88cd8a7146c26adaf2bb1290758439468')
+
 REVIEWED_HISTORICAL_IMAGES = {
     # Reviewed .12.04.1 receipt-bound Bevy display copies; VP8-only bytes.
     'docs/gallery/media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp': '0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632',
