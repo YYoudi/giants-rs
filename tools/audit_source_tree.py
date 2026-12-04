@@ -263,6 +263,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba
 # branch. Reviewed as a VP8-only image without embedded metadata. Keep its
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
+# Reviewed exact concurrent Delphi navigation variants: bounded PC search routes,
+# unknown attribution and explicit platform/scheduling limits; no raw listings.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '3d9a46639e6fc0f77501d669a006ed6f54558db7ae68a388b4717c8a737c2f24',
+    'db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099',
+})
+
 REVIEWED_HISTORICAL_IMAGES = {
     # Reviewed concurrent Bevy Kabuto entry display at 2612749. Exact VP8-only
     # bytes, visually inspected and pinned by that commit's gallery manifest.
