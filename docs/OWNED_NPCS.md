@@ -15,20 +15,20 @@ Runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` combines the bounded Mecc
 death follow-up with current main, retaining the guard-barracks preview work.
 Its MinGW executable SHA256 is
 `1b43a18e70c52bc389440132703863c0e4733cbb0b0a7246bb5284440639a891`.
-The rendered supplied-command The Wife encounter exits0 in103.3 seconds:
-class73 owner164 inflicts four actual25-point melee hits, canonical/controller
-health reaches0, the actual death callback completes and death clip144 draws.
-The inspected capture shows the dead Mecc and HUD health0; the pose intersects
+The rendered supplied-command The Wife encounter exits 0 in 103.3 seconds:
+class 73 owner 164 inflicts four actual 25-point melee hits, canonical/controller
+health reaches 0, the actual death callback completes and death clip 144 draws.
+The inspected capture shows the dead Mecc and HUD health 0; the pose intersects
 the hillside, so this is not complete death/contact fidelity. Actual muted
-sinks start cues1506/1687. No damage, NPC pose or successful service is supplied.
+sinks start cues 1506/1687. No damage, NPC pose or successful service is supplied.
 
 On the identical executable, two rendered ordinary pistol/death/cleanup/menu/
-fresh-entry cycles exit0 in225.3 seconds. Both corpse cores release1 resident,
-88payload bytes and3registrations. Both Session returns leave zero owned
+fresh-entry cycles exit 0 in 225.3 seconds. Both corpse cores release 1 resident,
+88 payload bytes and 3 registrations. Both Session returns leave zero owned
 entities; both audio snapshots have no pending request and zero tracked assets.
 The final inspected image is mission selection. These supplied player/menu
 commands do not establish restart after the player's own death or full death FX.
-The combined source passes1,126 portable Rust tests,45Python tests, strict
+The combined source passes 1,126 portable Rust tests, 45 Python tests, strict
 workspace/all-target Clippy, formatting and the reviewed source-history audit.
 
 The ordinary Windows menu is observed on this exact executable. Input reports

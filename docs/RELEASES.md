@@ -4,8 +4,8 @@
 
 Combined runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` retains the current
 guard-barracks main work and connects bounded ordinary Mecc death. The Wife
-rendered encounter observes four actual Ripper melee hits, Mecc health0, a
-completed callback and drawn death clip144. A separate rendered control on the
+rendered encounter observes four actual Ripper melee hits, Mecc health 0, a
+completed callback and drawn death clip 144. A separate rendered control on the
 same executable passes two Ripper death/cleanup/menu/fresh-entry cycles with
 zero remaining owned entities/assets and no pending audio after both returns.
 OWNED_NPCS.md pins the exact executable, menu path and limitations. These are
