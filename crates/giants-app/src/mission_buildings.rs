@@ -4,6 +4,7 @@
 //! Other building families retain their collisions without a guessed callback.
 mod barracks;
 mod no_shot;
+pub(crate) mod ordinary;
 mod replacement;
 mod trees;
 use giants_game::{
@@ -58,6 +59,7 @@ struct Owner {
     tree: Option<[u32; 19]>,
 }
 pub(crate) struct World {
+    pub(crate) ordinary: ordinary::Bodies,
     pub(crate) barracks_initial: barracks::Initial,
     owners: BTreeMap<u32, Owner>,
     no_shot: no_shot::Surfaces,
@@ -81,6 +83,9 @@ pub(crate) struct HitResult {
     pub replacement: Option<usize>,
 }
 impl World {
+    pub(crate) fn publish_pub(&mut self, frame: &ordinary::Frame) {
+        self.no_shot.publish_pub(frame);
+    }
     /// Actual narrow contacts may belong to damage owners or admitted no-shot
     /// surfaces. Observation does not assign either a damage callback.
     pub(crate) fn observes_contact(&self, object: u32) -> bool {
@@ -123,7 +128,9 @@ impl World {
     }
     /// Input navigation only, never an ordinary gameplay capability gate.
     pub(crate) fn probe_terrain_route(&self, object: u32) -> bool {
-        self.is_barracks(object) || self.owners.get(&object).is_some_and(|o| o.tree.is_some())
+        self.is_barracks(object)
+            || self.owners.get(&object).is_some_and(|o| o.tree.is_some())
+            || self.ordinary.collision_identities().any(|id| id == object)
     }
     /// Input fixture only: approach the Story2 small tower through the nearby
     /// entrance's declared origin. This returns a command destination, never an
@@ -481,6 +488,7 @@ impl World {
             classes.len()
         );
         Ok(Self {
+            ordinary: ordinary::Bodies::prepare(plan, terrain)?,
             barracks_initial: barracks::Initial::prepare(plan, globals)?,
             owners,
             no_shot: no_shot::Surfaces::prepare(plan, physical, colliders),

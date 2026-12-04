@@ -1,57 +1,58 @@
-# Windows development preview - preview-2026.11.14.2
+# Windows development preview - preview-2026.11.21.1
 
-Runtime source: `3aa25533e0f200de0a6b72345d30107932a5f3f7`.
-Executable SHA256: `250b23fc9c8f31df182367fb4c54a239288d2ba1c8b90ea308f16f56e4c890f9`.
+Runtime source: `712f579661bf126b0142af55e2aeef4795deff5b`.
+Executable SHA256: `c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
 
 Supply your own compatible PC installation. The ZIP contains no original game
 data or executable. The independent Rust + Bevy runtime uses MinGW.
 
-## Play the added trees and carried-wife return
+## Try the solid pub, trees and carried-wife return
 
 Open Preview tools -> Browse all missions -> Mecc Story 1 -> A Boy Called Timmy.
-Normal pistol hits now destroy admitted class101 palms as well as the class102
-palms previously delivered in Starving. One accepted damage12 hit exhausts source
-health10: exact model parts retire, the wood burst/sound plays and an independent
-class664 stump remains collidable and damageable. Nine further accepted pistol
-hits exhaust its health100 without inventing a second burst.
+The declared pub now publishes its current source-owned body to player contact,
+pistol collision and rigid rendering. Approach its actual mesh and shoot with
+the ordinary pistol. Its source state has no shot callback: the shot stops at
+the geometry, with no invented health loss, destruction or explosion. Leaving
+and entering the mission again creates a fresh owner. No feature script is needed.
 
-In The Road Home, approach the declared wife, carry her to the authored return
-destination and let the completion film finish. The next ordinary High Village
-entry follows. Starving's twenty-meat return and The Wife's rescue chain are
-also checked on this executable. No feature-enable script is needed.
+The admitted class101/class102 palms retain normal pistol destruction, source
+wood effects/audio and an independent colliding/damageable class664 stump.
+In Mecc Story 2 -> The Road Home, carry the declared wife to the authored return
+destination, let the completion film finish and enter High Village. Starving's
+twenty-meat return and The Wife's rescue chain are also checked on this executable.
 
 WASD/mouse move and aim; left mouse fires, right mouse holds jet thrust,
 Space adds nitro, R changes view, Escape skips a film or returns to the menu.
 
 ## Validation and limits
 
-This exact executable passes rendered class101 destruction/expiry/stump contacts,
-two live-effect cancellation/fresh-entry cycles, both admitted barracks with
-expiry and cancellation, the selected Starving/The Wife/RoadHome chains, ordinary
-menu lifecycle and selected Story4 source-terminal transport with rendered text,
-cleanup and re-entry. Commands in these
-routes are supplied through normal gameplay services, with real muted sinks.
-A separate Windows check observes menu selection, cinematic skip, view toggle,
-a real mouse shot, return/cleanup and fresh gameplay entry. Sustained Windows-held
-movement/jet and OS-aimed tree destruction are not certified by these checks.
+This exact executable passes rendered pub contact and three distinct unchanged
+pistol hits, followed by two ordinary contact/hit/cancellation/fresh-entry cycles
+with no remaining owned entities or fabricated bursts. Persistent collision,
+projectile attribution and custom rigid shader matrices consume the same owner.
+The pub's acquired primary phase is integrated; complete native secondary,
+animation/world scheduling and other construction variants remain unverified.
 
-The integrated NPC source retains living Ripper AI when a lethal pistol service
-is unsupported. Earlier source-lane repeated-injury, blood/audio and AI evidence
-remain separately scoped; this preview does not certify a complete encounter,
-lethal combat, death or all NPC callbacks. Real initial bridge collision geometry
-retains explicit unresolved platform-footprint and named-constructor requirements.
+The same receipt passes palm destruction/expiry/stump contact, two live-effect
+palm cancellation cycles, both admitted barracks and their effect expiry and
+cancellation, the selected Starving/The Wife/RoadHome chains, offscreen development
+menu cycles and selected Story4 natural cinematic/text/cleanup. Building and campaign routes supply ordinary gameplay commands with real muted
+sinks; development menu cycles explicitly disable audio. The routes do not inject actor
+poses, resources, health, collision admission, readiness or cinematic endings.
 
-Tree collision uses the acquired initial pose. Eleven class101 auxiliary links
-remain unresolved; binding-selected metadata admits only represented geometry,
-not a whole animation or actor. Other vegetation, wind alignment, restricted
-building callbacks, generic footprints, objective death-credit, full campaign
-continuity and native visual/audio fidelity remain open. No new PC/prototype PS2
-attribution is confirmed. Recovered names remain searchable with unknown status.
+Windows menu inspection was interrupted before gameplay. This executable has no
+completed Windows-held movement/jet or OS-aimed destruction acceptance. Earlier
+preview manual evidence remains separately scoped. Complete encounters, lethal
+Ripper combat, remaining missions and native visual/audio fidelity remain open.
 
-Earlier failed and intentionally interrupted tests remain recorded. The supplied
-test pilot now releases escape boost once movement resumes; normal physics, fuel
-and mission predicates are unchanged. 1,117 portable Rust tests and 45 Python
-tests pass, with 257 Rust controls ignored. Formatting and strict Clippy pass.
-Dependency/toolchain notices are bound to this executable; see the package files.
-The owner's approximate 99% AI-generated estimate is not a completion metric;
-comprehensive human review has not taken place.
+Other building/tree families, class686 canonical ownership, live tree wind,
+eleven class101 auxiliary links, generic footprints, restricted callbacks and
+building objective credit still require their real providers. A source health
+word is not a destructibility policy. No new PC/prototype PS2 attribution is
+confirmed; raw names and uncertain demangling remain distinct navigation aids.
+
+1,121 portable Rust tests and 45 Python tests pass, with 273 Rust controls ignored.
+Formatting and strict Clippy pass. Dependency/toolchain notice collection is
+bound to this executable; see the package files. Earlier failed and interrupted
+controls remain recorded. The owner's approximate 99% AI-generated estimate is
+not a completion metric; comprehensive human review has not taken place.

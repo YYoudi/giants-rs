@@ -15,24 +15,21 @@ described below is published under the owner's explicit authorization.
 
 [Quick start](docs/QUICK_START.md) · [Build](docs/BUILD.md) · [Release policy](docs/RELEASES.md)
 
-Current Windows download: [preview-2026.11.14.2](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.14.2).
-Normal pistol hits destroy admitted class101/class102 palms, play source wood
-effects/audio and leave a separately colliding, damageable stump. Open
-**Preview tools -> Browse all missions -> Mecc Story 1 -> A Boy Called Timmy**
-for the added trees, or **Mecc Story 2 -> The Road Home** for the carried-wife
-return, natural completion film and next mission. Starving's twenty-meat return
-and The Wife's rescue chain are also checked on this build.
+Current Windows download: [preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1).
+The ordinary pub now has current player/pistol collision and matching rendering.
+Open **Preview tools -> Browse all missions -> Mecc Story 1 -> A Boy Called Timmy**:
+contact its mesh and shoot with the normal pistol. Its source state has no shot
+callback, so it stays intact. The admitted palms retain wood effects/audio and
+an independent colliding, damageable stump. **Mecc Story 2 -> The Road Home**
+checks the carried-wife return, natural completion film and next mission;
+Starving and The Wife are also checked on this executable.
 
 WASD/mouse move and aim, left mouse fires, hold right mouse for jet thrust,
 Space adds nitro, R changes view and Escape returns to the menu or skips a film.
-No script enables these features. Other trees/building families remain incomplete.
-
-Validation uses rendered supplied ordinary commands and real muted sinks. A
-separate Windows check covers menu/entry, skip, view change, one shot and fresh
-entry after cleanup. Sustained OS-held controls and OS-aimed tree destruction
-remain unverified. Full campaign/combat and native visual/audio fidelity remain
-incomplete. See [release notes](docs/PREVIEW_NOTES.md),
-[building coverage](docs/BUILDINGS.md) and [BACKLOG.md](BACKLOG.md).
+No script enables these features. Validation uses rendered supplied ordinary
+commands; Windows menu inspection was interrupted before gameplay. Complete
+Windows-held controls, remaining building families, native fidelity and campaign
+coverage remain unverified. See [preview notes](docs/PREVIEW_NOTES.md) for scope.
 
 Engine contributors can use the reviewed [original symbol navigation](docs/SYMBOL_NAVIGATION.md)
 to find related Rust code from prototype PS2 names. Confirmed, probable and unknown
@@ -90,11 +87,11 @@ mean a complete playable feature. No global completion percentage is claimed.
 
 ### Campaigns and progression
 
-- [ ] **Complete Mecc campaign** — partial; Runtime integration. Preview .14.2 checks Starving twenty-meat return, The Wife rescue, carried RoadHome return, natural source completion films and following ordinary Mecc entry. This does not certify High Village completion, remaining missions or a complete campaign.
+- [ ] **Complete Mecc campaign** — partial; Runtime integration. Preview .21.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common building executable. This does not certify High Village completion, remaining missions or a complete campaign.
 - [ ] **Complete Delphi campaign** — todo; Runtime integration. All missions and character-specific objectives and encounters.
 - [ ] **Complete Kabuto campaign** — todo; Runtime integration. All missions, growth stages, encounters and ending.
 - [ ] **Mission objectives and scripts** — partial; Runtime integration. Preview .14.2 checks admitted source collection/stationary proximity producers, Starving twenty-meat quota, The Wife rescue and the RoadHome carried-wife return, with real counters/notices and source-film/next-ticket continuation. Moving, death, equipment and other predicates still need their actual owners; no general mission VM or complete campaign claim.
-- [ ] **Chapter and mission continuity** — partial; Runtime integration. Preview .14.2 checks the actual RoadHome carried return, natural completion film and following ordinary Mecc. The collision projection now retains source cursor records and usage masks while preserving generic-footprint and full named-constructor requirements. Native equipment, persistent world and full saves remain incomplete.
+- [ ] **Chapter and mission continuity** — partial; Runtime integration. Preview .21.1 rechecks the actual carried RoadHome return, natural completion film and next ordinary Mecc. Native equipment, generic footprints, named construction, persistent world and full saves remain incomplete.
 - [ ] **Complete cinematic playback** — partial; Runtime integration. Preview .12.2 validates the six The Wife completion directors through their natural source end, with drained real muted voices, canonical Session effects, source support poses/contact children and actual declared collision inputs. Reached source requests are acknowledged by director/offset; future declarations do not extend the animation. Native clock/RNG interleaving, raster platform footprints, animation blending and complete visual/audio fidelity remain unverified. See BACKLOG.md and MISSION_PROGRESSION.md. Preview .14.1 connects RoadHome completion, including the reached canonical detached splash and its source-duration fade boundary.
 - [ ] **Ending and credits flow** — todo; Runtime integration. Final sequence, credits presentation and return to menus.
 
@@ -155,7 +152,7 @@ mean a complete playable feature. No global completion percentage is claimed.
 - [ ] **All gameplay camera modes** — partial; Runtime integration. Complete source-driven player/cinematic cameras and projection across characters remain the scope. Download .11.1 retains the ordinary Mecc R view toggle and offers F7 initial Delphi/Kabuto body inspection from the normal mission browser. Kabuto reads actual owned look/size with a compatible external profile; free navigation/R reset retain inspection projection. Two OS entries per character pass. Native projection reset, same-identity player entry, startup gates and other playable controllers remain unfinished.
 - [ ] **Character HUDs, maps and objectives** — partial; Runtime integration. Health, fuel, magic, adrenaline, weapons, items, resources, targeting, map, notifications and score.
 - [ ] **Complete world and actor rendering** — partial; Runtime integration. Owned mission inspection now uploads camera-selected body models from the Session shared pose bank. Native controls match 1,280 selections and 256 complete model snapshots; six recorded Bevy endpoints cover automatic, forced and absent models. Full world visibility, part/material admission, subjective drawing, lighting, scenery and fidelity remain incomplete. See docs/OWNED_MODEL_DRAW.md.
-- [ ] **Scenery collisions and destruction** — partial; Runtime integration. Preview .14.2 adds source class101 palm damage alongside class102: exact model retirement, wood effects/audio and an independently colliding/damageable class664 stump. Rendered expiry/contact and live cleanup pass. Earlier houses, entrances, fences, towers and barracks remain connected. Other trees, live wind alignment, restricted callbacks, generic platforms and building objective credit remain open.
+- [ ] **Scenery collisions and destruction** — partial; Runtime integration. Preview .21.1 adds the declared pub current body/player/projectile/render consumers and two unchanged-hit/cancel/fresh-entry cycles. Admitted palm/stump and barracks damage/effects/cleanup are rechecked on the same executable. Class686 canonical ownership, other families, live wind, generic footprints, restricted callbacks, building objective credit and full native scheduling/fidelity remain open.
 - [ ] **Water and environmental presentation** — partial; Runtime integration. Waves, reflections, sky, fog, vegetation and environment interactions.
 - [ ] **Animations and active effects** — partial; Runtime integration. Preview .11.4 retains normal Mecc jet/projectile/landing feedback and adds actual Vimp hurt, blood, death FX, animated ghost and meat to the common renderer. Exact-build supplied-command GPU passages pass with real muted sinks. Death FX retain explicit host-frame/terrain/splat preview policies. Other AI, full native material/timing fidelity and cinematic world producers remain open.
 - [ ] **Music, voices and gameplay audio** — partial; Runtime integration. Music, dialogue/subtitles, footsteps, weapons, spells, ambience, spatial mixing and stopping/releasing sounds.
