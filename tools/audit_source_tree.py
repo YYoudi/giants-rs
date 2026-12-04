@@ -127,6 +127,12 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caab
 # Exact merged navigation blob. The diff against the reviewed main index adds
 # only the previously reviewed unknown retirement and animation search routes.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
+# Reviewed concurrent main navigation and its older pub-free variant. Existing
+# minimal aliases and qualified attributions only, at this exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1',
+    '06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d',
+})
 # Reviewed concurrent variants: bounded Kabuto policy link and three explicitly
 # unknown Delphi/startup navigation routes. Existing aliases, no corpus or ABI.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
