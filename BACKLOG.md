@@ -2044,8 +2044,10 @@ frames, including stop ordering. Commands/grid/time are supplied in those native
 controls; the installed route uses actual authored terrain and static meshes.
 Neither establishes new OS input or full fidelity. The common audio queue owns
 the stop consumer; a submission is not backend completion. Required splash still
-refuses. Next verify rendered entry/swim/shore and real input on the exact build,
-then acquire splash transport, water jump and turbo/energy. Full primary, combat
+refuses. Rendered entry/swim/first dry contact now pass on source95bbbb1 with
+receipt-bound gallery copies and common stop processing. New Windows input
+remains unverified after activation recovery fails. Next acquire actual splash
+transport, water jump and turbo/energy while retaining real-input acceptance. Full primary, combat
 and campaign remain open; no new download or complete mission readiness.
 The older physical refusal at frame 246 below is historical and is superseded
 for this slow entry by the connected ordinary swimming path.

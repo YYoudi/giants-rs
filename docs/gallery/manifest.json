@@ -4251,9 +4251,23 @@
     "media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp": "ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c",
     "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50",
     "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f",
-    "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp": "d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893"
+    "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp": "d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893",
+    "media/c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281.webp": "c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281",
+    "media/6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5.webp": "6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5"
   },
   "screenshots": [
+    {
+      "title": "Delphi ordinary swimming source candidate",
+      "image": "media/c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281.webp",
+      "caption": "After slow shoreline entry and 32 actual wet frames, the same source-owned Delphi uses the swimming animation and retained normal camera. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 9d35d43ba7dbab086ea71cf590c2234372d3fc1faefeae81fb75a93d7bd5b1e1.",
+      "commit": "95bbbb10921cb6d2f4cc2afdef2ad785edde2951"
+    },
+    {
+      "title": "Delphi first dry contact after swimming",
+      "image": "media/6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5.webp",
+      "caption": "After 235 actual wet frames the source contact becomes dry and submits the owned held reset and positional stop. This near-shore image captures the first dry-contact frame, with the animation blend still in progress. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 9d35d43ba7dbab086ea71cf590c2234372d3fc1faefeae81fb75a93d7bd5b1e1.",
+      "commit": "95bbbb10921cb6d2f4cc2afdef2ad785edde2951"
+    },
     {
       "title": "Delphi in the combined runtime",
       "image": "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp",

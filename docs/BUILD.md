@@ -208,7 +208,8 @@ historical. Required splash still refuses. For a rendered supplied-command check
 use `GIANTS_MISSION_REPLAY=showcase-delphi-body`,
 `GIANTS_DELPHI_WATER_PROBE=1`, `GIANTS_DELPHI_WATER_CAPTURE=water` or `shore`,
 `GIANTS_SHOWCASE_WORLD=Rstory1`, `GIANTS_SHOWCASE_MISSION=0`, the acquired
-`GIANTS_DELPHI_EXECUTABLE` and a muted fresh offscreen capture. The probe supplies
+`GIANTS_DELPHI_EXECUTABLE`, `GIANTS_CINEMATIC_SKIP_PROBE=1` for the supplied
+opening skip, and a muted fresh offscreen capture. The probe supplies
 only fixed-time commands to the ordinary driver and waits for actual wet contact
 or the following dry contact; no pose, contact, animation or readiness is injected.
 Record the exact build, output and inspected image separately from real input.

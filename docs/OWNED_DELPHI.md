@@ -32,6 +32,17 @@ Required splash still refuses; water jump, turbo, active context retirement,
 combat and full primary/world scheduling remain separate. The earlier frame-246
 refusal below records the previous dependency state, not this slow-entry result.
 
+Source `95bbbb1` now has two successful receipt-bound GPU probes: 278 supplied
+driver steps reach 32 wet frames, and 482 steps reach first dry contact after
+235 wet frames. Both use the ordinary opening skip, retained live camera, actual
+body uploads and common audio queue consumer, with zero matching active stop
+voices. The inspected shoreline image retains the in-progress animation blend;
+materials/water rendering remain visibly incomplete. The capture gate now
+recognizes the owned live camera. Earlier failed diagnostic runs remain private.
+The Windows menu renders on this same executable; fresh window selection and
+activation recovery still fail with `failed to activate captured window`.
+This establishes no new Windows input or audible acceptance, and no new preview.
+
 ## Water-contact decision component
 
 Intermediate dependency only: `delphi_water::plan` prepares the acquired PC wet

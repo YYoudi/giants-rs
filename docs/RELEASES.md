@@ -2,14 +2,26 @@
 
 ## Delphi ordinary swimming candidate - no new download
 
+Testable local source: `95bbbb10921cb6d2f4cc2afdef2ad785edde2951`; MinGW executable SHA256
+`9d35d43ba7dbab086ea71cf590c2234372d3fc1faefeae81fb75a93d7bd5b1e1`. Ordinary entry is Preview tools -> Browse all
+missions -> Delphi first world -> Yan, the Samurai Smartie, Escape to skip the
+opening. Physical WASD (ZQSD on AZERTY), Alt jump, mouse look, Escape return.
+Muted rendered supplied-command checks pass water entry/32 wet frames and a
+separate 235-wet-frame route to first dry contact, using the retained live camera
+and actual body meshes. Both inspected display copies are pinned in the gallery.
+The common audio engine processes the exact owned stops with no matching active
+voices in these runs; this is not audible playback evidence. Windows menu
+rendering is observed, but two activation attempts fail with
+`failed to activate captured window`; no new OS-input acceptance is claimed.
+The separate .12.04.1 guard-barracks download remains unchanged.
+
 Local source now connects ordinary sword swimming and dry held reset to the
 common mission driver. The installed actual-terrain shoreline control passes
 235 wet frames, return to land, owner-bound stop submission and clean re-entry.
 Independent native/Rust controls agree on persistent swimming and sloping-shore
 cohorts with explicit supplied commands, world grid, clock and resource providers.
-Required splash, water jump, turbo and full primary/combat remain open. Rendered
-water, real input and a receipt-bound package are separate acceptance steps; this
-source change does not replace the published preview.
+Required splash, water jump, turbo and full primary/combat remain open. Real input and a downloadable receipt-bound package remain separate acceptance
+steps; this source change does not replace the published preview.
 
 ## Delphi combined source candidate - no new download
 
