@@ -57,8 +57,12 @@ complete startup and real input acceptance require separate checks.
 
 The local Delphi source candidate additionally connects the stored REAPER
 keyboard/mouse bindings to that mission-owned physical component and camera.
-It supports ground movement and jump within the partial preview schedule;
-actual Windows interaction remains unverified. Prepared animation effect
+Local build `5a2e158` checks actual Windows menu entry, cinematic skip, brief
+forward/right inputs, Alt jump/ground return, mouse camera response, F6 free/resume
+and two clean entries/exits. Enter Preview tools -> Browse all missions ->
+Delphi's Story 1 -> Yan, the Samurai Smartie; skip the opening with Escape.
+Default physical WASD maps to ZQSD on AZERTY; Alt jumps and mouse movement looks.
+Sustained held input and aimed collision remain unverified. Prepared animation effect
 contexts are retained, without scene/audio transport. Water, turbo, combat and
 the complete target/post/held schedule remain unavailable. This source candidate
 does not change the published download or acknowledge complete mission readiness.

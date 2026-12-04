@@ -4244,9 +4244,16 @@
     "media/273d6ff5e58cc5d0f9b72042a20f8b665bd359963bcad7759a334a448757bab0.webp": "273d6ff5e58cc5d0f9b72042a20f8b665bd359963bcad7759a334a448757bab0",
     "media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp": "98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4",
     "media/12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3.webp": "12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3",
-    "media/d37b42051b90832de1047252d44456dd0322a1f1022786d6865f510e0928e975.webp": "d37b42051b90832de1047252d44456dd0322a1f1022786d6865f510e0928e975"
+    "media/d37b42051b90832de1047252d44456dd0322a1f1022786d6865f510e0928e975.webp": "d37b42051b90832de1047252d44456dd0322a1f1022786d6865f510e0928e975",
+    "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f"
   },
   "screenshots": [
+    {
+      "title": "Delphi jumping through the common mission preview",
+      "image": "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp",
+      "caption": "Actual Windows menu entry and Alt jump in Yan, the Samurai Smartie, on runtime source 5a2e158. Brief forward/right inputs, mouse camera response, ground return and two entry/cleanup cycles were checked on the same local build. Sustained held input, water, turbo, combat, effect/audio transport and complete mission admission remain unverified or unavailable. Materials and native fidelity remain incomplete. This local source capture does not update the published download.",
+      "commit": "5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc"
+    },
     {
       "title": "Additional palm destroyed; independent stump remains",
       "image": "media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp",

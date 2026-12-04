@@ -1753,7 +1753,11 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 The common App now connects the REAPER keyboard/mouse profile to the same
 mission-owned physical component, evaluated body meshes and retained normal
-camera. Ground movement and jump are runtime connected, interaction unverified.
+camera. Local build `5a2e158` checks actual Windows menu entry, cinematic skip,
+brief forward/right inputs, Alt jump/ground return, mouse camera response,
+F6 free/resume and two clean mission entries/exits. Sustained held input and
+aimed collision remain separate acceptance. Default physical WASD corresponds
+to ZQSD on AZERTY; bindings remain configurable in the Reaper options.
 The installed entry control exercises this actual driver for 32 steps on each
 of two tickets. Physical scene preparation now tests source eligibility before
 decoding cold geometry, avoiding refusals from eleven ineligible Rstory1 actors;
@@ -1765,8 +1769,8 @@ candidate, not a new downloadable preview or complete mission admission.
 The shared body renderer now refreshes its existing mesh vertices and lit camera
 parameters when it receives a newly completed Delphi physical-frame snapshot.
 The installed source-entry control exercises this consumer across 32 steps on
-each of two tickets. Real input acceptance and the complete required
-primary/target/post/held schedule remain separate from this mesh control.
+each of two tickets. The complete required primary/target/post/held schedule
+remains separate from this mesh control and the bounded Windows checks above.
 
 The common App now defers the ordered Delphi entry until the matching world
 scene and real source-view upload buffers exist. It constructs the generic
@@ -1776,8 +1780,8 @@ The normal-profile inspection camera consumes actual source terrain and twenty
 eligible initial rigid meshes in Rstory1. Its camera cohort excludes declarations
 the acquired camera walk cannot visit; unresolved eligible geometry still refuses.
 Installed controls verify both matrix uploads, retained failure, no replay,
-cleanup and fresh entry. This remains an inspection entry component, without
-GPU/ordinary-input acceptance or complete native startup/global-reset provenance.
+cleanup and fresh entry. The entry component's initial inspection and the later
+partial motion preview do not establish complete native startup/global-reset provenance.
 The next delivery is the shared primary/target/physical/held/evaluated-body loop
 with actual input, water/contact/effect producers and visible movement. Full
 gameplay admission remains unavailable. No new downloadable preview is implied.
@@ -1857,9 +1861,9 @@ snapshot; a source-bound offscreen Rstory1 image confirms it is visible with the
 declared-start inspection camera. This does not mutate world ANM/affine caches.
 A completed-phase body consumer now uses the actual shared ANM/model-buffer epoch,
 refuses stale/failed/future phases and invalidates after another actor replaces
-the shared model buffer. App still supplies only the initial inspection snapshot;
-its actual Delphi scheduler must call the evaluated consumer. This is an
-intermediate source dependency, not ordinary movement or graphical verification.
+the shared model buffer. The partial motion preview now calls this evaluated
+consumer on the shared owner; the complete Delphi scheduler remains required.
+These component controls are distinct from the bounded graphical/input checks above.
 The next runtime gap is actual projection reset and the complete first primary/
 physical/camera/input driver, held/copy placement and live animation consuming this
 same owner. An ordered pre-special projection checkpoint is now available through

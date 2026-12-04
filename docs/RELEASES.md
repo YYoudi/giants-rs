@@ -1,5 +1,24 @@
 # Preview releases and milestone integration
 
+## Delphi source candidate - local ground-motion interaction
+
+Runtime source `5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc` connects the common
+mission preview's Reaper input profile, physical owner, evaluated body and
+retained normal camera. The local GNU Windows executable SHA256 is
+`072d6e9214acd98da56cf29306e249d607730499add97b96a53c785d176dcce0`.
+Actual Windows checks cover two menu/entry/skip/return cycles, brief forward/right
+inputs, Alt jump/ground return, mouse camera response and F6 free/resume.
+Use Preview tools -> Browse all missions -> Delphi's Story 1 -> Yan, the Samurai
+Smartie. Default physical WASD is ZQSD on AZERTY; bindings remain configurable.
+
+This is a local source milestone, with a matching gallery display copy, not a
+new download. Sustained held input, aimed collision, water, turbo, combat,
+effect/audio transport, complete primary/target/post/held scheduling and native
+fidelity remain unverified or unavailable. Full mission readiness stays withheld.
+The earlier failed short-key attempt is retained privately; the candidate keeps
+short press edges. Portable Rust tests, installed source-driver/geometry controls,
+45 Python tests, formatting and strict Clippy pass within their declared scopes.
+
 ## Published preview .14.2 - additional palms and checked wife-return chains
 
 [Windows preview-2026.11.14.2](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.14.2)
