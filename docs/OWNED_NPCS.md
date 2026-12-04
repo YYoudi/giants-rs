@@ -11,6 +11,18 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Common-source build recheck, 4 December 2026
 
+Follow-up runtime `ad9b0540ce0685664cb41a9b74e69c4d3a1e5f6a`, executable SHA256
+`abd9b38f024471f925f094c5a1a46dea6bc3a96754ba4f02a4da41f007ca5737`,
+corrects the diagnostic's stale 12,000-step endpoint check to its existing
+24,000-step limit. The next rendered run identifies the incoming reference
+holding corpse164 as projectile306, class90/state6. That projectile had already
+been retained after reaching the unavailable active radial-hit consumer near
+Mecc. Its source-owner reference then prevents the bounded corpse retirement.
+The run was deliberately stopped at this reproduced dependency. Further work
+must acquire the relevant common reference pass or the actual hit continuation
+with source evidence. Deleting the retained projectile or declaring successful
+damage would bypass those ownership requirements. Cancel/re-entry remains pending.
+
 The local merge `8b5d1bfc4b204ea94944d93a0dc19142bc56e17d` built with MinGW.
 Executable SHA256 `3595ec61632b02d3bcb1f877418c48e575b8579f19b8a67883761bb4b37eb097`.
 The rendered The Wife run with supplied player commands recorded ten enemy
