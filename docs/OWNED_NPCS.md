@@ -9,6 +9,40 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Local Mecc death follow-up, 4 December 2026
+
+Runtime `6c5085e4f0e5f1604a4151a9a62ccbd6a8514c74`, MinGW executable SHA256
+`1d7c61e13b496aaefb367c2c780d8eb4f24f5abbb891026dde72713414802b5c`,
+connects the bounded offline cold-Mecc death callback to the ordinary receiver,
+real Session fields, process writer and existing audio owners. Death response
+copying requires the same source/frame and a completed callback receipt. Stops
+use the controller's existing ordered actor queue, including on late geometry
+failure. No gameplay activation flag is added.
+
+Enter Preview tools -> Browse all missions -> Mecc Story 2 -> The Wife, skip
+the running opening with Escape and approach the authored Rippers. A rendered
+supplied-input encounter observes four actual class73 melee hits of25, canonical
+and controller health0, a completed callback and prepared/drawn death clip144.
+The inspected capture shows the dead Mecc and HUD health0. Death cues1506/1688
+start real muted sinks. Exit0,122.8 seconds. These are supplied movement/look
+commands; damage, actor placement and callback availability are not supplied.
+
+On the identical executable, the ordinary pistol control passes two Ripper
+death/core-retirement/cancel/re-entry cycles in240.3 seconds, exit0. Eight enemy
+shots launch. Both returns leave zero Session storage/registrations/ECS entities
+and tracked audio assets, with no pending audio request. The final image is
+mission selection. This is separate from restart after the player's own death.
+
+The Windows ordinary start menu is observed, but input activation and the one
+fresh-window recovery both fail. The owned test is stopped; no new Windows
+mission-entry, held-input or aimed-combat claim follows. Remaining prerequisites
+include the actual failure-menu/countdown/reset continuation, excess-damage
+fragment presentation, hot relationships/large pointed impacts and full native
+dead-primary/corpse fidelity. Unsupported presentation is refused before damage,
+not replaced with an intact death. Active radial/peer-hit branches, Ripper death
+FX and health-item presentation remain incomplete. This local branch is not
+main or a new downloadable preview. Prototype PS2 relationships remain unknown.
+
 ### Integrated main build, 4 December 2026
 
 PR #37 is merged as `0a9cde522518e42229c611da10647fa7724366ee`.
@@ -44,15 +78,15 @@ earlier runtime1515560 Windows menu/input/re-entry receipt remains separate.
 
 ### Common-source build recheck, 4 December 2026
 
-The lethal-Mecc follow-up retains the health arithmetic state before its final
+The earlier lethal-Mecc arithmetic step retains the state before its final
 cap. Three complete original-PC melee/hurt/death controls cover an exactly fatal
 hit, accumulated damage and excess damage. The native death callback observes
 the uncapped damage before the final health cap; the Rust comparison passes.
 Controls supply source/health, a cold current-model selection and empty sound
 registries; they establish neither live audio nor a rendered death.
 This is a required contract correction, not an ordinary death delivery. The
-actual death callback, its audio/state owners, controller dead branch and failure
-continuation still require wiring. Prototype PS2 naming remains unknown and
+bounded callback/ordinary controller wiring is recorded above; the failure
+continuation still requires its actual owner. Prototype PS2 naming remains unknown and
 the raw controls remain private. Living gameplay and the main receipt above
 remain independently identified; do not resume fragment work in place of this
 combat blocker.
