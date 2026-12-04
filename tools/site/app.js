@@ -53,7 +53,8 @@ function wipeComparison(row, eager) {
   }
   const divider = el('span', undefined, 'wipe-divider');
   divider.setAttribute('aria-hidden', 'true');
-  divider.append(el('span', '↔', 'wipe-handle'));
+  const handle = el('span', '↔', 'wipe-handle');
+  handle.setAttribute('aria-hidden', 'true');
   const range = el('input', undefined, 'wipe-range');
   range.type = 'range'; range.min = '0'; range.max = '100'; range.step = '1'; range.value = '50';
   range.setAttribute('aria-label', `Image comparison: ${row.title}. Reveal the first image`);
@@ -64,7 +65,7 @@ function wipeComparison(row, eager) {
   }
   range.addEventListener('input', () => reveal(Number(range.value)));
   reveal(50);
-  stage.append(base, overlay, divider, range);
+  stage.append(base, overlay, divider, handle, range);
   const labels = el('div', undefined, 'wipe-labels');
   labels.append(el('span', row.left_label), el('span', row.right_label));
   const controls = el('div', undefined, 'wipe-controls');
