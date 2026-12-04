@@ -270,7 +270,12 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099',
 })
 
+# Reviewed minimal class686 navigation extension; existing aliases retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('924148ccebcd12d6c3f6f1c55429afda388f8a727038a32750fa56953edb5e87')
+
 REVIEWED_HISTORICAL_IMAGES = {
+    # Reviewed concurrent Delphi Bevy display at09ba071, exact metadata-free VP8.
+    'docs/gallery/media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp': 'd5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893',
     # Reviewed concurrent Bevy Kabuto entry display at 2612749. Exact VP8-only
     # bytes, visually inspected and pinned by that commit's gallery manifest.
     'docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp': 'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50',
