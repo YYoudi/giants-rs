@@ -227,6 +227,12 @@ impl Driver {
                 return Err(format!("Kabuto source policy requires {required:?}"));
             }
         };
+        let continuation = if continuation == kabuto_action_select::Continuation::HeldReferences {
+            factory.advance_captured_held_references(session, owner, number, &mut services)?;
+            factory.continue_held_actions(session, owner, number)?
+        } else {
+            continuation
+        };
         match continuation {
             kabuto_action_select::Continuation::Commit => {
                 factory.commit_resolved_actions(
@@ -245,7 +251,7 @@ impl Driver {
             }
             kabuto_action_select::Continuation::SkipCommit => {}
             kabuto_action_select::Continuation::HeldReferences => {
-                return Err("Kabuto source held-reference continuation not connected".into());
+                return Err("Kabuto following caller did not resolve its held continuation".into());
             }
         }
         let body =
@@ -277,8 +283,8 @@ mod tests {
         check_source_driver(true);
     }
     #[test]
-    #[ignore = "Requires supplied installation/metadata; observes the real initial no-input continuation, not a playable idle claim."]
-    fn source_kabuto_driver_initial_idle_requires_real_continuation() {
+    #[ignore = "Requires supplied installation/metadata; real bounded initial no-input cycles, no ordinary input or gameplay claim."]
+    fn source_kabuto_driver_initial_idle_retains_completed_frames() {
         check_source_driver(false);
     }
     fn check_source_driver(forward: bool) {
@@ -365,7 +371,7 @@ mod tests {
                 owner, primary: &mut primary, profile:&profile, draw:&mut draw,
             };
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            for step in 1..=if forward {21} else {1} {
+            for step in 1..=if forward {21} else {20} {
                 let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
                 let result = driver
                     .advance(
@@ -389,14 +395,7 @@ mod tests {
                         &mut sound,
                         &mut events,
                     );
-                if !forward {
-                    let error = result.err().expect("initial idle continuation must be explicit");
-                    assert!(error.contains("held-reference continuation not connected"),"{error}");
-                    assert_eq!(driver.number,0);
-                    assert!(factory.captured_completed_frame(&session,owner,1).is_err());
-                    break;
-                }
-                if step == 21 {
+                if forward && step == 21 {
                     let error = result.err().expect("required event must refuse");
                     assert!(error.contains("Kabuto foot projection renderer not connected"), "{error}");
                     assert!(factory.captured_completed_frame(&session,owner,21).is_err());
@@ -413,6 +412,9 @@ mod tests {
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
                 assert!(body.current(&session));
                 assert!(camera.current(&session));
+                if !forward {
+                    assert!(factory.continue_held_actions(&mut session,owner,step).is_err(),"completed caller continuation must reject replay");
+                }
                 assert!(
                     factory
                         .captured_completed_frame(&session, owner, step)
@@ -423,7 +425,7 @@ mod tests {
             assert_eq!(draw_calls,usize::from(forward));
             let position = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
             if forward { assert_ne!(initial.map(f32::to_bits),position.map(f32::to_bits)); }
-            eprintln!("Source-only continuous actor: initial={initial:?} after20={position:?}; required first event at21, not gameplay");
+            eprintln!("Source-only actor: forward={forward} initial={initial:?} after20={position:?}; no gameplay/device claim");
             Ok(())
         })
         .unwrap();

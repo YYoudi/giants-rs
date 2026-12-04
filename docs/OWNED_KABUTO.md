@@ -1,5 +1,17 @@
 # Owned cold Kabuto construction
 
+Source checkpoint, 5 December 2026: the ordinary mission owner retains the input,
+physical/animation driver and current body/camera. The acquired no-target policy
+after the held-reference handoff now resolves its actual selection/commit before
+earning a frame. A bounded common-menu control runs twenty idle cycles, four
+supplied turn/look/walk cycles, twenty released cycles, cleanup and fresh entry
+on two tickets. Its following caller policy agrees with 1,024 bounded PC controls.
+These are intermediate dependencies: real keyboard/mouse scheduling is connected
+but not admitted or graphically verified. Foot-contact rendering/effects, longer
+idle variations, nonempty relationships and four native initializer consumers
+remain required. The published preview remains unchanged. Historical inspection
+and component evidence below retain their original scope.
+
 The common scene inspection now exposes the acquired profile-camera service on
 **F7** while free camera is active. It reads compatible coefficients from the
 user's `Giants.exe` (or configured `GIANTS_KABUTO_EXECUTABLE`), uses the actual

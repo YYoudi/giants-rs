@@ -1161,7 +1161,7 @@ impl Runtime {
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
             entry.validate_world()?;
-            return Err("Kabuto ordinary controls still require the idle continuation, foot-contact effects and material device routing".into());
+            return Err("Kabuto ordinary controls still require foot-contact rendering/effects, material device routing and remaining idle/target continuations".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -4361,9 +4361,11 @@ mod tests {
                         let mut events = kabuto::AnimationEvents {
                             owner, primary:&mut primary, profile:&profile, draw:&mut draw,
                         };
-                        for _ in 0..20 {
+                        let initial=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
+                        for step in 0..44 {
+                            let axes=if (20..24).contains(&step) {[8,4,32,0]} else {[0;4]};
                             runtime.advance_kabuto(ticket, giants_game::player_input_channels::Commands {
-                                axes:[0,0,32,0],buttons:0,
+                                axes,buttons:0,
                             },1./120.,1.,false,&mut sound,&mut events)?;
                             let (_, body) = runtime.kabuto_body().ok_or("menu-owned source body absent")?;
                             assert_eq!(body.owner,owner);
@@ -4372,6 +4374,9 @@ mod tests {
                             assert_eq!(candidate.camera_source,"kabuto_entry_world");
                             assert!(candidate.eye.into_iter().all(f32::is_finite));
                         }
+                        let current=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap();
+                        assert_ne!(initial.position[..2],current.position[..2],"four source movement inputs must change horizontal position");
+                        assert_ne!(initial.angles,current.angles,"supplied turn/look must retain their current owner");
                         assert!(runtime.startup().is_err(),"bounded source cycles must not fabricate Ready");
                         Ok(())
                     }).unwrap();

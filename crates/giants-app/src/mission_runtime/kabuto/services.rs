@@ -17,6 +17,47 @@ pub(super) struct Offline<'a> {
     pub protocol_error: Option<String>,
     pub sound: &'a mut OwnerSound<'a>,
 }
+impl giants_game::kabuto_held_reference::World for Offline<'_> {
+    fn session_mode(&self, session: &Session) -> Result<u32, String> {
+        self.check(session, self.owner).map(|()| 0)
+    }
+    fn network<'a>(
+        &'a self,
+        session: &Session,
+        source: Id,
+    ) -> Result<giants_game::kabuto_geometry_mode::NotificationContext<'a>, String> {
+        self.check(session, source)?;
+        Ok(giants_game::kabuto_geometry_mode::NotificationContext {
+            session_mode: 0,
+            peer_ids: &[],
+            local_peer: 0,
+            owner_word: session
+                .get(source)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .dispatch_context,
+        })
+    }
+    fn owner_word(&self, session: &Session, actor: Id) -> Result<u32, String> {
+        session
+            .get(actor)
+            .and_then(|a| a.construction_fields.as_ref())
+            .map(|f| f.dispatch_context)
+            .ok_or("Kabuto reference ownership fields absent or foreign".into())
+    }
+    fn execute(
+        &mut self,
+        _: &mut Session,
+        _: Id,
+        request: giants_game::kabuto_held_reference::Request,
+    ) -> Result<giants_game::kabuto_held_reference::Response, String> {
+        Err(format!(
+            "Kabuto held-reference world service not connected: {request:?}"
+        ))
+    }
+}
 impl giants_game::kabuto_query_feedback::Services for Offline<'_> {
     fn target_transform(
         &mut self,

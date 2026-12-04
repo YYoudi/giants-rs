@@ -25,14 +25,20 @@ frame builder agrees with 256 finite supplied matrix cases; its graphics endpoin
 are recording providers, not device/world-rendering proof. The actual registered
 footprint image decodes and projects through the shared static terrain consumer.
 
-**Next ordinary blocker:** initial no-input/release reaches the real held-reference
-continuation and its following caller policy, which the driver still refuses.
-Acquire that continuation before sealing an idle frame: it is not permission to
-skip selection, acknowledge a tail or clear history. Then connect the actual
-footprint device consumer and required contact effects to continue walking past
-the first event. Camera/controls, continuous release, pause, return and re-entry
-still need ordinary graphical/hardware validation. All four native initializer
-requirements remain pending. No new playable preview or fidelity is claimed.
+The following no-target caller policy now resolves the real held-reference exit
+before selection/commit and frame completion. It matches 1,024 bounded original-PC
+controls, including unchanged caller words and direct-commit versus gate exits.
+The common menu owner completes twenty idle cycles, four supplied turn/look/walk
+cycles and twenty released-input cycles, then retires and enters a fresh owner;
+this bounded 44-cycle sequence passes on both tickets. The replay guard preserves
+the earned idle-frame receipt. These are source controls, not OS input or GPU proof.
+
+**Next ordinary blocker:** connect the actual footprint device consumer and
+required contact effects to walk past the first step event. Longer idle variations
+and nonempty target continuations still refuse at their actual boundaries.
+Camera/controls, continuous play, pause, return and re-entry need ordinary
+graphical/hardware validation. All four native initializer requirements remain
+pending. No new playable preview or fidelity is claimed.
 
 ## Kabuto ordinary entry ownership - 4 December 2026
 

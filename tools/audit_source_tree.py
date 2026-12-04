@@ -309,6 +309,11 @@ def approved_images(root):
         and Path(name).stem == digest}
 
 
+# Reviewed bounded no-target caller source link on the existing unknown route;
+# no new attribution, ABI or raw corpus. Exact normalized Git blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('8ece7fa3cfca859b9ea9d542d9d1a9c040ff60b4adf428f66a7bc7ad737f3998')
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

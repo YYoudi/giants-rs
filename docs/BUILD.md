@@ -1,5 +1,11 @@
 # Build on Windows with MinGW
 
+The installed `source_kabuto_` App controls below now include bounded initial
+idle frames and the common menu owner's idle -> turn/look/walk -> release ->
+cleanup -> fresh-entry sequence. They retain source frame receipts and refuse
+the first unsupported step renderer; ordinary gameplay admission, real hardware
+input, dynamic GPU output and longer idle/target continuations remain unverified.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 

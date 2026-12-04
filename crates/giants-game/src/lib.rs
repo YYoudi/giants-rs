@@ -65,6 +65,7 @@ pub mod kabuto_geometry_state;
 pub mod kabuto_geometry_transition;
 pub mod kabuto_growth;
 pub mod kabuto_held_reference;
+pub mod kabuto_idle_continuation;
 pub mod kabuto_initial;
 pub mod kabuto_motion_prefix;
 pub mod kabuto_object_contacts;

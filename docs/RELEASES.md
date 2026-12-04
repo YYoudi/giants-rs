@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Kabuto source continuation - 5 December 2026
+
+The menu-owned source driver now resolves the actual no-target continuation after
+held-reference handling before completing an idle frame. Bounded installed
+controls run idle, turn/look/walk, release, completed-owner cleanup and fresh
+entry; the following caller policy matches 1,024 original-PC supplied controls.
+Seven installed Kabuto App controls pass. This does not establish hardware input,
+dynamic GPU rendering, full idle/target variants or ordinary gameplay admission.
+The first foot-contact device/effect consumers and native startup consumers remain
+required. No new Windows preview or screenshot is claimed by this checkpoint.
+Portable validation passes 1,122 Rust tests (294 ignored), strict workspace
+Clippy, formatting and 45 Python tests. Four component-frame and four held-bank
+controls, ordinary Mecc pub and Delphi menu-entry regressions also pass.
+
 ## Kabuto source checkpoint - 4 December 2026
 
 Common mission completion now owns Kabuto's CPU geometry registration and texture
