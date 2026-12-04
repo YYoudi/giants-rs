@@ -55,6 +55,14 @@ reported, and the complete target/post/held schedule remains outside this contro
 This verifies resource and physical-component integration. GPU rendering,
 complete startup and real input acceptance require separate checks.
 
+The local Delphi source candidate additionally connects the stored REAPER
+keyboard/mouse bindings to that mission-owned physical component and camera.
+It supports ground movement and jump within the partial preview schedule;
+actual Windows interaction remains unverified. Prepared animation effect
+contexts are retained, without scene/audio transport. Water, turbo, combat and
+the complete target/post/held schedule remain unavailable. This source candidate
+does not change the published download or acknowledge complete mission readiness.
+
 With `GIANTS_DELPHI_ROOT`, the ignored game test
 `source_delphi_world_declaration_reaches_shell_before_required_camera_boundary`
 feeds the decoded world entry pose into the real generic shell. It checks view/

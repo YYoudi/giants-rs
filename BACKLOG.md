@@ -1751,12 +1751,22 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+The common App now connects the REAPER keyboard/mouse profile to the same
+mission-owned physical component, evaluated body meshes and retained normal
+camera. Ground movement and jump are runtime connected, interaction unverified.
+The installed entry control exercises this actual driver for 32 steps on each
+of two tickets. Physical scene preparation now tests source eligibility before
+decoding cold geometry, avoiding refusals from eleven ineligible Rstory1 actors;
+eligible missing geometry still refuses. Prepared animation effect contexts are
+retained and reported, without scene/audio transport. Water, turbo, combat and
+the complete target/post/held schedule remain required. This is a local source
+candidate, not a new downloadable preview or complete mission admission.
+
 The shared body renderer now refreshes its existing mesh vertices and lit camera
 parameters when it receives a newly completed Delphi physical-frame snapshot.
 The installed source-entry control exercises this consumer across 32 steps on
-each of two tickets. Publishing those frames from ordinary input and the complete
-required primary/target/post/held schedule remains the next integration task;
-this mesh consumer alone does not provide playable controls.
+each of two tickets. Real input acceptance and the complete required
+primary/target/post/held schedule remain separate from this mesh control.
 
 The common App now defers the ordered Delphi entry until the matching world
 scene and real source-view upload buffers exist. It constructs the generic
@@ -1769,8 +1779,8 @@ Installed controls verify both matrix uploads, retained failure, no replay,
 cleanup and fresh entry. This remains an inspection entry component, without
 GPU/ordinary-input acceptance or complete native startup/global-reset provenance.
 The next delivery is the shared primary/target/physical/held/evaluated-body loop
-with actual input, water/contact/effect producers and visible movement; controls
-and gameplay admission remain unavailable. No new downloadable preview is implied.
+with actual input, water/contact/effect producers and visible movement. Full
+gameplay admission remains unavailable. No new downloadable preview is implied.
 
 The world reader now retains ordered command39 pose words and indexes. The
 generic shell can consume the last explicit index-zero declaration before its

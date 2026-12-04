@@ -27,7 +27,7 @@ impl bevy::app::Plugin for Plugin {
             .init_resource::<State>()
             .add_systems(
                 Update,
-                (delphi_entry, sync, controller::update)
+                (delphi_entry, delphi_motion, sync, controller::update)
                     .chain()
                     .in_set(PlayerUpdate)
                     .after(crate::mission_environment::EnvironmentUpdate)
@@ -190,6 +190,106 @@ fn delphi_entry(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn delphi_motion(
+    mut runtime: ResMut<Runtime>,
+    frontend: Res<crate::frontend_scene::Scene>,
+    mut showcase: ResMut<crate::mission_showcase::State>,
+    mut environment: ResMut<crate::mission_environment::State>,
+    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    delta: Res<bevy::input::mouse::AccumulatedMouseMotion>,
+    time: Res<Time>,
+    mut windows: Query<(&Window, &mut bevy::window::CursorOptions)>,
+    scene: Option<ResMut<crate::world_scene::Scene>>,
+    view: Res<crate::source_view::SourceView>,
+    mut materials: crate::world_scene::SceneMaterials,
+    mut input: Local<(Option<u64>, giants_game::player_input_channels::State)>,
+    mut cursor_owner: Local<Option<u64>>,
+) {
+    if !showcase.is_delphi_preview() || time.delta_secs() <= 0. {
+        if cursor_owner.take().is_some() {
+            input.1 = Default::default();
+            for (_, mut cursor) in &mut windows {
+                cursor.visible = true;
+                cursor.grab_mode = bevy::window::CursorGrabMode::None;
+            }
+        }
+        return;
+    }
+    let mut focused = false;
+    for (window, mut cursor) in &mut windows {
+        focused |= window.focused;
+        cursor.visible = !window.focused;
+        cursor.grab_mode = if window.focused {
+            bevy::window::CursorGrabMode::Locked
+        } else {
+            bevy::window::CursorGrabMode::None
+        };
+    }
+    *cursor_owner = runtime.active_ticket();
+    if !focused {
+        input.1 = Default::default();
+        return;
+    }
+    let Some(mut scene) = scene else { return };
+    if input.0 != runtime.active_ticket() {
+        *input = (runtime.active_ticket(), Default::default());
+    }
+    let options = frontend.mecc_controls();
+    let held = |name| {
+        let Some((row, (_, initial, _))) = giants_game::control_layout::REAPER
+            .iter()
+            .enumerate()
+            .find(|(_, action)| action.0 == name)
+        else {
+            return false;
+        };
+        let binding = options.0[1]
+            .get(&(row as u8))
+            .map_or(*initial, String::as_str);
+        crate::mecc_input::physical_pressed(binding, &keys, &mouse, false)
+    };
+    let result = (|| -> Result<(), String> {
+        let mut commands = crate::mecc_input::owned_commands(
+            Some(options),
+            &mut input.1,
+            delta.delta,
+            true,
+            Vec2::new(0., 0.),
+            false,
+            false,
+        )?;
+        let [forward, side] = giants_game::player_input_channels::movement_commands([
+            held("InpRunFwd"),
+            held("InpRunBkwd"),
+            held("InpSideRight"),
+            held("InpSideLeft"),
+        ]);
+        commands.axes[2] = forward;
+        commands.axes[3] = side;
+        commands.buttons = if held("InpJump") { 0x200 } else { 0 };
+        runtime.advance_delphi_motion(
+            commands,
+            time.delta_secs(),
+            1.,
+            &mut scene,
+            &view,
+            &mut materials.buffers,
+        )?;
+        crate::world_scene::apply_camera(&scene, &mut materials);
+        if let Some(eye) = scene.camera_origin {
+            environment.follow(runtime.active_ticket().ok_or("Delphi ticket absent")?, eye);
+        }
+        Ok(())
+    })();
+    if let Err(error) = result {
+        error!("mission_delphi_motion_refused error={error}");
+        runtime.retain_delphi_motion_failure(&error);
+        showcase.playback_failed(&error);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn sync(
     mut commands: Commands,
     runtime: Res<Runtime>,
@@ -296,6 +396,7 @@ fn sync(
             | "declared_start_debug_camera"
             | "kabuto_profile_inspection"
             | "delphi_source_entry_inspection"
+            | "delphi_source_live"
     ) || scene.camera_source == "showcase_free" && snapshot.is_some())
     {
         return;

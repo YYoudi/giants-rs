@@ -1128,7 +1128,7 @@ impl Runtime {
             return Err("Kabuto initialization and native controller are not connected yet".into());
         }
         if matches!(p.delphi, Ok(Some(_))) {
-            return Err("Delphi movement controls are not connected yet".into());
+            return Err("Delphi complete mission admission still requires target, held-child, water and effect scheduling".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {

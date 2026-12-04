@@ -1,5 +1,7 @@
 //! Scene-aware ordered Delphi entry component. This is not gameplay admission.
 use super::*;
+#[path = "delphi_motion.rs"]
+mod motion;
 use giants_game::{
     camera_mode, camera_owner, camera_profile, camera_projection, mecc_camera_update,
     player_camera, player_shell,
@@ -39,6 +41,9 @@ impl giants_game::delphi_player::ProjectionReset for CameraRef<'_> {
 }
 
 pub(super) struct State {
+    root: std::path::PathBuf,
+    motion: Option<motion::Driver>,
+    motion_failure: Option<String>,
     catalog: camera_profile::ExecutableCatalog,
     objects: Vec<giants_game::player_world_collision::Object>,
     modes: camera_mode::State,
@@ -81,6 +86,9 @@ impl State {
             return Err("Delphi reserved local camera key overlaps prepared geometry".into());
         }
         Ok(Self {
+            root: root.to_owned(),
+            motion: None,
+            motion_failure: None,
             catalog,
             objects: prepared.player_objects,
             // Explicit normal-profile inspection lifecycle. This does not
@@ -159,6 +167,129 @@ impl player_camera::Sink for Sink<'_> {
     }
 }
 impl Runtime {
+    pub(crate) fn retain_delphi_motion_failure(&mut self, reason: &str) {
+        if let Some(state) = self
+            .active
+            .as_mut()
+            .and_then(|active| active.payload.delphi_entry.as_mut())
+        {
+            state.motion_failure = Some(reason.to_owned());
+        }
+    }
+    pub(crate) fn prepare_delphi_motion(&mut self) -> Result<bool, String> {
+        let Some(active) = self.active.as_mut() else {
+            return Ok(false);
+        };
+        let Some(mut state) = active.payload.delphi_entry.take() else {
+            return Ok(false);
+        };
+        let result = if state.pending || state.failure.is_some() {
+            Ok(false)
+        } else if let Some(error) = &state.motion_failure {
+            Err(error.clone())
+        } else if state.motion.is_some() {
+            Ok(true)
+        } else {
+            match motion::Driver::prepare(active, &state.root) {
+                Ok(driver) => {
+                    state.motion = Some(driver);
+                    Ok(true)
+                }
+                Err(error) => {
+                    state.motion_failure = Some(error.clone());
+                    Err(error)
+                }
+            }
+        };
+        active.payload.delphi_entry = Some(state);
+        result
+    }
+    pub(crate) fn advance_delphi_motion(
+        &mut self,
+        commands: giants_game::player_input_channels::Commands,
+        seconds: f32,
+        sensitivity: f32,
+        scene: &mut crate::world_scene::Scene,
+        view: &crate::source_view::SourceView,
+        buffers: &mut Assets<bevy::render::storage::ShaderBuffer>,
+    ) -> Result<(), String> {
+        let active = self.active.as_mut().ok_or("Delphi mission absent")?;
+        let mut state = active
+            .payload
+            .delphi_entry
+            .take()
+            .ok_or("Delphi entry absent")?;
+        let result = (|| -> Result<(), String> {
+            let world = active.payload.world.as_ref().map_err(Clone::clone)?;
+            if !Arc::ptr_eq(world, &scene.asset) {
+                return Err("Delphi motion scene changed".into());
+            }
+            match state.motion.as_mut() {
+                Some(driver) => driver.advance(active, commands, seconds, sensitivity),
+                None => Err("Delphi motion component is not prepared".into()),
+            }?;
+            let world = active.payload.world.as_ref().map_err(Clone::clone)?;
+            let query = giants_game::terrain_queries::StaticTerrainQuery::new(
+                &world.terrain,
+                1. / world.terrain.spacing,
+                giants_game::arithmetic::Precision::Double53,
+            )
+            .map_err(str::to_owned)?;
+            let camera = scene
+                .validation_camera
+                .as_ref()
+                .ok_or("Delphi live camera absent")?;
+            let parameters = camera_projection::Parameters {
+                aspect: None,
+                viewport: [camera.viewport.z as f32, camera.viewport.w as f32],
+                near: 1.,
+                far: 25000.,
+                limit_far: true,
+                depth_reference: scene.camera_origin.ok_or("Delphi live eye absent")?,
+                depth_axis: [camera.view[2], camera.view[6], camera.view[10]],
+            };
+            let mut world = giants_game::mecc_camera_wall::World::new(&query, 1, &state.objects);
+            let mut sink = Sink {
+                scene,
+                view,
+                buffers,
+                parameters,
+            };
+            let mut camera = player_camera::Normal::resume(
+                player_camera::Components {
+                    modes: &mut state.modes,
+                    owners: &mut state.owners,
+                    pose: &mut state.pose,
+                    catalog: &state.catalog,
+                },
+                &mut world,
+                &mut sink,
+                player_camera::Controls {
+                    seconds,
+                    transition_input: false,
+                    skip_floor: false,
+                    reference: -1,
+                },
+                state
+                    .sequence
+                    .take()
+                    .ok_or("Delphi live camera sequence absent")?,
+            );
+            let result = camera.advance(
+                &mut active.resident_states,
+                active.bindings.player.ok_or("Delphi player absent")?,
+            );
+            state.sequence = Some(camera.into_sequence());
+            result?;
+            sink.scene.camera_source = "delphi_source_live";
+            Ok(())
+        })();
+        if let Err(error) = &result {
+            state.motion_failure = Some(error.clone());
+        }
+        active.payload.delphi_entry = Some(state);
+        result
+    }
     pub(crate) fn delphi_entry_pending(&self) -> bool {
         self.active.as_ref().is_some_and(|active| {
             active
@@ -461,6 +592,13 @@ mod tests {
                     .enter_delphi_scene(&mut scene, &view, &mut buffers)
                     .unwrap()
             );
+            let counts = runtime.active.as_ref().unwrap().resident_states.counts();
+            assert!(runtime.prepare_delphi_motion().unwrap());
+            assert!(runtime.prepare_delphi_motion().unwrap());
+            assert_eq!(
+                runtime.active.as_ref().unwrap().resident_states.counts(),
+                counts
+            );
             let active = runtime.active.as_ref().unwrap();
             let owner = active.player_owner().unwrap();
             let actor = active.resident_states.get(owner).unwrap();
@@ -509,76 +647,22 @@ mod tests {
                     .unwrap()
             );
             assert!(runtime.startup().is_err());
-            // Exercise the acquired controlled slice on the same scene owner.
-            // Commands/time are supplied and unrelated unresolved declarations
-            // stay recorded. This does not admit the enclosing primary loop.
-            let active = runtime.active.as_mut().unwrap();
-            let source = active.payload.plan.resources();
-            let prepared = giants_game::declared_mesh_scene::prepare_players(
-                &active.payload.plan,
-                &asset.terrain,
-            );
-            for need in &prepared.needs {
-                println!(
-                    "test_delphi_physical_scene_need key={:?} reason={}",
-                    need.key, need.reason
-                );
-            }
-            let mut names = std::collections::BTreeMap::new();
-            for (record, object) in prepared.records.iter().zip(&prepared.player_objects) {
-                let (_, mesh) = source
-                    .collision_model_mesh(record.class)
-                    .unwrap()
-                    .geometry
-                    .unwrap();
-                for (part, subobject) in mesh.subobjects.iter().enumerate() {
-                    names.insert(
-                        (object.fields.id, part as u32),
-                        subobject.material.texture.clone(),
-                    );
-                }
-            }
-            let materials = Arc::new(
-                giants_game::mecc_contact_materials::Catalog::from_prepared(
-                    &prepared.player_objects,
-                    names,
-                )
-                .unwrap(),
-            );
-            let globals = giants_formats::global_data::parse(
-                &std::fs::read(root.join("Bin/GData.gbn")).unwrap(),
-            )
-            .unwrap();
-            let executable =
-                std::path::PathBuf::from(std::env::var_os("GIANTS_DELPHI_EXECUTABLE").unwrap());
-            let session = &mut active.resident_states;
-            session.initialize_delphi_physics(owner, &globals).unwrap();
-            let resources = giants_game::delphi_physical::Resources::load_locomotion(
-                source,
-                session.specification(owner).unwrap().clone(),
-                materials,
-                &executable,
-            )
-            .unwrap()
-            .with_manual_rotation()
-            .unwrap();
-            session.prepare_delphi_physical(owner, resources).unwrap();
-            let query = giants_game::terrain_queries::StaticTerrainQuery::new(
-                &asset.terrain,
-                1. / asset.terrain.spacing,
-                giants_game::arithmetic::Precision::Double53,
-            )
-            .unwrap();
-            let mut contexts =
-                giants_game::attached_effect_context::Pool::from_active_resources(ticket, source);
-            let mut random = giants_game::audio_parameters::Random(1);
-            let mut stamp = giants_game::animation_epoch::Stamp::default();
-            let mut draw_meshes = Assets::<Mesh>::default();
-            let draw_handles: Vec<_> = active
-                .payload
-                .delphi_body
+            let start_position = runtime
+                .active
                 .as_ref()
                 .unwrap()
+                .resident_states
+                .get(owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .position;
+            let mut draw_meshes = Assets::<Mesh>::default();
+            let draw_handles: Vec<_> = runtime
+                .delphi_body()
+                .unwrap()
+                .1
                 .model
                 .mesh
                 .subobjects
@@ -590,60 +674,23 @@ mod tests {
                     ))
                 })
                 .collect();
-            let start_position = session
-                .get(owner)
-                .unwrap()
-                .construction_fields
-                .as_ref()
-                .unwrap()
-                .position;
             for number in 1..=32 {
-                let frame = session.advance_delphi_controlled(
-                    owner,
-                    giants_game::delphi_physical::Environment {
-                        number,
-                        actor_key: 1,
-                        globals: &globals,
-                        global_seconds: 1. / 60.,
-                        areas: &[],
-                        commands: if number == 1 {
-                            [0; 8]
-                        } else {
-                            [0, 0, 32, 0, 0, 0, 0, 0]
+                runtime
+                    .advance_delphi_motion(
+                        giants_game::player_input_channels::Commands {
+                            axes: [0, 0, if number == 1 { 0 } else { 32 }, 0],
+                            buttons: 0,
                         },
-                        launch_blocked: false,
-                        objects: &prepared.player_objects,
-                    },
-                    giants_game::delphi_physical::ManualRotation {
-                        sensitivity: 1.,
-                        local_owner: true,
-                        paused: false,
-                    },
-                    |xy| {
-                        giants_game::physical_ground::Ground::from_sample(
-                            query.sample(xy)?,
-                            asset.terrain.width,
-                        )
-                    },
-                    &mut giants_game::actor_animation_phase::Services {
-                        contexts: &mut contexts,
-                        random: &mut random,
-                        stamp: &mut stamp,
-                        blending: giants_game::animation_channels::Blending::Enabled,
-                    },
-                );
-                println!(
-                    "test_delphi_scene_physical owner={owner:?} number={number} result={frame:?}"
-                );
-                let frame = frame.unwrap();
-                assert_eq!(frame.number, number);
-                let body = giants_game::player_body::Prepared::from_delphi_frame(
-                    source, session, owner, number,
-                )
-                .unwrap();
-                assert!(body.current(session));
+                        1. / 60.,
+                        1.,
+                        &mut scene,
+                        &view,
+                        &mut buffers,
+                    )
+                    .unwrap();
+                let (_, body) = runtime.delphi_body().unwrap();
                 assert_eq!(body.completed_frame(), Some(number));
-                crate::mission_player::refresh_body_meshes(&body, &draw_handles, &mut draw_meshes)
+                crate::mission_player::refresh_body_meshes(body, &draw_handles, &mut draw_meshes)
                     .unwrap();
                 assert_eq!(draw_meshes.len(), draw_handles.len());
                 for (part, handle) in draw_handles.iter().enumerate() {
@@ -670,15 +717,19 @@ mod tests {
                     assert_eq!(*positions, expected);
                 }
             }
-            let position = session
+            let position = runtime
+                .active
+                .as_ref()
+                .unwrap()
+                .resident_states
                 .get(owner)
                 .unwrap()
                 .construction_fields
                 .as_ref()
                 .unwrap()
                 .position;
-            assert!(position[0].hypot(position[1]).is_finite());
             assert_ne!(position[..2], start_position[..2]);
+            assert_eq!(scene.camera_source, "delphi_source_live");
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));
             queue.apply(&mut ecs);

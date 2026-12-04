@@ -119,6 +119,12 @@ fn prepare_profile(
                 output.platform_non_raster += 1;
                 return Ok(None);
             }
+            if players && flags.personality & 0x1008 == 0 {
+                let state = source.state_seed.as_ref().map_err(Clone::clone)?.storage.state();
+                if !matches!(state, 0 | 60 | 61 | 101) {
+                    return Ok(None);
+                }
+            }
             let context = plan.resources();
             let projection =
                 collider_init::cold_projection(context, source.class).map_err(|e| e.to_string())?;
