@@ -1,5 +1,6 @@
-//! Ordinary bounded dead-Mecc failure continuation. Prototype PS2 `mission_fail`
-//! and `mission_init` are unknown navigation routes; PC/source owners remain
+//! Ordinary bounded dead-Mecc failure continuation. Prototype PS2
+//! `mission_fail__Fv` and `mission_init__FPc` are unknown navigation routes;
+//! their signatures remain unassigned. PC/source owners remain
 //! authoritative. This is not the complete native dead primary or retry body.
 use super::*;
 

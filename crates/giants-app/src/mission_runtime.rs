@@ -69,8 +69,7 @@ impl bevy::app::Plugin for Plugin {
             Update,
             failure::update
                 .after(crate::mission_player::PlayerUpdate)
-                .after(crate::frontend_scene::input)
-                .before(crate::frontend_scene::draw),
+                .after(crate::frontend_scene::input),
         );
     }
 }

@@ -20,6 +20,9 @@ pub(crate) use replay::{
     vimp_interaction_probe,
 };
 impl Scene {
+    // Prototype PS2 `mission_init_failure__Fv` / `draw_mission_failure__Fv`
+    // are unknown navigation routes to this related menu work. Neither assigns
+    // a PC identity, signature or native menu raster/projection equivalence.
     pub(crate) fn present_failure_menu(
         &mut self,
         ticket: u64,
