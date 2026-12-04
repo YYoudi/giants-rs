@@ -573,6 +573,23 @@ mod tests {
                 giants_game::attached_effect_context::Pool::from_active_resources(ticket, source);
             let mut random = giants_game::audio_parameters::Random(1);
             let mut stamp = giants_game::animation_epoch::Stamp::default();
+            let mut draw_meshes = Assets::<Mesh>::default();
+            let draw_handles: Vec<_> = active
+                .payload
+                .delphi_body
+                .as_ref()
+                .unwrap()
+                .model
+                .mesh
+                .subobjects
+                .iter()
+                .map(|_| {
+                    draw_meshes.add(Mesh::new(
+                        bevy::render::render_resource::PrimitiveTopology::TriangleList,
+                        bevy::asset::RenderAssetUsages::default(),
+                    ))
+                })
+                .collect();
             let start_position = session
                 .get(owner)
                 .unwrap()
@@ -625,6 +642,33 @@ mod tests {
                 )
                 .unwrap();
                 assert!(body.current(session));
+                assert_eq!(body.completed_frame(), Some(number));
+                crate::mission_player::refresh_body_meshes(&body, &draw_handles, &mut draw_meshes)
+                    .unwrap();
+                assert_eq!(draw_meshes.len(), draw_handles.len());
+                for (part, handle) in draw_handles.iter().enumerate() {
+                    let Some(bevy::mesh::VertexAttributeValues::Float32x3(positions)) = draw_meshes
+                        .get(handle)
+                        .unwrap()
+                        .attribute(Mesh::ATTRIBUTE_POSITION)
+                    else {
+                        panic!("updated body positions absent")
+                    };
+                    let expected = if body.normals.is_some() {
+                        body.model.mesh.subobjects[part]
+                            .triangles
+                            .iter()
+                            .flatten()
+                            .map(|id| {
+                                body.positions
+                                    [usize::from(body.model.mesh.indices[usize::from(*id)])]
+                            })
+                            .collect()
+                    } else {
+                        body.vertices(part)
+                    };
+                    assert_eq!(*positions, expected);
+                }
             }
             let position = session
                 .get(owner)

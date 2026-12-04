@@ -1751,6 +1751,13 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+The shared body renderer now refreshes its existing mesh vertices and lit camera
+parameters when it receives a newly completed Delphi physical-frame snapshot.
+The installed source-entry control exercises this consumer across 32 steps on
+each of two tickets. Publishing those frames from ordinary input and the complete
+required primary/target/post/held schedule remains the next integration task;
+this mesh consumer alone does not provide playable controls.
+
 The common App now defers the ordered Delphi entry until the matching world
 scene and real source-view upload buffers exist. It constructs the generic
 shell before declarations, applies the source world pose, copies the live start

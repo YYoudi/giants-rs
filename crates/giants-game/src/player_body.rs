@@ -212,6 +212,11 @@ impl Prepared {
                 })
         })
     }
+    /// Completed physical frame represented by this evaluated pose.
+    /// Initial inspection snapshots have no physical frame.
+    pub fn completed_frame(&self) -> Option<u64> {
+        self.evaluated.as_ref().map(|evaluated| evaluated.number)
+    }
     pub fn vertices(&self, part: usize) -> Vec<[f32; 3]> {
         self.model.mesh.subobjects[part]
             .triangles

@@ -104,6 +104,7 @@ fn opening_visibility(
 }
 struct Mounted {
     ticket: u64,
+    body_frame: Option<u64>,
     entities: Vec<Entity>,
     meshes: Vec<Handle<Mesh>>,
     images: Vec<Handle<Image>>,
@@ -114,6 +115,40 @@ struct Mounted {
 #[derive(Resource, Default)]
 struct State {
     mounted: Option<Mounted>,
+}
+pub(crate) fn refresh_body_meshes(
+    body: &giants_game::player_body::Prepared,
+    handles: &[Handle<Mesh>],
+    meshes: &mut Assets<Mesh>,
+) -> Result<(), &'static str> {
+    if handles.len() != body.model.mesh.subobjects.len()
+        || handles.iter().any(|handle| !meshes.contains(handle.id()))
+    {
+        return Err("evaluated body mesh consumers absent or changed");
+    }
+    for (part_index, handle) in handles.iter().enumerate() {
+        let mut mesh = meshes.get_mut(handle).unwrap();
+        if let Some(normals) = &body.normals {
+            let ids = body.model.mesh.subobjects[part_index]
+                .triangles
+                .iter()
+                .flatten();
+            let ids: Vec<_> = ids.map(|id| usize::from(*id)).collect();
+            mesh.insert_attribute(
+                Mesh::ATTRIBUTE_POSITION,
+                ids.iter()
+                    .map(|id| body.positions[usize::from(body.model.mesh.indices[*id])])
+                    .collect::<Vec<_>>(),
+            );
+            mesh.insert_attribute(
+                Mesh::ATTRIBUTE_NORMAL,
+                ids.iter().map(|id| normals[*id]).collect::<Vec<_>>(),
+            );
+        } else {
+            mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, body.vertices(part_index));
+        }
+    }
+    Ok(())
 }
 pub(crate) fn resident(world: &mut World, ticket: u64) -> bool {
     let Some(state) = world.get_resource::<State>() else {
@@ -213,9 +248,24 @@ fn sync(
             old.buffers.len()
         );
     }
+    let mut body_changed = false;
+    if let (Some((_, body)), Some(mounted)) = (snapshot, state.mounted.as_mut())
+        && body.completed_frame().is_some()
+        && body.completed_frame() != mounted.body_frame
+    {
+        if let Err(error) = refresh_body_meshes(body, &mounted.meshes, &mut meshes) {
+            error!(
+                "mission_player_body_refresh_refused ticket={} error={error}",
+                mounted.ticket
+            );
+            return;
+        }
+        mounted.body_frame = body.completed_frame();
+        body_changed = true;
+    }
     if let (Some((_, body)), Some(scene), Some(mounted)) =
         (snapshot, scene.as_ref(), state.mounted.as_ref())
-        && scene.is_changed()
+        && (scene.is_changed() || body_changed)
         && let Some(camera) = scene.validation_camera.as_ref()
         && let Ok(lights) = giants_game::lighting::first_world(&scene.asset.config)
     {
@@ -267,6 +317,7 @@ fn sync(
     let p = selected.map(|player| &player.prepared);
     let mut mounted = Mounted {
         ticket,
+        body_frame: snapshot.and_then(|(_, body)| body.completed_frame()),
         entities: Vec::new(),
         meshes: Vec::new(),
         images: Vec::new(),

@@ -47,7 +47,9 @@ camera upload buffers. Missing scene inputs wait; invalid projection retains a
 failed attempt without replay. Two entry/cleanup cycles pass. Each now continues
 through 32 controlled physical steps on the same actor, real source terrain,
 prepared collision materials and mission effect resources, preparing an evaluated
-body after every step and checking horizontal displacement. Commands, time and
+body after every step and checking horizontal displacement. The same control
+feeds every evaluated pose to the shared draw-mesh updater, checks its vertex
+positions and verifies a stable mesh count across the 32 steps. Commands, time and
 the initial random state are supplied. Unresolved physical declarations stay
 reported, and the complete target/post/held schedule remains outside this control.
 This verifies resource and physical-component integration. GPU rendering,
