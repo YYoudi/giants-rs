@@ -45,7 +45,8 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'a0c4addf0a738b4bf910f9f730d85fd8410c09ffed60c7ba683fd7de201a868a',
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
- 'docs/SYMBOL_NAVIGATION.md': {'54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
+ 'docs/SYMBOL_NAVIGATION.md': {'2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
+                                '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
                                 'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
                                 'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
                                 '445a1ee3cac8dd6d68de08ad2fe61b3af2d7288acf546f593fc27e36edf09e4a',
@@ -154,6 +155,14 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e',
     '255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72',
 })
+# Reviewed bounded ordinary-policy source link; the parent attribution stays unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659')
+# Reviewed concurrent minimal retirement/animation-clock navigation: explicit
+# unknown attributions, source links and limits; no raw research records.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Reviewed concurrent held-pose/marker/world-pose navigation: selected unknown
+# source routes only, explicitly excluding prototype layouts and full entry.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742')
 # Reviewed action-prefix source link under the existing unknown parent route.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d576051453116907eda42433c8ccbcc2d2711507d60b2e458774ef1387197f62')
 # Reviewed concurrent pub-body navigation update: minimal source links and

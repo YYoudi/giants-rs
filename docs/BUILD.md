@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+For the owned ordinary animation policy, use the same compatible installation
+and external metadata provider as the action-prefix controls, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_action_policy --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls compose the real preceding phases, ordinary policy, admitted
+locomotion or directed selection, common gate and shared ANM commit. A late sound
+refusal retains effects and quarantines replay. Sound/transport/RNG entries are
+supplied boundaries; no ordinary input, complete primary/history or GPU is proved.
+
 For the owned resource-driven action prefix, set `GIANTS_KABUTO_ROOT` to the
 compatible installation and `GIANTS_KABUTO_EXECUTABLE` to its compatible external
 metadata executable when needed, then run:

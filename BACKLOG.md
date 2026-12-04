@@ -32,9 +32,9 @@ failure alone.
 The completed resource phase now owns its caller-local checkpoint, and the
 retained-reference filter can return the actual consumed clock word for that
 same owner's handoff. Separate native/source controls cover these components;
-the enclosing frame, reaction/charge admission and
-ordinary App producer/consumer order remain unfinished. The resource checkpoint
-must not be passed directly to the selector as proof of those missing phases.
+the enclosing frame and ordinary App producer/consumer order remain unfinished.
+The checkpoint now feeds the acquired query/reaction/action chain below; it
+must not be passed directly to the selector to bypass those ordered phases.
 
 The owned query stage now composes ordered Session candidates, the retained-target
 filter and the actual consumed caller clock. Target identities and scalar storage
@@ -70,9 +70,16 @@ observe published caller/actor state; missing providers or cold definitions
 refuse, retain prefix effects and quarantine replay. Owned action stores refresh
 the physical cache; the selected-target relationship stays typed. Flagged-policy,
 animation-policy and check-selection results still require actual consumers.
-Next: acquire and bind the following ordinary animation policies before the
-locomotion selector, then ordinary App
-input/camera/world and continuous frame completion. Stable supplied contexts are
+The bounded following policy now consumes actual motion/contact scalars and
+retained original flags/clip/selection, with required sound/notification ordering.
+It admits the existing locomotion selector or resolves a real directed selection
+through the shared gate without marking an unexecuted selector complete. Installed
+controls connect both admitted locomotion and resource-action selection to the
+existing zero-second ANM commit; late refusal preserves provider effects.
+Special flagged/clip/recovery/action/definition-event bodies remain explicit
+requirements. Next: connect the actual primary-tail/world services and earned
+history completion, then ordinary App input/camera/world and initializer/startup
+consumers. Stable supplied contexts are
 not real-input availability. No complete reaction/primary is claimed.
 This does not advance startup gates, acknowledge history or make Kabuto playable.
 

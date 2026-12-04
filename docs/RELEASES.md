@@ -81,6 +81,27 @@ The public .14.2 package and dashboard capture receipt remain unchanged.
 
 Validation on the combined source: 1,118 portable Rust tests (261 ignored), three targeted installed
 controls, strict workspace Clippy, formatting and all 45 Python tests pass.
+## Kabuto ordinary policy to shared animation - source dependency
+
+The bounded ordinary policy now consumes the actual reaction/resource-action
+frame, motion/contact values and required sound/transport entries. Its admitted
+locomotion route and directed charge-selection route use the existing selector,
+common gate and shared ANM commit. The directed route does not acknowledge an
+unexecuted selector. Special flagged/clip/recovery/action/definition bodies remain
+required; actual primary-tail/world services, earned history completion, ordinary
+App providers and startup consumers remain unfinished. All four initializer gates
+and preview .14.2 are unchanged. This adds no real-input/GPU acceptance, screenshot
+or Windows download.
+
+Three installed controls cover the two ANM compositions and late-provider
+refusal. A separate 512-case finite native/source policy comparison agrees on
+30,776 words, stopping at nine declared continuation frontiers; sound/transport
+bodies and complete policy/primary equivalence are excluded.
+
+Validation: 1,120 portable Rust tests pass (278 ignored), all three installed
+policy controls and the preceding three charge and three reaction controls pass.
+Format, strict workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
 ## Kabuto owned resource-action prefix - source dependency
 
 This source dependency is newer than the fixed .21.1 preview runtime above.

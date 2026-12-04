@@ -225,6 +225,42 @@ fn source_kabuto_action_charge_produces_directed_selection() {
     );
 }
 #[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; actual reaction/charge -> ordinary policy -> admitted locomotion selector"]
+fn source_kabuto_action_policy_admits_owned_locomotion() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Policy),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; late policy sound refusal keeps effects and quarantines frame"]
+fn source_kabuto_action_policy_retains_provider_refusal() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::PolicyFailure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; actual charge selection -> common gate without selector completion"]
+fn source_kabuto_action_policy_resolves_actual_charge_selection() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::PolicySelection),
+    );
+}
+#[test]
 #[ignore = "Requires GIANTS_KABUTO_ROOT; optional private post-gravity control inputs/receipts; no window or sound"]
 fn source_kabuto_control_force_uses_owned_animated_state_and_preserves_primary() {
     run_model(true, true, false, None);
@@ -403,8 +439,11 @@ fn run_model_with_body(
         query,
         Some(
             super::reference_frame_tests::Case::Charge
+                | super::reference_frame_tests::Case::Policy
+                | super::reference_frame_tests::Case::PolicyFailure
                 | super::reference_frame_tests::Case::ChargeFailure
                 | super::reference_frame_tests::Case::ChargeSelect
+                | super::reference_frame_tests::Case::PolicySelection
         )
     ) {
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
@@ -542,6 +581,7 @@ fn run_model_with_body(
                     Some(
                         super::reference_frame_tests::Case::ChargeFailure
                             | super::reference_frame_tests::Case::ChargeSelect
+                            | super::reference_frame_tests::Case::PolicySelection
                     )
                 )
             {

@@ -24,6 +24,11 @@ mod action_charge;
 #[cfg(test)]
 #[path = "kabuto_action_charge_tests.rs"]
 mod action_charge_tests;
+#[path = "kabuto_action_policy.rs"]
+mod action_policy;
+#[cfg(test)]
+#[path = "kabuto_action_policy_tests.rs"]
+mod action_policy_tests;
 #[path = "kabuto_action_select.rs"]
 mod action_select;
 #[cfg(test)]

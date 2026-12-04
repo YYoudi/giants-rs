@@ -97,6 +97,7 @@ pub(super) fn probe(
     owner: Id,
     number: u64,
     case: Case,
+    animation: &mut crate::actor_animation_phase::Services<'_>,
 ) {
     let decision = s
         .kabuto_group(owner)
@@ -122,7 +123,10 @@ pub(super) fn probe(
     // replaced. This is an independent CPU context, not live input acceptance.
     p[..4].copy_from_slice(&0x30001u32.to_le_bytes());
     p[0x344..0x348].copy_from_slice(&0.5f32.to_le_bytes());
-    let buttons = if matches!(case, Case::ChargeFailure | Case::ChargeSelect) {
+    let buttons = if matches!(
+        case,
+        Case::ChargeFailure | Case::ChargeSelect | Case::PolicySelection
+    ) {
         8u32
     } else {
         0
@@ -237,8 +241,13 @@ pub(super) fn probe(
     assert_eq!(world.stops + world.notices + world.clocks, calls);
     if matches!(
         case,
-        Case::Charge | Case::ChargeFailure | Case::ChargeSelect
+        Case::Charge
+            | Case::ChargeFailure
+            | Case::ChargeSelect
+            | Case::Policy
+            | Case::PolicyFailure
+            | Case::PolicySelection
     ) {
-        super::action_charge_tests::probe(factory, foreign, s, owner, number, case);
+        super::action_charge_tests::probe(factory, foreign, s, owner, number, case, animation);
     }
 }
