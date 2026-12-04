@@ -20,6 +20,16 @@ Executable SHA256 `f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f49200
 ZIP SHA256 `1664a868d605358b61d58dfb77f9589f6008b10c433172f1a647d4a8080db269`.
 See PREVIEW_NOTES.md for the bounded acceptance and remaining prerequisites.
 
+## Ripper source integrated into main - 4 December 2026
+
+PR #37 is merged at `0a9cde522518e42229c611da10647fa7724366ee`.
+The exact main executable passes two rendered supplied-command The Wife
+death/cleanup/cancellation/re-entry cycles. Both classes move and attack; two
+Ripper corpse cores retire and both returns leave zero owned entities.
+See OWNED_NPCS.md for SHA256, menu/controls, retained audio request and incomplete
+FX/player-death/Windows-combat boundaries. This publishes source, not a competing
+preview. The .21.1 package and its immutable receipts remain unchanged.
+
 ## Ripper common-source integration - 21 November 2026
 
 Current main and the NPC contribution are combined in runtime

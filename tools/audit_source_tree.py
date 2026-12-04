@@ -119,6 +119,12 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                'f7e4796f4304094585f3888c7ecc41a3ffaed9feb51ed56be75ce5dc4a464270',
                                'fec0bcb9d32839696060f3d3d3ed4c24ac2d15f49e923a271613cfb9edf3939c',
                                'ff17acf1136bcda4a7ab43810f0cec702b34b0caee3ffd8c71142484a174ab3d'}}
+# Exact concurrent Delphi index and its main merge: reviewed parents plus
+# qualified navigation prose only. No corpus or new attribution confirmation.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099',
+    '3d9a46639e6fc0f77501d669a006ed6f54558db7ae68a388b4717c8a737c2f24',
+})
 # Reviewed merged navigation prose; existing minimal aliases and statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('67e98798a96ac460d3afcda1fab6d139ec49c948a5d91b3d9af7c216d8065015')
 # Reviewed main/NPC merge: the existing unknown corpse/animation search routes,
