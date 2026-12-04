@@ -335,6 +335,7 @@ pub(crate) fn install_skip_probe(app: &mut App) {
         );
     }
 }
+#[allow(clippy::too_many_arguments)] // Bevy resources and independent per-ticket input observations.
 fn inject_skip_probe(
     scene: Res<crate::frontend_scene::Scene>,
     runtime: Res<crate::mission_runtime::Runtime>,
