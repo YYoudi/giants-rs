@@ -354,7 +354,220 @@ owned reset contract. World scheduling remains pending.
 Any procedural pose callbacks belong to the still-unacquired primary/animation
 path and are not acknowledged by this field proof.
 
+## Resource caller checkpoint and query-clock handoff
+
+`Factory::complete_frame` validates the actual same-frame ordinary phase chain,
+the executed selector or directed selection, and the selected/skipped ANM route
+before invoking required tail services. Successful tail/epoch/reference/affine
+validation seals a `kabuto_frame::Completed` receipt. It acknowledges only that
+acquired component schedule, not initializers, complete native/world scheduling
+or playable admission.
+
+A later nonzero history number requires the still-current completed receipt and
+the existing actual primary-wrapper gate. Frame guards compare invocation numbers
+instead of erasing prior receipts. Targets, geometry, payload, motion/contact and
+typed links persist; current-frame captures require their own real producers.
+The component receipt remains current between frames and becomes stale at the
+next real entry; body snapshots retain their own pose/cache guards. Installed
+controls connect both admitted action routes through the
+tail, preserve late failure, and exercise next-frame motion/contact without
+fixture resets. Full second-frame scheduling, real App providers, ordinary input
+and GPU acceptance remain unfinished; all four initializer gates stay pending.
+
+`Factory::advance_action_policy` consumes the actual completed resource-action
+prefix and its latest caller. The ordinary flag-latch/animation policy reads
+vertical velocity from the existing motion producer, floor from contact, current
+height from the actor and thresholds from the same external globals. Required
+sound/transport entries observe published state, including their distinct caller
+packet aliases. Subsequent reads remain live after these callbacks.
+
+`select_admitted_actions` admits the existing locomotion selector using that
+owned caller. `resolve_action_policy` instead consumes an actual directed
+selection through the common gate; it never marks the skipped selector complete.
+Both routes can feed the existing shared ANM commit. Three installed controls
+exercise that composition and a late sound refusal; transport entries remain
+supplied, not playback/network proof. The separate 512-case finite native policy
+control covers the acquired prefix and stops at nine declared continuation
+frontiers. Special flagged/clip/recovery/action/definition bodies still refuse.
+This establishes no complete primary/history, ordinary input, readiness or GPU
+acceptance. All four initializer requirements remain pending.
+
+`Factory::advance_action_charge` now consumes the completed common reaction's
+actual caller and the retained resource decision on the same owner/frame. The
+previous definition comes from the old payload selection, independently of the
+old channel clip. Entry flags are retained for following policies. Current
+scalars/typed interaction and retained-target positions remain live across the
+required status callback; RNG and target marking also require explicit providers.
+The status/RNG/marker implementations are not established by this facade.
+
+The acquired kernel's stores now update the actual payload and physical cache,
+including action positions, counters, resource/meter and typed selected target.
+No original pointer is stored. Missing cold definitions refuse instead of
+inventing a slot. Provider effects and prefix stores survive refusal; a failed
+frame cannot be replayed. Following flagged/animation policies and directed
+selection remain unfinished, and no initializer or primary/history is completed.
+The existing 1,024-case native comparison remains a separate kernel control;
+installed composition tests use supplied world entries, not ordinary gameplay.
+
+`Factory::advance_reaction_admission` now consumes the real completed
+query/geometry continuation and retained resource decision/caller checkpoint.
+The owned resource adapter deliberately retains its earlier mode/channel sample
+across callbacks, refreshing only fields reread by the native caller. Reaction
+input therefore uses that existing producer; it supplies no guessed default
+behavior, clip, previous selection or wrap flag.
+
+The common path preserves flag-history and input stores before later predicates,
+the queued-selection handoff, required sound-stop/notification ordering and its
+retained-time packet alias. The conditional cooldown uses its actual object-clock
+provider and wide subtraction, then stores the configured rate and refreshes the
+owned physical cache. Target metadata and external animation flags require real
+owned resources. Missing typed related-target ownership is an explicit refusal.
+
+Held reactions, global requests, special controls/clips, definition events and
+flagged-target policies remain required continuations. The owned facade preserves
+the completed prefix and quarantines replay when such work or a provider is
+unavailable. Queued selection and primary-tail results are directed exits, not
+completed consumers. Resource charge and following animation policies still
+precede the ordinary locomotion selector. No initializer/history/primary is
+acknowledged by this common caller.
+
+A separate 512-case native/source control agrees on 11,640 words, including
+caller data and declared sound/transport mutations. Held/global variants stop at
+their first unacquired body; other special branches are outside this control.
+Original clock/eligibility helpers execute, while sound/transport are supplied
+entries, not body, playback or network proof. Three installed controls compose
+the real preceding Session stages and verify common output, late-provider refusal
+and an unsupported request. Deliberately different current actor mode/clip values
+verify that admission uses the retained resource sample. These independent
+supplied contexts are CPU dependencies, not observed gameplay changes,
+whole-primary equivalence or new graphical acceptance.
+
+`Factory::advance_query_geometry` now consumes the completed query feedback and
+runs the acquired scalar/mode, animation/effect transition and geometry-header
+projection on the same owner/frame. The mode uses the raw global frame interval,
+not the object-specific retained query clock. Its flags, duration, mode byte,
+status and target identity come from the actual payload/typed group. The cold
+geometry-header state is produced by the acquired constructor; cleanup retires
+it. No original pointer is stored in these relationships.
+
+Mode notifications observe actual Session stores at their original boundaries;
+the existing stable-context, ignored-return transport contract is retained.
+The supplied notification owner word must match the actual actor header context;
+a ticket, peer count or caller-chosen replacement is refused before phase entry.
+Transition processing reuses current motion/contact/affine data and the supplied
+world's existing animation contexts/RNG/stamp. Sound observers receive the owning
+Session. The earlier standalone transition API remains available. Projection
+disables the header before world queries and acquires camera or current ANM/body
+inputs only on branches that use them. There is no default body, bind-pose,
+camera or successful missing provider.
+
+A nonzero resulting mode returns `PrimaryTailRequired`; zero returns
+`ReactionAdmission`. Neither completes that following phase or acknowledges a
+primary/history/initializer. Required-provider errors retain the completed mode
+and transition effects and quarantine replay. Profile guards and staged
+projection-input refusals are owned policy, not native exception parity.
+
+Three installed controls compose the real preceding phases with supplied
+command/clock/notification/camera contexts: ordinary inactive mode, selected
+active projection and late camera refusal. They also verify distinct query/raw
+clocks, notification publication order and lazy unused services. Separate native
+comparisons cover 768 mode cases and 384 header cases after the lazy-body API
+refactor. These are component checks, not whole-primary equivalence, ordinary
+App producer availability, rendered projection or new downloadable controls.
+
+`Factory::advance_query_feedback` consumes the actual completed query and its
+clock checkpoint to update the group's final effect. Its scalar is initialized
+by the acquired cold constructor, independently from state-payload storage;
+unrelated residents have no value. The raw query identity is used even when the
+retained-target filter rejected it. A present raw target requires the actual
+common factor-two transform producer. The returned cache is stored on the final
+effect, and its translation is copied into the effect's real position before
+scalar/flag updates. There is no position-only or identity-matrix fallback.
+
+Scalar arithmetic retains its narrowed store before clamping. On the empty raw
+query branch, equality at one leaves the previous flag unchanged; only a value
+strictly greater than one sets it. The selected branch clears the flag after
+its scalar update. Factory/frame/order/lifetime checks, retained query state on
+provider refusal and replay quarantine remain explicit. This component does not
+run the following scalar/mode and geometry-transition services or their early
+tail gate, complete a primary or acknowledge an initializer.
+
+Eight complete native cold primaries independently locate the final effect and
+its scalar producer. A separate 512-case comparison covers the feedback caller
+and actual position-copy helper, with a supplied mutating transform entry. It
+does not establish that transform helper's body/backend equivalence. Two installed
+controls compose the query and feedback on the real Session with analytic service
+output and a deliberate provider refusal. These are CPU dependencies, not visible
+feedback, ordinary input or a new preview feature.
+
+`Factory::advance_reference_query` now composes the ordered owned Session query
+with the retained-target filter. Its required services supply actual bounds,
+clock context, selection/marker publication, parent and geometry. Position and
+scale are read from the current owned actor. There are no successful default
+providers. Target IDs remain typed and ticket-bound; accepted identity uses the
+existing tail interaction role, and remaining time/score use actor scalar storage.
+
+The component retains the consumed clock in the resource caller checkpoint
+before later callbacks. It rereads reference and pose after callbacks, retains
+prefix effects on error, prevents replay and refuses stale/foreign identities.
+A removed owner is not restored, and a replacement Session is not quarantined
+by the previous invocation. `captured_query_frame` checks the current owner and
+frame; a returned snapshot is not enduring primary-admission proof.
+
+Five installed controls cover those lifecycle cases with explicitly supplied
+analytic ray/bounds and world entries. The refactored numeric filter also agrees
+with the separate 512-case native control. These checks do not acquire the
+injected callback bodies or provide the ordinary App services. Post-query
+reaction/action admission and continuous frame completion remain missing;
+all four initializer requirements stay pending.
+
+The completed owned resource phase retains the ten actual caller locals used
+later by action selection. `Factory::captured_resource_scratch` returns that
+checkpoint only for its current factory/owner/frame; later channel changes do
+not replace the earlier sample. This is the resource exit, not selector admission.
+
+`kabuto_reference_target::advance_with_clock` also returns the actual
+single-precision clock store consumed by the retained-reference filter.
+`Scratch::retain_reference_clock` preserves the other caller words and refuses
+a different query owner. The original `advance` API remains available. Frame,
+actor lifetime and call-order guards remain the enclosing caller's responsibility.
+
+Two separate 512-case native/source controls agree on the resource exit and
+post-query handoffs, including the existing payload/service-prefix comparisons.
+The installed resource control checks current ownership, stale/failed phases
+and capture retention after channel mutation. These component proofs do not
+execute the intervening reaction/charge policies, complete a primary/history,
+acknowledge an initializer or establish ordinary controls. The App still needs
+its real continuous caller and world/camera/input providers.
+
+## Completed animation body buffers - CPU dependency
+
+`player_body::Prepared::from_kabuto_frame` consumes the actual completed owned
+ANM/gravity phase and its shared position buffers, current references, affine
+matrix and epoch. It prepares the existing body/material/normal snapshot from
+those vertices. It creates no inspection epoch and advances no primary, frame
+history or initializer. Delphi retains its separate phase provenance through
+the shared snapshot implementation.
+
+The installed control exercises more than 500 independent supplied physical
+contexts through the real preceding Kabuto phases. It checks buffer identity,
+finite vertices, changing deformation, stale/wrong-family/failed-phase refusal
+and retirement. These fixtures reset between contexts; they do not establish
+continuous ordinary scheduling. The normal App still has no Kabuto controller
+calling this consumer, and its initial body remains inspection-only. No new
+GPU capture, real-input acceptance or downloadable Kabuto feature follows.
+
 ## External definitions and cold animation cache
+
+The common application's Kabuto mission preparation now reads these definitions
+from the user-supplied `Giants.exe` (or `GIANTS_KABUTO_EXECUTABLE`) and prepares
+the factory before constructing its owned group. Each new mission payload owns
+a fresh lifecycle and its groups share that payload's immutable cache. Missing
+or invalid metadata is retained as an explicit blocking diagnostic alongside
+the constructed actor; it does not discard constructor identity or use another
+animation table. This connects cold data to the actual menu/spawn path. Live
+animation dispatch, native world reset scheduling and gameplay admission remain
+unfinished; all four initializer requirements remain pending.
 
 `kabuto_animation_cache` reads bounded initialized data from an explicitly supplied
 PE32 file. Three inspected layout tuples are supported. Section mapping uses RVAs

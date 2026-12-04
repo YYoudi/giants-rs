@@ -88,6 +88,7 @@ fn installed_normal_barracks_hits_update_owned_health_geometry_and_retire_effect
             bindings,
             controlled_mecc_owner: None,
             owned_mecc: None,
+            kabuto_resources: None,
             landing: None,
             campaign: None,
         }),

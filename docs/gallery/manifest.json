@@ -4245,6 +4245,11 @@
     "media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp": "98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4",
     "media/12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3.webp": "12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3",
     "media/d37b42051b90832de1047252d44456dd0322a1f1022786d6865f510e0928e975.webp": "d37b42051b90832de1047252d44456dd0322a1f1022786d6865f510e0928e975",
+    "media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp": "e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8",
+    "media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp": "7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596",
+    "media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp": "664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c",
+    "media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp": "ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c",
+    "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50",
     "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f"
   },
   "screenshots": [
@@ -4253,6 +4258,44 @@
       "image": "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp",
       "caption": "Actual Windows menu entry and Alt jump in Yan, the Samurai Smartie, on runtime source 5a2e158. Brief forward/right inputs, mouse camera response, ground return and two entry/cleanup cycles were checked on the same local build. Sustained held input, water, turbo, combat, effect/audio transport and complete mission admission remain unverified or unavailable. Materials and native fidelity remain incomplete. This local source capture does not update the published download.",
       "commit": "5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc"
+    },
+    {
+      "title": "Kabuto with the mission entry camera",
+      "image": "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp",
+      "caption": "Actual Kabuto body and source entry camera over the loaded terrain and declared static meshes. Supplied common-menu replay, without F7. Initial pose only: live movement/input, continuous physical/animation scheduling and material device routing are still unavailable; native placement, complete camera collision and fidelity remain unverified. This source capture does not update the current download.",
+      "commit": "472a4cb0cde7fd0fa8080f2b1e1c2606a122b5e9"
+    },
+    {
+      "title": "The ordinary pub remains intact after actual pistol impacts",
+      "image": "media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp",
+      "caption": "Current source-owned pub mesh contact and three distinct pistol impacts, with matching rigid shader pose and no invented damage, burst or retirement. Two separate normal cancellation/fresh-entry cycles pass on this executable. Supplied commands; full native secondary/world scheduling and fidelity remain unverified.",
+      "commit": "712f579661bf126b0142af55e2aeef4795deff5b",
+      "preview_tag": "preview-2026.11.21.1",
+      "executable_sha256": "c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10"
+    },
+    {
+      "title": "Palm destroyed; independent source stump remains",
+      "image": "media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp",
+      "caption": "Ordinary Story1 contact and pistol damage retire the selected palm model, submit source wood effects/audio, expire the effect graph and retain fresh contacts on the independent stump. Supplied commands; live wind alignment and native fidelity remain unverified.",
+      "commit": "712f579661bf126b0142af55e2aeef4795deff5b",
+      "preview_tag": "preview-2026.11.21.1",
+      "executable_sha256": "c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10"
+    },
+    {
+      "title": "The Wife rescue reaches Road Home with its declared carried actor",
+      "image": "media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp",
+      "caption": "After the rescue and natural six-director completion, the following ordinary mission picks up its declared wife with carry load, notice and audio consumed. This image shows next-mission entry, not the later return destination. Supplied commands; native fidelity remains unverified.",
+      "commit": "712f579661bf126b0142af55e2aeef4795deff5b",
+      "preview_tag": "preview-2026.11.21.1",
+      "executable_sha256": "c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10"
+    },
+    {
+      "title": "Carried-wife return and natural completion reach High Village",
+      "image": "media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp",
+      "caption": "Actual following ordinary Mecc after RoadHome pickup, carried return, authored counter and natural source-film end. This establishes next-player entry, not High Village completion, complete NPC combat or native fidelity. Supplied commands on the matching executable.",
+      "commit": "712f579661bf126b0142af55e2aeef4795deff5b",
+      "preview_tag": "preview-2026.11.21.1",
+      "executable_sha256": "c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10"
     },
     {
       "title": "Additional palm destroyed; independent stump remains",

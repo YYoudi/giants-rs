@@ -10,7 +10,7 @@
       "title": "Complete Mecc campaign",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 checks Starving twenty-meat return, The Wife rescue, carried RoadHome return, natural source completion films and following ordinary Mecc entry. This does not certify High Village completion, remaining missions or a complete campaign."
+      "detail": "Preview .21.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common building executable. This does not certify High Village completion, remaining missions or a complete campaign."
     },
     {
       "id": "campaign-delphi",
@@ -46,7 +46,7 @@
       "title": "Chapter and mission continuity",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 checks the actual RoadHome carried return, natural completion film and following ordinary Mecc. The collision projection now retains source cursor records and usage masks while preserving generic-footprint and full named-constructor requirements. Native equipment, persistent world and full saves remain incomplete."
+      "detail": "Preview .21.1 rechecks the actual carried RoadHome return, natural completion film and next ordinary Mecc. Native equipment, generic footprints, named construction, persistent world and full saves remain incomplete."
     },
     {
       "id": "cinematics",
@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Complete Kabuto movement, growth, combat, feeding and size-dependent interactions remain open. Download .11.1 exposes static initial-body inspection through Browse all missions -> Kabuto -> F7, using actual owned look/size and a compatible external camera profile. Two OS entries, R reset and clean return pass. ProjectionReset, AnimationCache, ProceduralMaterial and GeometryRegistration remain pending; startup/warm order and live primary/input are missing. No playable Kabuto claim follows."
+      "detail": "Not playable. The ordinary App entry now owns Kabuto geometry registration and generated CPU texture on the mission random stream, prepares its external-profile camera over actual terrain and the shared declared static mesh cohort, and releases cold resources on exit/re-entry. Unknown mesh families remain explicit omissions. Camera mode and motion now share the current look-angle producer. The completed component-frame/ANM/tail chain remains a dependency: continuous App input/physical scheduling and device material routing are not connected. All four native initializer requirements remain pending; no new gameplay, full collision or fidelity claim. F7 remains a separate static initial-body inspection; current preview .21.1 is unchanged."
     },
     {
       "id": "kabuto-feeding",
@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 includes the merged Ripper partial-pistol injury and unsupported-lethal-contact protection, retaining living AI. Earlier NPC-lane controls separately observe repeated injury, shared blood/audio and later primary steps. Common building/campaign regression is checked on this executable; complete encounters, lethal combat, death/cleanup and special close attacks remain incomplete. See OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Preview .14.2 includes Ripper movement/ranged attacks, partial-pistol injury and unsupported-lethal-contact protection. A 21 November recheck of the actual public executable observes movement, shots and reciprocal nonlethal damage with supplied player commands. The later common-source local build additionally observes two Ripper deaths/core retirements and clean re-entry cycles; one attacker refuses the missing lethal Mecc continuation. Death FX, health-item presentation, full player death and OS-aimed encounters remain incomplete. This later receipt does not update the .14.2 download. See OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",
@@ -433,7 +433,7 @@
       "title": "Scenery collisions and destruction",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 adds source class101 palm damage alongside class102: exact model retirement, wood effects/audio and an independently colliding/damageable class664 stump. Rendered expiry/contact and live cleanup pass. Earlier houses, entrances, fences, towers and barracks remain connected. Other trees, live wind alignment, restricted callbacks, generic platforms and building objective credit remain open."
+      "detail": "Preview .21.1 adds the declared pub current body/player/projectile/render consumers and two unchanged-hit/cancel/fresh-entry cycles. Admitted palm/stump and barracks damage/effects/cleanup are rechecked on the same executable. Class686 canonical ownership, other families, live wind, generic footprints, restricted callbacks, building objective credit and full native scheduling/fidelity remain open."
     },
     {
       "id": "water-environment",

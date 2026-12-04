@@ -1,5 +1,32 @@
 # Original symbol navigation
 
+The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
+**unknown** search route to the PC resource/caller components in
+[`kabuto_resource_timers`](../crates/giants-game/src/kabuto_resource_timers.rs)
+and [`kabuto_reference_target`](../crates/giants-game/src/kabuto_reference_target.rs),
+with owned query feedback in
+[`kabuto_query_feedback`](../crates/giants-game/src/kabuto_query_feedback.rs)
+and the mode/geometry continuation in
+[`kabuto_query_geometry`](../crates/giants-game/src/kabuto_query_geometry.rs),
+then the bounded common reaction caller in
+[`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs)
+and the resource-driven action prefix in
+[`kabuto_action_charge`](../crates/giants-game/src/kabuto_action_charge.rs),
+followed by the bounded ordinary animation policy in
+[`kabuto_action_policy`](../crates/giants-game/src/kabuto_action_policy.rs)
+and the owned component-frame receipt in
+[`kabuto_frame`](../crates/giants-game/src/kabuto_frame.rs).
+They retain acquired caller locals and the consumed query clock. This assigns
+no prototype routine identity, ABI or complete controller implementation; its
+signature interpretation remains unassigned.
+
+Kabuto navigation candidate: the literal prototype PS2 name `kabuto_init` is
+searchable in [`kabuto_animation_cache`](../crates/giants-game/src/kabuto_animation_cache.rs).
+Its relationship to the acquired PC cold cache prefix remains **unknown**. This
+broad initialization name is a search route, not a confirmed cache-function name
+or evidence of live animation/gameplay. The common App now supplies external cold
+definitions to its owned factory; native reset scheduling remains unfinished.
+
 This manually reviewed index lets an engine contributor search literal prototype
 PS2 names and find the related Rust code. It is a small navigation aid, not an
 export of the private symbol corpus or a complete PC-to-PS2 attribution table.
@@ -156,6 +183,19 @@ signature or layout is imported; both binary identities and old aliases remain
 in the private record. This dependency does not establish a playable death.
 
 ## Ripper animation search route
+
+Ripper corpse retirement also uses the literal prototype PS2 names
+`object_destroy` and `object_free_all_allocated_data` as **unknown** search
+routes to `resident_states/ripper_retirement`. The acquired PC state23 table has
+no state destructor. Its common core release remains distinct from death,
+reference clearing, real external-owner release and declaration history; no
+prototype memory layout or signature is imported.
+
+The literal prototype PS2 symbol `objanim_walker` is an **unknown** navigation
+candidate for the shared `animation_loop` clock stage. The acquired PC
+debug-1.1 four-channel prefix keeps inherited clocks outside a new descriptor's
+duration and wraps in the playback direction. Bounded original-PC clock controls
+establish that behavior, not this symbol's identity or complete pose/events.
 
 The literal prototype PS2 name `ripper_animselect` is a navigation candidate
 for `Session::update_state23_animation` and the separate ordinary ANM consumer
@@ -533,7 +573,7 @@ ordinary build acceptance; see [BUILDINGS.md](BUILDINGS.md).
 The same constructor/copy routes also lead to
 [`declared_residents`](../crates/giants-game/src/declared_residents.rs) and
 [`actor_fields`](../crates/giants-game/src/actor_fields.rs), including the bounded
-cold class215/state51 and class1060/1226/state98 profiles. These remain unknown
+cold class53/state7, class215/state51 and class1060/1226/state98 profiles. These remain unknown
 attributions; cold identities, payloads and list registration do not acknowledge
 NPC AI, a world tick or the ordinary building-hit consumers.
 
@@ -559,6 +599,20 @@ entry-pose declarations, consumed by
 resource-reading route does not establish an exact PC identity or prototype
 layout. Declared pose copying, inherited world state, actual camera providers
 and successful ordinary entry remain separate evidence.
+
+The pub's shared movement research starts with the literal prototype names
+`playerobj_normal_logic`, `playerobj_turn`, `playerobj_walkrun` and
+`playerobj_gravity`. These are **unknown** attribution search routes to
+[`actor_common_motion`](../crates/giants-game/src/actor_common_motion.rs), not
+recovered PC routine names. Original state7 controls support the shared arithmetic
+with supplied state. The newer
+[`ordinary_building_body`](../crates/giants-game/src/ordinary_building_body.rs)
+and its Session facade own the fresh pub history, finalization and current rigid
+collision phase. `object_init_usage`, `object_initframe_location` and
+`object_bbox_to_world_bbox` remain unknown search routes there;
+`object_apply_location` retains its separately documented probable relationship.
+Original phase controls with an explicitly empty population do not establish
+ordinary map collision/render consumption or a native complete world update.
 
 This index publishes only selected names, reviewed navigation relationships and
 attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,

@@ -531,6 +531,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             });

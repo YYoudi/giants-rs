@@ -4,6 +4,147 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
+## Ripper delivery priority - common runtime integration, 21 November
+
+4 December follow-up: the reproduced corpse hold comes from a retained failed
+enemy projectile's source-owner link. The bounded common reference pass now
+clears that live link when its source is marked, preserving failed impact and
+launch history. Original launch/reference controls and the regression pass.
+The new local receipt passes two rendered death/cleanup/menu/fresh-entry cycles.
+That run did not need the failed-shot reference clearing branch. A later supplied
+input run observes a real failed shot, clears three owner links after its source
+dies, releases the corpse and re-enters. Its second cycle times out; retain the
+separate general two-cycle receipt. Active-shot nullable owners remain required.
+
+Keep movement and attacks in the ordinary Mecc path deliverable independently of
+unfinished death fragments/trails and health-item presentation. The NPC/main
+source merge is built at `94ad75de5209953130277a967eeef5103fb85123`, executable
+SHA256 `fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`.
+Its rendered supplied-command The Wife run exits0: both classes move, twelve
+enemy shots launch, reciprocal damage occurs, two Rippers die and retire, and
+both real cancellation/re-entry cycles release all residents/registrations/ECS
+entities. The inspected endpoint is the normal mission-selection menu.
+
+This is bounded acceptance: one attacker is quarantined when the missing lethal
+Mecc continuation is reached; independent AI continues. Both death graphs hold
+their unsupported child initializer and health items remain unrendered. The
+first audio-release snapshot has a pending request. No complete encounter,
+all-queues-empty, audible or OS-aimed combat claim follows. Actual Windows input
+only confirms the start menu and F10 exit on this executable. Unfinished FX work
+is preserved privately and excluded from this merge. Main owns the next common
+preview/dashboard; the fixed .14.2 download is unchanged. Prioritize its actual
+delivery or a reproduced ordinary movement/attack blocker before effect research.
+
+The owner's active main-lane objective remains ordinary building collision and
+damage below. Concurrent Kabuto dependency notes retain their separate source
+and acceptance scope; they do not replace that objective or update the download.
+
+## Kabuto ordinary entry ownership - 4 December 2026
+
+The common mission completion path now gives its actual Kabuto owner a scoped
+geometry registry and generated CPU texture using the mission random stream.
+Entry polling cannot replay draws or failed setup. Cold cancellation executes
+its registered cleanup before the shared Session release; a new ticket receives
+fresh resources. This does not acknowledge GPU material routing or native reset.
+
+Ordinary entry also requests its external Kabuto camera profile, retains the
+shared camera lifecycle and runs the existing floor/chase/mesh kernel against
+the loaded terrain and common declared static mesh cohort. Unknown mesh families
+are reported as omissions; complete native/live camera collision is unverified.
+The camera command and motion prefix now read and publish the same owned look
+angle, so the first input cannot replace the view command with a cold snapshot.
+F7 keeps its separate diagnostic context. No new prototype identity is confirmed.
+
+**First remaining playable blocker:** connect the actual ordinary Kabuto input,
+physical/animation frame driver and its required world services to the common
+player schedule, then publish current body/camera results through the renderer.
+Device material routing and initializer consumers remain open. Admission still
+refuses; no movement preview, gameplay, native fidelity or new download is claimed.
+Validate continuous held controls, release, camera, contact, cancellation and fresh
+entry before declaring this owner request delivered. Attack/feed/growth follow.
+
+## Kabuto startup dependency - 21 November 2026
+
+Kabuto lane follow-up, 21 November 2026: common mission preparation now supplies
+the acquired external animation definitions to its cold factory. The actual
+menu/spawn control checks 62 entries/61 resolved nodes, exact specification
+ownership, release and a fresh cache on re-entry. Missing metadata retains the
+actor identity and an explicit blocker. This is an intermediate startup
+dependency, not new playable controls. Next on Kabuto's ordinary path: live
+animation/input/physical frame ownership and camera/startup admission; all four
+initializer requirements remain pending. Attack/feed/growth follow basic movement.
+
+The body-buffer dependency now consumes Kabuto's completed ANM epoch into shared
+body position/normal buffers, with explicit stale/failure/retirement guards and
+separate Delphi provenance. Installed independent-context controls are CPU
+evidence; the common App does not yet call this path. Ordinary App frame scheduling
+and real world/camera/context producers remain required.
+Do not transplant fixture marker resets into the controller. A continuous native
+control retained its first graphics-resource refusal before a grounded walking
+loop was established; no procedural-material identity is assigned from that
+failure alone.
+
+The completed resource phase now owns its caller-local checkpoint, and the
+retained-reference filter can return the actual consumed clock word for that
+same owner's handoff. Separate native/source controls cover these components;
+the enclosing frame and ordinary App producer/consumer order remain unfinished.
+The checkpoint now feeds the acquired query/reaction/action chain below; it
+must not be passed directly to the selector to bypass those ordered phases.
+
+The owned query stage now composes ordered Session candidates, the retained-target
+filter and the actual consumed caller clock. Target identities and scalar storage
+have one canonical owner, with current factory/frame/lifetime guards and retained
+prefix effects on refusal. Five installed controls cover success, late failure,
+removal, replacement Session and callback mutation; the refactored filter retains
+its separate 512-case native comparison. Ray/bounds/clock/geometry and publication
+services are still required producers, supplied explicitly by these CPU controls.
+The final-effect feedback now consumes the completed owned query and its retained
+clock, updating the real final effect's scalar, flags and transform/position.
+Its transform producer is required, not a successful default. A separate native
+control covers the caller arithmetic and supplied transform boundary; it does
+not acquire that transform helper's body or a live renderer.
+The owned query continuation now binds scalar/mode publication, the existing
+animation/effect transition and geometry-header projection on that same frame.
+It consumes the actual command packet, raw global interval, current contacts,
+model/affine state and existing ANM contexts/RNG/stamp. Cold header state has its
+acquired constructor producer. Notifications observe published actor state;
+projection inputs remain required and lazy. A nonzero resulting mode requests
+the primary tail instead of admitting ordinary reaction/locomotion work.
+Three installed supplied-context controls cover the ordinary mode, selected
+camera projection and late refusal; separate native mode/header comparisons
+remain component evidence. The common reaction caller now consumes those real
+owner/frame outputs and retained resource decision/caller values. It preserves
+flag-history stores, directed queued-selection/tail exits, sound/notification
+alias ordering and the conditional object-clock cooldown/rate update. Held,
+global-request, special action/clip/definition-event and flagged-target bodies
+remain explicit required continuations; missing producers are never defaults.
+The resource-driven action prefix now consumes that completed reaction and the
+retained resource charge/previous selection. The previous selection is distinct
+from the earlier animation clip. Required status/RNG/target-marker providers
+observe published caller/actor state; missing providers or cold definitions
+refuse, retain prefix effects and quarantine replay. Owned action stores refresh
+the physical cache; the selected-target relationship stays typed. Flagged-policy,
+animation-policy and check-selection results still require actual consumers.
+The bounded following policy now consumes actual motion/contact scalars and
+retained original flags/clip/selection, with required sound/notification ordering.
+It admits the existing locomotion selector or resolves a real directed selection
+through the shared gate without marking an unexecuted selector complete. Installed
+controls connect both admitted locomotion and resource-action selection to the
+existing zero-second ANM commit; late refusal preserves provider effects.
+Special flagged/clip/recovery/action/definition-event bodies remain explicit
+requirements. `Factory::complete_frame` now requires the actual same-frame
+ordinary admission, selector-or-directed-gate and ANM receipts, runs the required
+tail services and seals the actual animation epoch. A later history entry is
+earned by that completed component frame. Frame-number guards retain previous
+receipts, query targets, geometry, payload, motion/contact and links; no fixture
+marker resets are transplanted. Installed controls cover the two admitted routes,
+late tail refusal and the next real motion/contact entry with retained state.
+These are not a complete second frame or ordinary gameplay controls.
+Next: bind actual App world/input/camera services, initializer/startup consumers
+and complete continuous frame scheduling. Stable supplied contexts are
+not real-input availability. No complete reaction/primary is claimed.
+This does not advance startup gates or make Kabuto playable.
+
 ## Source naming and continuation requirement
 
 Owner clarification, 11 November 2026: contributors familiar with prototype PS2
@@ -41,6 +182,43 @@ collision-only projection retains real bridge meshes and unresolved candidates;
 it grants no fabricated actor constructor or successful empty footprint query.
 Continue native work from prototype PS2 names under RECONSTRUCTION_METHOD.md.
 
+The next source continuation retains both class usage words in the actor
+configuration and collision projection through one shared reader. The newly
+acquired class686 record changes only its secondary mask. Seven original-PC
+preservation/cursor controls and the actual class686 cold constructor expose and
+then resolve the earlier lost scalar; the corrected projected comparison matches
+73 words. This is a source-only dependency, not another preview or ordinary
+class686 admission. Its constructor/frame guards remain intact. Story4 mission2
+declares this barracks; its projectile mesh now prepares while its player mesh
+and canonical damage/effect owner still require integration.
+
+Preview .21.1 delivers the early-map pub53 current body/player/projectile/render
+consumers. Ordinary contact and three callbackless pistol hits pass on its common
+executable, followed by two distinct-ticket contact/hit/cancel/fresh-entry cycles.
+The same receipt rechecks admitted palms/stumps, both barracks, their effects and
+cleanup, Starving/The Wife/RoadHome natural progression and selected menu/film
+regressions. These use supplied ordinary commands; interrupted Windows inspection
+provides no completed held-input or OS-aimed destruction acceptance for this build.
+
+The original pub constructor/primary controls, dirty fresh histories, current
+mesh selector and platform-query role findings remain acquisition evidence in
+BUILDINGS.md. A new ELF lookup rechecks literal barracks names directly against
+all 4,769 prototype PS2 functions; names and CSV demangling remain separate,
+unknown navigation routes. No new PC/prototype PS2 attribution is confirmed.
+
+Next ordinary building delivery: class686's actual Story4 mission2 barracks.
+Acquire its canonical declaration/placement and first state98 initializer on the
+real owner, then current health-channel geometry, physical/projectile consumers,
+source reactions/audio/effects and lifecycle. Preserve its existing constructor,
+initial, damage and geometry guards until independent native evidence and the
+ordinary common-executable path pass. The existing 73 projected cold words and
+shared numeric state are insufficient to admit the whole actor. Continue from
+prototype PS2 names under RECONSTRUCTION_METHOD.md, retain PC aliases and exact
+binary identities, and keep raw research private. Class834, other families,
+generic platforms, restricted callbacks and objective credit remain required.
+The state27 canopy has no declared player/projectile role; do not invent palm
+trunk reactions for it. Configured health alone never establishes destructibility.
+
 Owner feedback delivered in preview .14.1: normal pistol hits destroy admitted
 class102 palms, hide their exact foliage owner, play the source wood burst/sound
 and leave a separately colliding/projectile/damageable class664 stump. Rendered
@@ -51,12 +229,15 @@ Collision uses the acquired initial idle pose; live wind/collision alignment,
 other tree families and heavy-actor felling remain open. Do not declare all
 vegetation destructible or assign house health-animation stages to a palm.
 
-The carried RoadHome return now satisfies its real counter, plays its source
-film to its natural end and enters High Village with the ordinary Mecc. Fresh
+In preview .14.1 the carried RoadHome return satisfied its real counter, played
+its source film to its natural end and entered High Village with the ordinary Mecc. Fresh
 empty-opening admission, canonical detached splash/fade and exact opaque
-barracks command7 metadata are connected. The strict combined report remains
+barracks command7 metadata were connected. That strict combined report remained
 failed on High Village Ripper AI's unacquired platform cold command46; separate
-core-chain acceptance does not waive that dependency or certify the next mission.
+core-chain acceptance did not waive that dependency or certify the next mission.
+Preview .14.2's strict selected return/next-player report passes after the bounded
+collision acquisition. Generic footprints and full named construction remain open;
+High Village mission completion is still uncertified.
 Acquired barracks damage/effects are included in this same build. Ripper effects bind the current ordinary solid
 meshes after canonical initialization/damage while cached platforms keep exact
 guards. Unsupported declared projectile hits retain only that shot and do not
@@ -345,6 +526,73 @@ helper is a stub; preserve the PC implementation and that platform divergence.
 
 ## NPC lane in progress - ordinary Rippers in The Wife
 
+The NPC branch implements bounded corpse core retirement with actual
+external-owner release, source-list removal and non-respawning declaration
+history. Native cleanup fixtures and installed ownership/failure controls cover
+that dependency. Local runtime06f37a3 now passes two rendered ordinary deaths,
+core retirements, post-death cancellations and fresh entry. OWNED_NPCS.md pins
+the executable/endpoint and supplied-command boundary. Incoming-reference/cascade
+clearing, health frame/glow/collection and active death children remain open;
+do not acknowledge them from this unreferenced core path.
+The first rendered cycle retires the corpse and releases the scene, but re-entry
+exposes stale combat-process scenario ownership after the temporary retirement
+list is drained. Scope detachment now belongs to actual canonical teardown;
+process flags and unknown-writer barriers are preserved. This shared fix can be
+integrated independently of death FX/health work. The fresh two-cycle run passes
+with no stale-scope refusal, actor quarantine or corpse-retirement failure and
+zero remaining Session storage/registrations and entities after both returns.
+Actual Windows combat/menu re-entry remains distinct and unverified here.
+
+Lethal continuation now has the real partial-pistol callback adapter, preserving
+actor/shot/context identity domains, actual effect alias cleanup and failed
+prefix ownership. Installed class73/230 composition covers success and two late
+service failures; eight exact-PC mode8 null preparations agree without RNG or
+child creation. The ordinary NPC-branch caller now consumes real lethal
+constructor/audio services and the mode94 no-mana countdown, with current
+camera/quality inputs and source-family preflight. Local runtime a67c9f9 now
+passes a rendered supplied-player encounter: source movement, reciprocal damage,
+ordinary lethal callback and corpse inactivity, with independent AI continuing.
+OWNED_NPCS.md pins its executable and precise evidence. Public .14.2 is unchanged. Active death bodies,
+health frame/glow/collection and broader reference/cascade retirement remain incomplete.
+The first candidate's rendered run stopped on an ordinary ANM clock refusal
+before a lethal contact. A shared clock correction now preserves inherited
+out-of-duration times and the acquired directional wrap; ten native prefix
+cases agree. Preserve that failed run and the subsequent geometry failures;
+the fresh successful receipt does not grant complete death FX, health collection
+or post-death menu cleanup/re-entry acceptance.
+OWNED_NPCS.md records the scope. Continue this runtime wiring directly; do not
+claim a kill from context preparation or spend the next turn on scalar variants.
+
+Owner-priority recheck, 21 November: the actual public .14.2 download passes a
+rendered living encounter with 112.4 units of Ripper movement, class90 attacks,
+reciprocal nonlethal damage and continued AI after a refused lethal contact.
+Its exact receipt, inspected endpoint and separate Windows menu/return/re-entry
+checks are in OWNED_NPCS.md. GitHub Latest still selects .12.2; QUICK_START.md
+now links .14.2 directly. This existing living runtime is already in main and
+the common download; do not delay it for isolated health services or publish
+another competing preview. Next runtime work must connect the ordinary lethal
+path, then verify a real death and cleanup; additional scalar matrices are not
+the current delivery. No death/drop or OS-aimed combat acceptance is claimed.
+
+Isolated lethal-path continuation: the health factory now consumes the shared
+world-companion bounds and canonical Session affine/current animation slot.
+Both installed health births match the original six-word bounds after the real
+companion loader. Earlier zero-width native fixtures omitted that loading step;
+they do not justify a fabricated pickup radius or a no-contact conclusion. Item
+frame/terrain/obstruction/contact/healing, active glows and death/retirement still
+need runtime composition. Keep this dependency branch separate from the working
+living main build below; it does not gate that build's common publication.
+
+The NPC branch now has owned state37 motion/timer and Mecc collection contracts:
+real source birth/step, shared ANM/clock/affine, actual controller contact packet,
+canonical healing and a scoped controller copy. Seven grounded/four airborne
+scalar native comparisons and eight collection cases support these contracts;
+world plane, cold-player selection and cue/stat test boundaries remain explicit.
+Collection statistics stop before native lookup; no live counter provider or
+ordinary death is acknowledged. Connect actual world/cue/stat consumers and
+health/death FX/retirement next. Preserve late failures and the same-primary
+expiry/collection behavior; do not gate the working living main delivery on it.
+
 Preview .14.2 includes main `7242798`'s working living runtime `f940069`.
 Its combined build/acceptance is separate from the NPC-lane receipt below;
 isolated death/health-item dependencies remain next research. Normal testing
@@ -359,6 +607,27 @@ passes the rendered movement/launch/nonlethal/240-step continuation endpoint
 (exit0, about170 seconds), plus separate actual Windows entry/fire/return/
 re-entry/return. The close endpoint is partly occluded; this is not death or
 full visual fidelity. Its receipt and acceptance are in OWNED_NPCS.md.
+
+NPC branch dependency: the source-owned health-object factory now constructs
+class785/cold0 ->state37 inside a real lethal callback scope, prepares the actual
+mode4 health context and preserves failed prefixes/identities without retry.
+Installed medium/large controls, original mode4 null passes and actual first
+active constructors/six emitter registrations support this dependency only.
+The source56 fixed paired-reference configuration now matches original arguments
+and reuses the common reference-channel/visual-resource consumers; ordinary
+health emission/collection remains unconnected. Actual debug item36 family
+metadata and current owned Mecc/item eligibility are now retained and checked;
+six original eligibility controls execute after the genuine weapon dispatcher.
+The health constructor now retains its explicit mask0/common-list-only source
+request. Contact needs the actual geometry/resource presence and frame ordering:
+zero-width bounds in the current supplied controls are not ordinary no-contact
+evidence and must not become a guessed pickup radius. Contact, healing and retirement remain required. Main still rejects lethal contacts; no new death, loot,
+rendered item or preview availability is claimed. The required installed global
+drop probability is100, so do not bypass the health object to ship a visual kill.
+Resume actual item primary/collection, active source56 health FX, death effects/
+audio, source references, corpse primary and retirement, then the complete
+rendered encounter and real Windows lifecycle. OWNED_NPCS.md records the scope;
+repeat prototype PS2 lookup before every native continuation.
 
 Continuation `f940069` fixes a concrete freeze: an unsupported lethal pistol
 contact is rejected before the victim's callback attempt, preserving its living

@@ -45,18 +45,15 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'a0c4addf0a738b4bf910f9f730d85fd8410c09ffed60c7ba683fd7de201a868a',
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
- 'docs/SYMBOL_NAVIGATION.md': {'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
-                               'e0d73ccc8512488d1eeeeeffe59f904e564311390802c1f8cbb3f99652671038',
-                               '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
-                               'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
-                               'd576051453116907eda42433c8ccbcc2d2711507d60b2e458774ef1387197f62',
-                               'c455697540f6899ba94bb4ed5660a37f905cfcb4b0b1b59472cff964f3c1729a',
-                               'd99403e6e5da2cf1c07ee6440450d7a3d17bcaf5ba623d4eff8ffac477c880d8',
-                               'df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c',
-                               '3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce',
-                               '3a208dc7d5a3603ffadd19a396c1b3389ee91617af4043456bb5ba16d0e95d7e',
-                               '630f5f7c50c1127f43091993623584334b4cf49e2967afb5f3e709574d267f2a',
-                               '5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e',
+ 'docs/SYMBOL_NAVIGATION.md': {'2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
+                                '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
+                                'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
+                                'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
+                                '445a1ee3cac8dd6d68de08ad2fe61b3af2d7288acf546f593fc27e36edf09e4a',
+                                '28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36',
+                                'b3563baf928aff1b583ecb41a2dd80472dfefa2ae8d01cbe921ac230184c48c6',
+                                '5559448c8901cd330bc0f4ad34db0b9de704344116870dc6bf1a637226d257ae',
+                                '5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e',
                                '57a6c15df729acf8c5d6c12c9cc91c3f3ce7bbb49f25eef3af0c41c8893280c3',
                                'bab1a95dbc653b862c479c1f0d4f02907e542586cbc25c4d5985c86484ef4998',
                                '01e32dd58e2c6046541c1faeb5280bc7ed1c4f4d4a19d0a29aa639420bc40daf',
@@ -122,13 +119,85 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                'f7e4796f4304094585f3888c7ecc41a3ffaed9feb51ed56be75ce5dc4a464270',
                                'fec0bcb9d32839696060f3d3d3ed4c24ac2d15f49e923a271613cfb9edf3939c',
                                'ff17acf1136bcda4a7ab43810f0cec702b34b0caee3ffd8c71142484a174ab3d'}}
-# Reviewed minimal Delphi water navigation; attribution remains unknown.
-REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099")
 # Reviewed merged navigation prose; existing minimal aliases and statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('67e98798a96ac460d3afcda1fab6d139ec49c948a5d91b3d9af7c216d8065015')
-# Reviewed concurrent Kabuto/Ripper/pub navigation prose; no corpus or new
-# attribution confirmation. This exact historical document keeps all other checks.
+# Reviewed main/NPC merge: the existing unknown corpse/animation search routes,
+# unchanged minimal aliases and concurrent Kabuto prose; exact Git blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Exact merged navigation blob. The diff against the reviewed main index adds
+# only the previously reviewed unknown retirement and animation search routes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
+# Reviewed PR37 synthetic merge retains the NPC routes and adds the existing
+# qualified Kabuto frame link. Exact normalized Git blob at this sole path.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
+# Reviewed concurrent main navigation and its older pub-free variant. Existing
+# minimal aliases and qualified attributions only, at this exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1',
+    '06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d',
+})
+# Reviewed concurrent variants: bounded Kabuto policy link and three explicitly
+# unknown Delphi/startup navigation routes. Existing aliases, no corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
+    '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
+})
+
+# Reviewed index revision: one unknown Kabuto navigation candidate and existing
+# minimal PC aliases only. Exact normalized Git blob and sole path; no corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('630f5f7c50c1127f43091993623584334b4cf49e2967afb5f3e709574d267f2a')
+# Reviewed one raw ELF navigation spelling with explicit unknown attribution,
+# no assigned signature/ABI, plus the existing minimal aliases; sole exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d99403e6e5da2cf1c07ee6440450d7a3d17bcaf5ba623d4eff8ffac477c880d8')
+# Reviewed one additional owned-feedback source link on the same explicitly
+# unknown Kabuto navigation route; existing minimal aliases, no corpus/ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f12884a872dd0308b7d40b77d053145b59eacd4d6fba9a2ac9086e082b599ec1')
+# Reviewed owned mode/geometry source link on the same unknown parent route;
+# no new attribution, original layout or corpus records are published.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5559448c8901cd330bc0f4ad34db0b9de704344116870dc6bf1a637226d257ae')
+# Reviewed bounded common-reaction source link on the same unknown parent
+# navigation route; existing aliases retained, no corpus or new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cb6657ca2d42847f94211674103bc2e9bf9481d758c162c09a2e2f5f51b27ceb')
+# Reviewed concurrent minimal pub-body and shared animation navigation prose;
+# qualified statuses and existing aliases only, at this sole exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36',
+    'b3563baf928aff1b583ecb41a2dd80472dfefa2ae8d01cbe921ac230184c48c6',
+})
+# Reviewed additional minimal entry-pose and retirement navigation routes;
+# explicit unknown statuses and no raw records or prototype layout import.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '51530a263a66b2e0229ac80b7f17e4c032b568213f76d74a9fa4f1f2502c730c',
+    'efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b',
+})
+# Reviewed concurrent minimal navigation revisions: qualified marker/held-pose
+# and pub-body source routes only, without raw corpus or imported layouts.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e',
+    '255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72',
+})
+# Reviewed merged frame/pub navigation: retained qualified routes and limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1')
+# Reviewed concurrent pub/NPC index union: minimal unknown retirement/clock
+# routes retained with their source links and explicit implementation limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
+# Reviewed owned-frame source link under the existing unknown parent route.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d')
+# Reviewed minimal Ripper retirement/animation navigation revision, not a corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
+# Reviewed bounded ordinary-policy source link; the parent attribution stays unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659')
+# Reviewed concurrent minimal retirement/animation-clock navigation: explicit
+# unknown attributions, source links and limits; no raw research records.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Reviewed concurrent held-pose/marker/world-pose navigation: selected unknown
+# source routes only, explicitly excluding prototype layouts and full entry.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742')
+# Reviewed action-prefix source link under the existing unknown parent route.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d576051453116907eda42433c8ccbcc2d2711507d60b2e458774ef1387197f62')
+# Reviewed concurrent pub-body navigation update: minimal source links and
+# qualified unknown/probable relationships, without raw research records.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('15d087de79951c0ef76ee93f7593f626f2b1ccbc10df0ba56725bb74fd02f205')
 
 
 # Reviewed minimal navigation aliases in two concurrent history blobs and
@@ -144,55 +213,62 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('57a6c15df729acf8c5
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e')
 # Reviewed combined index retains both lanes and the same unknown guard routes.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('9cc32cf970ac510a77dbca8d772b6e080de0de0e4a1789bbcdf57aa7ca6ae890')
+# Reviewed concurrent index revisions: unknown held-placement and pub movement
+# search routes, existing minimal aliases and explicit ABI/evidence limits only.
+# Exact Git blobs at this sole path; other hazard rules remain active.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '3a208dc7d5a3603ffadd19a396c1b3389ee91617af4043456bb5ba16d0e95d7e',
+    '3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce',
+    'df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c',
+})
 
-# Reviewed minimal cold player-marker navigation route; attribution remains unknown.
+# Reviewed bounded symbol-navigation prose revisions; existing labels only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b3563baf928aff1b583ecb41a2dd80472dfefa2ae8d01cbe921ac230184c48c6')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5559448c8901cd330bc0f4ad34db0b9de704344116870dc6bf1a637226d257ae')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e')
-
-# Reviewed concurrent minimal Kabuto/pub navigation revisions; unknown statuses retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('15d087de79951c0ef76ee93f7593f626f2b1ccbc10df0ba56725bb74fd02f205')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f12884a872dd0308b7d40b77d053145b59eacd4d6fba9a2ac9086e082b599ec1')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d99403e6e5da2cf1c07ee6440450d7a3d17bcaf5ba623d4eff8ffac477c880d8')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3a208dc7d5a3603ffadd19a396c1b3389ee91617af4043456bb5ba16d0e95d7e')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c')
+
+
+# Reviewed pub cold-owner and common-motion navigation; unknown statuses and
+# live collision prerequisites retained, no private table or listing published.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c')
+
+# Reviewed merged minimal index retains pub and Kabuto unknown search routes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce')
+
+# Reviewed pub body-phase navigation with unknown/probable status retained;
+# no private table, listing or new confirmed correspondence. Exact sole path.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('15d087de79951c0ef76ee93f7593f626f2b1ccbc10df0ba56725bb74fd02f205')
 
-# Reviewed PR merge retains minimal unknown Kabuto and Delphi navigation routes.
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('116cce10c8c5b59747b9427c9ade76d2134dad68f328fbe6352ce8f08f97f27f')
+# Reviewed concurrent index adds only seven unknown held-placement navigation
+# lines and retains the existing minimal aliases and ABI/evidence limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3a208dc7d5a3603ffadd19a396c1b3389ee91617af4043456bb5ba16d0e95d7e')
 
-# Reviewed concurrent minimal pub/Kabuto index; unknown/probable scopes retained.
+# Reviewed combined index retains pub body and Kabuto feedback navigation,
+# existing minimal aliases and explicit unknown/probable scope; exact sole path.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72')
 
-# Reviewed minimal Kabuto geometry navigation; identity and ABI remain unassigned.
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5559448c8901cd330bc0f4ad34db0b9de704344116870dc6bf1a637226d257ae')
-
-# Reviewed minimal world-entry declaration navigation; identity remains unknown.
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('51530a263a66b2e0229ac80b7f17e4c032b568213f76d74a9fa4f1f2502c730c')
-
-# Reviewed minimal concurrent clock/retirement/pub/Kabuto routes and exact source/main combination.
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b')
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cb6657ca2d42847f94211674103bc2e9bf9481d758c162c09a2e2f5f51b27ceb')
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36')
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b3563baf928aff1b583ecb41a2dd80472dfefa2ae8d01cbe921ac230184c48c6')
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b1cf7dd58bd4d1d6d31be444cfbafda52e223190d8c7a714cdbccb9f241ec29b')
+# Reviewed concurrent eight-line unknown marker-start navigation addition;
+# existing aliases and explicit startup/ABI limitations retained, sole exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e')
 
 # Exact display copy pinned in the gallery manifest at 8c385dc, on a public
 # branch. Reviewed as a VP8-only image without embedded metadata. Keep its
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
-# Exact reviewed concurrent minimal navigation summaries.
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
-    '274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82',
-    'cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1',
-    '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
-    '06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d',
-    '445a1ee3cac8dd6d68de08ad2fe61b3af2d7288acf546f593fc27e36edf09e4a',
-})
-
 REVIEWED_HISTORICAL_IMAGES = {
-    # Concurrent Kabuto Bevy inspection at 2612749: manifest-bound, visually
-    # reviewed VP8-only display copy without embedded metadata.
-    'docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp':
-        'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50',
-    # Visually reviewed concurrent Bevy display copies, VP8 only, manifest-bound.
-    'docs/gallery/media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp': '664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c',
-    'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
+    # Reviewed VP8-only Delphi display copy pinned by the gallery at ef62ce1.
+    'docs/gallery/media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp': 'ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f',
+    # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
     'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
+    'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
+    'docs/gallery/media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp': '664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c',
     'docs/gallery/media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp': 'ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c',
     # Visually reviewed .14.2 Bevy display copies, metadata-free exact bytes.
     'docs/gallery/media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp': '98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4',
@@ -255,7 +331,21 @@ REVIEWED_HISTORICAL_IMAGES = {
     'docs/gallery/media/d4710d638d15205eda7b2d3997b22dd25a93c228b1e88970cddc7cbc91ec7fbc.webp':
         'd4710d638d15205eda7b2d3997b22dd25a93c228b1e88970cddc7cbc91ec7fbc',
 }
+# Reviewed Ripper common-retirement navigation prose; no corpus export.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b')
 
+# Reviewed concurrent navigation-only prose revisions; other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('51530a263a66b2e0229ac80b7f17e4c032b568213f76d74a9fa4f1f2502c730c')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cb6657ca2d42847f94211674103bc2e9bf9481d758c162c09a2e2f5f51b27ceb')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36')
+
+
+# Preserve the Delphi lane's separately reviewed exact history pins.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).update({'b1cf7dd58bd4d1d6d31be444cfbafda52e223190d8c7a714cdbccb9f241ec29b', 'e0d73ccc8512488d1eeeeeffe59f904e564311390802c1f8cbb3f99652671038', 'db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099', '116cce10c8c5b59747b9427c9ade76d2134dad68f328fbe6352ce8f08f97f27f', 'c455697540f6899ba94bb4ed5660a37f905cfcb4b0b1b59472cff964f3c1729a'})
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp'] = 'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50'
+
+# Reviewed combined Delphi/main navigation prose; exact document only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("3d9a46639e6fc0f77501d669a006ed6f54558db7ae68a388b4717c8a737c2f24")
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""

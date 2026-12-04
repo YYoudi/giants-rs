@@ -1,5 +1,126 @@
 # Build on Windows with MinGW
 
+For earned Kabuto component-frame completion/re-entry, use the same compatible
+installation and external executable metadata provider, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_frame_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls join actual preceding phases, ANM and required tail services;
+check both admission routes and late refusal; and enter the next motion/contact
+phase while retaining prior state. They do not prove a full second frame,
+ordinary input, live world providers, GPU output or initializer readiness.
+
+For the owned ordinary animation policy, use the same compatible installation
+and external metadata provider as the action-prefix controls, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_action_policy --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls compose the real preceding phases, ordinary policy, admitted
+locomotion or directed selection, common gate and shared ANM commit. A late sound
+refusal retains effects and quarantines replay. Sound/transport/RNG entries are
+supplied boundaries; no ordinary input, complete primary/history or GPU is proved.
+
+For the owned resource-driven action prefix, set `GIANTS_KABUTO_ROOT` to the
+compatible installation and `GIANTS_KABUTO_EXECUTABLE` to its compatible external
+metadata executable when needed, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_action_charge --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls compose the preceding resource/query/geometry/reaction stages,
+use real cold definitions and retained charge, and check directed output and late
+provider refusal. World status remains supplied. They do not exercise a full
+primary, ordinary controls or a GPU; all four initializer gates remain pending.
+
+For the owned common reaction caller, set `GIANTS_KABUTO_ROOT` to the compatible
+supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_reaction_admission --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These three CPU controls compose the preceding query/mode/geometry stages,
+consume retained caller data, check real flag/physics-cache stores and supplied
+sound/transport/clock effects, and refuse an unacquired request without advancing
+charge or selection. They do not exercise ordinary input, a GPU or a full primary.
+
+The owned query-to-geometry continuation has three installed CPU controls. With
+`GIANTS_KABUTO_ROOT` set to the compatible supplied installation, run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_query_geometry --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+They reuse the actual preceding phase's animation contexts/RNG/stamp, supply
+explicit command/clock/notification/camera inputs, check notification ordering,
+header publication, early-tail selection and retained effects on late refusal.
+Unused attachment/bounds services must not run on idle/camera paths. These are
+independent CPU contexts, not ordinary controls, a render device or gameplay.
+
+The final-effect query feedback has two installed CPU controls. Set
+`GIANTS_KABUTO_ROOT` to the supplied installation, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_query_feedback --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+They compose the actual preceding query with an explicitly supplied analytic
+transform result, check the final effect's scalar/flags/pose/cache and preserve
+the query prefix on required-provider refusal. They exercise no GPU or real input.
+
+For the composed owned Kabuto query stage, set `GIANTS_KABUTO_ROOT` to a
+compatible supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_owned_query --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These five CPU controls supply analytic ray/bounds and explicit world services.
+They check target/clock publication, callback mutations, late refusal, owner
+removal and replacement Session isolation. They do not exercise ordinary input,
+live camera/scene producers or a completed continuous primary.
+
+For the owned Kabuto resource/caller checkpoint, set `GIANTS_KABUTO_ROOT` to the
+compatible supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_resources_publish_before_services_and_preserve_primary --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The portable `successful_query_carries_its_clock` control verifies the scalar
+handoff without another time query or foreign-owner publication. These remain
+component controls; they do not admit an ordinary controller or complete frames.
+
+Kabuto cold animation data in the common mission payload uses the supplied
+installation's `Giants.exe`; `GIANTS_KABUTO_EXECUTABLE` overrides that metadata
+file. It is read only, never launched. Run the installed lifecycle controls with
+`GIANTS_KABUTO_ROOT` set to a compatible installation:
+
+```powershell
+cargo test --locked -p giants-app source_kabuto_ --target x86_64-pc-windows-gnu -- --ignored
+```
+
+These controls exercise ordinary menu request/spawn ownership, cold definitions,
+cache release/fresh entry, missing-file refusal and explicit diagnostic camera
+reuse. They do not exercise real input, live animation, GPU fidelity or gameplay
+admission. Four initializers remain pending.
+
+The acquired Kabuto animation-to-body buffer consumer has a separate installed
+CPU control, with the same `GIANTS_KABUTO_ROOT` input:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_body_uses_completed_animation_buffers --target x86_64-pc-windows-gnu -- --ignored
+```
+
+This uses independent supplied physical contexts and real preceding ANM phases,
+checks changing body vertices and rejects stale/failed/wrong-family phases. It
+does not run a continuous controller, a render device or ordinary input.
+
 ## Build and launch the ordinary menu
 
 Start with the common application and a user-supplied compatible game folder.
@@ -141,6 +262,84 @@ rejects mismatched, unknown and stale contexts without consuming the held cache.
 Use `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` with the ignored game test.
 Its pose/clock/commands, flat terrain and selected services remain supplied;
 this does not verify ordinary gameplay or the complete primary/child schedule.
+
+The NPC lethal composition control is
+`source_lethal_partial_pistol_keeps_context_domain_and_failed_prefix`, run with
+`GIANTS_NPC_ROOT` and `--ignored`. It covers actual partial-shot emission, health
+birth, death-context preparation/removal and late failure retention for both
+classes. Camera, prior injury and sound are fixture boundaries; no ordinary kill
+or rendering is certified. `native_ripper_death_root_preparation_preserves_rng_and_context_kind`
+also requires private `GIANTS_RIPPER_DEATH_NULL_CONTROLS`; it compares eight
+original-PC named-mode8/null-interpreter outcomes. Active FX remain separate.
+
+The NPC branch additionally provides the ignored game control
+`source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
+`GIANTS_NPC_ROOT` set to the compatible user installation. It constructs the
+source medium/large health object during an actual callback, resolves its mode4
+context and verifies late failure retention. Stop/blood remain supplied test
+boundaries and death FX deliberately refuses; this is neither a kill test nor
+ordinary gameplay acceptance. The ignored
+`native_ripper_health_emission_registration_matches_scene_configuration` also
+requires private `GIANTS_RIPPER_HEALTH_EMISSION_CONTROLS`; it compares six actual
+PC registration argument sets and verifies zero interval-RNG consumption at
+construction. It proves neither subsequent health emission nor gameplay.
+The ignored `native_ripper_health_definition_and_mecc_eligibility_match_loaded_source`
+uses private `GIANTS_RIPPER_HEALTH_ELIGIBILITY_CONTROLS` alongside `GIANTS_NPC_ROOT`
+to compare the actual declaration and six original full-health/injured/dead
+eligibility cases after source weapon loading. No contact or healing is supplied.
+See OWNED_NPCS.md before continuing this dependency.
+
+The optional health primary/collection controls additionally use
+`GIANTS_RIPPER_HEALTH_PRIMARY_CONTROLS`, `GIANTS_RIPPER_HEALTH_AIR_CONTROLS` and
+`GIANTS_RIPPER_HEALTH_COLLECTION_CONTROLS` for private original-PC comparisons.
+Run the ignored game tests `native_health_primary_grounded_prefix`,
+`native_health_air_prefix` and `native_health_collection` with `GIANTS_NPC_ROOT`.
+They exercise actual source births, owned ANM/clock/affine, motion/timers,
+normal-controller contact production and canonical health response. Plane,
+selected-player native fields and cue/stat consumers have explicit supplied
+boundaries; native collection stops before the missing statistic lookup. These
+controls neither enable the feature nor establish an ordinary kill/rendered drop.
+
+```powershell
+$env:GIANTS_BUILDING_ROOT='path/to/your/compatible/installation'
+cargo test --locked -p giants-game installed_pub_cold_owner_keeps_live_pose_and_callback_boundaries --target x86_64-pc-windows-gnu -- --ignored
+```
+
+This checks the authored Story1 pub's cold source identity, specification,
+channels, constructor list and duplicate refusal. The live world tick and
+player/projectile pose admission must still refuse; this command does not test
+gameplay collision or rendering.
+
+The following control checks the newer pub body owner using actual source
+resources/terrain and explicitly supplied empty neighbours/platforms:
+
+```powershell
+cargo test --locked -p giants-game installed_pub_body_retains_current_collision_and_failed_phase_ownership --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It covers current collision triangles/bounds, distinct actor/collision identities,
+phase ordinals, retained partial failure, rejected replay/cache publication,
+cancellation and fresh ownership. It does not prove the ordinary map population,
+graphics, real controls or a new downloadable feature.
+
+The ordinary App consumer has a separate installed map control:
+
+```powershell
+cargo test --locked -p giants-app installed_normal_pub_consumes_shared_clock_and_persistent_collision_prefixes --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It initializes the real Story1 declarations and map collision/platform candidates,
+checks one advancement per shared clock sample and persistence through a supplied
+NPC suffix rebuild. Published poses must resolve to actual ordinary renderer
+instances by source-file offset; projectile attribution independently retains
+the declaration ordinal. It does not replace GPU/contact/shot or Windows-input checks.
+
+`installed_barracks_secondary_usage_preserves_other_fields_and_constructor_boundary`
+uses `GIANTS_BUILDING_ROOT` to check class686's actual secondary usage record,
+actor/collision projections, preservation of unrelated fields and the still
+unadmitted canonical constructor. Run that exact filter with `-- --ignored`.
+It is an intermediate dependency and does not enable a new building in normal
+play. Keep the source-mask acquisition separate from player/shot/FX acceptance.
 
 `installed_static_palm_preserves_unresolved_auxiliary_links_and_damages_its_own_stump`
 uses `GIANTS_BUILDING_ROOT` for class101's actual binding dependencies, separately

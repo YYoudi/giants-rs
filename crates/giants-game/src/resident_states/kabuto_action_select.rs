@@ -143,8 +143,8 @@ impl Session {
         let g = self.kabuto_group(owner).unwrap();
         if g.action_select_completed != Some(number)
             || g.action_select_running
-            || g.action_gate_completed.is_some()
-            || g.animation_commit_entered.is_some()
+            || g.action_gate_completed == Some(number)
+            || g.animation_commit_entered == Some(number)
         {
             return Err("Kabuto selection gate requires an unconsumed completed selector".into());
         }

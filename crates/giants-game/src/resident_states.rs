@@ -19,6 +19,7 @@ mod delphi;
 mod delphi_camera;
 mod delphi_held;
 mod delphi_local_target;
+mod ordinary_building;
 mod player_shell;
 mod radial_damage;
 pub use delphi_local_target::{
@@ -48,7 +49,8 @@ mod parented_frame_tests;
 mod passive_frame_tests;
 mod ripper_calls;
 mod ripper_damage;
-pub use ripper_damage::{PartialPistolContact, PartialPistolServices};
+mod ripper_health_drop;
+pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, PartialPistolServices};
 mod ripper_melee;
 pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
@@ -56,6 +58,7 @@ mod ripper_retreat;
 mod ripper_variant;
 mod surface_frame;
 pub use surface_frame::{Frame as SurfaceMarkerFrame, View as SurfaceFrameView};
+mod ripper_retirement;
 mod vimp_ghost;
 mod vimp_radial_signal;
 mod vimp_retirement;
@@ -289,11 +292,16 @@ pub trait State23Services {
     fn execute(
         &mut self,
         session: &mut Session,
-        actor: &crate::state23_damage::State<Id>,
-        service: crate::state23_damage::Service<Id>,
+        actor: &RipperDamageState,
+        service: RipperDamageService,
         random: &mut crate::audio_parameters::Random,
     ) -> Result<(), String>;
 }
+/// Attached FX contexts and Session actors are different owners. Preserve the
+/// live context through damage and require its real cleanup consumer on death.
+pub type RipperDamageState = crate::state23_damage::State<Id, crate::attached_effect_context::Id>;
+pub type RipperDamageService =
+    crate::state23_damage::Service<Id, crate::attached_effect_context::Id>;
 /// Real attack service for the secondary animation callback. Resource absence
 /// is a distinct result; an unavailable backend must return an error.
 pub trait State23AnimationServices {
@@ -411,6 +419,7 @@ pub struct Resident {
     vimp_vector_running: bool,
     vimp_threat_failure: Option<String>,
     vimp_death_proxy: Option<crate::vimp_death_proxy::Proxy>,
+    ripper_health_drop: Option<crate::ripper_health_drop::Owned>,
     pub class: i32,
     pub seed: Seed,
     /// Captured identities only; no native pointers or allocated services.
@@ -422,6 +431,8 @@ pub struct Resident {
     /// Separate native camera look angle. Missing until an acquired producer
     /// initializes it; body orientation and model scale do not supply it.
     camera_look_angle: Option<f32>,
+    /// Acquired cold Kabuto effect header scalar, absent on unrelated actors.
+    kabuto_effect_scalar: Option<f32>,
     pub attachment: Option<Attachment>,
     // A removed parent does not clear the acquired reference/behavior words.
     // None means no producer has supplied them, rather than assumed zeros.
@@ -439,12 +450,13 @@ pub struct Resident {
     presentation_position: Option<[f32; 3]>,
     /// Acquired callback fields and typed relationships, separate from raw
     /// constructor bytes. No native pointer is encoded as an owned identity.
-    state23_combat: Option<crate::state23_damage::State<Id>>,
+    state23_combat: Option<RipperDamageState>,
     /// Typed alert relation before state23 combat publication, or for the
     /// acquired class215 payload. Raw constructor pointer slots stay zero.
     cold_alert_target: Option<Id>,
     barracks: Option<barracks::Owned>,
     ripper_damage: ripper_damage::Owned,
+    ripper_retirement: ripper_retirement::Owned,
     mecc_special: Option<crate::mecc_special::Initialized>,
     delphi_special: Option<crate::delphi_special::State>,
     delphi_copy_source: Option<crate::delphi_special::CopySource>,
@@ -489,6 +501,7 @@ pub struct Resident {
     smoke_effect: Option<mecc_smoke::Metadata>,
     environment: Option<crate::resident_environment::Prepared>,
     ordinary_motion: Option<crate::resident_motion::Owned>,
+    ordinary_building: Option<crate::ordinary_building_body::Body>,
     ripper_primary:
         Option<crate::ripper_primary_turn::Machine<Id, crate::attached_effect_context::Id>>,
     ripper_primary_running: bool,
@@ -518,7 +531,7 @@ struct SurfaceSource {
     angles: [f32; 3],
     scale: f32,
     look_pitch: f32,
-    combat: crate::state23_damage::State<Id>,
+    combat: RipperDamageState,
 }
 fn affine_pose_words(fields: &crate::actor_fields::Fields) -> [u32; 7] {
     [
@@ -570,6 +583,7 @@ pub struct Session {
     specifications: BTreeMap<u64, OwnedSpecification>,
     state_resources: BTreeMap<u64, Arc<crate::state_resources::Prepared>>,
     declarations: BTreeMap<crate::declared_residents::Key, Id>,
+    retired_declarations: BTreeMap<crate::declared_residents::Key, Id>,
     messages: crate::mission_messages::Queue,
     links: Links,
     position_buffers: crate::actor_position_buffers::Bank,
@@ -607,6 +621,7 @@ impl Session {
             specifications: BTreeMap::new(),
             state_resources: BTreeMap::new(),
             declarations: BTreeMap::new(),
+            retired_declarations: BTreeMap::new(),
             messages: crate::mission_messages::Queue::default(),
             links: Links::default(),
             position_buffers: crate::actor_position_buffers::Bank::default(),
@@ -711,6 +726,7 @@ impl Session {
                 vimp_scalar_steps: [0; 2],
                 vimp_recovery_primaries: 0,
                 vimp_death_proxy: None,
+                ripper_health_drop: None,
                 class,
                 seed,
                 bindings: bindings.to_vec(),
@@ -718,10 +734,12 @@ impl Session {
                 initial_flags: flags,
                 construction_fields: None,
                 camera_look_angle: None,
+                kabuto_effect_scalar: None,
                 state23_combat: None,
                 cold_alert_target: None,
                 barracks: None,
                 ripper_damage: Default::default(),
+                ripper_retirement: Default::default(),
                 mecc_special: None,
                 mecc_hit_relations_cleared: false,
                 delphi_special: None,
@@ -758,6 +776,7 @@ impl Session {
                 smoke_effect: None,
                 environment: None,
                 ordinary_motion: None,
+                ordinary_building: None,
                 ripper_primary: None,
                 ripper_primary_running: false,
                 ripper_primary_epoch: 0,
@@ -2703,7 +2722,7 @@ impl Session {
         }
         Ok(())
     }
-    pub fn state23_combat(&self, id: Id) -> Option<&crate::state23_damage::State<Id>> {
+    pub fn state23_combat(&self, id: Id) -> Option<&RipperDamageState> {
         self.get(id)?.state23_combat.as_ref()
     }
     /// Own the acquired fresh constructor's rates, look pitch and commands.
@@ -3104,6 +3123,7 @@ impl Session {
             combat.control = state.entry.control;
             combat.retaliation = state.retaliation;
             combat.timer = state.timer;
+            combat.effect = state.effect;
             let actor = self.residents.get_mut(&id.serial).unwrap();
             let fields = actor.construction_fields.as_mut().unwrap();
             fields.object_flags = state.entry.flags;
@@ -8859,6 +8879,53 @@ impl Session {
         }
         result
     }
+    /// Bounded common reference pass for retained failed class90/232 shots.
+    /// Native state6 has no reference callback; its header owner link is cleared
+    /// by the common pass before core removal. Keep failed impact receipts and
+    /// launch history. Active shots still require their nullable-owner consumers.
+    pub fn clear_failed_enemy_marked_sources(&mut self) -> Result<usize, String> {
+        let mut selected = Vec::new();
+        for id in self.list(0) {
+            let actor = self.get(id).ok_or("reference-pass actor absent")?;
+            let Some(meta) = &actor.enemy_projectile else {
+                continue;
+            };
+            if meta.phase != crate::enemy_projectile::Phase::Failed
+                || meta.failure.is_none()
+                || meta.source_reference_cleared
+            {
+                continue;
+            }
+            let Some(launch) = &meta.launch else { continue };
+            if self.actor_world_flags(launch.source)? & 0x8000 == 0 {
+                continue;
+            }
+            if !actor.acquired_construction
+                || !matches!(actor.class, 90 | 232)
+                || actor.seed.storage.profile() != Profile::Debug
+                || actor.seed.storage.state() != 6
+                || actor
+                    .seed
+                    .storage
+                    .data()
+                    .is_none_or(|data| data.len() != 36)
+            {
+                return Err("marked enemy owner reference outside acquired state6 profile".into());
+            }
+            selected.push(id);
+        }
+        for id in &selected {
+            self.residents
+                .get_mut(&id.serial)
+                .unwrap()
+                .enemy_projectile
+                .as_mut()
+                .unwrap()
+                .source_reference_cleared = true;
+        }
+        Ok(selected.len())
+    }
+
     /// Conservative inventory of live typed references. Clearing a reference is
     /// a separate acquired operation; deletion must not silently orphan actors.
     pub fn incoming_actor_references(&self, id: Id) -> Result<Vec<Id>, String> {
@@ -8918,7 +8985,6 @@ impl Session {
                     s.retaliation,
                     s.target.map(|t| t.id),
                     s.group,
-                    s.effect,
                 ]
                 .contains(&Some(id));
             }
@@ -8942,7 +9008,12 @@ impl Session {
                 .as_ref()
                 .and_then(|m| m.launch.as_ref())
             {
-                refers |= launch.source == id;
+                refers |= launch.source == id
+                    && !actor
+                        .enemy_projectile
+                        .as_ref()
+                        .unwrap()
+                        .source_reference_cleared;
             }
             if let Some(crate::enemy_projectile::FlightOutcome::ObjectContact { target, .. }) =
                 actor
@@ -9819,7 +9890,7 @@ impl Session {
             reception: fields.configuration[15],
         })
     }
-    fn state23_snapshot(&self, id: Id) -> Result<crate::state23_damage::State<Id>, String> {
+    fn state23_snapshot(&self, id: Id) -> Result<RipperDamageState, String> {
         use crate::state23_damage::State;
         let actor = self.get(id).ok_or("state23 actor absent or foreign")?;
         if actor.seed.storage.state() != 23
@@ -9841,6 +9912,9 @@ impl Session {
             state.control = f.control_flags;
             state.action = f.action;
             state.position = f.position;
+            if let Some(primary) = &actor.ripper_primary {
+                state.effect = primary.state().effect;
+            }
             return Ok(state);
         }
         let p = actor.seed.storage.data().ok_or("state23 payload absent")?;
@@ -9869,7 +9943,7 @@ impl Session {
             target: None,
             group: None,
             group_index: i32::from_le_bytes(p[0x40..0x44].try_into().unwrap()),
-            effect: None,
+            effect: actor.ripper_primary.as_ref().and_then(|p| p.state().effect),
         })
     }
     /// Fresh supplied contact -> offline direct wrapper route -> concrete hurt
@@ -9983,9 +10057,7 @@ impl Session {
         for who in frame.members() {
             let actor = self.get(who).ok_or("contact member no longer owned")?;
             if actor.seed.storage.state() != 23
-                || states
-                    .iter()
-                    .any(|s: &crate::state23_damage::State<Id>| s.id == who)
+                || states.iter().any(|s: &RipperDamageState| s.id == who)
             {
                 continue;
             }
@@ -10321,7 +10393,7 @@ impl Session {
         key: crate::declared_residents::Key,
         construct: impl FnOnce(&mut Self) -> Result<Id, String>,
     ) -> Result<Id, String> {
-        if self.declarations.contains_key(&key) {
+        if self.declarations.contains_key(&key) || self.retired_declarations.contains_key(&key) {
             return Err("actor declaration already constructed".into());
         }
         let id = construct(self)?;
@@ -10334,6 +10406,11 @@ impl Session {
     }
     pub fn declaration(&self, key: crate::declared_residents::Key) -> Option<Id> {
         self.declarations.get(&key).copied()
+    }
+    /// Historical source identity after a witnessed core retirement. This is
+    /// not a live actor reference and cannot authorize respawn in the same scope.
+    pub fn retired_declaration(&self, key: crate::declared_residents::Key) -> Option<Id> {
+        self.retired_declarations.get(&key).copied()
     }
     /// Preserve command7 after declaration construction, before any callback.
     /// Prototype PS2 `mission_init` is an unknown attribution navigation route;
@@ -11577,6 +11654,7 @@ impl Session {
         self.position_buffers.clear();
         self.state_resources.clear();
         self.declarations.clear();
+        self.retired_declarations.clear();
         self.messages = crate::mission_messages::Queue::default();
         self.mecc_events = None;
         self.kabuto_events = None;

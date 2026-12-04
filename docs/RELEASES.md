@@ -1,5 +1,301 @@
 # Preview releases and milestone integration
 
+## Ripper common-source integration - 21 November 2026
+
+Current main and the NPC contribution are combined in runtime
+`94ad75de5209953130277a967eeef5103fb85123`; executable SHA256
+`fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`.
+The rendered The Wife diagnostic observes ordinary movement/attacks, reciprocal
+damage, two actual Ripper deaths/core retirements and two clean scope returns.
+It supplies player/menu commands, not NPC poses or successful services. One
+attacker reaches the unsupported lethal Mecc continuation and is quarantined;
+the other AI continues. Fragment/trail and health presentation remain incomplete.
+The inspected endpoint is mission selection; Windows checks cover only the
+start menu and F10 exit. See OWNED_NPCS.md for exact scope and validation.
+
+This source/local-build milestone publishes no competing Windows preview. The
+fixed .14.2 download/receipts remain unchanged. Main retains common build and
+dashboard publication; do not defer supported living interaction for FX research.
+
+## Kabuto source checkpoint - 4 December 2026
+
+Common mission completion now owns Kabuto's CPU geometry registration and texture
+on the mission random stream, prepares its external-profile entry camera over
+loaded terrain and declared static meshes, and retires the cold registration on
+exit. Unknown mesh families remain reported omissions. The camera mode writer
+and motion prefix share their current owned look angle. Admission still refuses
+the absent live input/physical frame driver and device material routing; all four
+native initializer requirements remain pending. This is a startup dependency,
+not playable Kabuto or native/world/collision fidelity.
+
+Validation: three installed common-entry/cancellation/re-entry controls, two
+motion/angle controls and four component-frame regressions; the 384-case bounded
+original-PC motion comparison has no differences. The combined source passes
+1,121 portable Rust tests (287 ignored), strict workspace Clippy, formatting and
+45 Python tests. No new prototype identity or Windows download is claimed.
+The immutable published preview .21.1 remains the current playable receipt.
+The source build also renders Kabuto's initial body with its entry camera through
+a supplied common-menu replay, without F7 or audio. A missing body/capture camera
+allowlist was found by the first timed-out attempt and corrected; the successful
+capture retains the initial-pose, incomplete-scene and no-live-input limitations.
+The dashboard display copy is archived against the source revision, not the
+current download. Installed pub body and ordinary App regressions also pass.
+
+## Published preview .21.1 - solid pub and common building regressions
+
+[Windows preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1)
+adds the ordinary declared pub's current player/projectile collision and matching
+rigid render pose. Open Preview tools -> Browse all missions -> Mecc Story 1 ->
+A Boy Called Timmy. Contact its actual mesh and shoot with the normal pistol:
+its source state has no shot callback, so the geometry stops the projectile
+without invented health loss, explosion or retirement. No feature script is needed.
+
+This exact executable passes rendered pub contact and three distinct unchanged
+hits, then two ordinary contact/hit/cancellation/fresh-entry cycles with zero
+remaining owned entities and no fabricated effects. The same receipt checks
+palm destruction/expiry/independent stump contacts, live palm cleanup cycles,
+both admitted barracks and their effects/cleanup, Starving, The Wife and the
+carried RoadHome return through natural films and next-player entry. Development
+menu and selected Story4 cinematic/text/cleanup controls remain separately scoped.
+These are supplied ordinary commands; interrupted Windows menu inspection does
+not establish Windows-held movement, jet or aimed destruction on this build.
+
+The pub uses its acquired primary body phase, not full native secondary/world
+scheduling or fidelity. Class686 canonical admission, other tree/building
+families, live wind, generic footprints, restricted callbacks, objective credit,
+complete combat and campaign coverage remain open. No new prototype PS2
+attribution is confirmed. Earlier failures and interruptions are retained.
+Validation: 1,121 portable Rust tests/273 ignored, 45 Python tests, formatting,
+strict Clippy and receipt-bound package/notices checks. Source publication does
+not establish third-party redistribution rights.
+
+Runtime source: `712f579661bf126b0142af55e2aeef4795deff5b`.
+Executable SHA256: `c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
+ZIP SHA256: `33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10`.
+Later documentation commits do not change this fixed runtime receipt.
+
+## Pub ordinary consumer acquisition before .21.1
+
+The acquired pub body now enters through ordinary mission initialization and
+advances once per actual shared world-clock sample. Persistent player, projectile
+and environment collisions share the pose sent to source rigid shader matrices,
+LOD/admission and sorting. Callbackless pub hits retain their distinct state7
+identity. Platform membership uses current pub geometry and preserves unresolved
+neighbour dependencies. The installed Story1 composition control passes with
+actual map candidates and duplicate clock requests; graphical contact, normal
+shots and cancellation/fresh entry on the common executable remain required.
+The current .14.2 download and its capture receipt remain unchanged.
+
+## Historical pub body phase before .21.1
+
+The pub's source-owned Session identity now retains fresh movement/history,
+terrain/environment finalization, current bounds and ordered rigid collision
+parts. Original controls match 32 late initializations and 384 body steps at
+120 Hz with an explicitly supplied empty object/platform population. Additional
+snapshot helper calls and the absence of animation/world scheduling keep this
+separate from ordinary mission acceptance. Dirty free-node controls establish
+the fresh zero histories. Distinct collision identities, phase ordinals, changed
+channels, partial failure, cache/mesh refusal, cancellation and fresh ownership
+are checked by the installed control.
+
+Normal mission stepping, actual platform/object services and matching collision
+and render publication remain unwired. This source change creates no Windows
+preview or capture and confirms no new PS2 attribution. The .14.2 download and
+dashboard capture receipt remain unchanged.
+
+Validation: 1,118 portable Rust tests (262 ignored), the two installed pub
+controls, formatting, strict workspace Clippy and all 45 Python tests pass.
+The separate original-PC phase comparison uses the current GNU Rust library;
+its empty-population and snapshot-helper scope is retained above.
+
+## Historical pub cold ownership before .21.1
+
+The ordinary Story1 pub now retains its authored cold resident identity,
+specification, channels and constructor lists. The complete original constructor
+matches 73 projected words without normalization; 96 original primary controls
+also match the shared Rust movement service with supplied state. The installed
+control rejects duplicate ownership and retains the missing world-tick and live
+collision-pose admission. Owned history, ground/environment response and posed
+mesh publication remain required before the pub becomes a playable solid surface.
+No new Windows preview, runtime capture or confirmed PS2 attribution is claimed.
+The public .14.2 package and dashboard capture receipt remain unchanged.
+
+Validation on the combined source: 1,118 portable Rust tests (261 ignored), three targeted installed
+controls, strict workspace Clippy, formatting and all 45 Python tests pass.
+
+## Kabuto earned component-frame completion - source dependency
+
+The acquired ordinary Session schedule now validates real phase/selection/ANM
+receipts, invokes required tail services and seals its actual animation epoch.
+Only that completed receipt permits a later history entry through the existing
+wrapper gate. Numbered phase guards preserve prior state without fixture resets.
+Installed controls cover both admission routes, late refusal and the next
+motion/contact entry with persistent targets, geometry and payload. This is not
+a complete second frame, full native/world schedule or ordinary gameplay.
+Actual App input/world/camera providers and initializer/startup consumers remain
+unfinished. All four initializer gates remain pending. The published .21.1 package is retained; no additional
+GPU/input acceptance, screenshot or Windows download is claimed.
+
+Validation before main synchronization: 1,120 portable Rust tests pass (282 ignored). Four installed frame
+controls, ten preceding action controls and three reaction controls pass. Format,
+strict workspace Clippy, 45 Python tests and site/JavaScript checks pass. These
+remain component checks with required world providers supplied explicitly.
+
+Combined validation with the retained .21.1 building milestone: 1,121 portable
+Rust tests pass (286 ignored), all four frame controls and both installed pub
+body/runtime controls pass. Strict Clippy, formatting, 45 Python tests and
+site/JavaScript checks pass. The immutable .21.1 runtime receipt remains separate.
+
+## Kabuto ordinary policy to shared animation - source dependency
+
+The bounded ordinary policy now consumes the actual reaction/resource-action
+frame, motion/contact values and required sound/transport entries. Its admitted
+locomotion route and directed charge-selection route use the existing selector,
+common gate and shared ANM commit. The directed route does not acknowledge an
+unexecuted selector. Special flagged/clip/recovery/action/definition bodies remain
+required; actual primary-tail/world services, earned history completion, ordinary
+App providers and startup consumers remain unfinished. All four initializer gates
+and preview .14.2 are unchanged. This adds no real-input/GPU acceptance, screenshot
+or Windows download.
+
+Three installed controls cover the two ANM compositions and late-provider
+refusal. A separate 512-case finite native/source policy comparison agrees on
+30,776 words, stopping at nine declared continuation frontiers; sound/transport
+bodies and complete policy/primary equivalence are excluded.
+
+Validation: 1,120 portable Rust tests pass (278 ignored), all three installed
+policy controls and the preceding three charge and three reaction controls pass.
+Format, strict workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto owned resource-action prefix - source dependency
+
+This source dependency is newer than the fixed .21.1 preview runtime above.
+
+The action prefix now consumes the actual completed reaction caller and retained
+resource charge/selection. It preserves live callback ordering, actual payload
+and physical-cache stores, cold-definition ownership and typed target output.
+Required status/RNG/marker entries remain external providers; following policies
+and directed selection are not acknowledged by this prefix. Three installed
+controls cover the ordinary no-edge exit, partial-resource selection and late
+status refusal. Non-null selection/full-resource world integration remains
+unvalidated. The separate 1,024-case native/source kernel comparison remains
+component evidence. All four initializer gates, ordinary Kabuto controls and
+continuous primary completion remain open. Preview .14.2 is unchanged; this adds
+no GPU/input acceptance, screenshot or Windows download.
+
+Validation: 1,120 portable Rust tests pass (275 ignored), all three installed
+action-prefix controls and the preceding three reaction controls pass. The
+bounded native comparison agrees on 1,024 cases/980,271 words. Format, strict
+workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto common reaction caller - source dependency
+
+This source dependency is newer than the fixed .21.1 preview runtime above.
+
+The common reaction caller now consumes actual owned query/geometry and retained
+resource/caller state. It preserves flag-history stores, directed selection/tail
+exits, required sound/transport alias ordering and conditional cooldown/rate
+updates. Specialized reaction bodies remain explicit missing continuations.
+The separate 512-case native/source prefix comparison and three installed
+composition/refusal controls do not establish a complete reaction, primary or
+ordinary controls. The existing action prefix/following animation policies,
+ordinary App producers and continuous frame completion remain open. All four
+initializer gates remain pending. Preview .14.2 is unchanged; no new screenshot,
+GPU/input acceptance or Windows download is claimed.
+
+Validation: 1,120 portable Rust tests pass (272 ignored), all three installed
+reaction controls and the preceding three query-geometry controls pass. The
+bounded native comparison agrees on 512 cases/11,640 words. Format, strict
+workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto owned mode and geometry continuation - source dependency
+
+The owned query/feedback frame now drives the existing scalar/mode,
+animation/effect transition and geometry-header projection. It retains actual
+actor stores, cold header ownership, shared animation contexts and the
+early-tail gate; projection inputs remain required and lazy. Three installed
+controls cover ordinary mode, supplied camera projection and late refusal.
+Separate 768-case mode and 384-case header comparisons remain component proof.
+Reaction/action admission, ordinary App providers and continuous frame completion
+still block playable Kabuto. All four initializer gates and preview .14.2 remain
+unchanged; no new GPU/input acceptance, screenshot or download is claimed.
+
+Validation: 1,120 portable Rust tests pass (269 ignored), all three installed
+query-geometry controls and the existing transition regression pass. Separate
+native comparisons agree on 768 cases/7,816 mode words and 384 cases/4,992 header words.
+Format, strict workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
+## Kabuto query final-effect feedback - source dependency
+
+The completed owned query now drives its actual final effect's scalar/flags and
+required transform/position publication. The cold scalar producer is retained;
+a missing transform provider refuses with the query prefix preserved. A bounded
+native comparison covers both caller branches and the strict narrowed-value
+clamp, using a supplied transform entry. Two installed controls cover owned
+publication and refusal. Scalar/mode, geometry transition/early tail and reaction
+admission still need ordered frame binding before ordinary movement. This adds
+no real-input/GPU acceptance, screenshot or download; preview .14.2 is unchanged.
+
+Validation: 1,119 portable Rust tests pass (266 ignored), both installed feedback
+controls and the five preceding query controls pass. The bounded feedback
+comparison agrees on 512 cases/12,544 words. Format, strict workspace Clippy,
+45 Python tests and site/JavaScript checks pass. These remain component checks.
+
+## Kabuto owned query stage - source dependency
+
+The ordered Session query now feeds the retained-target filter and actual caller
+clock checkpoint on the same actor/frame. Five installed CPU controls cover
+successful publication, late refusal, owner removal, replacement Session and
+callback mutations. The filter's separate 512-case native comparison still
+agrees after this composition. Ordinary App ray/world/camera/input producers,
+post-query reaction/action admission and continuous primary completion remain
+unfinished. All four initializer gates remain pending. This adds no playable
+controls, screenshot, GPU acceptance or Windows download; preview .14.2 and its
+immutable receipt remain unchanged.
+
+Validation: 1,118 portable Rust tests pass (264 ignored), all five installed
+query controls pass, and format, strict workspace Clippy, 45 Python tests and
+site/JavaScript checks pass. These establish component and regression coverage,
+not ordinary gameplay acceptance.
+
+## Kabuto retained caller values - source dependency
+
+The resource phase now retains its actual caller-local checkpoint, and the
+reference-target filter can return its consumed clock word without recomputation.
+Two independent 512-case native/source component controls agree, with installed
+factory/frame/retained-capture guards and a portable wrong-owner handoff check.
+The existing filter API is preserved. Earlier query/reaction/charge scheduling
+and ordinary controller admission remain open; these values do not complete a
+primary, history or initializer. No new GPU/input acceptance, screenshot or
+Windows preview is claimed. The frozen .14.2 receipt is unchanged.
+
+## Kabuto completed-animation body buffers - CPU dependency
+
+The shared body snapshot can now consume Kabuto's actual completed ANM/gravity
+epoch and model buffers. Stale, failed and wrong-family phases are refused;
+Delphi retains its own completion contract. The installed control verifies
+changing finite vertices, buffer ownership and retirement across independent
+physical contexts, alongside the Delphi physical/body regression. This consumer
+is not yet called by an ordinary Kabuto controller. It acknowledges no native
+primary completion or initializer and adds no GPU/input acceptance, capture or
+Windows preview. The .14.2 package and its receipt remain unchanged.
+
+## Kabuto cold animation payload - later source dependency
+
+The common menu-to-mission preparation now loads external cold animation
+definitions into its Kabuto factory. Three installed App controls cover actual
+spawn/body ownership, missing-metadata diagnostics, cache release/fresh entry
+and the existing explicit inspection camera. This supplies data for future live
+animation; it does not complete native world reset scheduling or acknowledge any
+of the four pending initializers. Kabuto gameplay remains unavailable. No new
+Windows preview or graphical evidence is claimed by this source-only change;
+the frozen .14.2 package and its checksums remain unchanged.
+
+Validation: 1,117 portable Rust tests pass (258 ignored), format and strict
+workspace Clippy pass, and the existing Mecc/Delphi installed menu controls pass.
+All 45 Python tests and site/JavaScript checks pass. These are dependency and
+regression checks; this milestone has no new real-input or GPU acceptance.
+
 ## Delphi source candidate - local ground-motion interaction
 
 Runtime source `5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc` connects the common

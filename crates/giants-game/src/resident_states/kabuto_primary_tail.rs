@@ -281,7 +281,7 @@ impl Session {
             .ok_or("Kabuto primary tail resource sample absent")?;
         let current_frame=match g.action_gate_next {
    Some(Continuation::Commit) if g.action_gate_completed==Some(number)&&g.animation_commit_completed==Some(number)=>g.animation_commit_current_frame.ok_or("Kabuto tail committed counter absent")?,
-   Some(Continuation::SkipCommit) if g.action_gate_completed==Some(number)&&g.animation_commit_entered.is_none()=>captured.current_frame,
+   Some(Continuation::SkipCommit) if g.action_gate_completed==Some(number)&&g.animation_commit_entered != Some(number)=>captured.current_frame,
    _=>return Err("Kabuto primary tail requires completed selected/skipped animation; held route remains unacquired".into()),
   };
         let input = tail::Input {
