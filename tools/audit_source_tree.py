@@ -124,6 +124,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('67e98798a96ac460d3
 # Reviewed main/NPC merge: the existing unknown corpse/animation search routes,
 # unchanged minimal aliases and concurrent Kabuto prose; exact Git blob only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Exact merged navigation blob. The diff against the reviewed main index adds
+# only the previously reviewed unknown retirement and animation search routes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
 # Reviewed concurrent variants: bounded Kabuto policy link and three explicitly
 # unknown Delphi/startup navigation routes. Existing aliases, no corpus or ABI.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
