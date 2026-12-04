@@ -58,6 +58,12 @@ pub(super) struct View {
     pub class230: usize,
 }
 impl State {
+    pub(in crate::mission_runtime) fn retain_sounds(
+        &mut self,
+        events: Vec<crate::mission_audio::Event>,
+    ) {
+        self.sounds.extend(events);
+    }
     pub(in crate::mission_runtime) fn controlled_death_delay(&self) -> Result<f32, String> {
         self.globals.scalar(0x8f4).map_err(|e| e.to_string())
     }

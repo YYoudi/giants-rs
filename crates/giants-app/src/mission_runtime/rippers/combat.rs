@@ -55,6 +55,7 @@ pub(in crate::mission_runtime) struct Normal<'a, 'p, D> {
     pub globals: Option<&'a mut giants_game::mission_guard_state::Process>,
     pub guard_binding: Result<(), String>,
     pub death_delay: Result<f32, String>,
+    pub stops: &'a mut Vec<crate::mission_audio::Event>,
 }
 impl<D: giants_game::resident_states::MeccImpactVoice> MeccEnemyHitServices for Normal<'_, '_, D> {
     fn preflight_death(
@@ -81,7 +82,13 @@ impl<D: giants_game::resident_states::MeccImpactVoice> MeccEnemyHitServices for 
         if target != self.owner {
             return Err("death cue owner is foreign".into());
         }
-        self.device.stop(session, target, cue)
+        self.device.stop(session, target, cue)?;
+        self.stops
+            .push(crate::mission_audio::Event::StopActorSound {
+                owner: target,
+                sound: cue,
+            });
+        Ok(())
     }
     fn death_failure(&mut self, session: &Session, target: Id, step: u64) -> Result<(), String> {
         if target != self.owner {

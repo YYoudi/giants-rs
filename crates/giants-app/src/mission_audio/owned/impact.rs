@@ -134,7 +134,6 @@ impl OwnedAudio<'_, '_> {
             .as_mut()
             .ok_or("impact positional asset storage absent")?;
         operation(&mut Device {
-            actor_requests: self.actor_requests.as_deref_mut(),
             mounted,
             sinks: &mut self.sinks,
             commands: &mut self.commands,
@@ -147,7 +146,6 @@ impl OwnedAudio<'_, '_> {
     }
 }
 pub(crate) struct Device<'a, 'w, 's> {
-    actor_requests: Option<&'a mut Messages<Request>>,
     mounted: &'a mut Mounted,
     sinks: &'a mut Query<'w, 's, &'static mut AudioSink>,
     commands: &'a mut Commands<'w, 's>,
@@ -165,11 +163,6 @@ impl giants_game::resident_states::MeccImpactVoice for Device<'_, '_, '_> {
             || !super::DEATH_STOP_SOUNDS.contains(&cue)
         {
             return Err("Mecc death stop requires the actual local owner and acquired cue".into());
-        }
-        if self.actor_requests.is_none() {
-            return Err(
-                "Mecc death stop requires the ordinary ordered actor-request transport".into(),
-            );
         }
         let ids: Vec<_> = self
             .mounted
@@ -208,18 +201,9 @@ impl giants_game::resident_states::MeccImpactVoice for Device<'_, '_, '_> {
             effects: self.effects,
             prepared_sound: None,
         };
-        Backend::stop_sound(&mut backend, cue, target.ticket())?;
-        // The global actor queue can still contain an older uncollected start.
-        // Preserve the established ordered stop consumer rather than claiming
-        // that stopping currently mounted sinks cancelled that queued request.
-        self.actor_requests.as_deref_mut().unwrap().write(Request {
-            ticket: target.ticket(),
-            event: Event::StopActorSound {
-                owner: target,
-                sound: cue,
-            },
-        });
-        Ok(())
+        // The caller separately submits the ordered global actor stop. This
+        // method owns only currently mounted backend instances.
+        Backend::stop_sound(&mut backend, cue, target.ticket())
     }
     fn play(&mut self, session: &Session, target: Id, cue: u32) -> Result<(), String> {
         let playback = self

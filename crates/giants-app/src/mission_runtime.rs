@@ -1407,6 +1407,7 @@ impl Runtime {
             .ok_or_else(|| "Ripper death source resources absent".to_owned())
             .and_then(rippers::State::controlled_death_delay);
         let mut globals = self.normal_combat_globals.take();
+        let mut stops = Vec::new();
         let result = self.advance_normal_rippers_with_combat(
             ticket,
             step,
@@ -1419,6 +1420,7 @@ impl Runtime {
                 globals: globals.as_mut(),
                 guard_binding,
                 death_delay,
+                stops: &mut stops,
             },
         );
         // Latch the reached unported lethal writer before a menu cancellation
@@ -1435,7 +1437,17 @@ impl Runtime {
             process.observe_unbound_writer("controlled-player lethal primary/failure producer");
         }
         self.normal_combat_globals = globals;
-        result
+        match result {
+            Ok(mut events) => {
+                events.extend(stops);
+                Ok(events)
+            }
+            Err(error) => {
+                self.retain_normal_ripper_sounds(ticket, stops)
+                    .map_err(|stage| format!("{error}; audio prefix staging failed: {stage}"))?;
+                Err(error)
+            }
+        }
     }
     fn advance_normal_rippers_with_combat(
         &mut self,
@@ -1497,6 +1509,24 @@ impl Runtime {
             .and_then(|a| a.payload.rippers.as_mut().ok()?.as_mut())
             .map(rippers::State::take_sounds)
             .unwrap_or_default()
+    }
+    pub(crate) fn retain_normal_ripper_sounds(
+        &mut self,
+        ticket: u64,
+        events: Vec<crate::mission_audio::Event>,
+    ) -> Result<(), String> {
+        if events.is_empty() {
+            return Ok(());
+        }
+        let rippers = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.rippers.as_mut().ok())
+            .and_then(|r| r.as_mut())
+            .ok_or("Ripper audio prefix lost its actual mission owner")?;
+        rippers.retain_sounds(events);
+        Ok(())
     }
     pub(crate) fn hit_normal_ripper(
         &mut self,

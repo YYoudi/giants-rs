@@ -103,7 +103,6 @@ fn reserve_local(
 #[derive(bevy::ecs::system::SystemParam)]
 pub(crate) struct OwnedAudio<'w, 's> {
     engine: ResMut<'w, Engine>,
-    actor_requests: Option<ResMut<'w, Messages<Request>>>,
     configuration: Option<Res<'w, crate::startup_configuration::Configuration>>,
     sinks: Query<'w, 's, &'static mut AudioSink>,
     commands: Commands<'w, 's>,
