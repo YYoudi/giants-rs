@@ -721,7 +721,12 @@ fn process(
         .query::<&crate::mission_player::Controller>()
         .iter(world)
         .find(|c| c.prepared(mounted.ticket))
-        .map(|c| c.audio_view());
+        .map(|c| c.audio_view())
+        .or_else(|| {
+            world
+                .get_resource::<crate::mission_runtime::Runtime>()
+                .and_then(|runtime| runtime.delphi_audio_view(mounted.ticket))
+        });
     // Preserve the existing retire-before-update behavior through the same
     // scoped command used by actor callbacks. Never stop another actor's cue.
     let mut retired = Vec::new();

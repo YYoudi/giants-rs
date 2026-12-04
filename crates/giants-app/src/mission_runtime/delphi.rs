@@ -44,6 +44,7 @@ pub(super) struct State {
     root: std::path::PathBuf,
     motion: Option<motion::Driver>,
     motion_failure: Option<String>,
+    audio_view: Option<[f32; 16]>,
     catalog: camera_profile::ExecutableCatalog,
     objects: Vec<giants_game::player_world_collision::Object>,
     modes: camera_mode::State,
@@ -89,6 +90,7 @@ impl State {
             root: root.to_owned(),
             motion: None,
             motion_failure: None,
+            audio_view: None,
             catalog,
             objects: prepared.player_objects,
             // Explicit normal-profile inspection lifecycle. This does not
@@ -212,6 +214,23 @@ impl Runtime {
             .map(motion::Driver::take_sounds)
             .unwrap_or_default()
     }
+    /// Actual last successful normal-camera output, qualified by this ticket
+    /// and completed controlled physical component. No default view is supplied.
+    pub(crate) fn delphi_audio_view(&self, ticket: u64) -> Option<[f32; 16]> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        let state = active.payload.delphi_entry.as_ref()?;
+        let owner = active.player_owner().ok()?;
+        let frame = active.resident_states.delphi_physical(owner)?;
+        if state.pending
+            || state.failure.is_some()
+            || state.motion_failure.is_some()
+            || frame.number == 0
+            || frame.failure.is_some()
+        {
+            return None;
+        }
+        state.audio_view
+    }
     pub(crate) fn delphi_in_water(&self) -> Result<bool, String> {
         let active = self.active.as_ref().ok_or("Delphi mission absent")?;
         let actor = active
@@ -306,6 +325,13 @@ impl Runtime {
             state.sequence = Some(camera.into_sequence());
             result?;
             sink.scene.camera_source = "delphi_source_live";
+            state.audio_view = Some(
+                sink.scene
+                    .validation_camera
+                    .as_ref()
+                    .ok_or("Delphi completed camera output absent")?
+                    .view,
+            );
             Ok(())
         })();
         if let Err(error) = &result {
@@ -686,6 +712,7 @@ mod tests {
             );
             assert!(runtime.startup().is_err());
             assert!(runtime.actor_audio_position(ticket, owner).is_none());
+            assert!(runtime.delphi_audio_view(ticket).is_none());
             let start_position = runtime
                 .active
                 .as_ref()
@@ -769,6 +796,11 @@ mod tests {
                 .position;
             assert_ne!(position[..2], start_position[..2]);
             assert_eq!(runtime.actor_audio_position(ticket, owner), Some(position));
+            assert_eq!(
+                runtime.delphi_audio_view(ticket),
+                Some(scene.validation_camera.as_ref().unwrap().view)
+            );
+            assert!(runtime.delphi_audio_view(ticket + 1).is_none());
             assert!(runtime.actor_audio_position(ticket + 1, owner).is_none());
             assert_eq!(scene.camera_source, "delphi_source_live");
             if ticket == 1202 {
