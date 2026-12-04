@@ -11,6 +11,14 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Common-source build recheck, 4 December 2026
 
+The follow-up reference investigation runs the pinned PC common reference pass
+on a supplied state6 header. Sixteen marked/unmarked combinations confirm that
+the four common links clear only marked referents. The state6-specific reference
+callback is absent in this PC table. These controls cover pointer clearing with
+supplied storage. The launch writer's link mapping and live pass ordering still
+need their own evidence before the retained Rust projectile can release its
+source-owner relationship. Prototype PS2 naming remains unknown.
+
 Follow-up runtime `ad9b0540ce0685664cb41a9b74e69c4d3a1e5f6a`, executable SHA256
 `abd9b38f024471f925f094c5a1a46dea6bc3a96754ba4f02a4da41f007ca5737`,
 corrects the diagnostic's stale 12,000-step endpoint check to its existing
