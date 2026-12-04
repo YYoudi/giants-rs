@@ -201,8 +201,16 @@ impl State {
             }
             if let Err(error) = session.check_dead_ripper_retirement(id, owner.declaration.key) {
                 if self.driver.retirement_holds.get(&id) != Some(&error) {
+                    let incoming = session
+                        .incoming_actor_references(id)?
+                        .into_iter()
+                        .map(|reference| {
+                            let actor = session.get(reference).unwrap();
+                            (reference, actor.class, actor.seed.storage.state())
+                        })
+                        .collect::<Vec<_>>();
                     eprintln!(
-                        "mission_ripper_corpse_retirement_held ticket={} owner={id:?} reason={error} release_started=false",
+                        "mission_ripper_corpse_retirement_held ticket={} owner={id:?} reason={error} incoming_actor_class_state={incoming:?} release_started=false",
                         frame.ticket
                     );
                     self.driver.retirement_holds.insert(id, error);
