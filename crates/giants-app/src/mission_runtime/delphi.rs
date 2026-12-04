@@ -685,6 +685,7 @@ mod tests {
                     .unwrap()
             );
             assert!(runtime.startup().is_err());
+            assert!(runtime.actor_audio_position(ticket, owner).is_none());
             let start_position = runtime
                 .active
                 .as_ref()
@@ -767,6 +768,8 @@ mod tests {
                 .unwrap()
                 .position;
             assert_ne!(position[..2], start_position[..2]);
+            assert_eq!(runtime.actor_audio_position(ticket, owner), Some(position));
+            assert!(runtime.actor_audio_position(ticket + 1, owner).is_none());
             assert_eq!(scene.camera_source, "delphi_source_live");
             if ticket == 1202 {
                 // Continue from the actual source start and completed motion;

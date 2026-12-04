@@ -524,7 +524,7 @@ fn overlay(world: &mut World) {
             Mode::Opening => "CINEMATIC PREVIEW - mission admission incomplete",
             Mode::Mecc => "MECC PREVIEW - mission rules incomplete",
             Mode::Delphi => {
-                "DELPHI PREVIEW - movement / jump / basic swim; splash, turbo and combat pending"
+                "DELPHI PREVIEW - movement / jump / basic swim / water splash; turbo and combat pending"
             }
             Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
             Mode::Loading => match frontend.flow.phase {

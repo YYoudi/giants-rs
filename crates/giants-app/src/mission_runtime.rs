@@ -727,6 +727,24 @@ impl Runtime {
         id: giants_game::resident_states::Id,
     ) -> Option<[f32; 3]> {
         let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        if let Some(frame) = active.resident_states.delphi_physical(id) {
+            // The controlled Delphi component owns a completed source pose;
+            // it has no independent Mecc presentation-position mirror.
+            if active.player_owner().ok() != Some(id)
+                || frame.number == 0
+                || frame.failure.is_some()
+            {
+                return None;
+            }
+            let fields = active
+                .resident_states
+                .get(id)?
+                .construction_fields
+                .as_ref()?;
+            return (fields.object_flags & 0xc000 == 0
+                && fields.position.into_iter().all(f32::is_finite))
+            .then_some(fields.position);
+        }
         if active.resident_states.vimp(id).is_some() {
             // Canonical completed NPC ownership supplies its current position;
             // a living Vimp has no independent presentation-position mirror.
