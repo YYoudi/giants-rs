@@ -1408,6 +1408,12 @@ impl State {
     pub(crate) fn remaining_health(&self) -> f32 {
         self.health.remaining()
     }
+    pub(crate) fn prepared_death_clip(&self) -> Option<u8> {
+        (!self.alive()
+            && self.last_pose.is_some()
+            && matches!(self.active_clip, 136 | 143 | 144 | 23 | 202))
+        .then_some(self.active_clip)
+    }
     pub(crate) fn receive_hit(&mut self, amount: f32) -> Result<(), &'static str> {
         let hit = self.health.apply(giants_game::mecc_damage::Hit {
             kind: 41,

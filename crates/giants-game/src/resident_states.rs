@@ -40,6 +40,7 @@ mod herd_frame;
 #[cfg(test)]
 mod herd_frame_tests;
 mod mecc_contacts;
+mod mecc_death;
 mod mecc_enemy_hit;
 mod mecc_hit_source;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
@@ -478,6 +479,7 @@ pub struct Resident {
     /// Acquired cold generic constructor clears both header relationships.
     /// Registration and unrelated type changes do not supply this proof.
     mecc_hit_relations_cleared: bool,
+    mecc_death: Option<mecc_death::Attempt>,
     /// Generic header damage retained from acquired state0/state48 construction.
     /// Historical private name: state0_damage. Registration supplies no value;
     /// active state-specific health owners remain independent.
@@ -742,6 +744,7 @@ impl Session {
                 ripper_retirement: Default::default(),
                 mecc_special: None,
                 mecc_hit_relations_cleared: false,
+                mecc_death: None,
                 delphi_special: None,
                 delphi_copy_source: None,
                 delphi_copy_parameter: None,

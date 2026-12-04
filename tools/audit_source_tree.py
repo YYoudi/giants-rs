@@ -368,9 +368,20 @@ REVIEWED_HISTORICAL_IMAGES = {
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b')
 
 # Reviewed concurrent navigation-only prose revisions; other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('696f923c99440c9ab08cad869fefd54de4814a28c931c274867f37576547cf89')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('51530a263a66b2e0229ac80b7f17e4c032b568213f76d74a9fa4f1f2502c730c')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cb6657ca2d42847f94211674103bc2e9bf9481d758c162c09a2e2f5f51b27ceb')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36')
+
+# Exact concurrent Bevy swimming display copies, visually reviewed. No corpus
+# exports or general binary exception; these remain on their existing refs.
+for _reviewed_swim_image in (
+    '2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9',
+    '6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5',
+    'c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281',
+    'd991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53',
+):
+    REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_swim_image}.webp'] = _reviewed_swim_image
 
 
 # Preserve the Delphi lane's separately reviewed exact history pins.

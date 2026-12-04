@@ -4,6 +4,9 @@ use super::*;
 /// and acknowledge their real source/device outcome. VM timing is not audio RNG.
 pub trait Voice {
     fn play(&mut self, session: &Session, source: Id, sound: u32) -> Result<(), String>;
+    fn stop(&mut self, _: &Session, _: Id, _: u32) -> Result<(), String> {
+        Err("Mecc cue stop requires its actual audio owner".into())
+    }
 }
 
 impl Session {

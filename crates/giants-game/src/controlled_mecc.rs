@@ -84,7 +84,10 @@ impl HitResponse {
             || !current.same_bits(self.before)
             || self.before.same_bits(self.after)
             || !self.before.health.alive()
-            || !self.after.health.alive()
+            || (!self.after.health.alive()
+                && (self.after.health.damage.to_bits() != self.after.health.limit.to_bits()
+                    || session.controlled_mecc_death(self.owner)
+                        != Some((self.source, self.step, true))))
         {
             return Err(
                 "Mecc controller response owner/before state is foreign, changed or consumed"
