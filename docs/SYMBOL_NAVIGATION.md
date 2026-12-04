@@ -375,6 +375,13 @@ The common mission adapter in
 consumes completed vertex-reference alpha with those existing bounded material
 programs. It owns no fade clock or native callback acknowledgement. The same
 unknown search routes apply; this adapter confirms no additional identity.
+`Pool::activate_vertical_positioned` in
+[`attached_effect_context`](../crates/giants-game/src/attached_effect_context.rs)
+connects the registered detached context to the canonical Session constructor
+in a later world phase. Literal `fx_logic` / `fx_processOpCodes` remain unknown
+search routes. The ordinary driver shares the existing SKN/ANM, fade and particle
+draw owners; neither the constructor comparison nor the host phase policy
+confirms native whole-world timing or an additional prototype identity.
 
 The literal prototype PS2 name `object_lock_logic` is an **unknown** search
 route to the acquired PC debug-1.1 helper at0x00473b30 and the canonical

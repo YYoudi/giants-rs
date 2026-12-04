@@ -2062,22 +2062,20 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
-Fast-water follow-up: the optional physical profile now dispatches the actual
-named splash request before its owner-sound draw/submission, with two native/Rust
-falling-water comparisons and retained failure-prefix controls. Ordinary App
-entry still refuses a required splash. The first remaining consumer is the
-source detached vertical-fade actor's actual world ownership/tick and per-vertex
-alpha submission, followed by queued owner audio. The common mission renderer
-now accepts completed unlit vertex-reference alpha, retains the checked additive
-material program and updates the same owned mesh attributes on later draws.
-Its source class966 attribute/material ownership control passes; this is not a
-GPU splash observation. Connect the actual canonical actor's alpha producer to
-this consumer. Reuse the canonical effect and vertical-fade kernels; the generic
-mixed simulation still explicitly lacks that render service. Do not equate
-context registration with visible playback or remove the
-guard to admit unsupported water entry. Connect and test this ordinary entry
-before expanding request matrices or rare variants. Turbo/water jump/combat and
-the full primary/target/post/held schedule remain part of the full goal.
+Fast-water source follow-up: the ordinary driver registers the real named
+context, selects/submits its owner sound, then activates the canonical class966
+actor in a later host world phase. Prior bodies use real shared world services,
+SKN/ANM positions, vertical fade and the common particle renderer. Native/source
+constructor comparisons agree on RNG order, 46 numeric header words and 65
+payload words, retaining typed pointer ownership. Source start plus supplied
+movement/jump reaches 215 wet frames and 42 splash draw packets, actual gradient,
+expiry, live-effect cancellation and fresh entry. Shared smoke regressions pass.
+These are source/asset controls, not GPU pixels or OS-input evidence. Next build
+and inspect the rendered fast-water splash and actual muted owner audio, then
+ordinary input/cleanup/re-entry on that exact build. Host phase cadence and the
+explicit portable finalization policy do not prove native world scheduling.
+Water jump, turbo/energy, combat, materials and the full primary/target/post/held
+schedule remain part of the full goal.
 
 4 December swimming source candidate: the same mission driver now applies
 ordinary wet forces, actual sword swimming animations and ordered held visibility.

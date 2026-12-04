@@ -17,22 +17,18 @@ is claimed. Failure/retry, unsupported death/impact branches and full native
 fidelity remain open. No new prototype PS2 identity is confirmed. This is a
 source/local-build milestone; the .12.04.1 download and receipts are unchanged.
 
-## Delphi fast-water request dependency - no new rendered delivery or download
+## Delphi fast-water source integration - graphical validation pending
 
-The optional owned physical profile now orders real source effect preparation
-before owner-sound selection/submission. Two bounded native/Rust falling-water
-controls and source failure/quarantine checks pass. This does not enable the
-ordinary splash path: active effect ownership/ticking, vertical-fade rendering
-and actual sound transport still need their common runtime consumers. The last
-rendered swim/shore receipt remains `6bc36c2` below; its display copies and the
-public .12.04.1 preview are unchanged.
-
-The common mission draw consumer now accepts completed per-reference vertex
-alpha with the existing bounded additive shader programs, updating owned mesh
-attributes each draw. A source class966 attribute/material ownership check and
-the existing Delphi and rigid-renderer regressions pass. Canonical splash birth,
-world callback timing, alpha production and sound transport remain unbound on
-the ordinary fast-water path; this adds no rendered delivery or download.
+The ordinary source driver connects splash registration, following owner-sound
+request, later canonical activation, real world services, SKN/ANM, vertical fade
+and the common particle renderer. Source start plus supplied movement/jump
+reaches 215 wet frames and 42 splash draw packets, gradient, expiry, live-effect
+cancellation and fresh entry. Independent native/source constructor ordering and
+shared smoke regressions pass. Graphical and actual owner-audio acceptance are
+pending; host phase cadence and the explicit portable finalization policy do not
+prove native world scheduling. The last rendered Delphi receipt is `6bc36c2`
+below; its display copies and the published .12.04.1 preview are unchanged. This
+source milestone adds no download.
 
 ## Published preview .12.04.1 — guard barracks
 

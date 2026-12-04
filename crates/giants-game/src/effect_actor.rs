@@ -59,6 +59,7 @@ pub struct Configured<K> {
     pub(crate) forward_only: bool,
     pub(crate) particle_contact: bool,
     pub(crate) mixed_draw: bool,
+    pub(crate) vertical_particle: bool,
 }
 fn object_values<const N: usize>(
     object: &[giants_formats::effect_program::Record],
@@ -225,6 +226,7 @@ impl<K> Initial<K> {
             forward_only: false,
             particle_contact: false,
             mixed_draw: false,
+            vertical_particle: false,
         })
     }
     /// A view of the actual owned payload, never a second physical allocation.
@@ -353,6 +355,7 @@ impl Template {
             &mut configured.initial.fields,
             &mut configured.initial.seed,
         )?;
+        configured.vertical_particle = true;
         Ok(configured)
     }
     pub fn curved_cinematic(
@@ -832,6 +835,7 @@ impl Template {
                 forward_only: false,
                 particle_contact: false,
                 mixed_draw: true,
+                vertical_particle: false,
             });
         }
         let fixed = ops == [3, 6, 0x17, 8, 4, 7];

@@ -410,6 +410,39 @@ impl<K: Copy + Eq> Pool<K> {
         Ok(owned)
     }
 
+    /// Activate a previously registered detached vertical particle in the later
+    /// world phase. Prototype PS2 `fx_logic` / `fx_processOpCodes` are unknown
+    /// search routes. Registration and the caller's sound selection precede this
+    /// active pass; no actor callback or world clock is acknowledged here.
+    pub fn activate_vertical_positioned(
+        &mut self,
+        id: Id,
+        resources: &crate::scene_resources::SceneResources,
+        random: &mut crate::audio_parameters::Random,
+        session: &mut crate::resident_states::Session,
+    ) -> Result<crate::resident_states::Id, String> {
+        if session.ticket() != self.ticket {
+            return Err("vertical context and Session tickets differ".into());
+        }
+        let context = self
+            .get(id)
+            .ok_or("vertical context absent, foreign or retired")?;
+        let mut staged = *random;
+        let body = crate::timed_effect_object::Timed::random_vertical_positioned(
+            resources,
+            id,
+            context,
+            &mut staged,
+        )?;
+        let actor =
+            session.adopt_timed_positioned(body.map_parent(|_| {
+                unreachable!("validated positional vertical body has no parent")
+            }))?;
+        self.release_prepared(id)?;
+        *random = staged;
+        Ok(actor)
+    }
+
     /// Transfer one configured positional ground-effect body. Physical/contact
     /// and child services remain required by the canonical callback.
     pub fn activate_ground_positioned(

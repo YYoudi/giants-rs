@@ -96,6 +96,7 @@ pub(crate) struct Runtime {
     pub(crate) hidden: bool,
     pub(crate) particle_contact: bool,
     mixed_draw: bool,
+    vertical_particle: bool,
     immediate_kind: bool,
     forward_speed: Option<u32>,
 
@@ -533,6 +534,7 @@ impl<K: Copy> Timed<K> {
                 immediate_kind: configured.immediate.is_some(),
                 particle_contact: configured.particle_contact,
                 mixed_draw: configured.mixed_draw,
+                vertical_particle: configured.vertical_particle,
                 forward_speed,
                 epoch: 0,
                 failure: None,
@@ -667,6 +669,17 @@ impl Runtime {
     }
     pub(crate) fn mixed_draw(&self) -> bool {
         self.mixed_draw
+    }
+
+    pub(crate) fn vertical_particle(&self) -> bool {
+        self.vertical_particle
+    }
+    pub(crate) fn expired_vertical(&self) -> bool {
+        self.vertical_particle
+            && self.retirement.is_none()
+            && self.visual.expired()
+            && self.idle()
+            && self.failure.is_none()
     }
 
     pub(crate) fn smoke_particle(&self) -> bool {

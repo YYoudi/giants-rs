@@ -1,5 +1,7 @@
 //! Mission-owned controlled physical component. Full primary admission is separate.
 use super::*;
+#[path = "delphi_motion/splash.rs"]
+mod splash;
 
 pub(super) struct Driver {
     owner: ActorId,
@@ -11,9 +13,11 @@ pub(super) struct Driver {
     pending_effects: usize,
     last_commands: [u8; 8],
     sounds: Vec<crate::mission_audio::Event>,
+    effects: splash::Effects,
 }
 impl Driver {
     pub fn prepare(active: &mut Active, root: &std::path::Path) -> Result<Self, String> {
+        let effects = splash::Effects::prepare(active)?;
         let owner = active.player_owner()?;
         if active.resident_states.delphi_physical(owner).is_some() {
             return Err("Delphi physical component already belongs to another driver".into());
@@ -92,7 +96,8 @@ impl Driver {
         .with_swimming(
             giants_game::delphi_animation_definitions::Definitions::read(&executable)?
                 .sword_swimming()?,
-        )?;
+        )?
+        .with_water_requests()?;
         let contexts = giants_game::attached_effect_context::Pool::from_active_resources(
             active.ticket,
             source,
@@ -118,6 +123,7 @@ impl Driver {
             pending_effects: 0,
             last_commands: [0; 8],
             sounds: Vec::new(),
+            effects,
         })
     }
     pub fn take_sounds(&mut self) -> Vec<crate::mission_audio::Event> {
@@ -162,7 +168,9 @@ impl Driver {
             .ok_or("Delphi frame counter exhausted")?;
         let owner = self.owner;
         let sounds = &mut self.sounds;
-        active.resident_states.advance_delphi_swimming(
+        let mut request_sounds = vec![];
+        let mut splash = self.effects.requests(&mut request_sounds);
+        let result = active.resident_states.advance_delphi_water(
             self.owner,
             giants_game::delphi_physical::Environment {
                 number,
@@ -179,14 +187,17 @@ impl Driver {
                 local_owner: true,
                 paused: false,
             }),
-            giants_game::delphi_dry_reset::Context {
-                // Living owned health makes visibility independent of the
-                // unbound opaque shared mode. The service refuses otherwise.
-                view_mode: None,
-                stop_sound: &mut |sound| {
-                    sounds.push(crate::mission_audio::Event::StopActorSound { owner, sound });
-                    Ok(())
+            giants_game::delphi_water::Context {
+                reset: giants_game::delphi_dry_reset::Context {
+                    // Living owned health makes visibility independent of the
+                    // unbound opaque shared mode. The service refuses otherwise.
+                    view_mode: None,
+                    stop_sound: &mut |sound| {
+                        sounds.push(crate::mission_audio::Event::StopActorSound { owner, sound });
+                        Ok(())
+                    },
                 },
+                splash: &mut splash,
             },
             |xy| {
                 giants_game::physical_ground::Ground::from_sample(
@@ -200,7 +211,11 @@ impl Driver {
                 stamp: &mut active.cinematic_epoch,
                 blending: giants_game::animation_channels::Blending::Enabled,
             },
-        )?;
+        );
+        self.sounds.extend(request_sounds);
+        result?;
+        self.effects
+            .advance(active, &mut self.contexts, number, seconds)?;
         self.number = number;
         let pending_effects = self.contexts.active().len();
         if pending_effects != self.pending_effects {

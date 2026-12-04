@@ -1408,7 +1408,21 @@ cargo test --locked -p giants-app source_delphi_splash_vertex_alpha_ --target x8
 This uses the actual splash model and checks vertex-reference alpha order,
 additive material admission, replacement of owned mesh attributes and removal.
 It supplies completed alpha and does not exercise a GPU, ordinary splash birth,
-world callback timing or sound transport. The fast-water App guard stays active.
+world callback timing or sound transport. With compatible external metadata in
+`GIANTS_DELPHI_EXECUTABLE`, run the connected source-start jump/splash/gradient/
+expiry and live-effect cancellation/fresh-entry controls with:
+
+```powershell
+cargo test --locked -p giants-app source_delphi_fast_water_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These supply only commands/time after actual source entry. The common renderer
+receives canonical SKN/ANM positions and vertical alpha; no GPU or OS input is
+proved. The rendered command probe also accepts
+`GIANTS_DELPHI_WATER_CAPTURE=splash` (jump and ten source-visible splash samples)
+or `splash-shore` (same jump through the first physical dry return), with
+`GIANTS_DELPHI_WATER_PROBE=1`. Keep supplied commands separate from manual input
+and complete mission/fidelity claims.
 
 For the owned ordinary Delphi physical/jump/ANM/history composition, with the same
 `GIANTS_DELPHI_ROOT` and isolated target, run:

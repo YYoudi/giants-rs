@@ -472,6 +472,19 @@ mod tests {
     #[test]
     #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source menu/environment/upload integration, no GPU/input claim"]
     fn source_delphi_scene_entry_preserves_owner_and_reenters() {
+        delphi_scene_entry(false, false);
+    }
+    #[test]
+    #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source commands/world, not GPU or OS input"]
+    fn source_delphi_fast_water_owns_splash_fade_retirement_and_reentry() {
+        delphi_scene_entry(true, false);
+    }
+    #[test]
+    #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source live-effect cancellation/reentry, not GPU"]
+    fn source_delphi_fast_water_cancels_live_splash_and_reenters() {
+        delphi_scene_entry(true, true);
+    }
+    fn delphi_scene_entry(fast_water: bool, cancel_splash: bool) {
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_DELPHI_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Rstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -760,12 +773,15 @@ mod tests {
                 // no position, floor or water flag is supplied to the actor.
                 let mut wet_frames = 0;
                 let mut dry_after_water = false;
+                let mut splash_frames = 0;
+                let mut gradient_seen = false;
+                let mut splash_retired = false;
                 for step in 0..960 {
                     runtime
                         .advance_delphi_motion(
                             giants_game::player_input_channels::Commands {
                                 axes: [0, 0, if step < 320 { -32 } else { 32 }, 0],
-                                buttons: 0,
+                                buttons: if fast_water && step == 200 { 0x200 } else { 0 },
                             },
                             1. / 60.,
                             1.,
@@ -788,24 +804,82 @@ mod tests {
                         dry_after_water = true;
                     }
                     assert!(runtime.delphi_body().is_some());
-                    if dry_after_water {
+                    let (_, draws) = runtime
+                        .smoke_draws(scene.validation_camera.as_ref().unwrap().view)
+                        .unwrap_or_else(|e| panic!("splash geometry step={step}: {e}"))
+                        .unwrap();
+                    let splashes: Vec<_> =
+                        draws.iter().filter(|d| d.geometry.class == 966).collect();
+                    if !splashes.is_empty() {
+                        splash_frames += 1;
+                        gradient_seen |= splashes.iter().any(|d| {
+                            d.frame.vertex_alpha
+                                && d.frame.colors.iter().any(|c| c[3] > 0.)
+                                && d.frame.colors.windows(2).any(|c| c[0][3] != c[1][3])
+                        });
+                    } else if splash_frames > 0 {
+                        splash_retired = true;
+                    }
+                    if cancel_splash && splash_frames == 10 {
+                        assert!(!splash_retired);
+                        assert!(
+                            !runtime
+                                .active
+                                .as_ref()
+                                .unwrap()
+                                .resident_states
+                                .particle_draw_ids()
+                                .is_empty()
+                        );
+                        assert!(!runtime.smoke_geometry.is_empty());
+                        break;
+                    }
+                    if dry_after_water && (!fast_water || splash_retired) {
                         break;
                     }
                 }
                 println!(
                     "delphi_source_water_round_trip wet_frames={wet_frames} dry_after_water={dry_after_water}"
                 );
-                assert!(wet_frames >= 32);
-                assert!(dry_after_water);
+                if cancel_splash {
+                    assert!(wet_frames > 0);
+                } else {
+                    assert!(wet_frames >= 32);
+                    assert!(dry_after_water);
+                }
+                if fast_water {
+                    println!(
+                        "delphi_fast_water splash_frames={splash_frames} gradient_seen={gradient_seen} retired={splash_retired}"
+                    );
+                    assert!(splash_frames > 0 && gradient_seen);
+                    assert_eq!(splash_retired, !cancel_splash);
+                    assert_eq!(
+                        runtime
+                            .active
+                            .as_ref()
+                            .unwrap()
+                            .resident_states
+                            .particle_draw_ids()
+                            .is_empty(),
+                        !cancel_splash
+                    );
+                }
                 let sounds = runtime.take_delphi_sounds(ticket);
-                assert!(sounds.iter().any(|event| matches!(event,
+                if fast_water {
+                    assert!(sounds.iter().any(|e| matches!(e,
+                    crate::mission_audio::Event::ActorSound {owner: actual, sound: 0x6df | 0x6e0, ..} if *actual == owner)));
+                }
+                if !cancel_splash {
+                    assert!(sounds.iter().any(|event| matches!(event,
                     crate::mission_audio::Event::StopActorSound { owner: actual, sound: 0x34c } if *actual == owner)));
+                }
                 assert!(runtime.take_delphi_sounds(ticket).is_empty());
             }
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));
             queue.apply(&mut ecs);
             assert!(runtime.active.is_none());
+            assert!(runtime.smoke_geometry.is_empty());
             assert_eq!(ecs.query::<Entity>().iter(&ecs).count(), baseline);
         }
     }

@@ -308,7 +308,22 @@ fn delphi_motion(
             environment.follow(runtime.active_ticket().ok_or("Delphi ticket absent")?, eye);
         }
         if probe_commands.is_some() {
-            probe.observe(runtime.delphi_in_water()?);
+            let splash = if delphi_probe::fast_water() {
+                let camera = scene
+                    .validation_camera
+                    .as_ref()
+                    .ok_or("Delphi probe camera absent")?;
+                runtime.smoke_draws(camera.view)?.is_some_and(|(_, draws)| {
+                    draws.iter().any(|d| {
+                        d.geometry.class == 966
+                            && d.frame.vertex_alpha
+                            && d.frame.colors.iter().any(|c| c[3] > 0.)
+                    })
+                })
+            } else {
+                false
+            };
+            probe.observe(runtime.delphi_in_water()?, splash);
         }
         Ok(())
     })();

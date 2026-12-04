@@ -35,28 +35,12 @@ pub(super) fn profile(draw: &NpcDraw, index: usize) -> Result<Profile, String> {
         .alpha_textures
         .contains(&material.texture.to_ascii_lowercase());
     if draw.vertex_alpha.is_some() {
-        // The existing cinematic particle renderer admits the source additive
-        // texture-alpha program separately from the acquired gradient override.
-        if texture_alpha {
-            let p = giants_game::unlit_material::prepare_with_object_transparency(
-                material,
-                true,
-                draw.transparency,
-            )?;
-            if p.blend != 1 || !p.texture_alpha {
-                return Err(
-                    "vertical alpha requires the source additive texture-alpha program".into(),
-                );
-            }
-            Ok(p)
-        } else {
-            giants_game::unlit_material::prepare_with_vertical_alpha(
-                material,
-                false,
-                draw.transparency,
-            )
-            .map_err(str::to_owned)
-        }
+        giants_game::unlit_material::prepare_with_particle_alpha(
+            material,
+            texture_alpha,
+            draw.transparency,
+        )
+        .map_err(str::to_owned)
     } else {
         giants_game::unlit_material::prepare_with_object_transparency(
             material,
