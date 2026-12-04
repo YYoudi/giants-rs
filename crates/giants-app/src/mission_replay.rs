@@ -24,6 +24,7 @@ pub(crate) fn kabuto_body_inspection_replay() -> bool {
 pub(crate) fn initial_body_inspection_replay() -> bool {
     kabuto_body_inspection_replay()
         || std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("showcase-delphi-body")
+            && !crate::mission_player::delphi_probe::enabled()
 }
 pub(crate) fn initial_body_inspection_present(runtime: &crate::mission_runtime::Runtime) -> bool {
     if kabuto_body_inspection_replay() {

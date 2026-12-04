@@ -46,6 +46,7 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
  'docs/SYMBOL_NAVIGATION.md': {'715eeba5c09c251e28aa754842b406c88cd8a7146c26adaf2bb1290758439468',
+                                '924148ccebcd12d6c3f6f1c55429afda388f8a727038a32750fa56953edb5e87',
                                 '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
                                 '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
                                 'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
@@ -270,6 +271,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
 REVIEWED_HISTORICAL_IMAGES = {
+    # Exact VP8-only public display copies reviewed from the 28a7dcc manifest.
+    'docs/gallery/media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp': '0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632',
+    'docs/gallery/media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp': 'f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e',
+    'docs/gallery/media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp': 'fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2',
     # Reviewed VP8-only Delphi display copy pinned by the gallery at ef62ce1.
     'docs/gallery/media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp': 'ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f',
     # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
