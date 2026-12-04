@@ -170,7 +170,21 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b1cf7dd58bd4d1d6d3
 # branch. Reviewed as a VP8-only image without embedded metadata. Keep its
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
+# Exact reviewed concurrent minimal navigation summaries.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82',
+    'cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1',
+    '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
+    '06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d',
+    '445a1ee3cac8dd6d68de08ad2fe61b3af2d7288acf546f593fc27e36edf09e4a',
+})
+
 REVIEWED_HISTORICAL_IMAGES = {
+    # Visually reviewed concurrent Bevy display copies, VP8 only, manifest-bound.
+    'docs/gallery/media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp': '664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c',
+    'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
+    'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
+    'docs/gallery/media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp': 'ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c',
     # Visually reviewed .14.2 Bevy display copies, metadata-free exact bytes.
     'docs/gallery/media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp': '98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4',
     'docs/gallery/media/12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3.webp': '12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3',
