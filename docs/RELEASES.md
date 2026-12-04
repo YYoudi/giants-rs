@@ -100,6 +100,11 @@ controls, ten preceding action controls and three reaction controls pass. Format
 strict workspace Clippy, 45 Python tests and site/JavaScript checks pass. These
 remain component checks with required world providers supplied explicitly.
 
+Combined validation with the retained .21.1 building milestone: 1,121 portable
+Rust tests pass (286 ignored), all four frame controls and both installed pub
+body/runtime controls pass. Strict Clippy, formatting, 45 Python tests and
+site/JavaScript checks pass. The immutable .21.1 runtime receipt remains separate.
+
 ## Kabuto ordinary policy to shared animation - source dependency
 
 The bounded ordinary policy now consumes the actual reaction/resource-action

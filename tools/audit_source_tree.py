@@ -157,6 +157,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 })
 # Reviewed merged frame/pub navigation: retained qualified routes and limits.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1')
+# Reviewed concurrent pub/NPC index union: minimal unknown retirement/clock
+# routes retained with their source links and explicit implementation limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
 # Reviewed owned-frame source link under the existing unknown parent route.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d')
 # Reviewed bounded ordinary-policy source link; the parent attribution stays unknown.
