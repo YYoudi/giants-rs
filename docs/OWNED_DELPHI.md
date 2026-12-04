@@ -1,15 +1,48 @@
 # Owned Delphi construction, physical state and animation
 
-## Fast-water splash request ordering - intermediate dependency
+## Rendered water-entry splash source candidate
 
-The optional `Session::advance_delphi_water` profile places its required named
-effect consumer after first ANM/model/gravity and before wet control forces.
-It then consumes one draw from the composing stream to select the owner-bound
-sound. Both consumers are required; the ordinary App driver retains its earlier
-splash refusal until the actual effect world tick and renderer are connected.
-Context registration alone does not establish an active actor or visible splash.
-Active construction must remain in its later world phase: moving its additional
-random draws into the request callback would change the following player sound.
+Launch a build from source `6dc2a59531a7be0a5dded4dcdebf82acaf2425fb` with
+`giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER`. The exact checked MinGW
+executable SHA256 is
+`ee49e77e57980e244da6bde7f0826e7ed9fbe670efbe2405820a21b2de6736ee`.
+Enter Preview tools -> Browse all missions -> Delphi first world -> Yan, the
+Samurai Smartie, then Escape to skip the opening. Physical WASD maps to ZQSD on
+AZERTY; Alt jumps, mouse movement looks, Escape returns and F6 toggles free
+inspection. The source-owned ground jump into water now creates the real splash.
+Jump while already swimming, turbo/energy and combat still need their producers;
+this remains a bounded preview, not complete Delphi gameplay.
+
+Two receipt-bound common-application GPU probes supply only commands/time after
+the actual mission start/opening skip. The splash capture reaches 299 driver
+steps, 12 wet frames and ten positive source-alpha samples. The shore capture
+reaches 503 steps, 215 wet frames, splash expiry and the first physical dry return;
+its land animation blend is still in progress. Both start the actual owner voice
+with the real audio plugin at zero volume. The voice follows Delphi's completed
+position using her actual normal-camera output. Gallery display copies retain
+this exact source/executable identity. Washed-out body/water materials remain
+visible discrepancies; no native pixel/audio-fidelity claim follows.
+
+The driver registers the real named context, selects/submits the owner sound,
+then activates the canonical detached actor in a later host world phase. Shared
+world services, SKN/ANM positions, vertical fade, particle renderer and guarded
+expiry own the effect. Host frame cadence and the explicit portable finalization
+policy remain distinct from native whole-world scheduling. Source lifecycle
+controls cover 42 drawable effect frames, gradient/expiry, cancellation with the
+effect still live, resource cleanup and fresh entry. These cleanup controls do
+not establish rendered menu-cycle reclamation or Windows keyboard/mouse input.
+Those exact-build checks are next, followed by ordinary water jump before deeper
+turbo/combat work. This source candidate is outside the .12.04.1 download.
+
+## Acquired request and constructor ordering
+
+The optional `Session::advance_delphi_water` profile places its named effect
+consumer after first ANM/model/gravity and before wet control forces, then uses
+one composing-stream draw for the owner sound. Active construction stays in the
+later world phase, preserving its additional random draws after the player sound.
+An independent native/source constructor control agrees on 46 numeric header
+words, 65 payload words and preparation/player/active RNG order; actual origin
+and fade pointers retain typed Rust ownership rather than copied addresses.
 
 Two independent original-PC/Rust trajectories agree over 128 frames each,
 including complete owned character cohorts, effect-request position, the five
@@ -27,12 +60,10 @@ not consume the following sound-selection draw. Cleanup and fresh ownership are
 checked. Retaining those request effects does not claim exact native error-path
 parity for the incomplete character body.
 
-**Next runtime blocker:** bind the existing detached vertical-fade particle to
-the actual common world owner and its per-vertex alpha/render consumer, then
-connect the queued owner sound. The generic mixed-effect renderer currently
-refuses vertical-fade services; do not remove that refusal or enable fast water
-entry by acknowledging preparation alone. Keep the existing swim/shore delivery
-and its build receipts separate from this request-order dependency.
+The former registration-only blocker is connected by the rendered candidate
+above. The generic mixed-effect simulator still refuses unsupported render
+services; this bounded canonical particle does not remove that guard. Retain the
+older numerical controls and swim/shore build receipts with their own scopes.
 
 ## Ordinary swimming source candidate
 

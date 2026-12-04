@@ -2070,10 +2070,14 @@ constructor comparisons agree on RNG order, 46 numeric header words and 65
 payload words, retaining typed pointer ownership. Source start plus supplied
 movement/jump reaches 215 wet frames and 42 splash draw packets, actual gradient,
 expiry, live-effect cancellation and fresh entry. Shared smoke regressions pass.
-These are source/asset controls, not GPU pixels or OS-input evidence. Next build
-and inspect the rendered fast-water splash and actual muted owner audio, then
-ordinary input/cleanup/re-entry on that exact build. Host phase cadence and the
-explicit portable finalization policy do not prove native world scheduling.
+These lifecycle checks are source/asset controls. Exact build `6dc2a59` now also
+passes two receipt-bound rendered command probes: visible canonical splash and
+real muted owner-voice start/follow, then 215 wet frames, splash retirement and
+first dry contact. OWNED_DELPHI.md pins the build and images. Next verify actual
+Windows controls and rendered live-effect menu cleanup/re-entry on that exact
+build. Then prioritize the common water-jump action before deeper turbo/combat
+work. Host phase cadence and the explicit portable finalization policy do not
+prove native world scheduling.
 Water jump, turbo/energy, combat, materials and the full primary/target/post/held
 schedule remain part of the full goal.
 

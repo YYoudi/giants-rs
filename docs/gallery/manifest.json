@@ -4258,9 +4258,23 @@
     "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
     "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
     "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp": "2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9",
-    "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53"
+    "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53",
+    "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp": "4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147",
+    "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp": "cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702"
   },
   "screenshots": [
+    {
+      "title": "Delphi source water-entry splash",
+      "image": "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp",
+      "caption": "A real source-start jump into water creates the canonical animated splash, drawn with its vertical alpha gradient; its actual muted owner voice starts and follows Delphi. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
+    },
+    {
+      "title": "Delphi first dry contact after a source water-entry splash",
+      "image": "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp",
+      "caption": "After 215 wet source frames the splash has expired and the physical contact first becomes dry; the swimming-to-land blend is still in progress. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
+    },
     {
       "title": "Delphi ordinary swimming source candidate",
       "image": "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp",
