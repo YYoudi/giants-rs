@@ -6,6 +6,21 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+4 December main delivery: PR #37 is merged at `0a9cde5`. Its exact local
+MinGW executable passes two rendered The Wife death/cleanup/menu/re-entry cycles:
+both classes move, ten enemy shots launch, six pistol injuries and two deaths
+occur, and both returns leave zero Session storage/registrations/ECS entities.
+OWNED_NPCS.md records its build identity, ordinary menu/controls and evidence
+limits. The second audio snapshot retains a pending request. This is now main
+source, not a new downloadable preview. Keep death-fragment research separate;
+the next combat blocker is the real lethal Mecc continuation, which can suspend
+an attacker. Main retains common package/dashboard delivery.
+The same build's separate rendered enemy-hit control passes with health100 ->90
+and actual recoil; inspected image shows the encounter. Radial-hit consumers
+remain incomplete. Its Windows menu is observed, but input activation fails
+twice; no new OS-input acceptance is claimed. Resume with the lethal Mecc or
+reproduced ordinary combat blocker, after the required prototype PS2 lookup.
+
 4 December follow-up: the reproduced corpse hold comes from a retained failed
 enemy projectile's source-owner link. The bounded common reference pass now
 clears that live link when its source is marked, preserving failed impact and
