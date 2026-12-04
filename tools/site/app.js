@@ -64,8 +64,37 @@ function wipeComparison(row, eager) {
     range.setAttribute('aria-valuetext', `${value}% first image, ${100 - value}% second image`);
   }
   range.addEventListener('input', () => reveal(Number(range.value)));
+  const dragSurface = el('span', undefined, 'wipe-drag-surface');
+  dragSurface.setAttribute('aria-hidden', 'true');
+  let dragging = null;
+  function revealAtPointer(event) {
+    const { left, width } = stage.getBoundingClientRect();
+    if (width > 0) {
+      const percent = Math.round(100 * (event.clientX - left) / width);
+      reveal(Math.min(100, Math.max(0, percent)));
+    }
+  }
+  dragSurface.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    range.focus({ preventScroll: true });
+    dragging = event.pointerId;
+    dragSurface.setPointerCapture(event.pointerId);
+    revealAtPointer(event);
+  });
+  dragSurface.addEventListener('pointermove', event => {
+    if (dragging === event.pointerId && event.buttons & 1) revealAtPointer(event);
+  });
+  dragSurface.addEventListener('pointerup', event => {
+    if (dragging !== event.pointerId) return;
+    revealAtPointer(event);
+    dragging = null;
+  });
+  dragSurface.addEventListener('pointercancel', event => {
+    if (dragging === event.pointerId) dragging = null;
+  });
   reveal(50);
-  stage.append(base, overlay, divider, handle, range);
+  stage.append(base, overlay, divider, handle, range, dragSurface);
   const labels = el('div', undefined, 'wipe-labels');
   labels.append(el('span', row.left_label), el('span', row.right_label));
   const controls = el('div', undefined, 'wipe-controls');

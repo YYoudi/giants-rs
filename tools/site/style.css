@@ -9,9 +9,8 @@
 .wipe-overlay{clip-path:inset(0 calc(100% - var(--reveal)) 0 0)}
 .wipe-divider{position:absolute;left:var(--reveal);top:0;bottom:0;width:2px;background:#fff;transform:translateX(-50%);pointer-events:none;box-shadow:0 0 5px #000}
 .wipe-handle{position:absolute;left:clamp(var(--handle-size) / 2,var(--reveal),100% - var(--handle-size) / 2);top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:var(--handle-size);height:var(--handle-size);border:2px solid white;border-radius:50%;background:#10212be6;color:white;font-size:1.6rem;box-shadow:0 2px 10px #0008;pointer-events:none}
-.wipe-range{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.wipe-range::-webkit-slider-thumb{appearance:none;width:2px;height:32px}
-.wipe-range::-moz-range-thumb{width:2px;height:32px;border:0}
+.wipe-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.wipe-drag-surface{position:absolute;inset:0;cursor:ew-resize;touch-action:pan-y}
 .wipe-stage:has(.wipe-range:focus-visible){outline:3px solid var(--done);outline-offset:-3px}
 .wipe-stage:has(.wipe-range:focus-visible) .wipe-handle{background:#235345;box-shadow:0 0 0 5px #73dbb180}
 .wipe-labels{display:flex;justify-content:space-between;gap:20px;padding:10px 20px;background:#1a2934;font-size:.75rem;color:#d4dfe4}
