@@ -11,6 +11,17 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Common-source build recheck, 4 December 2026
 
+Targeted runtime `151556006343ac0dc2adf0090f975b167f952fc5`, executable SHA256
+`3422961465b95272d064dbeea777ba8cbb52236277f990497376afbb0e408eee`,
+waits for an actual retained failed shot before supplying pistol fire. The first
+rendered cycle observes shot589 from actor162, kills that actor, clears three
+failed-projectile source links and retires the corpse. Cancellation releases all
+entities and re-entry starts ticket3. The second cycle observes shot850 from
+actor161, then the run reaches its600-second timeout before completing. It has
+no final capture or second-cycle acceptance. The specific reference-clear branch
+is exercised graphically in the first cycle; the earlier two-cycle general
+acceptance retains its separate receipt. The wait supplies player commands only.
+
 Runtime `c3d9f1a712ea5413ecfb200e6ed5fea682d0e9f0`, executable SHA256
 `ecc5d475da8ab673f9bbb95c49036ad6556bb65d5bb8132782b2bbfe0c7aa2f9`,
 passes two rendered supplied-command The Wife death/cleanup/cancel/re-entry

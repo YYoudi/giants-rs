@@ -11,8 +11,10 @@ enemy projectile's source-owner link. The bounded common reference pass now
 clears that live link when its source is marked, preserving failed impact and
 launch history. Original launch/reference controls and the regression pass.
 The new local receipt passes two rendered death/cleanup/menu/fresh-entry cycles.
-That run did not need the failed-shot reference clearing branch; its specific
-GPU reproduction remains required alongside active-shot nullable-owner consumers.
+That run did not need the failed-shot reference clearing branch. A later supplied
+input run observes a real failed shot, clears three owner links after its source
+dies, releases the corpse and re-enters. Its second cycle times out; retain the
+separate general two-cycle receipt. Active-shot nullable owners remain required.
 
 Keep movement and attacks in the ordinary Mecc path deliverable independently of
 unfinished death fragments/trails and health-item presentation. The NPC/main
