@@ -9,6 +9,7 @@ pub struct Resources {
     radius: crate::player_collision_radius::Bounds,
     pub(crate) materials: Arc<crate::mecc_contact_materials::Catalog>,
     pub(crate) locomotion: Option<crate::delphi_locomotion::Clips>,
+    pub(crate) swimming: Option<crate::delphi_swimming::Clips>,
     pub(crate) manual_rotation: bool,
     pub(crate) authored_camera: bool,
     pub(crate) post_physical: bool,
@@ -23,6 +24,7 @@ impl std::fmt::Debug for Resources {
             .field("class", &self.specification.class)
             .field("radius", &self.radius)
             .field("locomotion", &self.locomotion)
+            .field("swimming", &self.swimming)
             .field("manual_rotation", &self.manual_rotation)
             .field("authored_camera", &self.authored_camera)
             .field("post_physical", &self.post_physical)
@@ -59,6 +61,7 @@ impl Resources {
             specification,
             materials,
             locomotion: None,
+            swimming: None,
             manual_rotation: false,
             authored_camera: false,
             post_physical: false,
@@ -85,6 +88,21 @@ impl Resources {
             );
         }
         self.locomotion = Some(clips);
+        Ok(self)
+    }
+    /// Bind the ordinary living sword swimming animation resources. The Session
+    /// entry must also supply the owner-bound dry-reset transport for water exit.
+    pub fn with_swimming(mut self, clips: crate::delphi_swimming::Clips) -> Result<Self, String> {
+        if self.locomotion.is_none()
+            || clips
+                .slots()
+                .any(|slot| slot >= 254 || !self.specification.animations.contains_key(&slot))
+        {
+            return Err(
+                "Delphi swimming requires its actual locomotion and animation resources".into(),
+            );
+        }
+        self.swimming = Some(clips);
         Ok(self)
     }
     /// Freeze the acquired manual-rotation producer into a locomotion cycle.
@@ -319,7 +337,8 @@ impl Owned {
             || !e.global_seconds.is_finite()
             || e.global_seconds < 0.
             || fields.object_flags & 0x1c000 != 0
-            || fields.control_flags & (0x100 | 0x2000000 | 0x8000) != 0
+            || fields.control_flags & (0x100 | 0x8000) != 0
+            || self.resources.swimming.is_none() && fields.control_flags & 0x2000000 != 0
             || word(payload, 0xe2c) != 0
             || word(payload, 0xf20) != 0
             || word(payload, 0xf24) != 0
@@ -540,7 +559,7 @@ impl Owned {
             },
         )?;
         let c = placed.state;
-        if c.physics_flags & 0x40 != 0 {
+        let water = if c.physics_flags & 0x40 != 0 {
             let water = crate::delphi_water::plan(
                 crate::delphi_water::Input {
                     previous_physics: p[0],
@@ -552,12 +571,18 @@ impl Owned {
                 crate::delphi_water::Parameters::from_globals(e.globals)?,
             )?
             .ok_or("Delphi wet contact lost its water decision")?;
-            return Err(format!(
-                "Delphi immersion transition requires its acquired water/effect producer: splash={} force={:?}; swimming animation and transport remain unbound",
-                water.splash.is_some(),
-                water.force
-            ));
-        }
+            if self.resources.swimming.is_none() || water.splash.is_some() {
+                return Err(format!(
+                    "Delphi immersion transition requires its acquired water/effect producer: splash={} force={:?} swimming_prepared={}",
+                    water.splash.is_some(),
+                    water.force,
+                    self.resources.swimming.is_some()
+                ));
+            }
+            Some(water)
+        } else {
+            None
+        };
         f.position = c.current;
         f.current = c.previous;
         let (flags, affine) = crate::actor_affine::update(
@@ -590,7 +615,7 @@ impl Owned {
             view: &self.view,
             seconds: animation_seconds,
         })?;
-        if self.resources.post_physical {
+        if (self.resources.post_physical || self.resources.swimming.is_some()) && water.is_none() {
             consume(Phase::DryReset {
                 fields: &mut f,
                 payload: &mut body,
@@ -633,7 +658,11 @@ impl Owned {
             },
             Precision::Double53,
         )?;
-        let speed = e.globals.scalar(0x728).map_err(|e| e.to_string())?;
+        let speed = if let Some(water) = water {
+            water.force.speed
+        } else {
+            e.globals.scalar(0x728).map_err(|e| e.to_string())?
+        };
         let target = crate::mecc_control_target::apply(
             crate::mecc_control_target::Input {
                 matrix: affine.matrix,
@@ -643,7 +672,7 @@ impl Owned {
                 normal: c.plane[..3].try_into().unwrap(),
                 physics_flags: c.physics_flags,
                 eligible: c.support != 0,
-                override_contact: f.object_flags & 0x10 != 0,
+                override_contact: water.is_some() || f.object_flags & 0x10 != 0,
             },
             Precision::Double53,
         )?;
@@ -653,8 +682,16 @@ impl Owned {
                     desired_velocity,
                     velocity: c.velocity,
                     force: gravity.force,
-                    gain: e.globals.scalar(0x72c).map_err(|e| e.to_string())?,
-                    slope_power: e.globals.scalar(0x730).map_err(|e| e.to_string())?,
+                    gain: if let Some(water) = water {
+                        water.force.gain
+                    } else {
+                        e.globals.scalar(0x72c).map_err(|e| e.to_string())?
+                    },
+                    slope_power: if let Some(water) = water {
+                        water.force.slope_power
+                    } else {
+                        e.globals.scalar(0x730).map_err(|e| e.to_string())?
+                    },
                     mass: pf(2),
                     force_time_limit: gravity.force_time_limit,
                 },

@@ -57,6 +57,18 @@ pub(crate) struct Replay {
     film_finished: bool,
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    if crate::mission_player::delphi_probe::enabled()
+        && (std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-delphi-body")
+            || !matches!(
+                std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
+                Ok("water" | "shore")
+            ))
+    {
+        return Err(
+            "Delphi water probe requires showcase-delphi-body and water/shore capture selection"
+                .into(),
+        );
+    }
     crate::mission_player::ripper_probe::validate(app)?;
     if let Ok(class) = std::env::var("GIANTS_MISSION_BUILDING_CLASS")
         && (!building_interaction_probe() || !class.parse::<i32>().is_ok_and(|c| c > 0))
@@ -369,6 +381,7 @@ fn inject_skip_probe(
 #[allow(clippy::too_many_arguments)]
 #[derive(bevy::ecs::system::SystemParam)]
 struct Presentation<'w> {
+    delphi_probe: Res<'w, crate::mission_player::delphi_probe::State>,
     effects: Option<Res<'w, crate::mission_effects::State>>,
     time: Res<'w, Time>,
     pipelines: Res<'w, crate::PipelinesReady>,
@@ -397,6 +410,7 @@ fn drive(
     presentation: Presentation,
 ) {
     let Presentation {
+        delphi_probe,
         effects,
         time,
         pipelines,
@@ -560,6 +574,9 @@ fn drive(
                 && environment.presentation_ready()
                 && pipelines.0
             {
+                if crate::mission_player::delphi_probe::enabled() && !delphi_probe.done {
+                    return;
+                }
                 if mode == "showcase-kabuto-camera" {
                     let result = std::env::var_os("GIANTS_KABUTO_EXECUTABLE")
                         .ok_or_else(|| "GIANTS_KABUTO_EXECUTABLE is required for the explicit camera inspection".to_string())

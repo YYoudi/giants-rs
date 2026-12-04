@@ -2035,6 +2035,21 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+4 December swimming source candidate: the same mission driver now applies
+ordinary wet forces, actual sword swimming animations and ordered held visibility.
+Its source Rstory1 route passes slow entry, 235 wet frames and return to land,
+owner-bound sound-stop submission, cleanup and fresh entry. Independent native
+controls compare complete owned cohorts on 128 swimming and 128 sloping-shore
+frames, including stop ordering. Commands/grid/time are supplied in those native
+controls; the installed route uses actual authored terrain and static meshes.
+Neither establishes new OS input or full fidelity. The common audio queue owns
+the stop consumer; a submission is not backend completion. Required splash still
+refuses. Next verify rendered entry/swim/shore and real input on the exact build,
+then acquire splash transport, water jump and turbo/energy. Full primary, combat
+and campaign remain open; no new download or complete mission readiness.
+The older physical refusal at frame 246 below is historical and is superseded
+for this slow entry by the connected ordinary swimming path.
+
 The common App now connects the REAPER keyboard/mouse profile to the same
 mission-owned physical component, evaluated body meshes and retained normal
 camera. Local build `5a2e158` checks actual Windows menu entry, cinematic skip,

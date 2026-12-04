@@ -201,6 +201,18 @@ after completed frame 246. It requires no splash at that slow entry, retains
 the last snapshot without advertising it as current, refuses repeated advances
 and verifies a fresh successful ticket after quarantine.
 
+The current source driver extends that slow shoreline route through ordinary
+swimming and return to land: 235 wet frames, held reveal, exact owner-bound stop
+submission, cleanup and fresh entry. The previous frame-246 refusal above is
+historical. Required splash still refuses. For a rendered supplied-command check,
+use `GIANTS_MISSION_REPLAY=showcase-delphi-body`,
+`GIANTS_DELPHI_WATER_PROBE=1`, `GIANTS_DELPHI_WATER_CAPTURE=water` or `shore`,
+`GIANTS_SHOWCASE_WORLD=Rstory1`, `GIANTS_SHOWCASE_MISSION=0`, the acquired
+`GIANTS_DELPHI_EXECUTABLE` and a muted fresh offscreen capture. The probe supplies
+only fixed-time commands to the ordinary driver and waits for actual wet contact
+or the following dry contact; no pose, contact, animation or readiness is injected.
+Record the exact build, output and inspected image separately from real input.
+
 The local Delphi source candidate additionally connects the stored REAPER
 keyboard/mouse bindings to that mission-owned physical component and camera.
 Local build `5a2e158` checks actual Windows menu entry, cinematic skip, brief

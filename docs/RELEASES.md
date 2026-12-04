@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Delphi ordinary swimming candidate - no new download
+
+Local source now connects ordinary sword swimming and dry held reset to the
+common mission driver. The installed actual-terrain shoreline control passes
+235 wet frames, return to land, owner-bound stop submission and clean re-entry.
+Independent native/Rust controls agree on persistent swimming and sloping-shore
+cohorts with explicit supplied commands, world grid, clock and resource providers.
+Required splash, water jump, turbo and full primary/combat remain open. Rendered
+water, real input and a receipt-bound package are separate acceptance steps; this
+source change does not replace the published preview.
+
 ## Delphi combined source candidate - no new download
 
 Runtime `62581bd3884ba8702a0ee7503b072d70f9b3c639` combines the recent main

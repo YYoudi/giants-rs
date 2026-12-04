@@ -204,6 +204,27 @@ impl Runtime {
         active.payload.delphi_entry = Some(state);
         result
     }
+    pub(crate) fn take_delphi_sounds(&mut self, ticket: u64) -> Vec<crate::mission_audio::Event> {
+        self.active
+            .as_mut()
+            .filter(|active| active.ticket == ticket)
+            .and_then(|active| active.payload.delphi_entry.as_mut()?.motion.as_mut())
+            .map(motion::Driver::take_sounds)
+            .unwrap_or_default()
+    }
+    pub(crate) fn delphi_in_water(&self) -> Result<bool, String> {
+        let active = self.active.as_ref().ok_or("Delphi mission absent")?;
+        let actor = active
+            .resident_states
+            .get(active.player_owner()?)
+            .ok_or("Delphi owner absent")?;
+        let payload = actor
+            .seed
+            .storage
+            .data()
+            .ok_or("Delphi physical payload absent")?;
+        Ok(u32::from_le_bytes(payload[0xd00..0xd04].try_into().unwrap()) & 0x40 != 0)
+    }
     pub(crate) fn advance_delphi_motion(
         &mut self,
         commands: giants_game::player_input_channels::Commands,
@@ -737,63 +758,14 @@ mod tests {
             if ticket == 1202 {
                 // Continue from the actual source start and completed motion;
                 // no position, floor or water flag is supplied to the actor.
-                let mut refusal = None;
-                for _ in 0..600 {
-                    let completed = runtime.delphi_body().unwrap().1.completed_frame();
-                    if let Err(error) = runtime.advance_delphi_motion(
-                        giants_game::player_input_channels::Commands {
-                            axes: [0, 0, -32, 0],
-                            buttons: 0,
-                        },
-                        1. / 60.,
-                        1.,
-                        &mut scene,
-                        &view,
-                        &mut buffers,
-                    ) {
-                        assert!(error.starts_with("Delphi immersion transition"), "{error}");
-                        assert_eq!(
-                            runtime
-                                .active
-                                .as_ref()
-                                .unwrap()
-                                .payload
-                                .delphi_body
-                                .as_ref()
-                                .unwrap()
-                                .completed_frame(),
-                            completed,
-                            "{error}"
-                        );
-                        assert!(runtime.delphi_body().is_none());
-                        refusal = Some(error);
-                        break;
-                    }
-                }
-                let refusal = refusal.expect("source backward route must reach its water boundary");
-                assert!(
-                    refusal.starts_with("Delphi immersion transition"),
-                    "{refusal}"
-                );
-                assert!(refusal.contains("swimming animation and transport remain unbound"));
-                let completed = runtime
-                    .active
-                    .as_ref()
-                    .unwrap()
-                    .payload
-                    .delphi_body
-                    .as_ref()
-                    .unwrap()
-                    .completed_frame();
-                println!("delphi_source_water_boundary completed={completed:?} refusal={refusal}");
-                // Retain the last completed dry frame. A missing wet consumer
-                // must never execute another frame on this ticket.
-                assert_eq!(
+                let mut wet_frames = 0;
+                let mut dry_after_water = false;
+                for step in 0..960 {
                     runtime
                         .advance_delphi_motion(
                             giants_game::player_input_channels::Commands {
-                                axes: [0; 4],
-                                buttons: 0
+                                axes: [0, 0, if step < 320 { -32 } else { 32 }, 0],
+                                buttons: 0,
                             },
                             1. / 60.,
                             1.,
@@ -801,23 +773,34 @@ mod tests {
                             &view,
                             &mut buffers,
                         )
-                        .unwrap_err(),
-                    refusal
+                        .unwrap_or_else(|error| {
+                            panic!("source water step={step} wet_frames={wet_frames}: {error}")
+                        });
+                    let active = runtime.active.as_ref().unwrap();
+                    let actor = active.resident_states.get(owner).unwrap();
+                    let payload = actor.seed.storage.data().unwrap();
+                    let wet =
+                        u32::from_le_bytes(payload[0xd00..0xd04].try_into().unwrap()) & 0x40 != 0;
+                    if wet {
+                        wet_frames += 1;
+                    }
+                    if !wet && wet_frames > 0 {
+                        dry_after_water = true;
+                    }
+                    assert!(runtime.delphi_body().is_some());
+                    if dry_after_water {
+                        break;
+                    }
+                }
+                println!(
+                    "delphi_source_water_round_trip wet_frames={wet_frames} dry_after_water={dry_after_water}"
                 );
-                assert_eq!(
-                    runtime
-                        .active
-                        .as_ref()
-                        .unwrap()
-                        .payload
-                        .delphi_body
-                        .as_ref()
-                        .unwrap()
-                        .completed_frame(),
-                    completed
-                );
-                assert!(runtime.delphi_body().is_none());
-                assert!(runtime.prepare_delphi_motion().is_err());
+                assert!(wet_frames >= 32);
+                assert!(dry_after_water);
+                let sounds = runtime.take_delphi_sounds(ticket);
+                assert!(sounds.iter().any(|event| matches!(event,
+                    crate::mission_audio::Event::StopActorSound { owner: actual, sound: 0x34c } if *actual == owner)));
+                assert!(runtime.take_delphi_sounds(ticket).is_empty());
             }
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));

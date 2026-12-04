@@ -7,6 +7,7 @@ use crate::{
 use bevy::{asset::RenderAssetUsages, prelude::*};
 use std::collections::BTreeMap;
 mod controller;
+pub(crate) mod delphi_probe;
 pub(crate) mod jet;
 pub(crate) mod ripper_probe;
 pub(crate) mod route_probe;
@@ -26,6 +27,7 @@ impl bevy::app::Plugin for Plugin {
         app.add_message::<crate::mission_buildings::Update>()
             .add_message::<crate::mission_buildings::ordinary::Pose>()
             .init_resource::<State>()
+            .init_resource::<delphi_probe::State>()
             .add_systems(
                 Update,
                 (delphi_entry, delphi_motion, sync, controller::update)
@@ -197,6 +199,7 @@ fn delphi_motion(
     frontend: Res<crate::frontend_scene::Scene>,
     mut showcase: ResMut<crate::mission_showcase::State>,
     mut environment: ResMut<crate::mission_environment::State>,
+    mut audio: MessageWriter<crate::mission_audio::Request>,
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     delta: Res<bevy::input::mouse::AccumulatedMouseMotion>,
@@ -207,6 +210,7 @@ fn delphi_motion(
     mut materials: crate::world_scene::SceneMaterials,
     mut input: Local<(Option<u64>, giants_game::player_input_channels::State)>,
     mut cursor_owner: Local<Option<u64>>,
+    mut probe: ResMut<delphi_probe::State>,
 ) {
     if !showcase.is_delphi_preview() || time.delta_secs() <= 0. {
         if cursor_owner.take().is_some() {
@@ -229,7 +233,7 @@ fn delphi_motion(
         };
     }
     *cursor_owner = runtime.active_ticket();
-    if !focused {
+    if !focused && !delphi_probe::enabled() {
         input.1 = Default::default();
         return;
     }
@@ -253,6 +257,19 @@ fn delphi_motion(
             || crate::mecc_input::physical_pressed(binding, &keys, &mouse, true)
     };
     let result = (|| -> Result<(), String> {
+        let probe_commands = if delphi_probe::enabled() {
+            let Some(commands) = probe.commands(
+                runtime
+                    .active_ticket()
+                    .ok_or("Delphi probe ticket absent")?,
+            )?
+            else {
+                return Ok(());
+            };
+            Some(commands)
+        } else {
+            None
+        };
         let mut commands = crate::mecc_input::owned_commands(
             Some(options),
             &mut input.1,
@@ -271,9 +288,16 @@ fn delphi_motion(
         commands.axes[2] = forward;
         commands.axes[3] = side;
         commands.buttons = if held("InpJump") { 0x200 } else { 0 };
+        if let Some(supplied) = probe_commands {
+            commands = supplied;
+        }
         runtime.advance_delphi_motion(
             commands,
-            time.delta_secs(),
+            if probe_commands.is_some() {
+                1. / 60.
+            } else {
+                time.delta_secs()
+            },
             1.,
             &mut scene,
             &view,
@@ -283,8 +307,18 @@ fn delphi_motion(
         if let Some(eye) = scene.camera_origin {
             environment.follow(runtime.active_ticket().ok_or("Delphi ticket absent")?, eye);
         }
+        if probe_commands.is_some() {
+            probe.observe(runtime.delphi_in_water()?);
+        }
         Ok(())
     })();
+    // Preserve completed transport submissions even if a later camera or
+    // secondary service refuses. Ticket/owner routing uses the common engine.
+    if let Some(ticket) = runtime.active_ticket() {
+        for event in runtime.take_delphi_sounds(ticket) {
+            audio.write(crate::mission_audio::Request { ticket, event });
+        }
+    }
     if let Err(error) = result {
         error!("mission_delphi_motion_refused error={error}");
         runtime.retain_delphi_motion_failure(&error);

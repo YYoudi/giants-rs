@@ -177,6 +177,7 @@ pub mod delphi_player;
 pub mod delphi_proximity;
 pub mod delphi_resources;
 pub mod delphi_special;
+pub mod delphi_swimming;
 pub mod delphi_water;
 pub mod dependency_graph;
 pub mod director_initial;

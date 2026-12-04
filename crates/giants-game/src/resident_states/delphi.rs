@@ -4,6 +4,10 @@ use crate::delphi_special::{CopySource, Initialized, State};
 enum Entry<'a> {
     Physical,
     Locomotion,
+    Swimming {
+        manual: Option<crate::delphi_physical::ManualRotation>,
+        reset: crate::delphi_dry_reset::Context<'a>,
+    },
     Controlled {
         manual: crate::delphi_physical::ManualRotation,
         camera: Option<crate::delphi_camera::Context<'a>>,
@@ -298,6 +302,20 @@ impl Session {
     ) -> Result<crate::delphi_physical::View, String> {
         self.advance_delphi_phases(id, e, ground, services, Entry::Locomotion)
     }
+    /// Physical/history and ordinary sword swimming/land secondary, including
+    /// the actual held-actor reset and required stop transport on water exit.
+    /// Splash, turbo, water jump and full primary admission remain separate.
+    pub fn advance_delphi_swimming(
+        &mut self,
+        id: Id,
+        e: crate::delphi_physical::Environment<'_>,
+        manual: Option<crate::delphi_physical::ManualRotation>,
+        reset: crate::delphi_dry_reset::Context<'_>,
+        ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+    ) -> Result<crate::delphi_physical::View, String> {
+        self.advance_delphi_phases(id, e, ground, services, Entry::Swimming { manual, reset })
+    }
     /// Entered prefix -> manual heading/look -> jump/body alignment/physical/history ->
     /// dry sword secondary -> zero-time ANM. Full primary remains separate.
     pub fn advance_delphi_controlled(
@@ -491,18 +509,29 @@ impl Session {
         if self.delphi_target_running {
             return Err("Delphi physical entry during local targeting is unprepared".into());
         }
-        let (locomotion, manual, mut camera, mut post, mut reserve, mut primary_tail) = match entry
-        {
-            Entry::Physical => (false, None, None, None, None, None),
-            Entry::Locomotion => (true, None, None, None, None, None),
-            Entry::Controlled {
-                manual,
-                camera,
-                post,
-                reserve,
-                primary_tail,
-            } => (true, Some(manual), camera, post, reserve, primary_tail),
-        };
+        let (locomotion, manual, mut camera, mut post, mut reserve, mut primary_tail, mut reset) =
+            match entry {
+                Entry::Physical => (false, None, None, None, None, None, None),
+                Entry::Locomotion => (true, None, None, None, None, None, None),
+                Entry::Swimming { manual, reset } => {
+                    (true, manual, None, None, None, None, Some(reset))
+                }
+                Entry::Controlled {
+                    manual,
+                    camera,
+                    post,
+                    reserve,
+                    primary_tail,
+                } => (
+                    true,
+                    Some(manual),
+                    camera,
+                    post,
+                    reserve,
+                    primary_tail,
+                    None,
+                ),
+            };
         let actor = self
             .get(id)
             .ok_or("Delphi physical owner absent or foreign")?;
@@ -523,6 +552,7 @@ impl Session {
             || cycle.resources.manual_rotation != manual.is_some()
             || cycle.resources.authored_camera != camera.is_some()
             || cycle.resources.post_physical != post.is_some()
+            || cycle.resources.swimming.is_some() != reset.is_some()
             || cycle.resources.reserve != reserve.is_some()
             || cycle.resources.primary_tail != primary_tail.is_some()
             || cycle.resources.proximity_continuation
@@ -590,7 +620,7 @@ impl Session {
         let commands = e.commands;
         let global_seconds = e.global_seconds;
         let areas = e.areas;
-        let keep_completed = post.is_some();
+        let keep_completed = post.is_some() || cycle.resources.swimming.is_some();
         let mut retained = None;
         if let Some(target) = self
             .residents
@@ -629,9 +659,14 @@ impl Session {
                     physics_flags,
                     damage,
                 } => {
-                    let context = post
-                        .as_mut()
-                        .ok_or("Delphi physical reset context absent")?;
+                    let (view_mode, stop_sound) = if let Some(context) = reset.as_mut() {
+                        (context.view_mode, &mut *context.stop_sound)
+                    } else {
+                        let context = post
+                            .as_mut()
+                            .ok_or("Delphi physical reset context absent")?;
+                        (Some(context.view_mode), &mut *context.stop_sound)
+                    };
                     let word = crate::delphi_physical::word;
                     let mut state = crate::delphi_dry_reset::State {
                         controls: fields.control_flags,
@@ -647,7 +682,7 @@ impl Session {
                             mode: word(payload, 0x5c) as i32,
                             first_context: word(payload, 0xf20),
                             equipment_context: word(payload, 0xe2c),
-                            view_mode: context.view_mode,
+                            view_mode,
                             damage,
                             limit: f32::from_bits(fields.configuration[12]),
                             reset: globals.scalar(0x828).map_err(|e| e.to_string())?,
@@ -655,7 +690,7 @@ impl Session {
                         &mut DryResetWorld {
                             session: self,
                             owner: id,
-                            stop_sound: context.stop_sound,
+                            stop_sound,
                         },
                     );
                     fields.control_flags = state.controls;
@@ -890,29 +925,65 @@ impl Session {
                             );
                         }
                         let view = &cycle.view;
-                        let selection = crate::delphi_locomotion::select(
-                            crate::delphi_locomotion::State {
-                                mode: word(&out.payload, 0x5c) as i32,
-                                internal: word(&out.payload, 0),
-                                active: out.fields.object_flags,
-                                controls: out.fields.control_flags,
-                                physics: word(&out.payload, 0xd00),
-                                clip: pipeline.channels[0][0],
-                                wrapped: pipeline.channels[0][8] & 2 != 0,
-                                model: view.model,
-                                velocity: view.velocity,
-                                previous_velocity: view.previous_velocity,
-                                position_z: out.fields.position[2],
-                                floor: view.floor,
-                                offset: f32::from_bits(out.fields.configuration[17]),
-                                scale: out.fields.scale,
-                                damage: view.accumulated_damage,
-                                maximum_damage: f32::from_bits(out.fields.configuration[12]),
-                            },
-                            crate::delphi_locomotion::Parameters::from_globals(globals)?,
-                            clips,
-                            &mut pipeline.random,
-                        )?;
+                        let state = crate::delphi_locomotion::State {
+                            mode: word(&out.payload, 0x5c) as i32,
+                            internal: word(&out.payload, 0),
+                            active: out.fields.object_flags,
+                            controls: out.fields.control_flags,
+                            physics: word(&out.payload, 0xd00),
+                            clip: pipeline.channels[0][0],
+                            wrapped: pipeline.channels[0][8] & 2 != 0,
+                            model: view.model,
+                            velocity: view.velocity,
+                            previous_velocity: view.previous_velocity,
+                            position_z: out.fields.position[2],
+                            floor: view.floor,
+                            offset: f32::from_bits(out.fields.configuration[17]),
+                            scale: out.fields.scale,
+                            damage: view.accumulated_damage,
+                            maximum_damage: f32::from_bits(out.fields.configuration[12]),
+                        };
+                        let selection = if state.physics & 0x40 != 0 {
+                            let swimming = cycle
+                                .resources
+                                .swimming
+                                .ok_or("Delphi swimming resources absent")?;
+                            if word(&out.payload, 0xe38) != 0 {
+                                return Err(
+                                    "Delphi water admission requires active context retirement"
+                                        .into(),
+                                );
+                            }
+                            let held = if state.controls & 0x2000000 == 0 {
+                                self.wield_list()?
+                                    .into_iter()
+                                    .find(|child| {
+                                        child.flags & 0x8000 == 0
+                                            && child.parent == Some(id)
+                                            && child.reference == 1
+                                    })
+                                    .map(|child| child.id)
+                            } else {
+                                None
+                            };
+                            let selected =
+                                crate::delphi_swimming::select(state, swimming, held.is_some())?;
+                            if selected.conceal_held {
+                                self.residents
+                                    .get_mut(&held.ok_or("Delphi water held owner absent")?.serial)
+                                    .and_then(|actor| actor.construction_fields.as_mut())
+                                    .ok_or("Delphi water held fields absent")?
+                                    .object_flags |= 0x40000000;
+                            }
+                            selected.selection
+                        } else {
+                            crate::delphi_locomotion::select(
+                                state,
+                                crate::delphi_locomotion::Parameters::from_globals(globals)?,
+                                clips,
+                                &mut pipeline.random,
+                            )?
+                        };
                         for (at, value) in [(0, selection.internal), (0x5c, selection.mode as u32)]
                         {
                             out.payload[at..at + 4].copy_from_slice(&value.to_le_bytes());

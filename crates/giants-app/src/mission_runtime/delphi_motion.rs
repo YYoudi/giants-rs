@@ -10,6 +10,7 @@ pub(super) struct Driver {
     failure: Option<String>,
     pending_effects: usize,
     last_commands: [u8; 8],
+    sounds: Vec<crate::mission_audio::Event>,
 }
 impl Driver {
     pub fn prepare(active: &mut Active, root: &std::path::Path) -> Result<Self, String> {
@@ -87,7 +88,11 @@ impl Driver {
             materials,
             &executable,
         )?
-        .with_manual_rotation()?;
+        .with_manual_rotation()?
+        .with_swimming(
+            giants_game::delphi_animation_definitions::Definitions::read(&executable)?
+                .sword_swimming()?,
+        )?;
         let contexts = giants_game::attached_effect_context::Pool::from_active_resources(
             active.ticket,
             source,
@@ -112,7 +117,11 @@ impl Driver {
             failure: None,
             pending_effects: 0,
             last_commands: [0; 8],
+            sounds: Vec::new(),
         })
+    }
+    pub fn take_sounds(&mut self) -> Vec<crate::mission_audio::Event> {
+        std::mem::take(&mut self.sounds)
     }
     pub fn advance(
         &mut self,
@@ -151,7 +160,9 @@ impl Driver {
             .number
             .checked_add(1)
             .ok_or("Delphi frame counter exhausted")?;
-        active.resident_states.advance_delphi_controlled(
+        let owner = self.owner;
+        let sounds = &mut self.sounds;
+        active.resident_states.advance_delphi_swimming(
             self.owner,
             giants_game::delphi_physical::Environment {
                 number,
@@ -163,10 +174,19 @@ impl Driver {
                 launch_blocked: false,
                 objects: &self.objects,
             },
-            giants_game::delphi_physical::ManualRotation {
+            Some(giants_game::delphi_physical::ManualRotation {
                 sensitivity,
                 local_owner: true,
                 paused: false,
+            }),
+            giants_game::delphi_dry_reset::Context {
+                // Living owned health makes visibility independent of the
+                // unbound opaque shared mode. The service refuses otherwise.
+                view_mode: None,
+                stop_sound: &mut |sound| {
+                    sounds.push(crate::mission_audio::Event::StopActorSound { owner, sound });
+                    Ok(())
+                },
             },
             |xy| {
                 giants_game::physical_ground::Ground::from_sample(

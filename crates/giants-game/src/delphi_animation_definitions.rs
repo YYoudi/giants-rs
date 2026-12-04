@@ -58,6 +58,22 @@ impl Definitions {
             fall: [slot(28)?, slot(29)?],
         })
     }
+    pub fn sword_swimming(&self) -> Result<crate::delphi_swimming::Clips, String> {
+        let slot = |mode: usize| -> Result<u8, String> {
+            let value = self.entries[mode][0];
+            if value == 254 {
+                Err("required Delphi swimming definition is inactive".into())
+            } else {
+                Ok(value)
+            }
+        };
+        Ok(crate::delphi_swimming::Clips {
+            forward: slot(37)?,
+            idle: slot(38)?,
+            side: [slot(41)?, slot(42)?],
+            backward: slot(43)?,
+        })
+    }
 }
 
 #[cfg(test)]

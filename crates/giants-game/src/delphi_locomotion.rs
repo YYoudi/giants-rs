@@ -89,7 +89,12 @@ pub fn select(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    clips.slot(s.mode)?;
+    // The dry secondary also consumes the preceding ordinary swim mode on
+    // contact with a shore. It must select a supported dry clip below; a mode
+    // that remains aquatic still refuses at the final resource lookup.
+    if !matches!(s.mode, 37 | 38 | 41..=43) {
+        clips.slot(s.mode)?;
+    }
     if !s
         .model
         .into_iter()
@@ -287,6 +292,18 @@ mod tests {
                 fall: [21, 22],
             },
         )
+    }
+    #[test]
+    fn ordinary_shore_contact_consumes_the_preceding_swim_mode() {
+        let (mut state, parameters, clips) = fixture();
+        state.mode = 37;
+        state.model[1] = 4.;
+        state.clip = 90;
+        let mut random = Random(1);
+        let result = select(state, parameters, clips, &mut random).unwrap();
+        assert_eq!(result.mode, 5);
+        assert_eq!(result.request.unwrap().slot, clips.forward[0]);
+        assert_eq!(random.0, 1);
     }
     #[test]
     fn jump_latches_through_command_changes_and_release_until_contact() {

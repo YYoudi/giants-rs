@@ -1,5 +1,37 @@
 # Owned Delphi construction, physical state and animation
 
+## Ordinary swimming source candidate
+
+The common mission-owned physical driver now consumes actual wet contact,
+ordinary global force parameters and user-supplied sword swimming ANM resources.
+It uses the same actor, terrain/static collisions, animation contexts, random
+stream, evaluated meshes and retained normal camera as ground movement. Entry
+conceals the actual first live held child in owned list order; dry reset reveals
+that child and submits its positional stop through the common ticket/owner audio
+queue. No successful backend operation is inferred from that submission. Living
+owned health makes visibility independent of the still-unbound opaque shared
+view mode; exhausted health requires an actual mode and refuses without one.
+
+Private original-PC controls and independently constructed Rust cohorts agree
+across 16 idle wet frames, 128 persistent idle/movement/release frames and 128
+static sloping-shore frames. The last control observes real dry contact and
+water re-entry, with matching owner-bound stop-request frame order. It executes
+the original stop helper with an observed absent sound bank; it does not prove
+an audible backend. All actor headers, Delphi payload, reference caches, ordered
+lists and final random state are compared. Initial submerged pose, static grid,
+clock, commands and host resource/TLS providers are explicit supplied boundaries;
+no per-frame pose, contact or animation result is injected. Prototype PS2
+attribution stays unknown and imports no ABI or layout.
+
+The installed Rstory1 source entry control now crosses the actual shoreline,
+executes 235 wet frames and returns to land, checks the stop request's exact owner,
+then cleans up and enters afresh. Its commands/time are supplied and its renderer
+uploads do not establish GPU or Windows input acceptance. Separate rendered
+water/shore probes use the ordinary driver and never acknowledge mission readiness.
+Required splash still refuses; water jump, turbo, active context retirement,
+combat and full primary/world scheduling remain separate. The earlier frame-246
+refusal below records the previous dependency state, not this slow-entry result.
+
 ## Water-contact decision component
 
 Intermediate dependency only: `delphi_water::plan` prepares the acquired PC wet

@@ -1264,6 +1264,10 @@ fn update(world: &mut World) {
     let paused = !(world
         .resource::<crate::mission_showcase::State>()
         .controls(frontend.flow.phase)
+        || world
+            .resource::<crate::mission_showcase::State>()
+            .is_delphi_preview()
+            && frontend.flow.phase == giants_game::mission_loading::Phase::AwaitingRuntime
         || owned::requested()
             && std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("owned-player-inspection"));
     let effects = frontend.feedback_volume();

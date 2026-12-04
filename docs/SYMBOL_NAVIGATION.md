@@ -37,10 +37,12 @@ identities, attribution evidence and the required name lookup.
 
 The raw prototype PS2 symbol `reaper_walkrun_go__FP6OBJECT` is an **unknown**
 navigation route to [`delphi_water::plan`](../crates/giants-game/src/delphi_water.rs)
-and the acquired wet decision in `delphi_physical`. The interpretation of the
+and the acquired wet decision in `delphi_physical`, plus
+[`delphi_swimming::select`](../crates/giants-game/src/delphi_swimming.rs). The interpretation of the
 encoded signature and its exact PC counterpart remain unassigned. Original PC
-request/argument controls establish only that bounded PC decision; the name
-does not confirm water animation, splash/audio execution or playable swimming.
+request/argument and bounded owned swimming/shore controls establish their PC
+contracts; the name does not confirm splash/audio execution, the full primary
+or playable fidelity.
 
 The separately confirmed `SetupCameraDataNormal` route also leads to
 [`delphi_camera_floor`](../crates/giants-game/src/delphi_camera_floor.rs).

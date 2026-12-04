@@ -523,7 +523,9 @@ fn overlay(world: &mut World) {
             Mode::Free => "FREE CAMERA - scene preview",
             Mode::Opening => "CINEMATIC PREVIEW - mission admission incomplete",
             Mode::Mecc => "MECC PREVIEW - mission rules incomplete",
-            Mode::Delphi => "DELPHI PREVIEW - movement / jump; water, combat and effects pending",
+            Mode::Delphi => {
+                "DELPHI PREVIEW - movement / jump / basic swim; splash, turbo and combat pending"
+            }
             Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
             Mode::Loading => match frontend.flow.phase {
                 Phase::Cinematic => "CINEMATIC",
