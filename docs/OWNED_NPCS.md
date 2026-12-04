@@ -9,7 +9,144 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Common-source build recheck, 4 December 2026
+
+Targeted runtime `151556006343ac0dc2adf0090f975b167f952fc5`, executable SHA256
+`3422961465b95272d064dbeea777ba8cbb52236277f990497376afbb0e408eee`,
+waits for an actual retained failed shot before supplying pistol fire. The first
+rendered cycle observes shot589 from actor162, kills that actor, clears three
+failed-projectile source links and retires the corpse. Cancellation releases all
+entities and re-entry starts ticket3. The second cycle observes shot850 from
+actor161, then the run reaches its600-second timeout before completing. It has
+no final capture or second-cycle acceptance. The specific reference-clear branch
+is exercised graphically in the first cycle; the earlier two-cycle general
+acceptance retains its separate receipt. The wait supplies player commands only.
+
+Runtime `c3d9f1a712ea5413ecfb200e6ed5fea682d0e9f0`, executable SHA256
+`ecc5d475da8ab673f9bbb95c49036ad6556bb65d5bb8132782b2bbfe0c7aa2f9`,
+passes two rendered supplied-command The Wife death/cleanup/cancel/re-entry
+cycles in about351 seconds, exit0. Each actual corpse releases one resident,
+88 bytes and three registrations. Both returns release all Session storage,
+registrations and ECS entities. Both audio snapshots have no pending requests
+and zero tracked assets. The inspected final capture is normal mission selection.
+The new failed-projectile clearing counter is zero in this run. Its specific
+held-link case remains covered by the PC controls and Rust regression, with
+rendered reproduction still required. Both death graphs retain the unsupported
+child initializer. Health-item presentation, Windows combat and full player
+death remain unfinished. The workspace passes1,124 tests/292 ignored, strict
+Clippy and formatting. This is a local receipt for common-lane integration.
+
+The retained-failed-projectile reference pass is now connected before corpse
+retirement. Four fresh original-PC launch-prefix controls confirm the owner-link
+store. The common pass clears that link before core removal in the inspected
+PC caller. Rust preserves launch attribution separately from the cleared live
+reference and retains the failed impact and projectile. A regression covers both
+classes, unmarked/live cases and repeated clearing. Active-shot nullable owners
+remain a separate required continuation. Rendered general cleanup acceptance is
+recorded above; the particular retained-failed-shot case still needs observation.
+
+The follow-up reference investigation runs the pinned PC common reference pass
+on a supplied state6 header. Sixteen marked/unmarked combinations confirm that
+the four common links clear only marked referents. The state6-specific reference
+callback is absent in this PC table. These controls cover pointer clearing with
+supplied storage. The launch writer's link mapping and live pass ordering still
+need their own evidence before the retained Rust projectile can release its
+source-owner relationship. Prototype PS2 naming remains unknown.
+
+Follow-up runtime `ad9b0540ce0685664cb41a9b74e69c4d3a1e5f6a`, executable SHA256
+`abd9b38f024471f925f094c5a1a46dea6bc3a96754ba4f02a4da41f007ca5737`,
+corrects the diagnostic's stale 12,000-step endpoint check to its existing
+24,000-step limit. The next rendered run identifies the incoming reference
+holding corpse164 as projectile306, class90/state6. That projectile had already
+been retained after reaching the unavailable active radial-hit consumer near
+Mecc. Its source-owner reference then prevents the bounded corpse retirement.
+The run was deliberately stopped at this reproduced dependency. Further work
+must acquire the relevant common reference pass or the actual hit continuation
+with source evidence. Deleting the retained projectile or declaring successful
+damage would bypass those ownership requirements. Cancel/re-entry remains pending.
+
+The local merge `8b5d1bfc4b204ea94944d93a0dc19142bc56e17d` built with MinGW.
+Executable SHA256 `3595ec61632b02d3bcb1f877418c48e575b8579f19b8a67883761bb4b37eb097`.
+The rendered The Wife run with supplied player commands recorded ten enemy
+launches, three pistol injuries and one lethal callback. The dead actor reached
+its corpse marker, but another actor still referenced it. The existing guard
+held retirement before external release. Because the diagnostic requires
+retirement before requesting cancellation, the run was stopped without a
+capture or a menu/re-entry result. This run neither reproduces the older
+two-cycle success nor establishes a Windows-input encounter on the new build.
+
+### Current common-source integration, 21 November 2026
+
+The NPC branch merges current main without unfinished fragment/trail work.
+Build runtime `94ad75de5209953130277a967eeef5103fb85123`, executable SHA256
+`fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`, runs the
+ordinary The Wife owners with supplied movement/look/fire and menu commands.
+Both classes move: maximum sampled horizontal displacement is 461.3 for class230
+and 174.3 for class73. Twelve actual enemy shots launch; class90 inflicts 10
+damage and class73 melee inflicts 25 per accepted hit. Seven nonlethal pistol
+hits and two actual lethal Ripper callbacks occur. Each corpse releases one
+resident, 88 bytes and three registrations. Both canonical cancellations detach
+combat ownership and release all Session storage/registrations/ECS entities;
+the inspected final render is normal mission selection. Exit0, about 337 seconds.
+
+This is not refusal-free combat: the first ticket reaches the missing lethal
+Mecc continuation, quarantining that attacker while independent AI continues.
+The pilot then fights another source actor. Keep that refusal in acceptance,
+rather than interpreting process exit0 as complete player death. Both death
+graphs still hold their child initializer; health items have no ordinary draw
+or collection. The first audio snapshot retains a pending request. Supplied
+commands are not Windows combat. Separate Windows observation confirms only
+the ordinary start menu and actual F10 exit; mission clicks were unconfirmed.
+
+Validation: 1,122 portable Rust tests pass/285 ignored, strict workspace/all-target
+Clippy and format checks pass; the installed authored-declaration control passes.
+The Python suite's 40 unaffected tests pass; its five publication tests initially
+hit temporary Git-init errors (eight subcase errors), then all five pass on the
+scoped retry. No native implementation or prototype PS2 attribution changes.
+Unfinished effect research is preserved privately. Main owns preview/dashboard
+publication; this receipt does not update the .14.2 download.
+
+The integration lane's existing BN5 executable is independently checked without
+altering its worktree: runtime `712f579661bf126b0142af55e2aeef4795deff5b`, SHA256
+`c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
+The public .21.1 ZIP downloaded on 4 December 2026 passes `tools.verify_preview`.
+Its SHA256 is `33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10`.
+The packaged executable matches the tested BN5 executable byte for byte by SHA256.
+The supplied ordinary encounter observes class73 owner164 move142.4 horizontal
+units, class230 move777.3, fifteen launches, pistol damage12/24/36 and actual
+enemy damage/recoil. Four attackers eventually reach the unsupported lethal Mecc
+continuation and are individually quarantined. The stricter continued-primary
+endpoint cannot pass; this run is deliberately stopped, with no endpoint image,
+menu-cleanup or complete-encounter acceptance. A preceding diagnostic selected
+the wrong navigation/endpoint profile and was stopped separately; neither stop
+is reported as a native crash. The ordinary living paths are connected in this
+main-lane executable; the real lethal-player consumer is the next combat blocker.
+Do not hide that boundary with forced NPC movement, fake health or provider
+success, and do not defer it for fragment/trail refinements.
+
 ### Playable baseline included in the common .14.2 build
+
+Downloaded public-package check, 21 November 2026: ZIP SHA256
+`43e9b981d531c4057ce4be73e14e2ec635134b36a7ccbf1594744fa9a58f45c2`,
+runtime `3aa25533e0f200de0a6b72345d30107932a5f3f7`, executable SHA256
+`250b23fc9c8f31df182367fb4c54a239288d2ba1c8b90ea308f16f56e4c890f9`.
+On this actual download, a rendered supplied-player-command encounter moves
+classic owner 164 by 112.4 horizontal units, launches class90 shots and applies
+pistol damage 0 -> 12 -> 24 -> 36. Its projectile 342 inflicts actual Mecc damage 10,
+copies recoil to the normal controller and leaves the HUD at 90 health. A further
+launch at step 10981 and completed primary 11190 follow the refused lethal contact
+at step 10950. The inspected endpoint shows the living Ripper in front of Mecc.
+This checks reciprocal nonlethal interaction on the public executable; it is not
+a death, OS-aimed combat or complete native-fidelity result.
+
+Separate actual Windows inputs on that same download check normal menu entry,
+opening skip, a movement pulse, left-mouse fire, return, re-entry and close.
+Both tickets release 186 residents with zero remaining bytes/registrations;
+these brief Windows actions do not establish a manually aimed encounter.
+The ZIP is a public prerelease. GitHub's Latest label still selects .12.2 at
+this check; use the explicit .14.2 link in QUICK_START.md. No new runtime change,
+prototype PS2 attribution, preview publication or health-drop availability is
+claimed by this recheck.
 
 Main `7242798` already includes runtime `f940069`: ordinary Ripper movement,
 source ranged attacks, nonlethal injury in both directions and the fix that
@@ -51,6 +188,265 @@ First-return audio requests were still pending; transport retention is limited
 to the current wanted ticket. No OS-aimed fight is claimed. The earlier runtime's
 clear close-up capture and repeated AI-continuation run remain separate evidence.
 No native implementation or prototype PS2 attribution changes in this delivery.
+
+### Ordinary lethal callback composition in progress
+
+The NPC branch now connects witnessed corpse completion to
+the common external-release/core-unlink path. It retains the declaration as
+history, excludes retired IDs from draw/contact/frame owners, and prevents the
+same source key from allocating again before the scope is cleared. State23 has
+no PC destructor; four original-PC common-cleanup fixtures observe one actor,
+88 payload bytes and three registrations released, with survivor memberships
+preserved. Their incoming-reference variants exercise the native reference
+clearer; the new Rust retirement remains bounded to already unreferenced corpses
+and does not claim that wider clearing/cascade contract.
+
+Installed Rust core controls supply terminal state/witness and external release,
+checking both classes, held references, late failure without replay, replacement
+scope protection and declaration history. They are not ordinary death proof.
+The first new executable completes an actual corpse core retirement and first
+post-death cancellation, with zero remaining resident storage, registrations,
+entities and tracked assets. Its second encounter exposes a shared lifecycle
+bug: lazy combat-scope detachment consulted an ECS-retirement list that had
+already been drained. Damage then refused the old scenario binding. That run
+was stopped and remains a failed two-cycle acceptance. The runtime now detaches
+the combat scope during actual canonical teardown, preserving all process fields
+and uncertainty; a regression checks matching/foreign cancellation and retained
+unknown writers. The fresh successful two-cycle receipt is recorded below.
+An internal two-cycle observer requests the existing cancel/re-entry paths only
+after actual core retirement; it supplies no removal or successful cleanup.
+
+Current local runtime `06f37a311eb82e5ac6c2b75824b857f34228c0d9`, MinGW executable
+SHA256 `5cc608aff7cee17a10abcab84db9978468aae287140994a35b37d9c89a4727f3`,
+completes both rendered cycles in about254 seconds, exit0. Tickets1/3 each receive
+pistol damage12/24/36, complete their actual lethal callback, run mode94 and
+release one corpse/88 bytes/three registrations through real external owners.
+Ticket3 also receives a class90 hit: Mecc loses10 health with copied recoil.
+There are no Ripper actor quarantines, component refusals, held corpse retirements
+or stale combat-scope errors. Both canonical scopes detach with process fields
+preserved. Source Session storage/registrations, draw owners, tracked assets and
+ECS entities reach zero on both returns. The first audio-release snapshot still
+has a pending request; this is not an all-queues-empty or audible-playback claim.
+
+The inspected endpoint is the normal mission-selection menu after the second
+cleanup. Navigation/fire/opening skip and cancel/re-entry were supplied diagnostic
+commands over the normal owners, not Windows combat or new native-fidelity
+acceptance. Each active death graph still holds one hidden support at its missing
+child initializer; health items are born but not rendered/collected. General
+incoming-reference/cascade retirement remains outside the admitted core path.
+A separate Windows attempt on the preceding local executable observed the start
+menu and normal process exit only, with no confirmed mission entry/re-entry.
+No new Windows combat claim or competing public preview is made.
+
+Earlier local rendered check before core retirement: runtime
+`a67c9f999c9e28e050a5434c6f4cd9e45d4ce7c9`, MinGW executable SHA256
+`4df8deb4ebce6b8384b3940070ece5cefc268f97561cdf1a2901cb3303ddaf86`.
+The supplied ordinary-player-command encounter exits successfully after about
+113 seconds. Classic owner164 moves 95.2 horizontal units before death, receives
+pistol damage 12/24/36, and its class90 projectile inflicts Mecc damage10 with
+actual controller recoil. Pistol serial8 completes its lethal callback at
+step10404; mode94 runs normally and the corpse becomes inactive at11231 without
+quarantining it or the other AI. The inspected endpoint renders Mecc at health90
+after retreat; it does not show a complete death animation or fragment effect.
+
+The real health constructor creates item248 and the active death graph creates
+one hidden support owner before its unsupported child initialization is held.
+Neither health rendering/collection nor complete death FX is acknowledged.
+The corpse remains Session-owned until mission clear: inactive is not core
+retirement. A separate Windows check on this executable covers the normal start
+menu and F10 exit only; new OS combat, return/re-entry and post-death cleanup
+acceptance remain pending. Public .14.2 is unchanged. The source and local
+receipt are for common-lane integration, not a competing preview publication.
+
+The first rendered lethal-candidate run failed before death: the shared ANM
+clock rejected a retained time outside the newly selected clip's duration and
+the diagnostic stopped on that ordinary-component refusal. The clock now keeps
+the acquired directional wrap instead of requiring an already normalized input.
+Ten original-PC prefix cases agree for inherited positive/negative clocks in
+both arithmetic profiles. These controls cover clocks only. The failed rendered
+run remains a failure; a fresh executable still needs encounter acceptance.
+The next candidate reaches ordinary pistol death after damage 12/24/36, then
+fails on a stale environment projection following the lethal flags change.
+The caller now explicitly refreshes that existing projection after death;
+it replays neither initialization nor AI. The following run executes the corpse
+countdown and holds the unimplemented fragment graph independently. Its endpoint
+fails because it also tried refreshing the now-inactive corpse without a new
+finalization. Inactive owners must instead leave the completed-contact set.
+These failed runs remain separate from the fresh executable's acceptance.
+
+The NPC branch now provides
+`Session::damage_ripper_from_partial_pistol_with_death`. It consumes the same
+immutable emitted-shot receipt and routing/current-frame checks as the living
+path, then validates actual lethal consumers before opening the callback.
+Unavailable consumers return a reason without damage, RNG or a failure latch.
+The NPC branch's ordinary caller now uses this entry with actual health/effect
+constructors, current camera/quality/count selection and positional audio queues.
+The bounded rendered acceptance above now reaches death and inactivity;
+the public .14.2 executable is unchanged. Attached hierarchy, action100 groups
+and potentially mana-eligible player families remain explicit preflight refusals.
+
+Mode94 now runs the shared ordinary prefix, the source global countdown and the
+sound tail in the normal world schedule. Its no-mana path checks the actual
+source player-list family predicate, rather than assuming that controlling Mecc
+excludes every possible recipient. Marked corpses stop contributing draw/contact
+frames. The bounded unreferenced profile now releases core ownership and retains
+its source declaration as history; unsupported reference/cascade cases stay held.
+Death context execution failures are held individually, retaining actual prefixes
+without stopping other AI. Fragment/trail execution, active health/glow/collection
+and broader corpse/reference unlinking remain incomplete; prepared contexts and
+a marked corpse do not establish those features.
+
+Canonical damage state now retains `attached_effect_context::Id` separately
+from actor IDs. Completed primary publication and damage snapshots preserve the
+actual context; successful real removal clears its primary alias, while a failed
+removal retains the prefix and prevents callback replay. Partial shots never
+become synthetic state77 actors. Attached contexts are not actor-reference slots
+in the common incoming-reference or surface-marker cleanup passes.
+
+An installed composition control covers class73/230 success plus late death-FX
+and context-removal failures, using actual class38 emission, source health births
+and named effect preparations. Pose, prior injury, camera and sound submissions
+are explicit fixture boundaries; it does not exercise the ordinary hit wrapper,
+active effect bodies, audible playback, corpse retirement or GPU rendering.
+The death-root null preparation additionally agrees with eight original-PC
+named-mode8 controls: actual interpreter traversal, no child allocation and no
+RNG consumption, under supplied count/quality/camera/free storage/CRT TLS.
+This does not grant active fragment/decal/emitter execution. Fresh prototype PS2
+lookups remain unknown attributions; the previously confirmed corpse-helper
+identity is retained without importing its prototype signature or layout.
+
+Next finish the actual active death graph, health-object frame/glow/collection
+owners and broader reference/cascade retirement, and complete actual Windows
+encounter/menu acceptance on an identified executable. The installed
+corpse mana parameters are nonzero: use the genuine player-list eligibility
+result and source countdown, rather than assuming zero mana or copying Vimp
+ghost/meat behavior. Keep working living AI available until these consumers can
+finish the lethal path; do not add another scalar matrix as a delivery substitute.
+
+### Lethal dependency in progress: owned health-object birth
+
+The NPC branch now contains `ripper_health_drop::Factory`, called only inside
+an actual acquired class73/230 lethal callback attempt. It constructs source
+class785 from its installed empty cold0 resources, retains constructor list and
+specification ownership, transitions to state37 and publishes only the source
+position write. Its explicit constructor mask0 preserves only the unconditional
+common list, rather than automatic class registration. The typed source identity remains separate from normalized raw
+pointer slots. Tag36, owner-exclusion timer1, lifetime30 and the integer quantities
+from the actual global table are retained. Mode4 health FX preparation precedes
+the class-specific amount/control suffix. A late effect failure retains the item,
+RNG and callback prefix, marks the incomplete birth and prevents replay.
+
+Installed controls exercise both classes with genuine health-symbol resolution,
+and an explicitly supplied effect failure after a random draw. Supplied stop/
+blood boundaries and a deliberately missing death-effect consumer keep this a
+constructor/failure control, not an ordinary death or rendered item. Both original
+PC named mode4 wrappers and null-object VM passes also execute for the installed
+health programs: two preparations and two empty-context cleanups, with no actor
+creation or RNG call. Their complete deferred frames are now admitted by the
+common preparator. The next original active-context control executes both real
+attached constructors
+and all six emitter registrations, with zero RNG calls at creation. Rust's
+source56 service projection matches each observed effect label, interval, both
+reference pairs and flags. The common reference-channel and FX-inspection
+render-resource consumers now accept that fixed paired configuration alongside source28/57. The ordinary
+health-item renderer, subsequent emission scheduling and collection/cleanup remain
+unconnected; no ordinary health glow or death acceptance follows.
+
+The installed debug weapon declarations now retain the explicit opcode0x36
+player-family field. `PickupDefinition` requires the real item36 declaration;
+an absent field or unacquired profile remains an error. The owned Session
+eligibility read additionally checks the actual controlled Mecc step, canonical
+health, flags and source item birth. It supplies no contact, health mutation,
+sound or collected state. After loading the actual weapon file through the
+original PC dispatcher, six original type36 controls reject full-health/dead
+Meccs and admit living injured Meccs; the Rust declaration/predicate matches.
+The original type36 category predicate also returns zero; general inventory
+handling remains outside this rule.
+An additional original dispatcher control verifies reselection clears the prior
+family field. Earlier zero-table controls remain negative fixture history,
+not evidence that the real installed health object is ineligible.
+
+Native continuation began with prototype PS2 lookup. The literal
+`ripper_drop_health__FP6OBJECT` is an **unknown** navigation candidate for this
+work; neither that name nor `ripper_shot` is a confirmed PC attribution. The
+existing confirmed `ripper_death_logic__FP6OBJECT` identity remains separate.
+`IconDefPlayerType` and `item_check` remain unknown naming routes for the bounded
+PC declaration and eligibility work.
+A subsequent original control constructs the actual class785/state37 parent
+with mask0 and executes both attached health constructors/six registrations.
+Position, clock, quality and outer heap/texture storage remain supplied controls.
+This still does not establish live parent/world-affine resolution or child
+scheduling. Earlier cache/initializer controls yielded zero-width points because
+their resource registry omitted the world's companion-bound application. A fresh
+control executes that original loader over the actual installed companion: all
+three loaded animation wrappers receive valid bounds. The real class785 model
+and its declared slot1 wrapper are present; an empty wrapper before that loader
+is not evidence for a null model or an uncollectible item. No radius is invented.
+
+The health factory now retains the shared mission-bound geometry resources and
+can read its own completed birth's bounds through the canonical Session affine
+and current animation slot. Missing/stale affine, incomplete birth and another
+factory's specification are refused. Both real source health-constructor cases
+match all six original bounds words after companion loading, with the actual
+constructor scale retained. Supplied pose/ground/outer storage and explicit
+initializer order remain control inputs. This bounds read does not acknowledge
+an item frame, player overlap, healing, a running glow or retirement. The original
+overlap predicate's zero-X-width rejection is retained. Ordinary state37
+scheduling/contact/collection and the complete lethal encounter remain required.
+
+The NPC branch now also owns the state37 primary prefix and its collection
+continuation. The prefix advances actual registered ANM channels and the shared
+actor-local clock/affine, then source fall, obstruction, ground clamp, rotation,
+owner delay and lifetime. World queries and expiry notification remain mandatory
+services. Failed queries retain the already executed prefix and cannot replay.
+An unpaused prefix returns a source/step-bound pending collection; it does not
+acknowledge a completed item frame. The primary sets the updated flag, so the
+common world iterator skips secondary/common finalization. Do not replay generic
+finalization to conceal the prefix's deliberately stale post-motion cache.
+
+Collection consumes the normal controlled-Mecc contact packet, the retained
+pre-movement item bounds and the actual item36 eligibility declaration. A real
+overlap requests local cue1596, subtracts the source integer quantity from
+canonical damage (clamped to zero), copies the same health through the common
+controller response contract, marks the item and requests its named statistic.
+It changes neither shield nor velocity. The creating Ripper identity is distinct
+from the source birth's null exclusion owner. An expiry mark does not suppress
+collection later in that same original primary. Late cue/controller/stat failures
+retain their exact prefix and invalidate the response scope; no default provider
+or counter success is supplied. Marking is separate from FX/owner retirement.
+
+Seven original grounded updates and four airborne scalar controls match the
+owned Rust prefix. Air controls supply a plane-Z0 height return, and do not
+establish ordinary terrain or triangle collision. Eight original collection
+cases cover healthy, injured, far, medium/large and same-update expiry; actual
+source sound/destroy helpers execute, but the control stops before the missing
+named-stat lookup. Cold class2 alone is not selected-player initialization; that
+native control supplies the already acquired selected-player header bit. Rust
+uses the actual cold player factory and ordinary contact producer. Test cue/stat
+consumers remain explicit supplied boundaries, not device/counter readiness.
+
+After merging main's concurrent building/Kabuto work, this NPC branch passes
+1,118 portable Rust tests (264 ignored), all six installed health controls,
+formatting and strict workspace Clippy. These are source-contract/regression
+results, not a new executable, rendered death or publication receipt. The
+common `.14.2` download remains the independently tested living baseline.
+
+These services remain isolated from the ordinary lethal callback. Next bind the
+actual runtime world/cue/controller/stat consumers, active health glows, death
+effects and source target/marker/group/corpse retirement, then validate the full
+ordinary encounter/death/menu/re-entry on its exact combined executable. The
+prototype PS2 item/pickup attribution remains unknown; no ABI/layout is imported.
+
+The pinned PC state37 primary was inspected for the next required item update;
+its generic item path does not establish a one-to-one prototype identity.
+
+This dependency is isolated on the NPC branch. Main's identified build and its
+living-AI continuation remain the delivered runtime. The normal pistol still
+rejects lethal Ripper contacts before the callback. Next connect actual health
+item update/collection and active FX, death FX/audio and owned target/effect/
+marker services, mode94 primary/corpse handling and retirement, then verify a
+complete ordinary encounter/death/menu/re-entry on an identified executable.
+No health item, death or loot is activated by a script or diagnostic flag.
 
 ### Keep living AI active at an unsupported lethal contact
 

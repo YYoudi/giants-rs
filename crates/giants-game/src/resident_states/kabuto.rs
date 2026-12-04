@@ -201,16 +201,24 @@ impl Session {
         {
             return Err("Kabuto motion physics and owned payload differ".into());
         }
+        // The acquired camera mode writer and the input/orientation prefix
+        // address the same PC look-angle field. Read its current owner here;
+        // a cold group snapshot must not undo the mission's view command.
+        let mut motion = group.motion;
+        motion.look = actor
+            .camera_look_angle
+            .ok_or("Kabuto motion look-angle producer absent")?;
         let prepared = crate::kabuto_motion_prefix::prepare(
             actor
                 .construction_fields
                 .as_ref()
                 .ok_or("Kabuto motion fields absent")?,
             payload,
-            group.motion,
+            motion,
             frame,
         )?;
         let actor = self.residents.get_mut(&owner.serial).unwrap();
+        actor.camera_look_angle = Some(prepared.state.look);
         actor.construction_fields = Some(prepared.fields);
         actor
             .seed

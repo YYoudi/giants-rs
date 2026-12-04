@@ -229,6 +229,7 @@ fn sync(
             | "mission_player_inspection"
             | "declared_start_debug_camera"
             | "kabuto_profile_inspection"
+            | "kabuto_entry_world"
     ) || scene.camera_source == "showcase_free" && snapshot.is_some())
     {
         return;

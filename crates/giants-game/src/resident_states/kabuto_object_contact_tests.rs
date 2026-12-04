@@ -218,6 +218,7 @@ fn source_kabuto_object_contacts_bind_real_storage_and_preserve_entered_history(
             a.seed.storage.data_mut().unwrap()[0x1d0..0x1d4].copy_from_slice(&w[6].to_le_bytes());
             let physics =
                 crate::kabuto_physics::Physics::from_owned_payload(a.seed.storage.data().unwrap());
+            a.camera_look_angle = Some(0.);
             let g = a.kabuto_group.as_mut().unwrap();
             g.physics = Some(physics);
             g.radius = radius;

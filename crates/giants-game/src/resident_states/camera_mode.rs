@@ -60,6 +60,9 @@ impl Session {
                     .get_mut(&source.serial)
                     .ok_or("Camera look-angle owner retired during command")?;
                 actor.camera_look_angle = Some(pitch);
+                if let Some(group) = &mut actor.kabuto_group {
+                    group.motion.look = pitch;
+                }
                 Ok(())
             }
             fn projection(&mut self, fov: f32) -> Result<(), String> {

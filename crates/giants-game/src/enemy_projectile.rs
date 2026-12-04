@@ -18,6 +18,9 @@ pub struct Metadata {
     pub sound: Option<SoundOutcome>,
     pub sound_words: [u32; 3],
     pub launch: Option<Launch>,
+    /// Common reference pass cleared the live owner link. Launch retains birth
+    /// attribution for diagnostics; a failed continuation remains failed.
+    pub(crate) source_reference_cleared: bool,
     pub failure: Option<String>,
     pub ground_impact: Option<GroundImpact>,
     pub object_impact: Option<ObjectImpact>,
@@ -210,6 +213,7 @@ pub fn prepare(seed: &Seed, fields: &Fields) -> Result<Prepared, String> {
             sound: None,
             sound_words: [0; 3],
             launch: None,
+            source_reference_cleared: false,
             failure: None,
             ground_impact: None,
             object_impact: None,

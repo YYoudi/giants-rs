@@ -121,6 +121,27 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                'ff17acf1136bcda4a7ab43810f0cec702b34b0caee3ffd8c71142484a174ab3d'}}
 # Reviewed merged navigation prose; existing minimal aliases and statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('67e98798a96ac460d3afcda1fab6d139ec49c948a5d91b3d9af7c216d8065015')
+# Reviewed main/NPC merge: the existing unknown corpse/animation search routes,
+# unchanged minimal aliases and concurrent Kabuto prose; exact Git blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Exact merged navigation blob. The diff against the reviewed main index adds
+# only the previously reviewed unknown retirement and animation search routes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
+# Reviewed PR37 synthetic merge retains the NPC routes and adds the existing
+# qualified Kabuto frame link. Exact normalized Git blob at this sole path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
+# Reviewed concurrent main navigation and its older pub-free variant. Existing
+# minimal aliases and qualified attributions only, at this exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1',
+    '06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d',
+})
+# Reviewed concurrent variants: bounded Kabuto policy link and three explicitly
+# unknown Delphi/startup navigation routes. Existing aliases, no corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
+    '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
+})
 
 # Reviewed index revision: one unknown Kabuto navigation candidate and existing
 # minimal PC aliases only. Exact normalized Git blob and sole path; no corpus.
@@ -163,6 +184,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cba1fa732b9b9b6576
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('274ad2446e958c656107abfed4535dbfdb298773a42054eba0f0b580b2899d82')
 # Reviewed owned-frame source link under the existing unknown parent route.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d')
+# Reviewed minimal Ripper retirement/animation navigation revision, not a corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
 # Reviewed bounded ordinary-policy source link; the parent attribution stays unknown.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659')
 # Reviewed concurrent minimal retirement/animation-clock navigation: explicit
@@ -200,6 +223,19 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c',
 })
 
+# Reviewed bounded symbol-navigation prose revisions; existing labels only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b3563baf928aff1b583ecb41a2dd80472dfefa2ae8d01cbe921ac230184c48c6')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5559448c8901cd330bc0f4ad34db0b9de704344116870dc6bf1a637226d257ae')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('15d087de79951c0ef76ee93f7593f626f2b1ccbc10df0ba56725bb74fd02f205')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f12884a872dd0308b7d40b77d053145b59eacd4d6fba9a2ac9086e082b599ec1')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d99403e6e5da2cf1c07ee6440450d7a3d17bcaf5ba623d4eff8ffac477c880d8')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3a208dc7d5a3603ffadd19a396c1b3389ee91617af4043456bb5ba16d0e95d7e')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c')
+
+
 # Reviewed pub cold-owner and common-motion navigation; unknown statuses and
 # live collision prerequisites retained, no private table or listing published.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c')
@@ -231,6 +267,8 @@ REVIEWED_HISTORICAL_IMAGES = {
     # Reviewed concurrent Bevy Kabuto entry display at 2612749. Exact VP8-only
     # bytes, visually inspected and pinned by that commit's gallery manifest.
     'docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp': 'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50',
+    # Reviewed VP8-only Delphi display copy pinned by the gallery at ef62ce1.
+    'docs/gallery/media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp': 'ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f',
     # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
     'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
     'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
@@ -297,6 +335,13 @@ REVIEWED_HISTORICAL_IMAGES = {
     'docs/gallery/media/d4710d638d15205eda7b2d3997b22dd25a93c228b1e88970cddc7cbc91ec7fbc.webp':
         'd4710d638d15205eda7b2d3997b22dd25a93c228b1e88970cddc7cbc91ec7fbc',
 }
+# Reviewed Ripper common-retirement navigation prose; no corpus export.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b')
+
+# Reviewed concurrent navigation-only prose revisions; other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('51530a263a66b2e0229ac80b7f17e4c032b568213f76d74a9fa4f1f2502c730c')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cb6657ca2d42847f94211674103bc2e9bf9481d758c162c09a2e2f5f51b27ceb')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36')
 
 
 def approved_images(root):

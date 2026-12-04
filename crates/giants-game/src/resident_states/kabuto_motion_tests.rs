@@ -38,7 +38,7 @@ fn header(s: &Session, id: Id) -> Vec<u32> {
     let m = s.kabuto_group(id).unwrap().motion_prefix();
     h[0x1e0 / 4] = u32::from(s.get(id).unwrap().seed.storage.state());
     h[0x278 / 4] = s.kabuto_damage_state(id).unwrap().0.to_bits();
-    h[0xd4 / 4] = m.look.to_bits();
+    h[0xd4 / 4] = s.camera_look_angle(id).unwrap().to_bits();
     h[0xe4 / 4] = m.mode;
     h[0x158 / 4] = m.target_heading.to_bits();
     for (at, values) in [
@@ -99,6 +99,89 @@ pub(super) fn snapshot(s: &Session, id: Id) -> Vec<u32> {
 #[ignore = "Requires GIANTS_KABUTO_ROOT; optional private motion-prefix controls; no window or audio"]
 fn source_kabuto_motion_prefix_owns_fields_and_retains_pending_primary() {
     run_motion(false);
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT/EXECUTABLE; actual view command then motion look-angle handoff, no full primary/App/input/GPU claim"]
+fn source_kabuto_motion_camera_uses_current_view_command_angle() {
+    let (factory, _) = super::transition_tests::factories();
+    let mut session = Session::new(1991);
+    let owner = factory
+        .construct_declared(&mut session, Blending::Enabled, 1)
+        .unwrap();
+    let executable =
+        std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap());
+    let cold = crate::camera_initial::Cold::read(&executable).unwrap();
+    let catalog = crate::camera_profile::ExecutableCatalog::read(&executable).unwrap();
+    let owners = crate::camera_owner::State::new(Some(owner), cold.reference_status);
+    let mut modes = cold.modes().unwrap();
+    session
+        .change_camera_mode(
+            &mut modes,
+            &owners,
+            crate::camera_mode::Command {
+                request: 1,
+                extended: cold.extended_modes,
+                controlled: Some(owner),
+                scaled_input: cold.scaled_input,
+            },
+            &catalog,
+            &mut |fov| {
+                crate::camera_projection::build(fov, cold.projection([1920., 1080.]))
+                    .map(|_| ())
+                    .map_err(str::to_owned)
+            },
+        )
+        .unwrap();
+    let selected = session.camera_look_angle(owner).unwrap();
+    assert!(selected < 0.);
+    assert_eq!(
+        session.kabuto_group(owner).unwrap().motion.look.to_bits(),
+        selected.to_bits()
+    );
+    // A prior cold mirror must not replace the live header producer. This
+    // poison is test input only, never a controller reset or fake history.
+    session
+        .residents
+        .get_mut(&owner.serial)
+        .unwrap()
+        .kabuto_group
+        .as_mut()
+        .unwrap()
+        .motion
+        .look = f32::NAN;
+    assert!(
+        session
+            .begin_kabuto_motion_history(owner, 1, [0, 12, 32, 0, 0, 0, 0, 0])
+            .unwrap()
+    );
+    factory
+        .advance_motion_prefix(
+            &mut session,
+            owner,
+            1,
+            Frame {
+                global_seconds: 1. / 60.,
+                areas: &[],
+                sensitivity: 1.,
+                local_owner: true,
+                skip_heading: false,
+                parent_present: false,
+            },
+        )
+        .unwrap();
+    let current = session.camera_look_angle(owner).unwrap();
+    assert!(current.is_finite());
+    assert_ne!(current.to_bits(), selected.to_bits());
+    assert_eq!(
+        session.kabuto_group(owner).unwrap().motion.look.to_bits(),
+        current.to_bits()
+    );
+    // This bounded prefix cannot pretend that the complete next frame is earned.
+    assert!(
+        session
+            .begin_kabuto_motion_history(owner, 2, [0; 8])
+            .is_err()
+    );
 }
 #[test]
 #[ignore = "Requires GIANTS_KABUTO_ROOT; optional private composed classification controls; no window or sound"]
@@ -304,6 +387,7 @@ fn run_motion(with_classification: bool) {
                 body[0xe4 + i * 4..0xe8 + i * 4].copy_from_slice(&p[0xe4 / 4 + i].to_le_bytes());
             }
             let physics = crate::kabuto_physics::Physics::from_owned_payload(body);
+            actor.camera_look_angle = Some(f(0xd4));
             let group = actor.kabuto_group.as_mut().unwrap();
             group.physics = Some(physics);
             group.motion_history = None;
@@ -354,6 +438,14 @@ fn run_motion(with_classification: bool) {
                     },
                 )
                 .unwrap();
+            assert_eq!(
+                s.camera_look_angle(owner).unwrap().to_bits(),
+                s.kabuto_group(owner)
+                    .unwrap()
+                    .motion_prefix()
+                    .look
+                    .to_bits()
+            );
             if with_classification {
                 // These supplied controls enter an unlocked object walk. Poison
                 // only the Rust prior radius to prove the real resource writer

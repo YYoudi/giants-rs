@@ -160,6 +160,43 @@ unfinished scopes; do not discard failed or interrupted evidence.
 
 ## Optional installed reconstruction controls
 
+The NPC lethal composition control is
+`source_lethal_partial_pistol_keeps_context_domain_and_failed_prefix`, run with
+`GIANTS_NPC_ROOT` and `--ignored`. It covers actual partial-shot emission, health
+birth, death-context preparation/removal and late failure retention for both
+classes. Camera, prior injury and sound are fixture boundaries; no ordinary kill
+or rendering is certified. `native_ripper_death_root_preparation_preserves_rng_and_context_kind`
+also requires private `GIANTS_RIPPER_DEATH_NULL_CONTROLS`; it compares eight
+original-PC named-mode8/null-interpreter outcomes. Active FX remain separate.
+
+The NPC branch additionally provides the ignored game control
+`source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
+`GIANTS_NPC_ROOT` set to the compatible user installation. It constructs the
+source medium/large health object during an actual callback, resolves its mode4
+context and verifies late failure retention. Stop/blood remain supplied test
+boundaries and death FX deliberately refuses; this is neither a kill test nor
+ordinary gameplay acceptance. The ignored
+`native_ripper_health_emission_registration_matches_scene_configuration` also
+requires private `GIANTS_RIPPER_HEALTH_EMISSION_CONTROLS`; it compares six actual
+PC registration argument sets and verifies zero interval-RNG consumption at
+construction. It proves neither subsequent health emission nor gameplay.
+The ignored `native_ripper_health_definition_and_mecc_eligibility_match_loaded_source`
+uses private `GIANTS_RIPPER_HEALTH_ELIGIBILITY_CONTROLS` alongside `GIANTS_NPC_ROOT`
+to compare the actual declaration and six original full-health/injured/dead
+eligibility cases after source weapon loading. No contact or healing is supplied.
+See OWNED_NPCS.md before continuing this dependency.
+
+The optional health primary/collection controls additionally use
+`GIANTS_RIPPER_HEALTH_PRIMARY_CONTROLS`, `GIANTS_RIPPER_HEALTH_AIR_CONTROLS` and
+`GIANTS_RIPPER_HEALTH_COLLECTION_CONTROLS` for private original-PC comparisons.
+Run the ignored game tests `native_health_primary_grounded_prefix`,
+`native_health_air_prefix` and `native_health_collection` with `GIANTS_NPC_ROOT`.
+They exercise actual source births, owned ANM/clock/affine, motion/timers,
+normal-controller contact production and canonical health response. Plane,
+selected-player native fields and cue/stat consumers have explicit supplied
+boundaries; native collection stops before the missing statistic lookup. These
+controls neither enable the feature nor establish an ordinary kill/rendered drop.
+
 ```powershell
 $env:GIANTS_BUILDING_ROOT='path/to/your/compatible/installation'
 cargo test --locked -p giants-game installed_pub_cold_owner_keeps_live_pose_and_callback_boundaries --target x86_64-pc-windows-gnu -- --ignored

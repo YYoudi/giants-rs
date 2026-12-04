@@ -10,6 +10,9 @@ fn flights() -> Result<u64, String> {
             .map_err(|_| "invalid Ripper capture revision".into())
     })
 }
+fn wait_failed_shot() -> bool {
+    std::env::var("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").as_deref() == Ok("1")
+}
 fn check(
     replay: &str,
     world: &str,
@@ -36,6 +39,12 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
         return Ok(());
     }
     target_class()?;
+    if std::env::var_os("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").is_some()
+        && (!wait_failed_shot()
+            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1"))
+    {
+        return Err("failed-shot wait requires the explicit death diagnostic".into());
+    }
     check(
         &std::env::var("GIANTS_MISSION_REPLAY").unwrap_or_default(),
         &std::env::var("GIANTS_SHOWCASE_WORLD").unwrap_or_default(),
@@ -80,6 +89,7 @@ pub(super) struct Navigation {
     chase_actor: Option<giants_game::resident_states::Id>,
     chase_origin: Option<[f32; 3]>,
     chase_first_shot: Option<u32>,
+    failed_shot_seen: Option<giants_game::resident_states::Id>,
     previous_target_mode: Option<u32>,
     retreat_completed: bool,
     route: Option<super::route_probe::Route>,
@@ -121,7 +131,8 @@ pub(super) fn input(
     let pistol = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PISTOL").as_deref() == Ok("1");
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
-    let pistol = pistol || lethal_boundary;
+    let death = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
+    let pistol = pistol || lethal_boundary || death;
     let routed = retreat || close || hit || pistol;
     let chase =
         routed || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CHASE").as_deref() == Ok("1");
@@ -129,9 +140,20 @@ pub(super) fn input(
         navigation.chase_actor = snapshot.target_actor;
         navigation.chase_origin = snapshot.target_position;
         navigation.chase_first_shot = None;
+        navigation.failed_shot_seen = None;
         navigation.previous_target_mode = None;
         navigation.retreat_completed = false;
         navigation.close_origin = None;
+    }
+    if wait_failed_shot()
+        && navigation.failed_shot_seen.is_none()
+        && let Some(shot) = snapshot.failed_shot
+    {
+        navigation.failed_shot_seen = Some(shot);
+        println!(
+            "mission_ripper_failed_shot_observed ticket={ticket} target={:?} shot={shot:?} step={step} supplied_player_commands=true",
+            snapshot.target_actor
+        );
     }
     if close {
         if snapshot.target_mode == Some(41) {
@@ -191,7 +213,11 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if lethal_boundary {
+        capture: if death {
+            snapshot
+                .death
+                .is_some_and(|(_, _, marked, failed, retired)| marked && retired && !failed)
+        } else if lethal_boundary {
             snapshot
                 .unsupported_lethal
                 .is_some_and(|(_, _, at, completed)| {
@@ -260,7 +286,11 @@ pub(super) fn input(
         let dy = target[1] - position[1];
         let distance = dx.hypot(dy);
         input.fire = pistol
-            && if lethal_boundary {
+            && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
+            && !(death && snapshot.death.is_some())
+            && if death {
+                true
+            } else if lethal_boundary {
                 snapshot.unsupported_lethal.is_none()
             } else {
                 snapshot.pistol_hit.is_none()
@@ -351,6 +381,15 @@ pub(super) fn input(
                 input.thrust,
                 navigation.recharging,
                 navigation.climbing
+            );
+        }
+    }
+    if death && let Some((id, at, marked, failed, retired)) = snapshot.death {
+        input.axes = Vec2::NEG_Y;
+        input.fire = false;
+        if step.is_multiple_of(240) || marked || failed {
+            println!(
+                "mission_ripper_death_observed ticket={ticket} step={step} owner={id:?} lethal_step={at} corpse_marked={marked} actor_failed={failed} source=ordinary_partial_pistol supplied_player_commands=true forced_actor_pose=false core_retirement_completed={retired} full_death_fx_complete=false"
             );
         }
     }
