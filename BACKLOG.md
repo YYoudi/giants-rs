@@ -6,11 +6,12 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Current-main combination `8481363` retains the guard-barracks delivery and
+PR #38 merged the current-main combination at `1ea84a4`; its exact main rebuild
+has the same executable SHA256 as rendered runtime `8481363`. It retains the guard-barracks delivery and
 passes a new rendered actual Ripper melee/player-death encounter: four 25-point
 hits, health 0, completed callback and drawn clip 144. OWNED_NPCS.md pins the
-executable and graphical/Windows boundaries. Integrate this supported callback
-without waiting for death fragments. The .12.04.1 download already contains
+executable and graphical/Windows boundaries. This supported callback is now on
+main independently of death fragments. The .12.04.1 download already contains
 PR #37 movement/attacks; this later correction needs the next common package.
 The identical executable also passes two rendered Ripper death/cleanup/menu/
 fresh-entry cycles, both returns leaving zero entities/assets and no pending

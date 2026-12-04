@@ -11,6 +11,10 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Current-main combination, 4 December 2026
 
+PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.
+Rebuilding this exact main commit produces the identical executable SHA256
+below; its Rust/runtime tree is unchanged from the rendered acceptance build.
+
 Runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` combines the bounded Mecc
 death follow-up with current main, retaining the guard-barracks preview work.
 Its MinGW executable SHA256 is
@@ -36,7 +40,7 @@ The ordinary Windows menu is observed on this exact executable. Input reports
 the owned test is stopped deliberately. No Windows encounter is established.
 The existing .12.04.1 download already includes PR #37 movement/attacks, but
 does not contain this later Mecc death correction. No competing preview is
-published here. The failure-menu/restart continuation remains the next common
+published here. The correction is on main; the failure-menu/restart continuation remains the next common
 player-visible blocker; the bounded death callback does not implement it.
 
 ### Local Mecc death follow-up, 4 December 2026

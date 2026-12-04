@@ -2,6 +2,9 @@
 
 ## Ripper lethal-hit source follow-up - 4 December 2026
 
+PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.
+The exact main rebuild has the same executable SHA256 as the rendered build.
+
 Combined runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` retains the current
 guard-barracks main work and connects bounded ordinary Mecc death. The Wife
 rendered encounter observes four actual Ripper melee hits, Mecc health 0, a
