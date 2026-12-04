@@ -395,6 +395,12 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("3d9a46639e6fc0f775
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("2717e01bfc6836f1b0315c730e07d4250c2c90c687d880e3a4affbec3d0b6efe")
 # Reviewed detached source activation link, retaining unknown attribution/cadence.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("645283bd0022de502e3cdb62dce3acceb0815217e9727dd77deccff222100647")
+# Reviewed concurrent Kabuto navigation variants: two source-link lines only,
+# with the existing unknown attribution scope and no corpus or ABI additions.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].update({
+    "4d60d2742be90e72f0c6fa4f139f5141330f6e9bbc78061d1afcb019ab2d0185",
+    "8ece7fa3cfca859b9ea9d542d9d1a9c040ff60b4adf428f66a7bc7ad737f3998",
+})
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
