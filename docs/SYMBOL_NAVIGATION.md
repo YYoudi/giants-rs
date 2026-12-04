@@ -575,9 +575,15 @@ ordinary build acceptance; see [BUILDINGS.md](BUILDINGS.md).
 The same constructor/copy routes also lead to
 [`declared_residents`](../crates/giants-game/src/declared_residents.rs) and
 [`actor_fields`](../crates/giants-game/src/actor_fields.rs), including the bounded
-cold class53/state7, class215/state51 and class1060/1226/state98 profiles. These remain unknown
-attributions; cold identities, payloads and list registration do not acknowledge
-NPC AI, a world tick or the ordinary building-hit consumers.
+cold class53/state7, class215/state51 and class686/1060/1226/state98 profiles.
+These remain unknown attributions; cold identities, payloads and list registration
+do not acknowledge NPC AI, a world tick or the ordinary building-hit consumers.
+The declared Story4 mission2 class686 admission also uses the existing
+`barracks_logic` search route to
+[`resident_states::barracks`](../crates/giants-game/src/resident_states/barracks.rs).
+Its acquired PC first-state and damage services do not confirm a prototype
+identity, later spawning/AI or full native scheduling. See [BUILDINGS.md](BUILDINGS.md)
+for the separately scoped rendered delivery.
 
 The literal prototype PS2 name `object_lock_logic` also
 provides an **unknown** search route to

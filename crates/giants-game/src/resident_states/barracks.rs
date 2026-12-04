@@ -105,7 +105,7 @@ impl Session {
         }
         if !actor.acquired_construction
             || actor.seed.storage.state() != 98
-            || !matches!(actor.class, 1060 | 1226)
+            || !matches!(actor.class, 686 | 1060 | 1226)
             || actor.attachment.is_some()
             || actor.presentation_parent.is_some()
             || actor.world_tick_running
