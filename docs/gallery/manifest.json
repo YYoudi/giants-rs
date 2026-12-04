@@ -4250,9 +4250,17 @@
     "media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp": "664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c",
     "media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp": "ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c",
     "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50",
-    "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f"
+    "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f",
+    "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp": "d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893"
   },
   "screenshots": [
+    {
+      "title": "Delphi in the combined runtime",
+      "image": "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp",
+      "caption": "Delphi visible in Yan, the Samurai Smartie after combining the recent Mecc, NPC, Kabuto and dashboard work. Scripted scene inspection on this exact local build; Windows menu rendering was observed, but window activation prevented a new ordinary-input check. Earlier jump/input evidence keeps its own build identity. Water, turbo, combat, held equipment and native materials remain incomplete. This capture does not update the published download.",
+      "commit": "62581bd3884ba8702a0ee7503b072d70f9b3c639",
+      "executable_sha256": "540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583"
+    },
     {
       "title": "Delphi jumping through the common mission preview",
       "image": "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp",

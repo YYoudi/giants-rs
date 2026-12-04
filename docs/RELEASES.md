@@ -1,5 +1,22 @@
 # Preview releases and milestone integration
 
+## Delphi combined source candidate - no new download
+
+Runtime `62581bd3884ba8702a0ee7503b072d70f9b3c639` combines the recent main
+Mecc/pub, NPC, Kabuto and gallery work with the Delphi motion/water prerequisites.
+Local executable SHA256:
+`540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583`.
+Its muted scripted source-body capture exits successfully and has a matching
+gallery display copy. Windows menu rendering was observed, but repeated window
+activation failure prevented new input acceptance. This is separate from the
+earlier two Windows input cycles on `5a2e158` below.
+
+The combined source passes 1,127 portable Rust tests, 45 Python tests, strict
+Clippy/formatting, both original-PC water/floor decision controls and the source
+shoreline/quarantine/fresh-entry control. It does not acknowledge swimming or
+complete mission readiness. The public download remains the separate .21.1
+receipt; this candidate is not a new preview package or main-publication claim.
+
 ## Ripper common-source integration - 21 November 2026
 
 Current main and the NPC contribution are combined in runtime

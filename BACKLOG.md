@@ -2052,6 +2052,10 @@ swimming animation consumers; these components do not admit wet gameplay.
 The checked source route now reaches that physical refusal after completed
 frame 246, with no splash required for its slow entry. It preserves the last
 snapshot without publishing it as current and checks quarantine/cleanup/fresh entry.
+Combined local source `62581bd` includes current main's Mecc/pub, NPC and Kabuto
+contributions. Its scripted body render passes with a manifest-bound display
+copy. New Windows input acceptance remains unverified after window activation
+failure; the earlier `5a2e158` manual evidence keeps its separate receipt.
 
 The shared body renderer now refreshes its existing mesh vertices and lit camera
 parameters when it receives a newly completed Delphi physical-frame snapshot.
