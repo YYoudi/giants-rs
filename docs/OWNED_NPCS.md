@@ -43,6 +43,9 @@ publication; this receipt does not update the .14.2 download.
 The integration lane's existing BN5 executable is independently checked without
 altering its worktree: runtime `712f579661bf126b0142af55e2aeef4795deff5b`, SHA256
 `c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
+The public .21.1 ZIP downloaded on 4 December 2026 passes `tools.verify_preview`.
+Its SHA256 is `33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10`.
+The packaged executable matches the tested BN5 executable byte for byte by SHA256.
 The supplied ordinary encounter observes class73 owner164 move142.4 horizontal
 units, class230 move777.3, fifteen launches, pistol damage12/24/36 and actual
 enemy damage/recoil. Four attackers eventually reach the unsupported lethal Mecc
