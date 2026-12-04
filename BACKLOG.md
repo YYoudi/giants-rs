@@ -10,8 +10,9 @@ automatically wired into the main menu-to-mission build.
 enemy projectile's source-owner link. The bounded common reference pass now
 clears that live link when its source is marked, preserving failed impact and
 launch history. Original launch/reference controls and the regression pass.
-Next acceptance is the ordinary rendered death, cleanup, menu and fresh entry
-on a new receipt. Active-shot nullable-owner consumers remain required.
+The new local receipt passes two rendered death/cleanup/menu/fresh-entry cycles.
+That run did not need the failed-shot reference clearing branch; its specific
+GPU reproduction remains required alongside active-shot nullable-owner consumers.
 
 Keep movement and attacks in the ordinary Mecc path deliverable independently of
 unfinished death fragments/trails and health-item presentation. The NPC/main

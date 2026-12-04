@@ -11,13 +11,28 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Common-source build recheck, 4 December 2026
 
+Runtime `c3d9f1a712ea5413ecfb200e6ed5fea682d0e9f0`, executable SHA256
+`ecc5d475da8ab673f9bbb95c49036ad6556bb65d5bb8132782b2bbfe0c7aa2f9`,
+passes two rendered supplied-command The Wife death/cleanup/cancel/re-entry
+cycles in about351 seconds, exit0. Each actual corpse releases one resident,
+88 bytes and three registrations. Both returns release all Session storage,
+registrations and ECS entities. Both audio snapshots have no pending requests
+and zero tracked assets. The inspected final capture is normal mission selection.
+The new failed-projectile clearing counter is zero in this run. Its specific
+held-link case remains covered by the PC controls and Rust regression, with
+rendered reproduction still required. Both death graphs retain the unsupported
+child initializer. Health-item presentation, Windows combat and full player
+death remain unfinished. The workspace passes1,124 tests/292 ignored, strict
+Clippy and formatting. This is a local receipt for common-lane integration.
+
 The retained-failed-projectile reference pass is now connected before corpse
 retirement. Four fresh original-PC launch-prefix controls confirm the owner-link
 store. The common pass clears that link before core removal in the inspected
 PC caller. Rust preserves launch attribution separately from the cleared live
 reference and retains the failed impact and projectile. A regression covers both
 classes, unmarked/live cases and repeated clearing. Active-shot nullable owners
-remain a separate required continuation. This change awaits rendered acceptance.
+remain a separate required continuation. Rendered general cleanup acceptance is
+recorded above; the particular retained-failed-shot case still needs observation.
 
 The follow-up reference investigation runs the pinned PC common reference pass
 on a supplied state6 header. Sixteen marked/unmarked combinations confirm that
