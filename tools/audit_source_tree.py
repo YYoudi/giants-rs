@@ -46,6 +46,7 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
  'docs/SYMBOL_NAVIGATION.md': {'715eeba5c09c251e28aa754842b406c88cd8a7146c26adaf2bb1290758439468',
+                                '7ed0000590cb225d3e9622c3f7f81dc9a9171e83bcee5edef88b0b250f6c62f5',
                                 '696f923c99440c9ab08cad869fefd54de4814a28c931c274867f37576547cf89',
                                 '924148ccebcd12d6c3f6f1c55429afda388f8a727038a32750fa56953edb5e87',
                                 '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
