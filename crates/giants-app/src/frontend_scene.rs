@@ -20,6 +20,56 @@ pub(crate) use replay::{
     vimp_interaction_probe,
 };
 impl Scene {
+    pub(crate) fn present_failure_menu(
+        &mut self,
+        ticket: u64,
+        request: &LoadRequest,
+    ) -> Result<(), String> {
+        if self
+            .prepared_mission
+            .as_ref()
+            .is_none_or(|p| p.request != *request)
+            || self.load_request.as_ref() != Some(request)
+            || !self.flow.begin_failure_menu(ticket)
+        {
+            return Err("failure menu lost the admitted ordinary mission".into());
+        }
+        self.screen = Screen::MissionFailure;
+        self.selected = None;
+        self.notice = None;
+        self.revision += 1;
+        Ok(())
+    }
+
+    pub(crate) fn failure_action(
+        &mut self,
+        index: usize,
+        images: &mut Assets<Image>,
+        cancelled: &mut MessageWriter<MissionCancelled>,
+    ) -> Result<(), String> {
+        if self.screen != Screen::MissionFailure
+            || self.flow.phase != Phase::MissionFailure
+            || index > 1
+        {
+            return Err("failure action requires its actual current menu choice".into());
+        }
+        let request = self
+            .load_request
+            .clone()
+            .ok_or("failure source request absent")?;
+        let old = self.flow.ticket;
+        cancel_mission(self, cancelled);
+        if index == 0 {
+            begin_mission(self, Ok(request), images, LaunchIntent::SavedMission);
+            self.revision += 1;
+        }
+        println!(
+            "mission_player_failure_action ticket={old} retry={} current_ticket={} common_retirement=true",
+            index == 0,
+            self.flow.ticket
+        );
+        Ok(())
+    }
     pub(crate) fn begin_campaign_film(
         &mut self,
         completion: &crate::mission_runtime::CampaignCompletion,
@@ -552,7 +602,7 @@ pub fn runtime_events(
     }
     for mut camera in &mut cameras {
         camera.is_active = !matches!(scene.flow.phase, Phase::Cinematic | Phase::Gameplay);
-        camera.clear_color = if scene.flow.phase == Phase::Menu {
+        camera.clear_color = if matches!(scene.flow.phase, Phase::Menu | Phase::MissionFailure) {
             ClearColorConfig::None
         } else {
             ClearColorConfig::Default
@@ -1185,6 +1235,14 @@ pub fn input(
         scene
             .feedback_actions
             .push(crate::frontend_feedback::Cue::Activate);
+        if scene.screen == Screen::MissionFailure {
+            if let Err(error) = scene.failure_action(index, &mut images, &mut cancelled) {
+                scene.notice = Some(error);
+                scene.revision += 1;
+            }
+            mouse.clear();
+            return;
+        }
         if let Screen::Controls(unit) = scene.screen {
             let count = scene.data.control_pages[unit].bindings.len();
             if index < count {
@@ -1654,6 +1712,9 @@ pub fn draw(
     }
     if scene.screen == Screen::PlayerIds {
         label(&scene.data.title, 0.0541848, 0.0425656, Color::WHITE, None);
+    }
+    if scene.screen == Screen::MissionFailure {
+        label(&scene.data.failure_title, 0.34, 0.04, Color::WHITE, None);
     }
     if scene.screen == Screen::Options {
         label(

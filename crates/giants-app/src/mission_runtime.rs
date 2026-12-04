@@ -28,6 +28,7 @@ pub(crate) struct CampaignCompletion {
 mod barracks_tests;
 mod campaign;
 mod combat_globals;
+mod failure;
 mod kabuto;
 mod landing;
 mod mecc_hit_clock;
@@ -64,6 +65,13 @@ impl bevy::app::Plugin for Plugin {
         app.world_mut()
             .resource_mut::<Runtime>()
             .normal_combat_globals = process;
+        app.add_systems(
+            Update,
+            failure::update
+                .after(crate::mission_player::PlayerUpdate)
+                .after(crate::frontend_scene::input)
+                .before(crate::frontend_scene::draw),
+        );
     }
 }
 #[derive(Component)]
@@ -214,6 +222,8 @@ impl Active {
 pub struct Runtime {
     normal_combat_globals: Option<giants_game::mission_guard_state::Process>,
     normal_mecc_hit_clock: giants_game::controlled_mecc_hit_clock::Clock,
+    normal_failure_sample: Option<(u64, u64)>,
+    normal_failure_refused: Option<u64>,
     pending: Option<Pending>,
     active: Option<Active>,
     handled: Option<u64>,
