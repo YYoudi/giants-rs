@@ -5,6 +5,24 @@
 use super::*;
 
 impl Runtime {
+    /// Portable preview input guard over an actual completed death. This is
+    /// not a native pause/quit reconstruction or an availability acknowledgment.
+    pub(crate) fn awaiting_mecc_failure_menu(&self, ticket: u64) -> bool {
+        if self.normal_failure_refused == Some(ticket) {
+            return false;
+        }
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .is_some_and(|a| {
+                a.player_owner().ok().is_some_and(|owner| {
+                    a.controlled_mecc_owner == Some(owner)
+                        && a.resident_states
+                            .controlled_mecc_death(owner)
+                            .is_some_and(|(_, _, complete)| complete)
+                })
+            })
+    }
     fn poll_failure_menu(
         &mut self,
         ticket: u64,

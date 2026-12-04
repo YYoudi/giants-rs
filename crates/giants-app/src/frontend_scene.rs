@@ -794,6 +794,7 @@ pub fn setup(
 #[allow(clippy::too_many_arguments)] // Bevy system parameters; images belong to this input transaction.
 pub fn input(
     mut scene: ResMut<Scene>,
+    runtime: Res<crate::mission_runtime::Runtime>,
     mut windows: Query<&mut Window>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -820,7 +821,9 @@ pub fn input(
         if scene.flow.phase == Phase::Objectives && mouse.just_pressed(MouseButton::Left) {
             accept_objectives(&mut scene, &mut mouse);
         }
-        if keys.just_pressed(KeyCode::Escape) {
+        if keys.just_pressed(KeyCode::Escape)
+            && !runtime.awaiting_mecc_failure_menu(scene.flow.ticket)
+        {
             cancel_mission(&mut scene, &mut cancelled);
         }
         keyboard.clear();

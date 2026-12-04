@@ -329,20 +329,37 @@ pub(crate) fn install_skip_probe(app: &mut App) {
         assert!(std::env::var_os("GIANTS_MISSION_REPLAY").is_some());
         app.add_systems(
             Update,
-            inject_skip_probe.before(crate::mission_opening::skip_input),
+            inject_skip_probe
+                .before(crate::mission_opening::skip_input)
+                .before(crate::frontend_scene::input),
         );
     }
 }
 fn inject_skip_probe(
     scene: Res<crate::frontend_scene::Scene>,
+    runtime: Res<crate::mission_runtime::Runtime>,
     cinematic: Option<Res<crate::cinematic_camera::Cinematic>>,
     time: Res<Time<Real>>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     mut sample: Local<Option<(u64, u8, f64)>>,
+    mut death_escape: Local<Option<u64>>,
 ) {
     keys.release(KeyCode::Escape);
     mouse.release(MouseButton::Left);
+    if crate::mission_player::ripper_probe::failure_probe().is_some()
+        && scene.flow.phase == Phase::Gameplay
+        && runtime.awaiting_mecc_failure_menu(scene.flow.ticket)
+        && *death_escape != Some(scene.flow.ticket)
+    {
+        *death_escape = Some(scene.flow.ticket);
+        keys.press(KeyCode::Escape);
+        println!(
+            "mission_failure_delay_escape_input ticket={} supplied_key=true os_input=false",
+            scene.flow.ticket
+        );
+        return;
+    }
     if !matches!(scene.flow.phase, Phase::Cinematic | Phase::AwaitingRuntime)
         || cinematic.is_none_or(|c| c.clock_steps() < 2)
     {
@@ -528,7 +545,7 @@ fn drive(
                     }
                     replay.done = true;
                     println!(
-                        "mission_failure_menu_observed ticket={} rendered_frames=30 source_text=true supplied_damage=false os_input=false",
+                        "mission_failure_menu_observed ticket={} ui_updates=30 pipelines_ready=true source_text=true supplied_damage=false os_input=false",
                         frontend.flow.ticket
                     );
                 } else {
