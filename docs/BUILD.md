@@ -44,8 +44,14 @@ With `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE`, run `cargo test --lock
 The actual menu request, environment candidate, source terrain and eligible rigid
 meshes feed deferred generic entry, same-owner Delphi replacement and both Bevy
 camera upload buffers. Missing scene inputs wait; invalid projection retains a
-failed attempt without replay. Two entry/cleanup cycles pass. This is resource
-integration, without GPU rendering, complete startup or real input acceptance.
+failed attempt without replay. Two entry/cleanup cycles pass. Each now continues
+through 32 controlled physical steps on the same actor, real source terrain,
+prepared collision materials and mission effect resources, preparing an evaluated
+body after every step and checking horizontal displacement. Commands, time and
+the initial random state are supplied. Unresolved physical declarations stay
+reported, and the complete target/post/held schedule remains outside this control.
+This verifies resource and physical-component integration. GPU rendering,
+complete startup and real input acceptance require separate checks.
 
 With `GIANTS_DELPHI_ROOT`, the ignored game test
 `source_delphi_world_declaration_reaches_shell_before_required_camera_boundary`

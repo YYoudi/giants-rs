@@ -509,6 +509,132 @@ mod tests {
                     .unwrap()
             );
             assert!(runtime.startup().is_err());
+            // Exercise the acquired controlled slice on the same scene owner.
+            // Commands/time are supplied and unrelated unresolved declarations
+            // stay recorded. This does not admit the enclosing primary loop.
+            let active = runtime.active.as_mut().unwrap();
+            let source = active.payload.plan.resources();
+            let prepared = giants_game::declared_mesh_scene::prepare_players(
+                &active.payload.plan,
+                &asset.terrain,
+            );
+            for need in &prepared.needs {
+                println!(
+                    "test_delphi_physical_scene_need key={:?} reason={}",
+                    need.key, need.reason
+                );
+            }
+            let mut names = std::collections::BTreeMap::new();
+            for (record, object) in prepared.records.iter().zip(&prepared.player_objects) {
+                let (_, mesh) = source
+                    .collision_model_mesh(record.class)
+                    .unwrap()
+                    .geometry
+                    .unwrap();
+                for (part, subobject) in mesh.subobjects.iter().enumerate() {
+                    names.insert(
+                        (object.fields.id, part as u32),
+                        subobject.material.texture.clone(),
+                    );
+                }
+            }
+            let materials = Arc::new(
+                giants_game::mecc_contact_materials::Catalog::from_prepared(
+                    &prepared.player_objects,
+                    names,
+                )
+                .unwrap(),
+            );
+            let globals = giants_formats::global_data::parse(
+                &std::fs::read(root.join("Bin/GData.gbn")).unwrap(),
+            )
+            .unwrap();
+            let executable =
+                std::path::PathBuf::from(std::env::var_os("GIANTS_DELPHI_EXECUTABLE").unwrap());
+            let session = &mut active.resident_states;
+            session.initialize_delphi_physics(owner, &globals).unwrap();
+            let resources = giants_game::delphi_physical::Resources::load_locomotion(
+                source,
+                session.specification(owner).unwrap().clone(),
+                materials,
+                &executable,
+            )
+            .unwrap()
+            .with_manual_rotation()
+            .unwrap();
+            session.prepare_delphi_physical(owner, resources).unwrap();
+            let query = giants_game::terrain_queries::StaticTerrainQuery::new(
+                &asset.terrain,
+                1. / asset.terrain.spacing,
+                giants_game::arithmetic::Precision::Double53,
+            )
+            .unwrap();
+            let mut contexts =
+                giants_game::attached_effect_context::Pool::from_active_resources(ticket, source);
+            let mut random = giants_game::audio_parameters::Random(1);
+            let mut stamp = giants_game::animation_epoch::Stamp::default();
+            let start_position = session
+                .get(owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .position;
+            for number in 1..=32 {
+                let frame = session.advance_delphi_controlled(
+                    owner,
+                    giants_game::delphi_physical::Environment {
+                        number,
+                        actor_key: 1,
+                        globals: &globals,
+                        global_seconds: 1. / 60.,
+                        areas: &[],
+                        commands: if number == 1 {
+                            [0; 8]
+                        } else {
+                            [0, 0, 32, 0, 0, 0, 0, 0]
+                        },
+                        launch_blocked: false,
+                        objects: &prepared.player_objects,
+                    },
+                    giants_game::delphi_physical::ManualRotation {
+                        sensitivity: 1.,
+                        local_owner: true,
+                        paused: false,
+                    },
+                    |xy| {
+                        giants_game::physical_ground::Ground::from_sample(
+                            query.sample(xy)?,
+                            asset.terrain.width,
+                        )
+                    },
+                    &mut giants_game::actor_animation_phase::Services {
+                        contexts: &mut contexts,
+                        random: &mut random,
+                        stamp: &mut stamp,
+                        blending: giants_game::animation_channels::Blending::Enabled,
+                    },
+                );
+                println!(
+                    "test_delphi_scene_physical owner={owner:?} number={number} result={frame:?}"
+                );
+                let frame = frame.unwrap();
+                assert_eq!(frame.number, number);
+                let body = giants_game::player_body::Prepared::from_delphi_frame(
+                    source, session, owner, number,
+                )
+                .unwrap();
+                assert!(body.current(session));
+            }
+            let position = session
+                .get(owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .position;
+            assert!(position[0].hypot(position[1]).is_finite());
+            assert_ne!(position[..2], start_position[..2]);
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));
             queue.apply(&mut ecs);
