@@ -9,6 +9,18 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Common-source build recheck, 4 December 2026
+
+The local merge `8b5d1bfc4b204ea94944d93a0dc19142bc56e17d` built with MinGW.
+Executable SHA256 `3595ec61632b02d3bcb1f877418c48e575b8579f19b8a67883761bb4b37eb097`.
+The rendered The Wife run with supplied player commands recorded ten enemy
+launches, three pistol injuries and one lethal callback. The dead actor reached
+its corpse marker, but another actor still referenced it. The existing guard
+held retirement before external release. Because the diagnostic requires
+retirement before requesting cancellation, the run was stopped without a
+capture or a menu/re-entry result. This run neither reproduces the older
+two-cycle success nor establishes a Windows-input encounter on the new build.
+
 ### Current common-source integration, 21 November 2026
 
 The NPC branch merges current main without unfinished fragment/trail work.
