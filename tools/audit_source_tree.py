@@ -156,6 +156,7 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     '255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72',
 })
 # Reviewed merged frame/pub navigation: retained qualified routes and limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1')
 # Reviewed concurrent pub/NPC index union: minimal unknown retirement/clock
 # routes retained with their source links and explicit implementation limits.
@@ -227,6 +228,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
 REVIEWED_HISTORICAL_IMAGES = {
+    # Reviewed concurrent Bevy Kabuto entry display at 2612749. Exact VP8-only
+    # bytes, visually inspected and pinned by that commit's gallery manifest.
+    'docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp': 'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50',
     # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
     'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
     'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',

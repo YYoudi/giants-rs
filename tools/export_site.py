@@ -14,6 +14,8 @@ FIELDS = ('id', 'kind', 'group', 'title', 'status', 'scope', 'detail')
 LABELS = {'done': 'Complete in stated scope', 'partial': 'Partial', 'todo': 'Not started'}
 PRIVATE = re.compile(r'[A-Za-z]:[\\/]|(?:evidence|\.local)[\\/]|Users[\\/]', re.I)
 PREVIEW_CHECKS = {
+    'guard_barracks_damage_gpu': 'Declared Story4 guard barracks receives player contact and 84 ordinary pistol hits through five source health poses, real muted sound sinks, retirement and expiry of 60 effects on the matching executable. Supplied commands; later spawning AI and other projectile impact families remain open',
+    'guard_barracks_cancel_reentry_gpu': 'Two guard-barracks destruction and live-effect cancellation cycles release all old mission entities and draw owners, then create a fresh declaration on re-entry. Supplied ordinary commands on the matching executable',
     'pub_current_mesh_gpu': 'Ordinary pub contact and three distinct pistol impacts use the current source-owned body, persistent player/projectile shapes and matching rigid shader pose; no shot callback, invented damage, burst or retirement. Supplied normal commands, not native fidelity',
     'pub_cancel_reentry_gpu': 'Two ordinary pub contact/unchanged-hit and cancellation cycles release the old mission and enter again with a fresh owner; zero effects are required for this callbackless profile. Supplied commands, not Windows input',
     'static_palm_stump_gpu': 'Class101 ordinary contact and normal pistol destruction retire fourteen static-model parts, submit source wood effects/audio, expire the effect graph and retain fresh contacts on the independent stump; supplied controls, not native fidelity',
