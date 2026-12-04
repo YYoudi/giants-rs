@@ -15,21 +15,18 @@ described below is published under the owner's explicit authorization.
 
 [Quick start](docs/QUICK_START.md) · [Build](docs/BUILD.md) · [Release policy](docs/RELEASES.md)
 
-Current Windows download: [preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1).
-The ordinary pub now has current player/pistol collision and matching rendering.
-Open **Preview tools -> Browse all missions -> Mecc Story 1 -> A Boy Called Timmy**:
-contact its mesh and shoot with the normal pistol. Its source state has no shot
-callback, so it stays intact. The admitted palms retain wood effects/audio and
-an independent colliding, damageable stump. **Mecc Story 2 -> The Road Home**
-checks the carried-wife return, natural completion film and next mission;
-Starving and The Wife are also checked on this executable.
+Current Windows download: [preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1).
+Open **Preview tools -> Browse all missions -> Mecc Story 4 -> Gordon & Bennett's Dilemma**
+to test the guard barracks. Normal player contact and pistol hits drive source
+health poses, sounds, explosion, removal and cleanup. Returning to the menu and
+entering again restores a fresh owner. The pub, admitted palms/stumps and selected
+Starving, The Wife and RoadHome paths are also rechecked on this executable.
 
 WASD/mouse move and aim, left mouse fires, hold right mouse for jet thrust,
 Space adds nitro, R changes view and Escape returns to the menu or skips a film.
-No script enables these features. Validation uses rendered supplied ordinary
-commands; Windows menu inspection was interrupted before gameplay. Complete
-Windows-held controls, remaining building families, native fidelity and campaign
-coverage remain unverified. See [preview notes](docs/PREVIEW_NOTES.md) for scope.
+Validation uses rendered supplied ordinary commands. Sustained Windows controls,
+complete combat/campaigns and native fidelity remain open. See
+[preview notes](docs/PREVIEW_NOTES.md) for precise coverage and prerequisites.
 
 Engine contributors can use the reviewed [original symbol navigation](docs/SYMBOL_NAVIGATION.md)
 to find related Rust code from prototype PS2 names. Confirmed, probable and unknown
@@ -87,7 +84,7 @@ mean a complete playable feature. No global completion percentage is claimed.
 
 ### Campaigns and progression
 
-- [ ] **Complete Mecc campaign** — partial; Runtime integration. Preview .21.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common building executable. This does not certify High Village completion, remaining missions or a complete campaign.
+- [ ] **Complete Mecc campaign** — partial; Runtime integration. Preview .12.04.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common guard-barracks executable. High Village completion, remaining missions and complete native campaign fidelity remain unverified.
 - [ ] **Complete Delphi campaign** — todo; Runtime integration. All missions and character-specific objectives and encounters.
 - [ ] **Complete Kabuto campaign** — todo; Runtime integration. All missions, growth stages, encounters and ending.
 - [ ] **Mission objectives and scripts** — partial; Runtime integration. Preview .14.2 checks admitted source collection/stationary proximity producers, Starving twenty-meat quota, The Wife rescue and the RoadHome carried-wife return, with real counters/notices and source-film/next-ticket continuation. Moving, death, equipment and other predicates still need their actual owners; no general mission VM or complete campaign claim.
@@ -140,7 +137,7 @@ mean a complete playable feature. No global completion percentage is claimed.
 ### Actors and shared combat
 
 - [ ] **Complete mission actor population** — partial; Runtime integration. Spawn, activation, update order, attachments, lifecycle and removal for the required actors.
-- [ ] **Enemy and boss behaviour** — partial; Runtime integration. Preview .14.2 includes the merged Ripper partial-pistol injury and unsupported-lethal-contact protection, retaining living AI. Earlier NPC-lane controls separately observe repeated injury, shared blood/audio and later primary steps. Common building/campaign regression is checked on this executable; complete encounters, lethal combat, death/cleanup and special close attacks remain incomplete. See OWNED_NPCS.md and BACKLOG.md.
+- [ ] **Enemy and boss behaviour** — partial; Runtime integration. Preview .12.04.1 includes PR #37 Ripper movement/attacks, bounded reciprocal damage and acquired death/cleanup. Main PR #38 (1ea84a4) rebuilds the identical combined-source8481363 executable, which separately renders four real melee hits, Mecc health0 and its completed bounded death callback/pose; this does not update the download. Failure/restart, excess-damage fragments, hot death relationships, Ripper death FX, health-item presentation and Windows-aimed encounters remain incomplete. See OWNED_NPCS.md and BACKLOG.md for exact receipts and separate cleanup/re-entry results.
 - [ ] **Wildlife and non-player inhabitants** — partial; Runtime integration. Preview .12.1 retains ordinary Vimp contacts/hurt/death/blood/ghosts/meat and connects twenty-meat Starving collection/return. Authored herd admission replaces the Story2 guard; Story2 and Story5 actual GPU populations are checked. General economy, other AI, non-Mecc gameplay and full native-world/FX fidelity remain open.
 - [ ] **Complete projectile and damage rules** — partial; Runtime integration. Complete native damage, hit reactions, death, targeting and weapon interactions remain open. Download .11.1 has the ordinary partial Mecc pistol, source projectile presentation and acquired landing feedback. Short OS fire presses work; this does not establish native impact/damage behavior. Ordered burst and immediate-child services cannot run live until their canonical construction/command/contact/audio consumers exist.
 - [ ] **Injury, death and respawning** — partial; Runtime integration. Reactions, incapacitation, corpses/drops, recovery, player death and mode-specific respawn rules.
@@ -152,7 +149,7 @@ mean a complete playable feature. No global completion percentage is claimed.
 - [ ] **All gameplay camera modes** — partial; Runtime integration. Complete source-driven player/cinematic cameras and projection across characters remain the scope. Download .11.1 retains the ordinary Mecc R view toggle and offers F7 initial Delphi/Kabuto body inspection from the normal mission browser. Kabuto reads actual owned look/size with a compatible external profile; free navigation/R reset retain inspection projection. Two OS entries per character pass. Native projection reset, same-identity player entry, startup gates and other playable controllers remain unfinished.
 - [ ] **Character HUDs, maps and objectives** — partial; Runtime integration. Health, fuel, magic, adrenaline, weapons, items, resources, targeting, map, notifications and score.
 - [ ] **Complete world and actor rendering** — partial; Runtime integration. Owned mission inspection now uploads camera-selected body models from the Session shared pose bank. Native controls match 1,280 selections and 256 complete model snapshots; six recorded Bevy endpoints cover automatic, forced and absent models. Full world visibility, part/material admission, subjective drawing, lighting, scenery and fidelity remain incomplete. See docs/OWNED_MODEL_DRAW.md.
-- [ ] **Scenery collisions and destruction** — partial; Runtime integration. Preview .21.1 adds the declared pub current body/player/projectile/render consumers and two unchanged-hit/cancel/fresh-entry cycles. Admitted palm/stump and barracks damage/effects/cleanup are rechecked on the same executable. Class686 canonical ownership, other families, live wind, generic footprints, restricted callbacks, building objective credit and full native scheduling/fidelity remain open.
+- [ ] **Scenery collisions and destruction** — partial; Runtime integration. Preview .12.04.1 adds declared guard-barracks player/projectile geometry, normal pistol health stages, source effects/audio and retirement, with complete expiry and two live-effect cleanup/re-entry cycles. Earlier pub, palm/stump and miniature/Ripper barracks pass on the same receipt. Other families, later spawning/AI, NPC projectile impacts, generic footprints, restricted callbacks, objective credit and full native fidelity remain open.
 - [ ] **Water and environmental presentation** — partial; Runtime integration. Waves, reflections, sky, fog, vegetation and environment interactions.
 - [ ] **Animations and active effects** — partial; Runtime integration. Preview .11.4 retains normal Mecc jet/projectile/landing feedback and adds actual Vimp hurt, blood, death FX, animated ghost and meat to the common renderer. Exact-build supplied-command GPU passages pass with real muted sinks. Death FX retain explicit host-frame/terrain/splat preview policies. Other AI, full native material/timing fidelity and cinematic world producers remain open.
 - [ ] **Music, voices and gameplay audio** — partial; Runtime integration. Music, dialogue/subtitles, footsteps, weapons, spells, ambience, spatial mixing and stopping/releasing sounds.
@@ -178,7 +175,7 @@ mean a complete playable feature. No global completion percentage is claimed.
 - [x] **Reproducible Windows MinGW build** — done; Build. 
 - [x] **Test-build menus and mission selection** — done; Runtime. 
 - [x] **Controlled normal Mecc cycle, orientation and complete payload** — done; CPU only. 
-- [ ] **Controlled Kabuto construction, growth and physical subphases** — partial; CPU phases + body inspection; gameplay pending. The common menu owner retains the source driver, saved-map input scheduling and current body/camera. Bounded installed controls exercise idle, supplied turn/look/walk, release, cleanup and fresh entry; the no-target following caller matches 1,024 original-PC controls. Hardware input and dynamic GPU output remain unverified. First-step rendering/effects, longer idle/target continuations and four native initializer consumers still block ordinary play. Published preview .21.1 is unchanged; CPU/source integration is an intermediate dependency. See OWNED_KABUTO.md and BACKLOG.md.
+- [ ] **Controlled Kabuto construction, growth and physical subphases** — partial; CPU phases + body inspection; gameplay pending. The common menu owner retains the source driver, saved-map input scheduling and current body/camera. Bounded installed controls exercise idle, supplied turn/look/walk, release, cleanup and fresh entry; the no-target following caller matches 1,024 original-PC controls. Hardware input and dynamic GPU output remain unverified. First-step rendering/effects, longer idle/target continuations and four native initializer consumers still block ordinary play. Windows downloads do not yet provide ordinary Kabuto controls; CPU/source integration is an intermediate dependency. See OWNED_KABUTO.md and BACKLOG.md.
 - [x] **Controlled herd and Vimp kernels** — done; CPU only. 
 - [x] **Controlled actor callback policy and acquired owned adapters** — done; CPU only. 
 - [x] **Approved reference and Bevy comparison gallery** — done; Historical public gallery. Owner-authorized original / Bevy comparisons are available in the dashboard; historical captures do not certify the current build or full-game fidelity.

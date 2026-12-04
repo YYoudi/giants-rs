@@ -678,13 +678,14 @@ fn is_deferred_program(program: &Program) -> bool {
     matches!(
         ops.as_slice(),
         [2] | [0x24, 6, 0x1b, 7, 2] | [0x24, 6, 0x1b, 0x27, 7, 2]
-    ) || (ops.as_slice() == [0x0b, 0x24, 6, 0x21, 0x2c, 7, 2]
-        && program.records[0]
-            .bytes
-            .get(1..5)
-            .and_then(|b| b.try_into().ok())
-            .map(f32::from_le_bytes)
-            .is_some_and(|wait| wait.is_finite() && wait >= 0.))
+    ) || crate::effect_initialization::health_attachment(&ops)
+        || (ops.as_slice() == [0x0b, 0x24, 6, 0x21, 0x2c, 7, 2]
+            && program.records[0]
+                .bytes
+                .get(1..5)
+                .and_then(|b| b.try_into().ok())
+                .map(f32::from_le_bytes)
+                .is_some_and(|wait| wait.is_finite() && wait >= 0.))
 }
 struct Slot<K> {
     generation: u64,
@@ -1362,6 +1363,12 @@ impl<K: Copy + Eq> Pool<K> {
     /// Only cancel an unadvanced preparation. Active entries must use their
     /// acquired cleanup owner, preserving actual emitted actors and registration.
     pub fn release_prepared(&mut self, id: Id) -> Result<Context<K>, String> {
+        self.check_prepared_release(id)?;
+        self.retire_context(id)
+    }
+    /// Inspect the real preparation state without removing it. Used before an
+    /// irreversible callback prefix, never as an active-effect readiness receipt.
+    pub fn check_prepared_release(&self, id: Id) -> Result<(), String> {
         self.get(id)
             .ok_or("prepared effect absent, foreign or stale")?;
         if self.slots[id.slot].sound_started
@@ -1370,7 +1377,7 @@ impl<K: Copy + Eq> Pool<K> {
         {
             return Err("effect activation began; context requires active cleanup".into());
         }
-        self.retire_context(id)
+        Ok(())
     }
     pub(crate) fn claim_positional_impact(&mut self, id: Id) -> Result<(), String> {
         self.get(id)

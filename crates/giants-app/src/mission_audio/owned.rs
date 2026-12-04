@@ -7,7 +7,10 @@ use super::*;
 pub(crate) mod damage;
 #[allow(dead_code)]
 pub(crate) mod impact;
-pub(super) const DAMAGE_SOUNDS: [u32; 6] = [1504, 1505, 1683, 1684, 1685, 1686];
+pub(super) const DAMAGE_SOUNDS: [u32; 12] = [
+    1504, 1505, 1506, 1683, 1684, 1685, 1686, 1687, 1688, 1689, 1690, 1691,
+];
+pub(super) const DEATH_STOP_SOUNDS: [u32; 5] = [1445, 1683, 1684, 1685, 1686];
 pub(super) const SOUNDS: [u32; 4] = [0x5b0, 0x5b1, 0x5b2, 0x5b3];
 pub(super) fn requested() -> bool {
     std::env::var("GIANTS_MISSION_MECC_AUDIO").as_deref() == Ok("reserved")
@@ -271,7 +274,9 @@ impl Backend for ReservedDevice<'_, '_, '_> {
     type Handle = u32;
     fn stop_sound(&mut self, sound: u32, owner: u64) -> Result<(), String> {
         if owner != self.mounted.ticket
-            || !(SOUNDS.contains(&sound) || DAMAGE_SOUNDS.contains(&sound))
+            || !(SOUNDS.contains(&sound)
+                || DAMAGE_SOUNDS.contains(&sound)
+                || DEATH_STOP_SOUNDS.contains(&sound))
         {
             return Err("owned audio root or sound mismatch".into());
         }

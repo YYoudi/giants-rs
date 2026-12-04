@@ -35,7 +35,7 @@ impl Stage {
             .map_err(|e| e.to_string())?
             .storage
             .state();
-        if !(matches!(state, 61 | 101) || state == 98 && matches!(class, 1060 | 1226))
+        if !(matches!(state, 61 | 101) || state == 98 && matches!(class, 686 | 1060 | 1226))
             || !fraction.is_finite()
             || !(0. ..=1.).contains(&fraction)
         {

@@ -63,7 +63,16 @@ fn sources_without_device() -> World {
     }
     reserve(&mut world, &mut mounted).unwrap();
     reserve_damage(&mut world, &mut mounted).unwrap();
-    assert_eq!(mounted.voices.len(), 20);
+    assert_eq!(
+        mounted.voices.len(),
+        2 * (SOUNDS.len() + DAMAGE_SOUNDS.len())
+    );
+    for cue in SOUNDS.into_iter().chain(DAMAGE_SOUNDS) {
+        assert_eq!(
+            mounted.voices.values().filter(|v| v.sound == cue).count(),
+            2
+        );
+    }
     assert_eq!(mounted.audio_random.0, 1);
     world.insert_resource(Engine {
         mounted: Some(mounted),

@@ -10,7 +10,7 @@
       "title": "Complete Mecc campaign",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common building executable. This does not certify High Village completion, remaining missions or a complete campaign."
+      "detail": "Preview .12.04.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common guard-barracks executable. High Village completion, remaining missions and complete native campaign fidelity remain unverified."
     },
     {
       "id": "campaign-delphi",
@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 includes the merged Ripper partial-pistol injury and unsupported-lethal-contact protection, retaining living AI. Earlier NPC-lane controls separately observe repeated injury, shared blood/audio and later primary steps. Common building/campaign regression is checked on this executable; complete encounters, lethal combat, death/cleanup and special close attacks remain incomplete. See OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Preview .12.04.1 includes PR #37 Ripper movement/attacks, bounded reciprocal damage and acquired death/cleanup. Main PR #38 (1ea84a4) rebuilds the identical combined-source8481363 executable, which separately renders four real melee hits, Mecc health0 and its completed bounded death callback/pose; this does not update the download. Failure/restart, excess-damage fragments, hot death relationships, Ripper death FX, health-item presentation and Windows-aimed encounters remain incomplete. See OWNED_NPCS.md and BACKLOG.md for exact receipts and separate cleanup/re-entry results."
     },
     {
       "id": "wildlife",
@@ -433,7 +433,7 @@
       "title": "Scenery collisions and destruction",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 adds the declared pub current body/player/projectile/render consumers and two unchanged-hit/cancel/fresh-entry cycles. Admitted palm/stump and barracks damage/effects/cleanup are rechecked on the same executable. Class686 canonical ownership, other families, live wind, generic footprints, restricted callbacks, building objective credit and full native scheduling/fidelity remain open."
+      "detail": "Preview .12.04.1 adds declared guard-barracks player/projectile geometry, normal pistol health stages, source effects/audio and retirement, with complete expiry and two live-effect cleanup/re-entry cycles. Earlier pub, palm/stump and miniature/Ripper barracks pass on the same receipt. Other families, later spawning/AI, NPC projectile impacts, generic footprints, restricted callbacks, objective credit and full native fidelity remain open."
     },
     {
       "id": "water-environment",
@@ -583,7 +583,7 @@
       "title": "Controlled Kabuto construction, growth and physical subphases",
       "status": "partial",
       "scope": "CPU phases + body inspection; gameplay pending",
-      "detail": "The common menu owner retains the source driver, saved-map input scheduling and current body/camera. Bounded installed controls exercise idle, supplied turn/look/walk, release, cleanup and fresh entry; the no-target following caller matches 1,024 original-PC controls. Hardware input and dynamic GPU output remain unverified. First-step rendering/effects, longer idle/target continuations and four native initializer consumers still block ordinary play. Published preview .21.1 is unchanged; CPU/source integration is an intermediate dependency. See OWNED_KABUTO.md and BACKLOG.md."
+      "detail": "The common menu owner retains the source driver, saved-map input scheduling and current body/camera. Bounded installed controls exercise idle, supplied turn/look/walk, release, cleanup and fresh entry; the no-target following caller matches 1,024 original-PC controls. Hardware input and dynamic GPU output remain unverified. First-step rendering/effects, longer idle/target continuations and four native initializer consumers still block ordinary play. Windows downloads do not yet provide ordinary Kabuto controls; CPU/source integration is an intermediate dependency. See OWNED_KABUTO.md and BACKLOG.md."
     },
     {
       "id": "vimp-cpu",

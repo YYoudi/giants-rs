@@ -54,6 +54,7 @@ pub struct HitResponse {
 pub(crate) enum HitOrigin {
     Projectile,
     RipperMelee { epoch: u64 },
+    RipperHealth,
 }
 impl HitResponse {
     pub fn source(self) -> crate::resident_states::Id {
@@ -83,7 +84,10 @@ impl HitResponse {
             || !current.same_bits(self.before)
             || self.before.same_bits(self.after)
             || !self.before.health.alive()
-            || !self.after.health.alive()
+            || (!self.after.health.alive()
+                && (self.after.health.damage.to_bits() != self.after.health.limit.to_bits()
+                    || session.controlled_mecc_death(self.owner)
+                        != Some((self.source, self.step, true))))
         {
             return Err(
                 "Mecc controller response owner/before state is foreign, changed or consumed"
@@ -110,6 +114,9 @@ impl HitResponse {
                     self.step,
                     epoch,
                 )?;
+            }
+            HitOrigin::RipperHealth => {
+                session.validate_ripper_health_response(self.source, self.owner, self.step)?;
             }
         }
         let actual = session.controlled_mecc_motion(self.owner, self.step)?;

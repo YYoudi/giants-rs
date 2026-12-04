@@ -14,6 +14,77 @@ Portable validation passes 1,122 Rust tests (294 ignored), strict workspace
 Clippy, formatting and 45 Python tests. Four component-frame and four held-bank
 controls, ordinary Mecc pub and Delphi menu-entry regressions also pass.
 
+The Kabuto branch is also combined with main `83624b4`, retaining the current
+Ripper/building work and pinned .12.04.1 download. This source combination passes
+1,127 portable Rust tests (307 ignored), strict workspace Clippy, 45 Python tests,
+the seven installed Kabuto controls, four component-frame controls and the Mecc
+pub/Delphi entry regressions. It is not a main merge, new GPU/hardware acceptance
+or new Windows preview.
+
+## Ripper lethal-hit source follow-up - 4 December 2026
+
+PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.
+The exact main rebuild has the same executable SHA256 as the rendered build.
+
+Combined runtime `84813636da86cc1799b4a2e4b8eb102b6ad1589a` retains the current
+guard-barracks main work and connects bounded ordinary Mecc death. The Wife
+rendered encounter observes four actual Ripper melee hits, Mecc health 0, a
+completed callback and drawn death clip 144. A separate rendered control on the
+same executable passes two Ripper death/cleanup/menu/fresh-entry cycles with
+zero remaining owned entities/assets and no pending audio after both returns.
+OWNED_NPCS.md pins the exact executable, menu path and limitations. These are
+supplied player/menu commands; Windows activation fails, so no OS-aimed combat
+is claimed. Failure/retry, unsupported death/impact branches and full native
+fidelity remain open. No new prototype PS2 identity is confirmed. This is a
+source/local-build milestone; the .12.04.1 download and receipts are unchanged.
+
+## Published preview .12.04.1 — guard barracks
+
+[Windows preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1) adds the
+declared guard barracks in Mecc Story4, Gordon & Bennett's Dilemma. Normal player
+contact and pistol damage drive its source health poses, hit sounds, explosion,
+retirement and cleanup. The same executable passes 84 hits, five health fractions,
+expiry of 60 effects and two live-effect cancellation/fresh-entry cycles with
+zero remaining owned entities and draw owners.
+
+Earlier pub, palm/stump, miniature/Ripper barracks and selected mission-return
+paths are rechecked on this receipt. Supplied ordinary commands run with real
+rendering and muted audio sinks. Sustained OS controls, later spawning/AI, NPC
+projectile impacts, restricted callbacks, objective credit and full native
+fidelity remain open. No new prototype PS2 attribution is confirmed.
+
+Runtime source `012bd7ebeead04050822d0e0debe7f696543aff0`.
+Executable SHA256 `f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4`.
+ZIP SHA256 `1664a868d605358b61d58dfb77f9589f6008b10c433172f1a647d4a8080db269`.
+See PREVIEW_NOTES.md for the bounded acceptance and remaining prerequisites.
+
+## Ripper source integrated into main - 4 December 2026
+
+PR #37 is merged at `0a9cde522518e42229c611da10647fa7724366ee`.
+The exact main executable passes two rendered supplied-command The Wife
+death/cleanup/cancellation/re-entry cycles. Both classes move and attack; two
+Ripper corpse cores retire and both returns leave zero owned entities.
+See OWNED_NPCS.md for SHA256, menu/controls, retained audio request and incomplete
+FX/player-death/Windows-combat boundaries. This publishes source, not a competing
+preview. The .21.1 package and its immutable receipts remain unchanged.
+
+## Ripper common-source integration - 21 November 2026
+
+Current main and the NPC contribution are combined in runtime
+`94ad75de5209953130277a967eeef5103fb85123`; executable SHA256
+`fdcad28cc4bf39fd89498eac51564e0d8486c29ac836f8266832cb454444ab41`.
+The rendered The Wife diagnostic observes ordinary movement/attacks, reciprocal
+damage, two actual Ripper deaths/core retirements and two clean scope returns.
+It supplies player/menu commands, not NPC poses or successful services. One
+attacker reaches the unsupported lethal Mecc continuation and is quarantined;
+the other AI continues. Fragment/trail and health presentation remain incomplete.
+The inspected endpoint is mission selection; Windows checks cover only the
+start menu and F10 exit. See OWNED_NPCS.md for exact scope and validation.
+
+This source/local-build milestone publishes no competing Windows preview. The
+fixed .14.2 download/receipts remain unchanged. Main retains common build and
+dashboard publication; do not defer supported living interaction for FX research.
+
 ## Kabuto source checkpoint - 4 December 2026
 
 Common mission completion now owns Kabuto's CPU geometry registration and texture

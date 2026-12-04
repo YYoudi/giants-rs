@@ -7,6 +7,7 @@ use giants_game::{
 };
 pub(super) mod combat;
 mod contacts;
+mod death;
 mod draw;
 mod hurt;
 pub(super) use hurt::Hit as PistolHit;
@@ -38,6 +39,9 @@ pub(super) struct State {
     blood: giants_game::blood_particles::Pool,
     last_pistol_hit: Option<(Id, u32, u64)>,
     last_unsupported_lethal: Option<(Id, u32, u64)>,
+    health_factory: Result<giants_game::ripper_health_drop::Factory, String>,
+    death_effects: Vec<death::Effect>,
+    last_death: Option<(Id, u32, u64)>,
     marker_factory: giants_game::primary_surface_marker::Factory<'static>,
     projectile_factory: giants_game::primary_enemy_fire::Factory<'static>,
     controlled_contact_resources: Option<giants_game::controlled_mecc_contacts::Resources>,
@@ -54,6 +58,15 @@ pub(super) struct View {
     pub class230: usize,
 }
 impl State {
+    pub(in crate::mission_runtime) fn retain_sounds(
+        &mut self,
+        events: Vec<crate::mission_audio::Event>,
+    ) {
+        self.sounds.extend(events);
+    }
+    pub(in crate::mission_runtime) fn controlled_death_delay(&self) -> Result<f32, String> {
+        self.globals.scalar(0x8f4).map_err(|e| e.to_string())
+    }
     pub(super) fn prepare(root: &std::path::Path, plan: &Plan) -> Result<Option<Self>, String> {
         let mut expected = Vec::new();
         for (index, entry) in plan.world_entries.iter().enumerate() {
@@ -116,6 +129,8 @@ impl State {
         let blood = giants_game::blood_particles::Pool::new(
             giants_game::blood_particles::Configuration::from_globals(&globals)?,
         )?;
+        let health_factory =
+            giants_game::ripper_health_drop::Factory::load(plan.resources(), &globals);
         Ok(Some(Self {
             expected,
             bound: None,
@@ -130,6 +145,9 @@ impl State {
             blood,
             last_pistol_hit: None,
             last_unsupported_lethal: None,
+            health_factory,
+            death_effects: vec![],
+            last_death: None,
             controlled_contact_resources: None,
             controlled_contact: None,
             projectile_scene: None,
@@ -252,11 +270,26 @@ impl State {
             return Err("Ripper component ticket differs".into());
         }
         for &owner in owners {
-            Self::check(session, ticket, owner)?;
+            if self.driver.retired.contains(&owner.id) {
+                if session.get(owner.id).is_some()
+                    || session.declaration(owner.declaration.key).is_some()
+                    || session.retired_declaration(owner.declaration.key) != Some(owner.id)
+                {
+                    return Err("retired Ripper declaration lost its historical identity".into());
+                }
+            } else {
+                Self::check(session, ticket, owner)?;
+            }
         }
         Ok(View {
-            class73: owners.iter().filter(|o| o.declaration.class == 73).count(),
-            class230: owners.iter().filter(|o| o.declaration.class == 230).count(),
+            class73: owners
+                .iter()
+                .filter(|o| o.declaration.class == 73 && !self.driver.retired.contains(&o.id))
+                .count(),
+            class230: owners
+                .iter()
+                .filter(|o| o.declaration.class == 230 && !self.driver.retired.contains(&o.id))
+                .count(),
         })
     }
 }

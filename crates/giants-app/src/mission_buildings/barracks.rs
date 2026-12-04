@@ -27,7 +27,7 @@ impl Initial {
             .world_entries
             .iter()
             .enumerate()
-            .filter(|(_, e)| matches!(e.declaration.object_type, 1060 | 1226))
+            .filter(|(_, e)| matches!(e.declaration.object_type, 686 | 1060 | 1226))
             .map(|(index, _)| Key {
                 scope: Scope::World,
                 index,
@@ -36,7 +36,7 @@ impl Initial {
             .entries
             .iter()
             .enumerate()
-            .filter(|(_, e)| matches!(e.serialized.object_type, 1060 | 1226))
+            .filter(|(_, e)| matches!(e.serialized.object_type, 686 | 1060 | 1226))
             .map(|(index, _)| Key {
                 scope: Scope::Mission,
                 index,
@@ -420,6 +420,64 @@ impl super::World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "requires GIANTS_BUILDING_ROOT; canonical Story4 barracks initialization and geometry, rendered acceptance separate"]
+    fn installed_story4_guard_barracks_initializes_and_reenters() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let globals =
+            giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+                .unwrap();
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story4.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story4", 2).unwrap())
+                .unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let physical = giants_game::declared_mesh_scene::prepare_players(&plan, &world.terrain);
+        let index = physical
+            .records
+            .iter()
+            .position(|r| r.class == 686)
+            .expect("class686 physical declaration");
+        assert!(
+            physical
+                .player_objects
+                .iter()
+                .any(|o| o.fields.id == physical.objects[index].fields.id)
+        );
+        let mut session = Session::new(414);
+        for _ in 0..2 {
+            giants_game::declared_residents::construct_acquired(&plan, &mut session);
+            let key = Key {
+                scope: Scope::Mission,
+                index: 134,
+            };
+            let id = session.declaration(key).expect("declared class686 owner");
+            assert_eq!(session.get(id).unwrap().class, 686);
+            let mut initial = Initial::prepare(&plan, &globals).unwrap();
+            let mut events = Vec::new();
+            initial.start(&mut session, &mut events).unwrap();
+            let state = session.barracks_state(id).unwrap();
+            assert_eq!((state.selector, state.phase, state.remaining), (2, 1, 24));
+            assert_eq!((state.damage, state.limit), (0., 1000.));
+            assert_eq!(session.get(id).unwrap().channels.unwrap()[0][8], 0x184);
+            let intact =
+                giants_game::building_geometry::Stage::health(plan.resources(), 686, 1.).unwrap();
+            let damaged =
+                giants_game::building_geometry::Stage::health(plan.resources(), 686, 0.5).unwrap();
+            assert!(!intact.collision.is_empty());
+            assert_ne!(intact.collision, damaged.collision);
+            assert!(!initial.start(&mut session, &mut events).unwrap());
+            session.clear();
+            assert!(session.get(id).is_none());
+            assert_eq!(session.declaration_count(), 0);
+        }
+    }
     use super::*;
     #[test]
     #[ignore = "requires GIANTS_BUILDING_ROOT; actual authored owners, stock and audio resources, not device/GPU/normal hit acceptance"]

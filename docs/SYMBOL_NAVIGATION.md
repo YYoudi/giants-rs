@@ -172,6 +172,19 @@ in the private record. This dependency does not establish a playable death.
 
 ## Ripper animation search route
 
+Ripper corpse retirement also uses the literal prototype PS2 names
+`object_destroy` and `object_free_all_allocated_data` as **unknown** search
+routes to `resident_states/ripper_retirement`. The acquired PC state23 table has
+no state destructor. Its common core release remains distinct from death,
+reference clearing, real external-owner release and declaration history; no
+prototype memory layout or signature is imported.
+
+The literal prototype PS2 symbol `objanim_walker` is an **unknown** navigation
+candidate for the shared `animation_loop` clock stage. The acquired PC
+debug-1.1 four-channel prefix keeps inherited clocks outside a new descriptor's
+duration and wraps in the playback direction. Bounded original-PC clock controls
+establish that behavior, not this symbol's identity or complete pose/events.
+
 The literal prototype PS2 name `ripper_animselect` is a navigation candidate
 for `Session::update_state23_animation` and the separate ordinary ANM consumer
 in `ripper_calls`. Its correspondence to the PC debug-1.1 secondary callback
@@ -548,9 +561,15 @@ ordinary build acceptance; see [BUILDINGS.md](BUILDINGS.md).
 The same constructor/copy routes also lead to
 [`declared_residents`](../crates/giants-game/src/declared_residents.rs) and
 [`actor_fields`](../crates/giants-game/src/actor_fields.rs), including the bounded
-cold class53/state7, class215/state51 and class1060/1226/state98 profiles. These remain unknown
-attributions; cold identities, payloads and list registration do not acknowledge
-NPC AI, a world tick or the ordinary building-hit consumers.
+cold class53/state7, class215/state51 and class686/1060/1226/state98 profiles.
+These remain unknown attributions; cold identities, payloads and list registration
+do not acknowledge NPC AI, a world tick or the ordinary building-hit consumers.
+The declared Story4 mission2 class686 admission also uses the existing
+`barracks_logic` search route to
+[`resident_states::barracks`](../crates/giants-game/src/resident_states/barracks.rs).
+Its acquired PC first-state and damage services do not confirm a prototype
+identity, later spawning/AI or full native scheduling. See [BUILDINGS.md](BUILDINGS.md)
+for the separately scoped rendered delivery.
 
 The pub's shared movement research starts with the literal prototype names
 `playerobj_normal_logic`, `playerobj_turn`, `playerobj_walkrun` and

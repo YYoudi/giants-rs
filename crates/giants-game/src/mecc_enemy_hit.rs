@@ -1,4 +1,5 @@
-//! Source-bearing, offline normal-Mecc nonlethal projectile or kind3 melee receiver.
+//! Source-bearing offline normal-Mecc projectile or kind3 melee receiver.
+//! A fatal hit still requires its actual preflighted death consumer.
 //! Prototype PS2 `mecc_shot` is an unknown hurt-callback correspondence;
 //! `mecc_shot.rs` separately owns firing. Source identity, current geometry,
 //! equipment and world gates must come from their real owners. This composes
@@ -37,6 +38,12 @@ pub struct Request<I> {
     pub radial_center: [f32; 3],
 }
 pub trait Services<I> {
+    fn preflight_death(&mut self, _: &Request<I>, _: mecc_damage::State) -> Result<(), String> {
+        Err("Mecc enemy hit requires the actual lethal continuation".into())
+    }
+    fn death(&mut self, _: &mut State, _: &mut Random) -> Result<(), String> {
+        Err("Mecc enemy hit requires the actual lethal continuation".into())
+    }
     /// The actual associated-player owner stores the candidate only into its
     /// empty retaliation slot. This is not an actor-header transform parent.
     fn retaliation(&mut self, player: I, candidate: Option<I>) -> Result<(), String>;
@@ -141,15 +148,21 @@ impl Machine {
             },
         )?;
         if health.died {
-            return Err("Mecc enemy hit requires the actual lethal continuation".into());
+            services.preflight_death(&request, health.lethal_state.unwrap())?;
         }
         // Nonlethal bounded-profile preflight precedes externally visible work.
         // Once admitted, native retaliation precedes health and reaction flags.
         if let Some(player) = request.associated_player {
             services.retaliation(player, gate.retaliation)?;
         }
-        state.health = health.state;
+        state.health = health.lethal_state.unwrap_or(health.state);
         state.callback_reset_word = u32::MAX;
+        if health.died {
+            services.death(state, random)?;
+            // The death callback observes uncapped damage and can change flags.
+            // Only the following damage store caps the committed health.
+            state.health.damage = health.state.damage;
+        }
         // Health suppression and a denied same-context hit do not skip impulse.
         state.velocity = damage_impulse::apply(
             state.velocity,
@@ -170,12 +183,16 @@ impl Machine {
                 pain_timer: state.pain_timer,
                 shared_timer: state.shared_timer,
             };
-            let result =
-                mecc_impact_voice::after_damage(&mut voice, random, |cue, current, rng| {
+            let result = mecc_impact_voice::after_callback(
+                &mut voice,
+                random,
+                health.died,
+                |cue, current, rng| {
                     state.pain_timer = current.pain_timer;
                     state.shared_timer = current.shared_timer;
                     services.voice(cue, state, rng)
-                });
+                },
+            );
             state.pain_timer = voice.pain_timer;
             state.shared_timer = voice.shared_timer;
             result?;

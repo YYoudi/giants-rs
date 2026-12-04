@@ -1399,7 +1399,16 @@ impl Runtime {
             .normal_landing_owner(ticket)
             .ok_or("Ripper controlled Mecc absent")?;
         let guard_binding = self.bind_normal_combat_globals(ticket);
+        let death_delay = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.rippers.as_ref().ok())
+            .and_then(|r| r.as_ref())
+            .ok_or_else(|| "Ripper death source resources absent".to_owned())
+            .and_then(rippers::State::controlled_death_delay);
         let mut globals = self.normal_combat_globals.take();
+        let mut stops = Vec::new();
         let result = self.advance_normal_rippers_with_combat(
             ticket,
             step,
@@ -1411,6 +1420,8 @@ impl Runtime {
                 device,
                 globals: globals.as_mut(),
                 guard_binding,
+                death_delay,
+                stops: &mut stops,
             },
         );
         // Latch the reached unported lethal writer before a menu cancellation
@@ -1427,7 +1438,17 @@ impl Runtime {
             process.observe_unbound_writer("controlled-player lethal primary/failure producer");
         }
         self.normal_combat_globals = globals;
-        result
+        match result {
+            Ok(mut events) => {
+                events.extend(stops);
+                Ok(events)
+            }
+            Err(error) => {
+                self.retain_normal_ripper_sounds(ticket, stops)
+                    .map_err(|stage| format!("{error}; audio prefix staging failed: {stage}"))?;
+                Err(error)
+            }
+        }
     }
     fn advance_normal_rippers_with_combat(
         &mut self,
@@ -1490,12 +1511,31 @@ impl Runtime {
             .map(rippers::State::take_sounds)
             .unwrap_or_default()
     }
+    pub(crate) fn retain_normal_ripper_sounds(
+        &mut self,
+        ticket: u64,
+        events: Vec<crate::mission_audio::Event>,
+    ) -> Result<(), String> {
+        if events.is_empty() {
+            return Ok(());
+        }
+        let rippers = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.rippers.as_mut().ok())
+            .and_then(|r| r.as_mut())
+            .ok_or("Ripper audio prefix lost its actual mission owner")?;
+        rippers.retain_sounds(events);
+        Ok(())
+    }
     pub(crate) fn hit_normal_ripper(
         &mut self,
         ticket: u64,
         step: u64,
         target: giants_game::resident_states::Id,
         hit: giants_game::mecc_pistol::WorldHit,
+        camera: [f32; 3],
     ) -> Result<Vec<crate::mission_audio::Event>, String> {
         self.bind_normal_combat_globals(ticket)?;
         let suppressed = self
@@ -1539,6 +1579,7 @@ impl Runtime {
                 step,
                 target,
                 projectile: hit,
+                camera,
                 routing: giants_game::hit_routing::Context {
                     blocked: [u32::from(suppressed), 0],
                     mode: 0,
@@ -2428,6 +2469,25 @@ fn clear(runtime: &mut Runtime, commands: &mut Commands) {
         let released_specifications = active.resident_states.specification_count();
         let released_declarations = active.resident_states.declaration_count();
         let released = active.resident_states.clear();
+        // The canonical source scope ends here. The later ECS-retirement list
+        // is transient and can already be drained before the next combat call.
+        // Detach only this real retired owner; retain process flags/uncertainty.
+        if let Some(process) = runtime.normal_combat_globals.as_mut()
+            && process
+                .scope()
+                .is_some_and(|scope| scope.ticket == active.ticket)
+        {
+            match process.leave_scenario(active.ticket) {
+                Ok(()) => println!(
+                    "mission_combat_scope_released ticket={} process_fields_preserved=true",
+                    active.ticket
+                ),
+                Err(error) => error!(
+                    "mission_combat_scope_release_refused ticket={} error={error}",
+                    active.ticket
+                ),
+            }
+        }
         let remaining = active.resident_states.counts();
         let (remaining_fields, _, _) = active.resident_states.actor_field_counts();
         println!(
@@ -5776,15 +5836,49 @@ mod tests {
             matches!(runtime.startup(), Err(reason) if reason.contains("replay is an inspection context"))
         );
         runtime.active.as_mut().unwrap().start.intent = LaunchIntent::SavedMission;
+        let mut guards = giants_game::mission_guard_state::Process::start_process();
+        guards.begin_configuration().unwrap();
+        guards
+            .begin_scenario(giants_game::mission_guard_state::Scope {
+                ticket: 9,
+                scenario: 3,
+                slot: 1,
+            })
+            .unwrap();
+        guards.observe_unbound_writer("supplied regression writer");
+        runtime.normal_combat_globals = Some(guards);
         cancel_ticket(&mut runtime, &mut Commands::new(&mut queue, &world), 8);
         queue.apply(&mut world);
         assert!(runtime.active.is_some());
         assert!(world.get_entity(root).is_ok());
+        assert_eq!(
+            runtime
+                .normal_combat_globals
+                .as_ref()
+                .unwrap()
+                .scope()
+                .unwrap()
+                .ticket,
+            9
+        );
         cancel_ticket(&mut runtime, &mut Commands::new(&mut queue, &world), 9);
         queue.apply(&mut world);
         assert!(runtime.active.is_none());
         assert_eq!(world.query::<&MissionOwned>().iter(&world).count(), 0);
         assert!(world.get_entity(external).is_ok());
+        let guards = runtime.normal_combat_globals.as_mut().unwrap();
+        assert!(guards.scope().is_none());
+        guards
+            .begin_scenario(giants_game::mission_guard_state::Scope {
+                ticket: 11,
+                scenario: 3,
+                slot: 1,
+            })
+            .unwrap();
+        assert!(
+            guards.world_suppressed(11).is_err(),
+            "retirement must preserve unknown process-global writers"
+        );
         // Repeated cancellation is harmless.
         clear(&mut runtime, &mut Commands::new(&mut queue, &world));
         queue.apply(&mut world);

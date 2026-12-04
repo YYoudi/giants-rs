@@ -18,6 +18,17 @@ pub struct State {
 pub fn after_damage(
     state: &mut State,
     random: &mut Random,
+    play: impl FnMut(u32, &State, &Random) -> Result<(), String>,
+) -> Result<(), String> {
+    after_callback(state, random, false, play)
+}
+
+/// Internal caller has completed the actual death callback before admitting
+/// its fatal positive-hit tail. Ordinary callers retain nonlethal admission.
+pub(crate) fn after_callback(
+    state: &mut State,
+    random: &mut Random,
+    death_completed: bool,
     mut play: impl FnMut(u32, &State, &Random) -> Result<(), String>,
 ) -> Result<(), String> {
     if ![
@@ -30,9 +41,11 @@ pub fn after_damage(
     .all(f32::is_finite)
         || state.limit <= 0.
         || state.damage < 0.
-        || state.damage >= state.limit
+        || (state.damage >= state.limit) != death_completed
     {
-        return Err("impact voice requires acquired finite nonlethal health and timers".into());
+        return Err(
+            "impact voice requires finite health/timers and matching death completion".into(),
+        );
     }
     if state.pain_timer < 0. {
         let sound = if f64::from(state.damage) / f64::from(state.limit) > 0.5 {
