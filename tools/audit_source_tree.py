@@ -183,6 +183,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 })
 
 REVIEWED_HISTORICAL_IMAGES = {
+    # Concurrent Kabuto Bevy inspection at 2612749: manifest-bound, visually
+    # reviewed VP8-only display copy without embedded metadata.
+    'docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp':
+        'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50',
     # Visually reviewed concurrent Bevy display copies, VP8 only, manifest-bound.
     'docs/gallery/media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp': '664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c',
     'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
