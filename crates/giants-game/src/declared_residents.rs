@@ -61,7 +61,7 @@ pub(crate) fn constructor_profile(class: i32, state: u8) -> bool {
     matches!(state, 0 | 23)
         || class == 53 && state == 7
         || class == 215 && state == 51
-        || matches!(class, 1060 | 1226) && state == 98
+        || matches!(class, 686 | 1060 | 1226) && state == 98
 }
 impl Template {
     fn load(resources: &SceneResources, class: i32) -> Result<Self, String> {

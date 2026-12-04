@@ -12771,6 +12771,29 @@ mod tests {
         );
         assert_eq!((audio.0, random.0), (1, 1));
         assert!(Session::new(156).ripper_primary(id).is_err());
+        // A failed primary still owns its idle alert fields. A building may
+        // publish its target without clearing the failure or rearming motion.
+        let building = fixture_actor(&mut session, 1060, 98);
+        let alert_target = animation_actor(&mut session);
+        session
+            .links
+            .insert(1, id.serial, crate::object_links::Position::Tail);
+        session
+            .alert_rippers_from_building(building, 100_000., alert_target)
+            .unwrap();
+        assert_eq!(
+            session.ripper_primary(id).unwrap().state().retaliation,
+            Some(alert_target)
+        );
+        assert_eq!(
+            session.ripper_primary(id).unwrap().failure(),
+            Some("actual audio failure")
+        );
+        assert!(
+            session
+                .advance_ripper_common_motion(id, motion_time())
+                .is_err()
+        );
         let target = animation_actor(&mut session);
         // Explicit typed-reference fixture, including the interval before the
         // completed combat view exists. Destruction must remain conservative.

@@ -147,10 +147,15 @@ unknown navigation routes. No new PC/prototype PS2 attribution is confirmed.
 Next ordinary building delivery: class686's actual Story4 mission2 barracks.
 Acquire its canonical declaration/placement and first state98 initializer on the
 real owner, then current health-channel geometry, physical/projectile consumers,
-source reactions/audio/effects and lifecycle. Preserve its existing constructor,
-initial, damage and geometry guards until independent native evidence and the
-ordinary common-executable path pass. The existing 73 projected cold words and
-shared numeric state are insufficient to admit the whole actor. Continue from
+source reactions/audio/effects and lifecycle. The integration candidate now
+connects constructor, initial, damage and geometry services after the original
+first-primary control with source globals and actual ANM selection. The actual
+declaration passes physical player-mesh preparation, initialization, health geometry and two construction/clear
+cycles. Development rendered controls now pass physical floor support, 84 pistol
+hits, all health fractions, retirement and complete expiry of 60 effects. The
+first live-effect cancellation clears all owned entities. Finish both entry
+cycles and repeat acceptance on the receipt-bound executable before publishing
+this extension. Continue from
 prototype PS2 names under RECONSTRUCTION_METHOD.md, retain PC aliases and exact
 binary identities, and keep raw research private. Class834, other families,
 generic platforms, restricted callbacks and objective credit remain required.

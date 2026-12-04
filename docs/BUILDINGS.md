@@ -1,5 +1,24 @@
 # Ordinary building collision and damage integration
 
+## Class686 integration candidate
+
+The integration candidate connects the class686 cold owner, state98 initializer,
+health geometry and common hit/alert services. Its actual Story4 mission2
+declaration passes physical-mesh preparation, initialization and two
+construction/clear cycles. Player and projectile meshes consume the acquired
+intact health channel before geometry preparation. The source
+selector, stock, health limit and numeric channels agree with the independent
+original-PC cold-constructor/first-primary control using source globals and actual
+ANM selection. The original audio request is captured at its external boundary.
+Prototype PS2 names remain unknown-attribution navigation. Two development
+executables pass rendered floor support, 84 ordinary pistol hits, all five health
+fractions, retirement of 46 draw parts and expiration of all 60 effects. Real
+muted audio sinks start the source cues. One live-effect cancellation clears all
+owned entities; the two-entry control is still running. A separate regression
+checks that idle alert writes preserve a failed NPC primary and refuse motion
+replay. Final receipt-bound executable acceptance and publication remain pending.
+The published .21.1 scope below remains the release record.
+
 Preview .21.1 adds the declared pub's current body to ordinary player,
 projectile/environment and rigid-render consumers. One advance per shared
 world-clock sample supplies persistent meshes, custom shader matrices,

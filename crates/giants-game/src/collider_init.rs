@@ -296,7 +296,7 @@ mod tests {
         assert_eq!(acquired.template.state, 98);
         assert_eq!(acquired.template.usage[1] & 8, 8);
         assert_eq!(acquired.initial.usage, acquired.template.usage);
-        assert!(!crate::declared_residents::constructor_profile(686, 98));
+        assert!(crate::declared_residents::constructor_profile(686, 98));
         source.classes.models.programs.get_mut(&686).unwrap()[0]
             .program
             .as_mut()

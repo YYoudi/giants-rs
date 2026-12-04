@@ -250,7 +250,7 @@ impl World {
                     giants_game::specification::Prepared::load_registered(source, record.class)?;
                 let fields = Fields::load(source, record.class, &specification)?;
                 let policy = if record.instance.state == 98 {
-                    if !matches!(record.class, 1060 | 1226) {
+                    if !matches!(record.class, 686 | 1060 | 1226) {
                         return Err(
                             "barracks class requires its acquired canonical constructor".into()
                         );

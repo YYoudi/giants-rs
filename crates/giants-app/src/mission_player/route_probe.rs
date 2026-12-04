@@ -78,6 +78,25 @@ pub(crate) struct Route {
     cursor: usize,
 }
 impl Route {
+    /// Pilot destination when a sampled walking route is disconnected. The
+    /// existing movement/thrust commands still own every physical step.
+    pub fn direct(terrain: &Terrain, start: [f32; 3], goal: [f32; 3]) -> Result<Self, String> {
+        let query = StaticTerrainQuery::new(terrain, 1. / terrain.spacing, Precision::Double53)?;
+        let distance = (goal[0] - start[0]).hypot(goal[1] - start[1]);
+        let steps = (distance / 48.).ceil().max(1.) as usize;
+        let mut points = Vec::with_capacity(steps);
+        for step in 1..steps {
+            let fraction = step as f32 / steps as f32;
+            let xy = std::array::from_fn::<_, 2, _>(|i| start[i] + (goal[i] - start[i]) * fraction);
+            let sample = query.sample(xy)?;
+            if !sample.in_bounds {
+                return Err("diagnostic flight approach leaves source terrain".into());
+            }
+            points.push([xy[0], xy[1], sample.height.max(0.) + 8.]);
+        }
+        points.push(goal);
+        Ok(Self { points, cursor: 0 })
+    }
     pub fn prepare(
         terrain: &Terrain,
         start: [f32; 3],
@@ -94,6 +113,26 @@ impl Route {
         goal: [f32; 3],
         minimum_normal: f32,
         obstacles: &[[[f32; 3]; 2]],
+    ) -> Result<Self, String> {
+        Self::sampled(terrain, start, goal, minimum_normal, obstacles, false)
+    }
+    /// Pilot route across the water surface to a walkable shore. Actual water,
+    /// jet and collision behavior stays with the ordinary player controller.
+    pub fn prepare_shore(
+        terrain: &Terrain,
+        start: [f32; 3],
+        goal: [f32; 3],
+        minimum_normal: f32,
+    ) -> Result<Self, String> {
+        Self::sampled(terrain, start, goal, minimum_normal, &[], true)
+    }
+    fn sampled(
+        terrain: &Terrain,
+        start: [f32; 3],
+        goal: [f32; 3],
+        minimum_normal: f32,
+        obstacles: &[[[f32; 3]; 2]],
+        water_surface: bool,
     ) -> Result<Self, String> {
         if !minimum_normal.is_finite() || minimum_normal <= 0. || minimum_normal > 1. {
             return Err("invalid source walkable slope threshold".into());
@@ -140,11 +179,15 @@ impl Route {
                     && sample.height <= b[1][2] + 8.
             });
             if sample.in_bounds
-                && sample.height >= 0.
-                && sample.plane[2] >= minimum_normal
+                && (sample.height >= 0. || water_surface)
+                && (sample.plane[2] >= minimum_normal || water_surface && sample.height < 0.)
                 && !obstructed
             {
-                *height = Some(sample.height);
+                *height = Some(if water_surface {
+                    sample.height.max(0.)
+                } else {
+                    sample.height
+                });
             }
         }
         let closest = |p: [f32; 3]| -> Result<usize, String> {
@@ -208,7 +251,10 @@ impl Route {
                     let a = point(n);
                     let b = point(next);
                     let middle = query.sample([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])?;
-                    if !middle.in_bounds || middle.plane[2] < minimum_normal {
+                    if !middle.in_bounds
+                        || middle.plane[2] < minimum_normal
+                            && !(water_surface && middle.height < 0.)
+                    {
                         continue;
                     }
                     let value =
@@ -291,6 +337,24 @@ mod tests {
         );
         let barrier = [[64., -100., 0.], [112., 300., 80.]];
         assert!(super::Route::prepare_avoiding(&terrain, start, goal, 0.6, &[barrier]).is_err());
+        // A disconnected walking route must not aim at the roof throughout
+        // the approach and exhaust the ordinary jet before reaching it.
+        let roof = [goal[0], goal[1], 150.];
+        let flight = super::Route::direct(&terrain, start, roof).unwrap();
+        assert!(flight.points.len() > 1);
+        assert!(
+            flight.points[..flight.points.len() - 1]
+                .iter()
+                .all(|p| p[2] == 8.)
+        );
+        assert_eq!(flight.points.last(), Some(&roof));
+        let mut water = terrain;
+        water.heights.fill(-40.);
+        assert!(super::Route::prepare(&water, start, goal, 0.6).is_err());
+        let crossing = super::Route::prepare_shore(&water, start, goal, 0.6).unwrap();
+        assert_eq!(crossing.points.first(), Some(&start));
+        assert_eq!(crossing.points.last(), Some(&goal));
+        assert!(crossing.points.iter().all(|p| p[2] == 8.));
     }
 
     #[test]
