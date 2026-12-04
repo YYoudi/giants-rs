@@ -17,6 +17,16 @@ shoreline/quarantine/fresh-entry control. It does not acknowledge swimming or
 complete mission readiness. The public download remains the separate .21.1
 receipt; this candidate is not a new preview package or main-publication claim.
 
+## Ripper source integrated into main - 4 December 2026
+
+PR #37 is merged at `0a9cde522518e42229c611da10647fa7724366ee`.
+The exact main executable passes two rendered supplied-command The Wife
+death/cleanup/cancellation/re-entry cycles. Both classes move and attack; two
+Ripper corpse cores retire and both returns leave zero owned entities.
+See OWNED_NPCS.md for SHA256, menu/controls, retained audio request and incomplete
+FX/player-death/Windows-combat boundaries. This publishes source, not a competing
+preview. The .21.1 package and its immutable receipts remain unchanged.
+
 ## Ripper common-source integration - 21 November 2026
 
 Current main and the NPC contribution are combined in runtime

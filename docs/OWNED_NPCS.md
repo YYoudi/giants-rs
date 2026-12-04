@@ -9,6 +9,39 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Integrated main build, 4 December 2026
+
+PR #37 is merged as `0a9cde522518e42229c611da10647fa7724366ee`.
+Enter **Preview tools -> Browse all missions -> Mecc Story 2 -> The Wife**,
+skip the running opening with Escape, approach using movement/jet and fire with
+left mouse. Ripper admission and AI require no activation script or environment
+variable. Main owns the next common preview; merging source does not replace
+the published .21.1 executable.
+
+The exact main MinGW executable has SHA256
+`87cb1569223b6113c5ed20fb3a4a23f393eccb977730bfc3b560db7853d9a554`.
+Its rendered supplied-command control completes two death/cancellation/re-entry
+cycles in 251.6 seconds, exit0. Class230 moves up to363.5 horizontal units and
+class73 up to165.5 across sampled poses. Ten enemy projectiles launch, six
+nonlethal pistol injuries and two lethal callbacks occur. Both corpse cores
+retire; both returns leave zero Session storage/registrations/ECS entities.
+The inspected final image is mission selection. The second audio snapshot has
+a pending request despite zero tracked assets. These are supplied player/menu
+commands, not Windows-aimed combat. Fragment/trail rendering, health-item
+presentation, lethal Mecc continuation and broader encounter fidelity remain
+unfinished. No new prototype PS2 attribution is confirmed by this integration.
+
+A second rendered control on the same executable exits0 in146.4 seconds after
+an actual class90 hit. Canonical and controller health both change100 ->90;
+the actual recoil is copied to the controller. The inspected capture shows the
+Ripper facing the player and HUD health90. Two earlier radial impacts retain
+their unavailable active-hit consumer, without acknowledging damage. This
+control supplies player navigation only. A separate mute-only ordinary launch
+shows the start menu, but Windows input fails with `failed to activate captured
+window`, including the one fresh-window recovery. That owned test is stopped;
+no Windows mission-entry or combat result is claimed for this executable. The
+earlier runtime1515560 Windows menu/input/re-entry receipt remains separate.
+
 ### Common-source build recheck, 4 December 2026
 
 Targeted runtime `151556006343ac0dc2adf0090f975b167f952fc5`, executable SHA256
