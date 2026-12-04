@@ -2447,7 +2447,11 @@ pub(crate) fn live(ticket: u64, current: u64, phase: Phase) -> bool {
     ticket == current
         && matches!(
             phase,
-            Phase::AwaitingRuntime | Phase::Cinematic | Phase::Objectives | Phase::Gameplay
+            Phase::AwaitingRuntime
+                | Phase::Cinematic
+                | Phase::Objectives
+                | Phase::Gameplay
+                | Phase::MissionFailure
         )
 }
 fn clear(runtime: &mut Runtime, commands: &mut Commands) {
@@ -5867,6 +5871,7 @@ mod tests {
             Phase::Cinematic,
             Phase::Objectives,
             Phase::Gameplay,
+            Phase::MissionFailure,
         ] {
             assert!(live(3, 3, phase));
             assert!(!live(2, 3, phase));

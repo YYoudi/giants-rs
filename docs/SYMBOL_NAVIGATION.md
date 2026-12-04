@@ -583,6 +583,16 @@ collision phase. `object_init_usage`, `object_initframe_location` and
 Original phase controls with an explicitly empty population do not establish
 ordinary map collision/render consumption or a native complete world update.
 
+The literal prototype PS2 names `mission_fail__Fv`, `mission_init_failure__Fv`
+and `draw_mission_failure__Fv` provide **unknown** navigation routes to
+[`mission_failure`](../crates/giants-game/src/mission_failure.rs), the ordinary
+[`mission_runtime::failure`](../crates/giants-app/src/mission_runtime/failure.rs)
+continuation and the related sourced menu in `frontend_scene`. Demangled
+signatures and exact PC counterparts remain unassigned. Original PC count,
+clock and menu-field controls establish narrower PC contracts; they confer no
+prototype ABI/layout, complete native retry or rendered acceptance. Earlier
+aliases remain valid; see [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md).
+
 This index publishes only selected names, reviewed navigation relationships and
 attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,
 disassembly and detailed research remain private. The central method pins the
