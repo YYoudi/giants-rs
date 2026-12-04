@@ -6,6 +6,7 @@ mod collision_replay;
 mod enemy_response;
 pub(crate) use enemy_response::{EnemyFrame, EnemyReceiver};
 mod mission_contacts;
+mod ordinary_buildings;
 #[cfg(test)]
 mod route_control;
 
@@ -788,6 +789,7 @@ impl State {
             .iter()
             .map(|o| o.fields.id)
             .chain(projectile_colliders.objects.iter().map(|o| o.fields.id))
+            .chain(buildings.ordinary.collision_identities())
             .max()
             .unwrap_or(1)
             .checked_add(1)

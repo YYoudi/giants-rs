@@ -14,6 +14,8 @@ FIELDS = ('id', 'kind', 'group', 'title', 'status', 'scope', 'detail')
 LABELS = {'done': 'Complete in stated scope', 'partial': 'Partial', 'todo': 'Not started'}
 PRIVATE = re.compile(r'[A-Za-z]:[\\/]|(?:evidence|\.local)[\\/]|Users[\\/]', re.I)
 PREVIEW_CHECKS = {
+    'pub_current_mesh_gpu': 'Ordinary pub contact and three distinct pistol impacts use the current source-owned body, persistent player/projectile shapes and matching rigid shader pose; no shot callback, invented damage, burst or retirement. Supplied normal commands, not native fidelity',
+    'pub_cancel_reentry_gpu': 'Two ordinary pub contact/unchanged-hit and cancellation cycles release the old mission and enter again with a fresh owner; zero effects are required for this callbackless profile. Supplied commands, not Windows input',
     'static_palm_stump_gpu': 'Class101 ordinary contact and normal pistol destruction retire fourteen static-model parts, submit source wood effects/audio, expire the effect graph and retain fresh contacts on the independent stump; supplied controls, not native fidelity',
     'palm_live_cancel_reentry_gpu': 'Two ordinary palm destruction and cancellation cycles release live effects, draw/GPU owners and the old mission ticket before fresh entry; supplied controls, no forced cleanup',
     'road_home_return_chain_gpu': 'Actual carried-wife return satisfies the authored counter, plays the source completion film naturally and enters the next ordinary Mecc scene; supplied controls, not High Village mission completion',
@@ -74,6 +76,7 @@ PREVIEW_LIMITS = {
     'vimp_fx_preview_policy': 'Death FX use explicit host-frame scheduling, terrain-only contacts and owner-lifetime splat retention; complete native effects/world scheduling remains unverified',
     'meat_collection': 'Meat drops are visible; collection, feeding and the associated economy are not enabled',
     'ordinary_controls_os_unverified': 'Real keyboard/mouse gameplay on this executable remains unverified; supplied-command GPU checks and prior-build manual evidence are separately scoped',
+    'pub_secondary_phase_unverified': 'The pub uses the acquired primary body phase and current meshes; full native secondary/animation/world scheduling and other construction variants remain unverified',
     'npc_live_ai': 'NPC AI is not admitted to ordinary missions',
     'full_game_fidelity': 'Complete campaigns and visual/audio fidelity remain unverified',
 }

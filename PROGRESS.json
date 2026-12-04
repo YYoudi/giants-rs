@@ -10,7 +10,7 @@
       "title": "Complete Mecc campaign",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 checks Starving twenty-meat return, The Wife rescue, carried RoadHome return, natural source completion films and following ordinary Mecc entry. This does not certify High Village completion, remaining missions or a complete campaign."
+      "detail": "Preview .21.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common building executable. This does not certify High Village completion, remaining missions or a complete campaign."
     },
     {
       "id": "campaign-delphi",
@@ -46,7 +46,7 @@
       "title": "Chapter and mission continuity",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 checks the actual RoadHome carried return, natural completion film and following ordinary Mecc. The collision projection now retains source cursor records and usage masks while preserving generic-footprint and full named-constructor requirements. Native equipment, persistent world and full saves remain incomplete."
+      "detail": "Preview .21.1 rechecks the actual carried RoadHome return, natural completion film and next ordinary Mecc. Native equipment, generic footprints, named construction, persistent world and full saves remain incomplete."
     },
     {
       "id": "cinematics",
@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Not playable. Browse all missions -> Kabuto -> F7 is static initial-body inspection (introduced in preview .11.1). Owned query/feedback, mode/geometry, common reaction and the resource-driven action prefix now compose retained frame data with CPU controls and required world services. Following animation policies, ordinary startup, real input and continuous frame scheduling remain missing; specialized reaction branches still require acquisition. ProjectionReset, AnimationCache, ProceduralMaterial and GeometryRegistration remain pending; no new gameplay or fidelity claim follows."
+      "detail": "Not playable. Browse all missions -> Kabuto -> F7 is static initial-body inspection (introduced in preview .11.1). Owned query/feedback, mode/geometry, reaction and resource-action stages now admit the bounded ordinary animation policy and existing locomotion/ANM consumers using retained frame data. Ordinary App input/world services, continuous primary/history completion and startup consumers remain missing; specialized reaction/action branches remain explicit requirements. ProjectionReset, AnimationCache, ProceduralMaterial and GeometryRegistration remain pending; no new gameplay or fidelity claim follows."
     },
     {
       "id": "kabuto-feeding",
@@ -433,7 +433,7 @@
       "title": "Scenery collisions and destruction",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 adds source class101 palm damage alongside class102: exact model retirement, wood effects/audio and an independently colliding/damageable class664 stump. Rendered expiry/contact and live cleanup pass. Earlier houses, entrances, fences, towers and barracks remain connected. Other trees, live wind alignment, restricted callbacks, generic platforms and building objective credit remain open."
+      "detail": "Preview .21.1 adds the declared pub current body/player/projectile/render consumers and two unchanged-hit/cancel/fresh-entry cycles. Admitted palm/stump and barracks damage/effects/cleanup are rechecked on the same executable. Class686 canonical ownership, other families, live wind, generic footprints, restricted callbacks, building objective credit and full native scheduling/fidelity remain open."
     },
     {
       "id": "water-environment",

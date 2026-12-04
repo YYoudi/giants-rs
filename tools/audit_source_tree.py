@@ -45,7 +45,15 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'a0c4addf0a738b4bf910f9f730d85fd8410c09ffed60c7ba683fd7de201a868a',
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
- 'docs/SYMBOL_NAVIGATION.md': {'5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e',
+ 'docs/SYMBOL_NAVIGATION.md': {'2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
+                                '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
+                                'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
+                                'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
+                                '445a1ee3cac8dd6d68de08ad2fe61b3af2d7288acf546f593fc27e36edf09e4a',
+                                '28e3604c59fd21b71869b23fe031e5e1d67366b987d05618776f8d3cd35eed36',
+                                'b3563baf928aff1b583ecb41a2dd80472dfefa2ae8d01cbe921ac230184c48c6',
+                                '5559448c8901cd330bc0f4ad34db0b9de704344116870dc6bf1a637226d257ae',
+                                '5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e',
                                '57a6c15df729acf8c5d6c12c9cc91c3f3ce7bbb49f25eef3af0c41c8893280c3',
                                'bab1a95dbc653b862c479c1f0d4f02907e542586cbc25c4d5985c86484ef4998',
                                '01e32dd58e2c6046541c1faeb5280bc7ed1c4f4d4a19d0a29aa639420bc40daf',
@@ -156,6 +164,14 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e',
     '255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72',
 })
+# Reviewed bounded ordinary-policy source link; the parent attribution stays unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659')
+# Reviewed concurrent minimal retirement/animation-clock navigation: explicit
+# unknown attributions, source links and limits; no raw research records.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b')
+# Reviewed concurrent held-pose/marker/world-pose navigation: selected unknown
+# source routes only, explicitly excluding prototype layouts and full entry.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742')
 # Reviewed action-prefix source link under the existing unknown parent route.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d576051453116907eda42433c8ccbcc2d2711507d60b2e458774ef1387197f62')
 # Reviewed concurrent pub-body navigation update: minimal source links and
@@ -197,11 +213,40 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3a208dc7d5a3603ffa
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c')
 
+
+# Reviewed pub cold-owner and common-motion navigation; unknown statuses and
+# live collision prerequisites retained, no private table or listing published.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('df352e4d2e90eadd8957ba0a968b5181d2b3230b986e29a6b2841e679ec97e6c')
+
+# Reviewed merged minimal index retains pub and Kabuto unknown search routes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3725a3c659030e18be1c93baa53cfc9761f8b0f41dad63a90586336f72a338ce')
+
+# Reviewed pub body-phase navigation with unknown/probable status retained;
+# no private table, listing or new confirmed correspondence. Exact sole path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('15d087de79951c0ef76ee93f7593f626f2b1ccbc10df0ba56725bb74fd02f205')
+
+# Reviewed concurrent index adds only seven unknown held-placement navigation
+# lines and retains the existing minimal aliases and ABI/evidence limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3a208dc7d5a3603ffadd19a396c1b3389ee91617af4043456bb5ba16d0e95d7e')
+
+# Reviewed combined index retains pub body and Kabuto feedback navigation,
+# existing minimal aliases and explicit unknown/probable scope; exact sole path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72')
+
+# Reviewed concurrent eight-line unknown marker-start navigation addition;
+# existing aliases and explicit startup/ABI limitations retained, sole exact path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e')
+
 # Exact display copy pinned in the gallery manifest at 8c385dc, on a public
 # branch. Reviewed as a VP8-only image without embedded metadata. Keep its
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
 REVIEWED_HISTORICAL_IMAGES = {
+    # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
+    'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
+    'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
+    'docs/gallery/media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp': '664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c',
+    'docs/gallery/media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp': 'ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c',
     # Visually reviewed .14.2 Bevy display copies, metadata-free exact bytes.
     'docs/gallery/media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp': '98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4',
     'docs/gallery/media/12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3.webp': '12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3',

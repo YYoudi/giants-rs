@@ -17,7 +17,111 @@ This source/local-build milestone publishes no competing Windows preview. The
 fixed .14.2 download/receipts remain unchanged. Main retains common build and
 dashboard publication; do not defer supported living interaction for FX research.
 
+## Published preview .21.1 - solid pub and common building regressions
+
+[Windows preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1)
+adds the ordinary declared pub's current player/projectile collision and matching
+rigid render pose. Open Preview tools -> Browse all missions -> Mecc Story 1 ->
+A Boy Called Timmy. Contact its actual mesh and shoot with the normal pistol:
+its source state has no shot callback, so the geometry stops the projectile
+without invented health loss, explosion or retirement. No feature script is needed.
+
+This exact executable passes rendered pub contact and three distinct unchanged
+hits, then two ordinary contact/hit/cancellation/fresh-entry cycles with zero
+remaining owned entities and no fabricated effects. The same receipt checks
+palm destruction/expiry/independent stump contacts, live palm cleanup cycles,
+both admitted barracks and their effects/cleanup, Starving, The Wife and the
+carried RoadHome return through natural films and next-player entry. Development
+menu and selected Story4 cinematic/text/cleanup controls remain separately scoped.
+These are supplied ordinary commands; interrupted Windows menu inspection does
+not establish Windows-held movement, jet or aimed destruction on this build.
+
+The pub uses its acquired primary body phase, not full native secondary/world
+scheduling or fidelity. Class686 canonical admission, other tree/building
+families, live wind, generic footprints, restricted callbacks, objective credit,
+complete combat and campaign coverage remain open. No new prototype PS2
+attribution is confirmed. Earlier failures and interruptions are retained.
+Validation: 1,121 portable Rust tests/273 ignored, 45 Python tests, formatting,
+strict Clippy and receipt-bound package/notices checks. Source publication does
+not establish third-party redistribution rights.
+
+Runtime source: `712f579661bf126b0142af55e2aeef4795deff5b`.
+Executable SHA256: `c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
+ZIP SHA256: `33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10`.
+Later documentation commits do not change this fixed runtime receipt.
+
+## Pub ordinary consumer acquisition before .21.1
+
+The acquired pub body now enters through ordinary mission initialization and
+advances once per actual shared world-clock sample. Persistent player, projectile
+and environment collisions share the pose sent to source rigid shader matrices,
+LOD/admission and sorting. Callbackless pub hits retain their distinct state7
+identity. Platform membership uses current pub geometry and preserves unresolved
+neighbour dependencies. The installed Story1 composition control passes with
+actual map candidates and duplicate clock requests; graphical contact, normal
+shots and cancellation/fresh entry on the common executable remain required.
+The current .14.2 download and its capture receipt remain unchanged.
+
+## Historical pub body phase before .21.1
+
+The pub's source-owned Session identity now retains fresh movement/history,
+terrain/environment finalization, current bounds and ordered rigid collision
+parts. Original controls match 32 late initializations and 384 body steps at
+120 Hz with an explicitly supplied empty object/platform population. Additional
+snapshot helper calls and the absence of animation/world scheduling keep this
+separate from ordinary mission acceptance. Dirty free-node controls establish
+the fresh zero histories. Distinct collision identities, phase ordinals, changed
+channels, partial failure, cache/mesh refusal, cancellation and fresh ownership
+are checked by the installed control.
+
+Normal mission stepping, actual platform/object services and matching collision
+and render publication remain unwired. This source change creates no Windows
+preview or capture and confirms no new PS2 attribution. The .14.2 download and
+dashboard capture receipt remain unchanged.
+
+Validation: 1,118 portable Rust tests (262 ignored), the two installed pub
+controls, formatting, strict workspace Clippy and all 45 Python tests pass.
+The separate original-PC phase comparison uses the current GNU Rust library;
+its empty-population and snapshot-helper scope is retained above.
+
+## Historical pub cold ownership before .21.1
+
+The ordinary Story1 pub now retains its authored cold resident identity,
+specification, channels and constructor lists. The complete original constructor
+matches 73 projected words without normalization; 96 original primary controls
+also match the shared Rust movement service with supplied state. The installed
+control rejects duplicate ownership and retains the missing world-tick and live
+collision-pose admission. Owned history, ground/environment response and posed
+mesh publication remain required before the pub becomes a playable solid surface.
+No new Windows preview, runtime capture or confirmed PS2 attribution is claimed.
+The public .14.2 package and dashboard capture receipt remain unchanged.
+
+Validation on the combined source: 1,118 portable Rust tests (261 ignored), three targeted installed
+controls, strict workspace Clippy, formatting and all 45 Python tests pass.
+## Kabuto ordinary policy to shared animation - source dependency
+
+The bounded ordinary policy now consumes the actual reaction/resource-action
+frame, motion/contact values and required sound/transport entries. Its admitted
+locomotion route and directed charge-selection route use the existing selector,
+common gate and shared ANM commit. The directed route does not acknowledge an
+unexecuted selector. Special flagged/clip/recovery/action/definition bodies remain
+required; actual primary-tail/world services, earned history completion, ordinary
+App providers and startup consumers remain unfinished. All four initializer gates
+and preview .14.2 are unchanged. This adds no real-input/GPU acceptance, screenshot
+or Windows download.
+
+Three installed controls cover the two ANM compositions and late-provider
+refusal. A separate 512-case finite native/source policy comparison agrees on
+30,776 words, stopping at nine declared continuation frontiers; sound/transport
+bodies and complete policy/primary equivalence are excluded.
+
+Validation: 1,120 portable Rust tests pass (278 ignored), all three installed
+policy controls and the preceding three charge and three reaction controls pass.
+Format, strict workspace Clippy, 45 Python tests and site/JavaScript checks pass.
+
 ## Kabuto owned resource-action prefix - source dependency
+
+This source dependency is newer than the fixed .21.1 preview runtime above.
 
 The action prefix now consumes the actual completed reaction caller and retained
 resource charge/selection. It preserves live callback ordering, actual payload
@@ -37,6 +141,8 @@ bounded native comparison agrees on 1,024 cases/980,271 words. Format, strict
 workspace Clippy, 45 Python tests and site/JavaScript checks pass.
 
 ## Kabuto common reaction caller - source dependency
+
+This source dependency is newer than the fixed .21.1 preview runtime above.
 
 The common reaction caller now consumes actual owned query/geometry and retained
 resource/caller state. It preserves flag-history stores, directed selection/tail

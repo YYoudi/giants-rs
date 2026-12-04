@@ -269,7 +269,10 @@ pub(super) fn probe(
             | Case::Charge
             | Case::ChargeFailure
             | Case::ChargeSelect
+            | Case::Policy
+            | Case::PolicyFailure
+            | Case::PolicySelection
     ) {
-        super::reaction_admission_tests::probe(factory, foreign, s, owner, number, case);
+        super::reaction_admission_tests::probe(factory, foreign, s, owner, number, case, animation);
     }
 }

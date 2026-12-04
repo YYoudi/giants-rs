@@ -1,5 +1,31 @@
 # Ordinary building collision and damage integration
 
+Preview .21.1 adds the declared pub's current body to ordinary player,
+projectile/environment and rigid-render consumers. One advance per shared
+world-clock sample supplies persistent meshes, custom shader matrices,
+LOD/admission and sorting. Declaration ordinals remain separate from render
+file offsets. Callbackless pistol hits preserve the source state and create no
+invented damage, bursts or retirement. Current pub platform membership uses its
+own geometry; unprepared neighbours remain errors rather than empty successes.
+
+The exact common executable passes rendered contact and three distinct hits,
+then repeats contact/hits on two distinct tickets with normal cancellation,
+zero remaining owned entities and fresh owners. Admitted palm destruction,
+expiry/stump contacts and live-effect cleanup, both barracks, Starving/The Wife/
+RoadHome progression and selected menu/cinematic controls pass on the same receipt.
+Commands are supplied through ordinary services. Interrupted Windows menu
+inspection does not establish held movement/jet, aimed destruction or fidelity.
+
+The acquisition retains failed index/offset and obstructed-pilot candidates.
+Separate declaration/render keys, conservative fixture-only obstacle routing and
+an explicit zero-effect pub cancellation branch resolved those controls. They
+change no physics, health, collision admission, native readiness or live-effect
+requirements for destructible profiles. The acquired primary phase remains
+separate from full native secondary/animation/world scheduling and variants.
+Class686 and other unadmitted families retain their guards and remaining work;
+BACKLOG.md is the detailed task authority. Earlier narrower sections below are
+acquisition history, not a claim of complete native actor or world admission.
+
 Preview .14.2 additionally delivers class101 palms: ordinary contact/pistol
 destruction, fourteen static-part retirements, source wood/audio, complete effect
 expiry, independent stump contacts and two live-effect cleanup/fresh-entry cycles.
@@ -17,6 +43,71 @@ Preview .12.3 was the first bounded ordinary-building delivery; preview .12.2
 did not enable it.
 BACKLOG.md owns detailed acceptance; RECONSTRUCTION_METHOD.md governs
 every native acquisition, beginning with literal prototype PS2 names.
+
+## Historical source continuation after .14.2: usage words and excluded scenery
+
+Class686's one-byte class record adds a bit to the second usage word. Original-PC
+controls retain existing bits and a following scale record, execute the actual
+copy suffix and change no other actor/template words. This is not a personality,
+physical-player role or destructibility flag. One shared Rust decoder now feeds
+both the collision instance masks and the actor's configuration words; the first
+comparison caught a real lost configuration word and is retained as failed
+evidence. The corrected class686 cold-constructor comparison matches all 73
+projected configuration/channel/scale/usage words, with the same source class
+catalogue on both sides. Resource pointers and subsequent mission/frame ownership
+remain separate; this is no gameplay or fidelity result.
+
+The actual Story4 mission2 declaration has a prepared projectile mesh but no
+admitted player mesh. Its canonical constructor, initial/damage consumers and
+rendered acceptance are not enabled by this header correction. Preserve the
+explicit class guards until the remaining owners are acquired and integrated.
+The current public download remains .14.2 with its recorded source/EXE receipt.
+
+The early-map pub53 now has a source-owned cold declaration, specification,
+channels and constructor-list identity. Its original complete constructor matches
+all 73 projected words without pointer normalization. The installed Story1
+control checks actual placement and duplicate refusal while retaining the missing
+world-tick and player/projectile pose admission. This is newer source outside the
+download, not delivered collision. The shared Rust common-motion service also
+matches 96 original state7 primary controls with the pub's source parameters;
+poses, rates, flags, local time areas and zero commands are supplied. This does
+not establish the wrapper/history, ground response, finalization or posed mesh
+producer by itself.
+
+Newer source now supplies a ticket-owned pub body phase and its current rigid
+collision selector through `ordinary_building_body` and the Session facade.
+Thirty-two original late initializations match 2,944 projected words; 384
+original history/full primary-wrapper/descriptor-dispatch, terrain finalization
+and bounds steps match the new owner at 120 Hz. The control supplies an empty
+object/platform population and uses additional affine/bounds snapshot calls;
+it is not a native world scheduler or ordinary mission acceptance. Original
+dirty-pool construction clears the retained rates, commands, parent, physical
+and footprint histories, so those zeros are restricted to fresh construction.
+
+The installed control checks actual source resources and terrain, ordered rigid
+collision parts, phase ordinals, duplicate/foreign refusal, partial failure,
+stale-cache refusal, cancellation and fresh ownership. A failed environment
+retains the consumed state and blocks replay and mesh publication. The selected
+collision identity is explicit and separate from the Session actor identity.
+Connect this provider to normal mission stepping, the actual object/platform
+population, player/projectile publication and matching render transforms before
+admitting the live surface. The current download remains .14.2; no new capture
+or ordinary collision is established by these dependency controls.
+
+An independent descriptor-dispatch control also identifies the pub's second
+callback as a secondary callback. The historical private initializer alias is
+retained for retrieval with that interpretation rejected. Its callback body and
+the full world/animation schedule remain separate prerequisites.
+
+Its initial state7 descriptor has no shot callback, despite configured health.
+The separate class1045 palm canopy has neither source
+player nor projectile membership and starts in state27, also without a shot
+callback. Sixteen original dispatcher controls include unchanged state0/7/27
+actors and positive real house/scenery callbacks. They do not prove complete
+initialization, later state transitions or ordinary rendered interaction. Do not
+turn the canopy into a destructible trunk or flatten these states into state0.
+Prototype `playerobj_gravity_once`, `object_copy_personality` and `barracks_logic`
+remain unknown-attribution navigation candidates; no new identity is confirmed.
 
 The first observable delivery is walking against an authored building, hitting
 its actual collision shape with the normal weapon, and seeing the supported
@@ -357,8 +448,8 @@ source sound1559, 17/17 effect expiry and seventeen fresh stump contacts. Two
 destruction/live-effect cancellation/fresh-entry cycles pass cleanup. These use
 supplied ordinary commands; Windows-held input, complete campaign regression,
 live animation/collision scheduling and the state27 canopy remain separate.
-Public preview .14.1 remains the current download until the next receipt-bound
-combined acceptance and publication finish.
+That intermediate receipt predates the published .14.2 combined acceptance;
+it is retained as acquisition history, not the current download identity.
 
 Story1's shared source-world preflight also encounters bridge declarations.
 The D class reader's32/37/38 records only advance their operands. Command46

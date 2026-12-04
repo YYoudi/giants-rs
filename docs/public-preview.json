@@ -1,10 +1,12 @@
 {
   "schema_version": 1,
-  "tag": "preview-2026.11.14.2",
-  "source_commit": "3aa25533e0f200de0a6b72345d30107932a5f3f7",
-  "executable_sha256": "250b23fc9c8f31df182367fb4c54a239288d2ba1c8b90ea308f16f56e4c890f9",
-  "archive_sha256": "43e9b981d531c4057ce4be73e14e2ec635134b36a7ccbf1594744fa9a58f45c2",
+  "tag": "preview-2026.11.21.1",
+  "source_commit": "712f579661bf126b0142af55e2aeef4795deff5b",
+  "executable_sha256": "c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10",
+  "archive_sha256": "33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10",
   "checks": [
+    "pub_current_mesh_gpu",
+    "pub_cancel_reentry_gpu",
     "static_palm_stump_gpu",
     "palm_live_cancel_reentry_gpu",
     "road_home_return_chain_gpu",
@@ -13,8 +15,7 @@
     "wife_campaign_chain_gpu",
     "starving_campaign_chain_gpu",
     "offscreen_menu_cycles",
-    "selected_cinematic_transport",
-    "windows_discrete_menu_view_fire_reentry"
+    "selected_cinematic_transport"
   ],
   "limitations": [
     "palm_remaining_profiles",
@@ -33,6 +34,8 @@
     "full_game_fidelity",
     "generic_platform_footprints",
     "named_actor_constructor",
-    "sustained_os_controls_unverified"
+    "sustained_os_controls_unverified",
+    "ordinary_controls_os_unverified",
+    "pub_secondary_phase_unverified"
   ]
 }

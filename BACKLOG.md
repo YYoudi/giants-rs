@@ -25,6 +25,10 @@ is preserved privately and excluded from this merge. Main owns the next common
 preview/dashboard; the fixed .14.2 download is unchanged. Prioritize its actual
 delivery or a reproduced ordinary movement/attack blocker before effect research.
 
+The owner's active main-lane objective remains ordinary building collision and
+damage below. Concurrent Kabuto dependency notes retain their separate source
+and acceptance scope; they do not replace that objective or update the download.
+
 ## Kabuto startup dependency - 21 November 2026
 
 Kabuto lane follow-up, 21 November 2026: common mission preparation now supplies
@@ -49,9 +53,9 @@ failure alone.
 The completed resource phase now owns its caller-local checkpoint, and the
 retained-reference filter can return the actual consumed clock word for that
 same owner's handoff. Separate native/source controls cover these components;
-the enclosing frame, reaction/charge admission and
-ordinary App producer/consumer order remain unfinished. The resource checkpoint
-must not be passed directly to the selector as proof of those missing phases.
+the enclosing frame and ordinary App producer/consumer order remain unfinished.
+The checkpoint now feeds the acquired query/reaction/action chain below; it
+must not be passed directly to the selector to bypass those ordered phases.
 
 The owned query stage now composes ordered Session candidates, the retained-target
 filter and the actual consumed caller clock. Target identities and scalar storage
@@ -87,9 +91,16 @@ observe published caller/actor state; missing providers or cold definitions
 refuse, retain prefix effects and quarantine replay. Owned action stores refresh
 the physical cache; the selected-target relationship stays typed. Flagged-policy,
 animation-policy and check-selection results still require actual consumers.
-Next: acquire and bind the following ordinary animation policies before the
-locomotion selector, then ordinary App
-input/camera/world and continuous frame completion. Stable supplied contexts are
+The bounded following policy now consumes actual motion/contact scalars and
+retained original flags/clip/selection, with required sound/notification ordering.
+It admits the existing locomotion selector or resolves a real directed selection
+through the shared gate without marking an unexecuted selector complete. Installed
+controls connect both admitted locomotion and resource-action selection to the
+existing zero-second ANM commit; late refusal preserves provider effects.
+Special flagged/clip/recovery/action/definition-event bodies remain explicit
+requirements. Next: connect the actual primary-tail/world services and earned
+history completion, then ordinary App input/camera/world and initializer/startup
+consumers. Stable supplied contexts are
 not real-input availability. No complete reaction/primary is claimed.
 This does not advance startup gates, acknowledge history or make Kabuto playable.
 
@@ -130,6 +141,43 @@ collision-only projection retains real bridge meshes and unresolved candidates;
 it grants no fabricated actor constructor or successful empty footprint query.
 Continue native work from prototype PS2 names under RECONSTRUCTION_METHOD.md.
 
+The next source continuation retains both class usage words in the actor
+configuration and collision projection through one shared reader. The newly
+acquired class686 record changes only its secondary mask. Seven original-PC
+preservation/cursor controls and the actual class686 cold constructor expose and
+then resolve the earlier lost scalar; the corrected projected comparison matches
+73 words. This is a source-only dependency, not another preview or ordinary
+class686 admission. Its constructor/frame guards remain intact. Story4 mission2
+declares this barracks; its projectile mesh now prepares while its player mesh
+and canonical damage/effect owner still require integration.
+
+Preview .21.1 delivers the early-map pub53 current body/player/projectile/render
+consumers. Ordinary contact and three callbackless pistol hits pass on its common
+executable, followed by two distinct-ticket contact/hit/cancel/fresh-entry cycles.
+The same receipt rechecks admitted palms/stumps, both barracks, their effects and
+cleanup, Starving/The Wife/RoadHome natural progression and selected menu/film
+regressions. These use supplied ordinary commands; interrupted Windows inspection
+provides no completed held-input or OS-aimed destruction acceptance for this build.
+
+The original pub constructor/primary controls, dirty fresh histories, current
+mesh selector and platform-query role findings remain acquisition evidence in
+BUILDINGS.md. A new ELF lookup rechecks literal barracks names directly against
+all 4,769 prototype PS2 functions; names and CSV demangling remain separate,
+unknown navigation routes. No new PC/prototype PS2 attribution is confirmed.
+
+Next ordinary building delivery: class686's actual Story4 mission2 barracks.
+Acquire its canonical declaration/placement and first state98 initializer on the
+real owner, then current health-channel geometry, physical/projectile consumers,
+source reactions/audio/effects and lifecycle. Preserve its existing constructor,
+initial, damage and geometry guards until independent native evidence and the
+ordinary common-executable path pass. The existing 73 projected cold words and
+shared numeric state are insufficient to admit the whole actor. Continue from
+prototype PS2 names under RECONSTRUCTION_METHOD.md, retain PC aliases and exact
+binary identities, and keep raw research private. Class834, other families,
+generic platforms, restricted callbacks and objective credit remain required.
+The state27 canopy has no declared player/projectile role; do not invent palm
+trunk reactions for it. Configured health alone never establishes destructibility.
+
 Owner feedback delivered in preview .14.1: normal pistol hits destroy admitted
 class102 palms, hide their exact foliage owner, play the source wood burst/sound
 and leave a separately colliding/projectile/damageable class664 stump. Rendered
@@ -140,12 +188,15 @@ Collision uses the acquired initial idle pose; live wind/collision alignment,
 other tree families and heavy-actor felling remain open. Do not declare all
 vegetation destructible or assign house health-animation stages to a palm.
 
-The carried RoadHome return now satisfies its real counter, plays its source
-film to its natural end and enters High Village with the ordinary Mecc. Fresh
+In preview .14.1 the carried RoadHome return satisfied its real counter, played
+its source film to its natural end and entered High Village with the ordinary Mecc. Fresh
 empty-opening admission, canonical detached splash/fade and exact opaque
-barracks command7 metadata are connected. The strict combined report remains
+barracks command7 metadata were connected. That strict combined report remained
 failed on High Village Ripper AI's unacquired platform cold command46; separate
-core-chain acceptance does not waive that dependency or certify the next mission.
+core-chain acceptance did not waive that dependency or certify the next mission.
+Preview .14.2's strict selected return/next-player report passes after the bounded
+collision acquisition. Generic footprints and full named construction remain open;
+High Village mission completion is still uncertified.
 Acquired barracks damage/effects are included in this same build. Ripper effects bind the current ordinary solid
 meshes after canonical initialization/damage while cached platforms keep exact
 guards. Unsupported declared projectile hits retain only that shot and do not

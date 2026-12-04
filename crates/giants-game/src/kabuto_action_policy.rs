@@ -1,0 +1,190 @@
+//! Ordinary animation policy following the resource-driven action prefix.
+//! Prototype PS2 `kabuto_move` is an unknown parent navigation route, not an
+//! attributed name or signature for this PC interval. Special bodies refuse.
+use crate::kabuto_action_select::{Next as Selection, PacketWord, Scratch, Sound};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Entry {
+    FlaggedPolicy,
+    AnimationPolicy,
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Input {
+    pub entry: Entry,
+    pub entry_flags: u32,
+    pub previous_clip: u32,
+    pub previous_definition: i32,
+    pub wrapped: bool,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Required {
+    Flag8,
+    Flag2,
+    Clip157,
+    RecoveryClip(u32),
+    PairedAction,
+    Definition37,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Next {
+    Locomotion,
+    Selection(Selection),
+    Required(Required),
+}
+#[derive(Clone, Copy)]
+pub enum Scalar {
+    VerticalVelocity,
+    Height,
+    Floor,
+    VelocityThreshold,
+    LowerVelocityThreshold,
+    SignalA,
+    SignalB,
+}
+pub trait World {
+    fn flags(&self) -> Result<u32, String>;
+    fn set_flags(&mut self, flags: u32) -> Result<(), String>;
+    fn scalar(&self, field: Scalar) -> Result<f32, String>;
+    fn physics_flags(&self) -> Result<u32, String>;
+    fn buttons(&self) -> Result<u32, String>;
+    fn checkpoint(&mut self, caller: Scratch) -> Result<(), String>;
+    fn sound(&mut self, kind: Sound, id: u32) -> Result<(), String>;
+    fn notifications(&mut self) -> Result<bool, String>;
+    fn notify(&mut self, kind: Sound, alias: PacketWord, packet: &mut u32) -> Result<(), String>;
+}
+fn scalar(w: &impl World, field: Scalar) -> Result<f64, String> {
+    let value = w.scalar(field)?;
+    if value.is_finite() {
+        Ok(f64::from(value))
+    } else {
+        Err("Kabuto animation policy scalar outside finite profile".into())
+    }
+}
+fn sound(w: &mut impl World, caller: &mut Scratch, kind: Sound) -> Result<(), String> {
+    w.checkpoint(*caller)?;
+    w.sound(kind, 0x472)?;
+    if w.notifications()? {
+        let alias = match kind {
+            Sound::Stop => {
+                caller.retained_time = 0x472;
+                PacketWord::RetainedTime
+            }
+            Sound::Start => {
+                caller.packet_word = 0x472;
+                PacketWord::Temporary
+            }
+        };
+        w.checkpoint(*caller)?;
+        let result = match alias {
+            PacketWord::RetainedTime => w.notify(kind, alias, &mut caller.retained_time),
+            PacketWord::Temporary => w.notify(kind, alias, &mut caller.packet_word),
+        };
+        w.checkpoint(*caller)?;
+        result?;
+    }
+    Ok(())
+}
+/// Prefix stores and world effects survive refusal. The owner must quarantine
+/// replay; a directed selection is not a completed selector, commit or primary.
+pub fn advance(caller: &mut Scratch, input: Input, w: &mut impl World) -> Result<Next, String> {
+    if input.entry == Entry::FlaggedPolicy {
+        let flags = input.entry_flags;
+        if flags & 8 != 0 {
+            w.set_flags(flags & !0x200000)?;
+            if flags & 0x100000 == 0 {
+                return Ok(Next::Required(Required::Flag8));
+            }
+        } else if flags & 2 != 0 {
+            w.set_flags(flags & !0x100000)?;
+            if flags & 0x200000 == 0 {
+                return Ok(Next::Required(Required::Flag2));
+            }
+        } else {
+            w.set_flags(flags & !0x300000)?;
+        }
+    }
+    if input.previous_clip == 157 {
+        return Ok(Next::Required(Required::Clip157));
+    }
+    sound(w, caller, Sound::Stop)?;
+    // These are live values after the sound/transport callbacks. Vertical
+    // velocity and floor come from their existing motion/contact producers.
+    let threshold = scalar(w, Scalar::VelocityThreshold)?;
+    let velocity = scalar(w, Scalar::VerticalVelocity)?;
+    if threshold < velocity && w.flags()? & 0x10000 != 0 {
+        return Ok(Next::Selection(Selection::CheckSelection));
+    }
+    if threshold > velocity {
+        if scalar(w, Scalar::Height)? - scalar(w, Scalar::Floor)? > 50. {
+            if scalar(w, Scalar::LowerVelocityThreshold)? > velocity {
+                caller.slot = 154;
+                caller.flags = 0x21;
+                caller.speed_source = 0;
+                return Ok(Next::Selection(Selection::ChooseSelection));
+            }
+            return Ok(Next::Selection(Selection::CheckSelection));
+        }
+        if w.physics_flags()? & 2 != 0
+            && (scalar(w, Scalar::LowerVelocityThreshold)? > velocity
+                || matches!(input.previous_clip, 154 | 169))
+        {
+            sound(w, caller, Sound::Start)?;
+            caller.slot = 157;
+            caller.flags = 0x21;
+            return Ok(Next::Selection(Selection::ChooseSelection));
+        }
+        return Ok(Next::Selection(Selection::CheckSelection));
+    }
+    if matches!(input.previous_clip, 154 | 168 | 169 | 171) {
+        return Ok(Next::Required(Required::RecoveryClip(input.previous_clip)));
+    }
+    if (scalar(w, Scalar::SignalA)? != 0. || scalar(w, Scalar::SignalB)? != 0.)
+        && w.buttons()? & 0x20 != 0
+    {
+        return Ok(Next::Required(Required::PairedAction));
+    }
+    if input.previous_definition == 0x37 && !input.wrapped {
+        return Ok(Next::Required(Required::Definition37));
+    }
+    Ok(Next::Locomotion)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct View {
+    pub owner: crate::resident_states::Id,
+    pub number: u64,
+    /// Absent only when the preceding charge directs selection without policy.
+    pub input: Option<Input>,
+    pub caller: Scratch,
+    pub next: Next,
+}
+#[derive(Default)]
+pub(crate) struct Phase {
+    pub entered: Option<u64>,
+    pub running: bool,
+    pub completed: Option<u64>,
+    pub caller: Option<Scratch>,
+    pub view: Option<View>,
+}
+pub trait Services {
+    fn sound(
+        &mut self,
+        session: &mut crate::resident_states::Session,
+        owner: crate::resident_states::Id,
+        kind: Sound,
+        id: u32,
+    ) -> Result<(), String>;
+    fn network(
+        &mut self,
+        session: &crate::resident_states::Session,
+        owner: crate::resident_states::Id,
+    ) -> Result<crate::kabuto_resource_phase::Network, String>;
+    fn notify(
+        &mut self,
+        session: &mut crate::resident_states::Session,
+        owner: crate::resident_states::Id,
+        kind: Sound,
+        alias: PacketWord,
+        packet: &mut u32,
+    ) -> Result<(), String>;
+}

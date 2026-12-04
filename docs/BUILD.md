@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+For the owned ordinary animation policy, use the same compatible installation
+and external metadata provider as the action-prefix controls, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_action_policy --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls compose the real preceding phases, ordinary policy, admitted
+locomotion or directed selection, common gate and shared ANM commit. A late sound
+refusal retains effects and quarantines replay. Sound/transport/RNG entries are
+supplied boundaries; no ordinary input, complete primary/history or GPU is proved.
+
 For the owned resource-driven action prefix, set `GIANTS_KABUTO_ROOT` to the
 compatible installation and `GIANTS_KABUTO_EXECUTABLE` to its compatible external
 metadata executable when needed, then run:
@@ -172,6 +184,47 @@ normal-controller contact production and canonical health response. Plane,
 selected-player native fields and cue/stat consumers have explicit supplied
 boundaries; native collection stops before the missing statistic lookup. These
 controls neither enable the feature nor establish an ordinary kill/rendered drop.
+
+```powershell
+$env:GIANTS_BUILDING_ROOT='path/to/your/compatible/installation'
+cargo test --locked -p giants-game installed_pub_cold_owner_keeps_live_pose_and_callback_boundaries --target x86_64-pc-windows-gnu -- --ignored
+```
+
+This checks the authored Story1 pub's cold source identity, specification,
+channels, constructor list and duplicate refusal. The live world tick and
+player/projectile pose admission must still refuse; this command does not test
+gameplay collision or rendering.
+
+The following control checks the newer pub body owner using actual source
+resources/terrain and explicitly supplied empty neighbours/platforms:
+
+```powershell
+cargo test --locked -p giants-game installed_pub_body_retains_current_collision_and_failed_phase_ownership --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It covers current collision triangles/bounds, distinct actor/collision identities,
+phase ordinals, retained partial failure, rejected replay/cache publication,
+cancellation and fresh ownership. It does not prove the ordinary map population,
+graphics, real controls or a new downloadable feature.
+
+The ordinary App consumer has a separate installed map control:
+
+```powershell
+cargo test --locked -p giants-app installed_normal_pub_consumes_shared_clock_and_persistent_collision_prefixes --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It initializes the real Story1 declarations and map collision/platform candidates,
+checks one advancement per shared clock sample and persistence through a supplied
+NPC suffix rebuild. Published poses must resolve to actual ordinary renderer
+instances by source-file offset; projectile attribution independently retains
+the declaration ordinal. It does not replace GPU/contact/shot or Windows-input checks.
+
+`installed_barracks_secondary_usage_preserves_other_fields_and_constructor_boundary`
+uses `GIANTS_BUILDING_ROOT` to check class686's actual secondary usage record,
+actor/collision projections, preservation of unrelated fields and the still
+unadmitted canonical constructor. Run that exact filter with `-- --ignored`.
+It is an intermediate dependency and does not enable a new building in normal
+play. Keep the source-mask acquisition separate from player/shot/FX acceptance.
 
 `installed_static_palm_preserves_unresolved_auxiliary_links_and_damages_its_own_stump`
 uses `GIANTS_BUILDING_ROOT` for class101's actual binding dependencies, separately
