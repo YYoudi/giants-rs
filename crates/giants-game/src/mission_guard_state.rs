@@ -113,6 +113,22 @@ impl Process {
         self.require_known(ticket)?;
         Ok((self.edit != 0, self.health_suppressed != 0))
     }
+    /// Actual offline controlled-player death writer, at its ordered callback
+    /// boundary. A health value or an unrelated actor cannot supply this event.
+    pub fn record_controlled_death(
+        &mut self,
+        session: &crate::resident_states::Session,
+        target: crate::resident_states::Id,
+        step: u64,
+    ) -> Result<(), String> {
+        self.require_known(target.ticket())?;
+        session.controlled_mecc_motion(target, step)?;
+        if !session.controlled_mecc_death_failure_pending(target, step) {
+            return Err("failure writer requires the actual in-flight Mecc death boundary".into());
+        }
+        self.failed = 1;
+        Ok(())
+    }
     /// Actual failure-producer invocation only, with the current source count
     /// and actual frame sample. The required menu remains an external consumer;
     /// its absent acknowledgment must not clear these fields.

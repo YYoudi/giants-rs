@@ -134,6 +134,7 @@ impl OwnedAudio<'_, '_> {
             .as_mut()
             .ok_or("impact positional asset storage absent")?;
         operation(&mut Device {
+            actor_requests: self.actor_requests.as_deref_mut(),
             mounted,
             sinks: &mut self.sinks,
             commands: &mut self.commands,
@@ -146,6 +147,7 @@ impl OwnedAudio<'_, '_> {
     }
 }
 pub(crate) struct Device<'a, 'w, 's> {
+    actor_requests: Option<&'a mut Messages<Request>>,
     mounted: &'a mut Mounted,
     sinks: &'a mut Query<'w, 's, &'static mut AudioSink>,
     commands: &'a mut Commands<'w, 's>,
@@ -156,6 +158,69 @@ pub(crate) struct Device<'a, 'w, 's> {
     local_playback: Option<giants_game::startup_playback::Playback>,
 }
 impl giants_game::resident_states::MeccImpactVoice for Device<'_, '_, '_> {
+    fn stop(&mut self, session: &Session, target: Id, cue: u32) -> Result<(), String> {
+        if target != self.local
+            || target.ticket() != self.mounted.ticket
+            || session.get(target).is_none_or(|a| a.class != 2)
+            || !super::DEATH_STOP_SOUNDS.contains(&cue)
+        {
+            return Err("Mecc death stop requires the actual local owner and acquired cue".into());
+        }
+        if self.actor_requests.is_none() {
+            return Err(
+                "Mecc death stop requires the ordinary ordered actor-request transport".into(),
+            );
+        }
+        let ids: Vec<_> = self
+            .mounted
+            .voices
+            .iter()
+            .filter_map(|(&id, v)| (v.actor_owner == Some(target) && v.sound == cue).then_some(id))
+            .collect();
+        for id in &ids {
+            let voice = &self.mounted.voices[id];
+            if voice.started && !self.sinks.contains(voice.entity) {
+                return Err("Mecc death stop lost a started actor voice sink".into());
+            }
+        }
+        if self.mounted.pending.as_ref().is_some_and(|p|
+            matches!(p.action, Action::Actor { owner, sound, .. } if owner == target && sound == cue))
+        {
+            self.mounted.pending = None;
+        }
+        for id in ids {
+            let voice = self.mounted.voices.remove(&id).unwrap();
+            if voice.started {
+                self.sinks
+                    .get_mut(voice.entity)
+                    .map_err(|_| "Mecc death voice sink disappeared")?
+                    .stop();
+            }
+            if let Some(spatial) = voice.spatial {
+                self.assets.remove(spatial.handle.id());
+            }
+            self.commands.entity(voice.entity).despawn();
+        }
+        let mut backend = ReservedDevice {
+            mounted: self.mounted,
+            sinks: self.sinks,
+            commands: self.commands,
+            effects: self.effects,
+            prepared_sound: None,
+        };
+        Backend::stop_sound(&mut backend, cue, target.ticket())?;
+        // The global actor queue can still contain an older uncollected start.
+        // Preserve the established ordered stop consumer rather than claiming
+        // that stopping currently mounted sinks cancelled that queued request.
+        self.actor_requests.as_deref_mut().unwrap().write(Request {
+            ticket: target.ticket(),
+            event: Event::StopActorSound {
+                owner: target,
+                sound: cue,
+            },
+        });
+        Ok(())
+    }
     fn play(&mut self, session: &Session, target: Id, cue: u32) -> Result<(), String> {
         let playback = self
             .local_playback

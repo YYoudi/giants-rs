@@ -84,6 +84,7 @@ pub(super) struct Input {
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    player_death_reported: bool,
     recharging: bool,
     climbing: bool,
     chase_actor: Option<giants_game::resident_states::Id>,
@@ -127,7 +128,10 @@ pub(super) fn input(
     let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
     let retreat = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_RETREAT").as_deref() == Ok("1");
     let close = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CLASSIC_CLOSE").as_deref() == Ok("1");
-    let hit = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
+    let player_death =
+        std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH").as_deref() == Ok("1");
+    let hit =
+        player_death || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
     let pistol = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PISTOL").as_deref() == Ok("1");
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
@@ -213,7 +217,14 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if death {
+        capture: if player_death {
+            snapshot
+                .player_death
+                .is_some_and(|(_, at, complete)| complete && u64::from(step) >= at + 240)
+                && snapshot.mecc_remaining == Some(0.)
+                && state.remaining_health() == 0.
+                && state.prepared_death_clip().is_some()
+        } else if death {
             snapshot
                 .death
                 .is_some_and(|(_, _, marked, failed, retired)| marked && retired && !failed)
@@ -272,6 +283,16 @@ pub(super) fn input(
         flight_revision: snapshot.flight_revision,
         impact_step: snapshot.impact.map(|(_, at)| at),
     };
+    if player_death && input.capture && !navigation.player_death_reported {
+        navigation.player_death_reported = true;
+        println!(
+            "mission_ripper_player_death_observed ticket={ticket} step={step} receipt={:?} canonical_remaining={:?} controller_remaining={} clip={:?} supplied_player_commands=true supplied_damage=false os_input=false",
+            snapshot.player_death,
+            snapshot.mecc_remaining,
+            state.remaining_health(),
+            state.prepared_death_clip()
+        );
+    }
     if lethal_boundary && input.capture && !navigation.lethal_continuation_reported {
         navigation.lethal_continuation_reported = true;
         println!(

@@ -1,5 +1,14 @@
 //! Dead-Mecc clip selection fragment. Ground/contact flags and pose override
 //! are supplied; corpse creation, ground alignment and respawn remain separate.
+/// Acquired debug-PC ordinary fatal-callback form decision. The literal
+/// prototype PS2 `mecc_death_logic__FP6OBJECT` is an unknown navigation route.
+/// This neither constructs fragments nor admits kind5/special forced deaths.
+pub fn fragmented_damage(damage: f32, limit: f32) -> Result<bool, &'static str> {
+    if !damage.is_finite() || !limit.is_finite() || limit <= 0. || damage < limit {
+        return Err("death form requires finite uncapped fatal health");
+    }
+    Ok(f64::from(damage) > f64::from(limit) * f64::from(1.15_f32))
+}
 pub struct Input {
     pub flags: u32,
     pub current: u32,

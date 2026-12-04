@@ -1398,6 +1398,14 @@ impl Runtime {
             .normal_landing_owner(ticket)
             .ok_or("Ripper controlled Mecc absent")?;
         let guard_binding = self.bind_normal_combat_globals(ticket);
+        let death_delay = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.rippers.as_ref().ok())
+            .and_then(|r| r.as_ref())
+            .ok_or_else(|| "Ripper death source resources absent".to_owned())
+            .and_then(rippers::State::controlled_death_delay);
         let mut globals = self.normal_combat_globals.take();
         let result = self.advance_normal_rippers_with_combat(
             ticket,
@@ -1410,6 +1418,7 @@ impl Runtime {
                 device,
                 globals: globals.as_mut(),
                 guard_binding,
+                death_delay,
             },
         );
         // Latch the reached unported lethal writer before a menu cancellation

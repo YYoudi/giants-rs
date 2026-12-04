@@ -116,6 +116,21 @@ impl primary::Services<Id, giants_game::attached_effect_context::Id> for Melee<'
     }
 }
 impl giants_game::resident_states::MeccEnemyHitServices for Melee<'_, '_> {
+    fn preflight_death(
+        &mut self,
+        session: &Session,
+        target: Id,
+        step: u64,
+        lethal: giants_game::mecc_damage::State,
+    ) -> Result<f32, String> {
+        self.combat.preflight_death(session, target, step, lethal)
+    }
+    fn stop_voice(&mut self, session: &Session, target: Id, cue: u32) -> Result<(), String> {
+        self.combat.stop_voice(session, target, cue)
+    }
+    fn death_failure(&mut self, session: &Session, target: Id, step: u64) -> Result<(), String> {
+        self.combat.death_failure(session, target, step)
+    }
     fn gates(
         &mut self,
         session: &Session,
