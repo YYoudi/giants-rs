@@ -4271,9 +4271,8 @@
     {
       "title": "Delphi in the combined runtime",
       "image": "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp",
-      "caption": "Delphi visible in Yan, the Samurai Smartie after combining the recent Mecc, NPC, Kabuto and dashboard work. Scripted scene inspection on this exact local build; Windows menu rendering was observed, but window activation prevented a new ordinary-input check. Earlier jump/input evidence keeps its own build identity. Water, turbo, combat, held equipment and native materials remain incomplete. This capture does not update the published download.",
-      "commit": "62581bd3884ba8702a0ee7503b072d70f9b3c639",
-      "executable_sha256": "540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583"
+      "caption": "Delphi visible in Yan, the Samurai Smartie after combining the recent Mecc, NPC, Kabuto and dashboard work. Scripted scene inspection on this exact local build; Windows menu rendering was observed, but window activation prevented a new ordinary-input check. Earlier jump/input evidence keeps its own build identity. Water, turbo, combat, held equipment and native materials remain incomplete. This capture does not update the published download. Local executable SHA256: 540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583.",
+      "commit": "62581bd3884ba8702a0ee7503b072d70f9b3c639"
     },
     {
       "title": "Delphi jumping through the common mission preview",
