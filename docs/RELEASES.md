@@ -1,5 +1,23 @@
 # Preview releases and milestone integration
 
+## Kabuto earned component-frame completion - source dependency
+
+The acquired ordinary Session schedule now validates real phase/selection/ANM
+receipts, invokes required tail services and seals its actual animation epoch.
+Only that completed receipt permits a later history entry through the existing
+wrapper gate. Numbered phase guards preserve prior state without fixture resets.
+Installed controls cover both admission routes, late refusal and the next
+motion/contact entry with persistent targets, geometry and payload. This is not
+a complete second frame, full native/world schedule or ordinary gameplay.
+Actual App input/world/camera providers and initializer/startup consumers remain
+unfinished. All four initializer gates and preview .14.2 remain unchanged; no new
+GPU/input acceptance, screenshot or Windows download is claimed.
+
+Validation: 1,120 portable Rust tests pass (282 ignored). Four installed frame
+controls, ten preceding action controls and three reaction controls pass. Format,
+strict workspace Clippy, 45 Python tests and site/JavaScript checks pass. These
+remain component checks with required world providers supplied explicitly.
+
 ## Kabuto ordinary policy to shared animation - source dependency
 
 The bounded ordinary policy now consumes the actual reaction/resource-action

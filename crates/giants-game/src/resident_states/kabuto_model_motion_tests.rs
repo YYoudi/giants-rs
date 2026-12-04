@@ -261,6 +261,54 @@ fn source_kabuto_action_policy_resolves_actual_charge_selection() {
     );
 }
 #[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; actual owned policy/ANM/tail completion admits next history/motion/contact without resets"]
+fn source_kabuto_frame_preserves_state_and_admits_next_frame() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::Frame),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; real late tail refusal cannot earn a frame or another history entry"]
+fn source_kabuto_frame_refuses_failed_tail() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::FrameTailFailure),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; actual directed charge/ANM/tail route earns next frame without a fake selector"]
+fn source_kabuto_frame_accepts_directed_selection() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::FrameSelection),
+    );
+}
+#[test]
+#[ignore = "Requires GIANTS_KABUTO_ROOT; tail completion cannot seal a stale actual affine"]
+fn source_kabuto_frame_refuses_stale_pose() {
+    run_model_with_body(
+        true,
+        true,
+        true,
+        None,
+        false,
+        Some(super::reference_frame_tests::Case::FrameStale),
+    );
+}
+#[test]
 #[ignore = "Requires GIANTS_KABUTO_ROOT; optional private post-gravity control inputs/receipts; no window or sound"]
 fn source_kabuto_control_force_uses_owned_animated_state_and_preserves_primary() {
     run_model(true, true, false, None);
@@ -440,10 +488,14 @@ fn run_model_with_body(
         Some(
             super::reference_frame_tests::Case::Charge
                 | super::reference_frame_tests::Case::Policy
+                | super::reference_frame_tests::Case::Frame
+                | super::reference_frame_tests::Case::FrameTailFailure
                 | super::reference_frame_tests::Case::PolicyFailure
                 | super::reference_frame_tests::Case::ChargeFailure
                 | super::reference_frame_tests::Case::ChargeSelect
                 | super::reference_frame_tests::Case::PolicySelection
+                | super::reference_frame_tests::Case::FrameSelection
+                | super::reference_frame_tests::Case::FrameStale
         )
     ) {
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
@@ -582,6 +634,8 @@ fn run_model_with_body(
                         super::reference_frame_tests::Case::ChargeFailure
                             | super::reference_frame_tests::Case::ChargeSelect
                             | super::reference_frame_tests::Case::PolicySelection
+                            | super::reference_frame_tests::Case::FrameSelection
+                            | super::reference_frame_tests::Case::FrameStale
                     )
                 )
             {

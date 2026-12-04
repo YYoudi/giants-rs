@@ -21,6 +21,10 @@ pub(super) enum Case {
     ChargeFailure,
     ChargeSelect,
     Policy,
+    Frame,
+    FrameTailFailure,
+    FrameSelection,
+    FrameStale,
     PolicyFailure,
     PolicySelection,
 }
@@ -127,8 +131,12 @@ impl frame::Services for World<'_> {
             | Case::ChargeFailure
             | Case::ChargeSelect
             | Case::Policy
+            | Case::Frame
+            | Case::FrameTailFailure
             | Case::PolicyFailure
-            | Case::PolicySelection => Ok(()),
+            | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale => Ok(()),
         }
     }
     fn parent(&mut self, s: &Session, target: Id) -> Result<Option<Id>, String> {
@@ -318,8 +326,12 @@ pub(super) fn probe(
             | Case::ChargeFailure
             | Case::ChargeSelect
             | Case::Policy
+            | Case::Frame
+            | Case::FrameTailFailure
             | Case::PolicyFailure
             | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale
     ) {
         feedback_probe(
             factory,
@@ -343,8 +355,12 @@ pub(super) fn probe(
             | Case::ChargeFailure
             | Case::ChargeSelect
             | Case::Policy
+            | Case::Frame
+            | Case::FrameTailFailure
             | Case::PolicyFailure
             | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale
     ) {
         super::query_geometry_tests::probe(
             factory, foreign, s, owner, target, number, case, animation,

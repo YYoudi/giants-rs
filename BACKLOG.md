@@ -18,8 +18,8 @@ initializer requirements remain pending. Attack/feed/growth follow basic movemen
 The body-buffer dependency now consumes Kabuto's completed ANM epoch into shared
 body position/normal buffers, with explicit stale/failure/retirement guards and
 separate Delphi provenance. Installed independent-context controls are CPU
-evidence; the common App does not yet call this path. Ordinary frame scheduling,
-earlier action admission and real world/camera/context producers remain required.
+evidence; the common App does not yet call this path. Ordinary App frame scheduling
+and real world/camera/context producers remain required.
 Do not transplant fixture marker resets into the controller. A continuous native
 control retained its first graphics-resource refusal before a grounded walking
 loop was established; no procedural-material identity is assigned from that
@@ -73,11 +73,18 @@ through the shared gate without marking an unexecuted selector complete. Install
 controls connect both admitted locomotion and resource-action selection to the
 existing zero-second ANM commit; late refusal preserves provider effects.
 Special flagged/clip/recovery/action/definition-event bodies remain explicit
-requirements. Next: connect the actual primary-tail/world services and earned
-history completion, then ordinary App input/camera/world and initializer/startup
-consumers. Stable supplied contexts are
+requirements. `Factory::complete_frame` now requires the actual same-frame
+ordinary admission, selector-or-directed-gate and ANM receipts, runs the required
+tail services and seals the actual animation epoch. A later history entry is
+earned by that completed component frame. Frame-number guards retain previous
+receipts, query targets, geometry, payload, motion/contact and links; no fixture
+marker resets are transplanted. Installed controls cover the two admitted routes,
+late tail refusal and the next real motion/contact entry with retained state.
+These are not a complete second frame or ordinary gameplay controls.
+Next: bind actual App world/input/camera services, initializer/startup consumers
+and complete continuous frame scheduling. Stable supplied contexts are
 not real-input availability. No complete reaction/primary is claimed.
-This does not advance startup gates, acknowledge history or make Kabuto playable.
+This does not advance startup gates or make Kabuto playable.
 
 ## Source naming and continuation requirement
 

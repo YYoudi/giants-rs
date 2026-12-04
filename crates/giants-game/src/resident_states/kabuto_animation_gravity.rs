@@ -25,8 +25,8 @@ impl Session {
             || group.classification_completed != Some(number)
             || group.object_contacts_completed != Some(number)
             || group.model_motion_completed != Some(number)
-            || group.animation_gravity_entered.is_some()
-            || group.animation_gravity_completed.is_some()
+            || group.animation_gravity_entered == Some(number)
+            || group.animation_gravity_completed == Some(number)
             || !Arc::ptr_eq(&group.declared_class, &resources.specification)
             || self
                 .specification(owner)

@@ -45,6 +45,11 @@ mod animation_gravity;
 mod classification;
 #[path = "kabuto_control_force.rs"]
 mod control_force;
+#[path = "kabuto_frame.rs"]
+mod frame;
+#[cfg(test)]
+#[path = "kabuto_frame_tests.rs"]
+mod frame_tests;
 #[path = "kabuto_held_reference.rs"]
 mod held_reference;
 #[cfg(test)]
@@ -107,14 +112,20 @@ impl Session {
             .kabuto_group
             .as_ref()
             .ok_or("Kabuto history group absent")?;
+        let fresh = group.motion_history.is_none()
+            && group.completed_frame.is_none()
+            && group.motion_prefix_completed.is_none()
+            && group.object_contacts_completed.is_none()
+            && group.object_contacts_entered.is_none();
+        let next = group
+            .completed_frame
+            .is_some_and(|v| v.current(self) && number > v.number());
         if actor.class != 1
             || actor.seed.storage.state() != 1
             || group.cleaned_up
             || group.geometry_transition_failure.is_some()
-            || group.motion_history.is_some()
-            || group.motion_prefix_completed.is_some()
-            || group.object_contacts_completed.is_some()
-            || group.object_contacts_entered.is_some()
+            || number == 0
+            || !(fresh || next)
             || self
                 .specification(owner)
                 .is_none_or(|s| !Arc::ptr_eq(s, &group.declared_class))
@@ -163,9 +174,9 @@ impl Session {
             || group.cleaned_up
             || group.geometry_transition_failure.is_some()
             || group.motion_history != Some(number)
-            || group.motion_prefix_completed.is_some()
-            || group.object_contacts_completed.is_some()
-            || group.object_contacts_entered.is_some()
+            || group.motion_prefix_completed == Some(number)
+            || group.object_contacts_completed == Some(number)
+            || group.object_contacts_entered == Some(number)
             || !Arc::ptr_eq(&group.declared_class, &resources.specification)
             || self
                 .specification(owner)

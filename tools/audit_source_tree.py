@@ -147,6 +147,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'f253f1706804f8a0ba0e0332c87423d9b2978efc231aef8d7cbfea1e8825f22e',
     '255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72',
 })
+# Reviewed owned-frame source link under the existing unknown parent route.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('06b5eca8094f8cd1b860539ff5a09383dced4f4c0ef8702e3dbf84df2d76369d')
 # Reviewed bounded ordinary-policy source link; the parent attribution stays unknown.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659')
 # Reviewed concurrent minimal retirement/animation-clock navigation: explicit

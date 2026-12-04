@@ -3,6 +3,7 @@ use super::*;
 use crate::{kabuto_action_charge as charge, kabuto_initial::Factory};
 struct World {
     fail: bool,
+    refresh_pose: bool,
     calls: usize,
 }
 impl charge::Services for World {
@@ -37,6 +38,9 @@ impl charge::Services for World {
         if self.fail {
             Err("declared action status refused after mutation".into())
         } else {
+            if self.refresh_pose {
+                s.prepare_actor_affine(owner)?;
+            }
             Ok(false)
         }
     }
@@ -78,6 +82,7 @@ pub(super) fn probe(
     let meter = f32::from_le_bytes(payload[0x140..0x144].try_into().unwrap());
     let mut world = World {
         fail: case == Case::ChargeFailure,
+        refresh_pose: case != Case::FrameStale,
         calls: 0,
     };
     assert!(factory.captured_action_charge(s, owner, number).is_err());
@@ -129,7 +134,14 @@ pub(super) fn probe(
         // This alias is deliberately overwritten by the acquired charge entry.
         assert_eq!(view.caller.retained_time, 0);
         assert_ne!(earlier.caller.retained_time, 0);
-        if matches!(case, Case::Charge | Case::Policy | Case::PolicyFailure) {
+        if matches!(
+            case,
+            Case::Charge
+                | Case::Policy
+                | Case::Frame
+                | Case::FrameTailFailure
+                | Case::PolicyFailure
+        ) {
             assert_eq!(view.entry_flags & 0xa, 0);
             assert_eq!(view.next, charge::Next::FlaggedPolicy);
             assert_eq!(world.calls, 0);
@@ -176,7 +188,13 @@ pub(super) fn probe(
     assert_eq!(world.calls, calls);
     if matches!(
         case,
-        Case::Policy | Case::PolicyFailure | Case::PolicySelection
+        Case::Policy
+            | Case::Frame
+            | Case::FrameTailFailure
+            | Case::PolicyFailure
+            | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale
     ) {
         super::action_policy_tests::probe(factory, foreign, s, owner, number, case, animation);
     }

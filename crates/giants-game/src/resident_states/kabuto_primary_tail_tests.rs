@@ -13,7 +13,7 @@ pub(super) struct Controls {
     positions: usize,
     failures: usize,
 }
-struct World<'a> {
+pub(super) struct World<'a> {
     factory: &'a crate::kabuto_initial::Factory,
     ranges: &'a tail::CameraRanges,
     owner: Id,
@@ -26,6 +26,35 @@ struct World<'a> {
     camera_requests: Vec<i32>,
     camera_clears: usize,
     camera_poses: Vec<Output>,
+    preserve_pose: bool,
+}
+impl<'a> World<'a> {
+    pub(super) fn ordinary(
+        factory: &'a crate::kabuto_initial::Factory,
+        ranges: &'a tail::CameraRanges,
+        owner: Id,
+        number: u64,
+        fail: bool,
+    ) -> Self {
+        Self {
+            factory,
+            ranges,
+            owner,
+            number,
+            kind: if fail { Case::TailFailure } else { Case::Tail },
+            widgets: Default::default(),
+            poses: 0,
+            positions: 0,
+            sounds: 0,
+            camera_requests: vec![],
+            camera_clears: 0,
+            camera_poses: vec![],
+            preserve_pose: true,
+        }
+    }
+    pub(super) fn widget_count(&self) -> usize {
+        self.widgets.len()
+    }
 }
 impl tail::Services for World<'_> {
     fn controlled(&self, _: &Session) -> Result<Option<Id>, String> {
@@ -142,13 +171,15 @@ impl tail::Services for World<'_> {
         Ok(())
     }
     fn publish_position_allowed(&mut self, s: &mut Session, owner: Id) -> Result<bool, String> {
-        s.residents
-            .get_mut(&owner.serial)
-            .unwrap()
-            .construction_fields
-            .as_mut()
-            .unwrap()
-            .position[1] += 0.25;
+        if !self.preserve_pose {
+            s.residents
+                .get_mut(&owner.serial)
+                .unwrap()
+                .construction_fields
+                .as_mut()
+                .unwrap()
+                .position[1] += 0.25;
+        }
         Ok(self.number.is_multiple_of(2))
     }
     fn position_clock_word(&self) -> Result<u32, String> {
@@ -205,6 +236,7 @@ impl Controls {
             camera_requests: vec![],
             camera_clears: 0,
             camera_poses: vec![],
+            preserve_pose: false,
         };
         if s.kabuto_group(owner).unwrap().action_gate_next != Some(Continuation::Commit) {
             assert!(

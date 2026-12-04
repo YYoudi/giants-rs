@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Not playable. Browse all missions -> Kabuto -> F7 is static initial-body inspection (introduced in preview .11.1). Owned query/feedback, mode/geometry, reaction and resource-action stages now admit the bounded ordinary animation policy and existing locomotion/ANM consumers using retained frame data. Ordinary App input/world services, continuous primary/history completion and startup consumers remain missing; specialized reaction/action branches remain explicit requirements. ProjectionReset, AnimationCache, ProceduralMaterial and GeometryRegistration remain pending; no new gameplay or fidelity claim follows."
+      "detail": "Not playable. Browse all missions -> Kabuto -> F7 is static initial-body inspection (introduced in preview .11.1). The owned phase chain now reaches ANM and required tail services, seals its actual component frame and earns the next motion/contact entry while retaining state. Full continuous App scheduling, real input/world/camera providers and startup consumers remain missing; specialized reaction/action branches remain explicit requirements. ProjectionReset, AnimationCache, ProceduralMaterial and GeometryRegistration remain pending; no new gameplay or fidelity claim follows."
     },
     {
       "id": "kabuto-feeding",
