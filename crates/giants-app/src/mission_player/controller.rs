@@ -1086,7 +1086,14 @@ pub(super) fn update(
                                     )
                                     .ok()
                                 })
-                                .expect("sampled terrain input route to the authored damage owner"),
+                                .or_else(|| route_probe::Route::prepare_shore(
+                                    &scene.asset.terrain, position, target, 0.35,
+                                ).ok())
+                                .unwrap_or_else(|| {
+                                    println!("mission_building_probe_disconnected_walk_route ticket={} object={id} ordinary_movement_and_thrust=true", controller.ticket);
+                                    route_probe::Route::direct(&scene.asset.terrain, position, target)
+                                        .expect("diagnostic flight approach within source terrain")
+                                }),
                             );
                         }
                         controller
@@ -1221,6 +1228,13 @@ pub(super) fn update(
                             "mission_building_replacement_input_probe object={id} tick={tick} position={position:?} target={target:?} contacts={contacts} supplied_input_only=true"
                         );
                     }
+                } else if controller.building_probe_terminal {
+                    // Finish the supplied capture pilot with an ordinary look
+                    // command toward the horizon after the old roof retires.
+                    let camera = controller.state.subjective_inputs().0;
+                    controller
+                        .state
+                        .mission_look(Vec2::new(0., camera.angles[1].to_radians()), false);
                 }
             }
             if controller.owned_backend {
@@ -1707,7 +1721,11 @@ pub(super) fn update(
             controller.minimum_fuel = controller.minimum_fuel.min(fuel);
             controller.maximum_height = controller.maximum_height.max(position[2]);
             controller.animated |= clip != 1 && seconds != 0.;
-            if replay_running && [60, 240, 360, 480, 720].contains(&controller.steps) {
+            if replay_running
+                && ([60, 240, 360, 480, 720].contains(&controller.steps)
+                    || crate::frontend_scene::building_interaction_probe()
+                        && controller.steps.is_multiple_of(1200))
+            {
                 let (carried, [mass, gravity]) = controller.state.carried_load();
                 println!(
                     "mission_player_load_consumed ticket={} steps={} carried={carried} mass_bits={} gravity_bits={} actor_backend_ready=false",

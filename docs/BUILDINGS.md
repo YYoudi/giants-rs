@@ -1,5 +1,25 @@
 # Ordinary building collision and damage integration
 
+## Guard barracks in preview .12.04.1
+
+The declared Story4 mission2 class686 shares the canonical constructor, first
+state98 initializer, current health geometry and normal hit/alert services.
+Receipt-bound rendered controls pass player floor support, 84 pistol hits, all
+five source health fractions, retirement of 46 draw parts and expiration of all
+60 effects. Real muted sinks consume source audio. Two live-effect cancellation
+and re-entry cycles release every old entity/draw owner and construct fresh
+declarations. Idle alert writes preserve a failed NPC primary and its motion
+replay refusal. The normal controls activate these services.
+
+Prototype PS2 names retain unknown attribution. Independent original-PC cold
+construction and first-primary controls use source globals and actual ANM
+selection; their raw evidence stays private. Later spawning/AI, NPC projectile
+impact consumers, restricted callbacks, mission credit and full native scheduling
+remain prerequisites. Rendered supplied commands are separately scoped from
+Windows-held-input validation. BACKLOG.md retains the detailed remaining work.
+
+## Historical preview .21.1
+
 Preview .21.1 adds the declared pub's current body to ordinary player,
 projectile/environment and rigid-render consumers. One advance per shared
 world-clock sample supplies persistent meshes, custom shader matrices,
@@ -91,8 +111,9 @@ retains the consumed state and blocks replay and mesh publication. The selected
 collision identity is explicit and separate from the Session actor identity.
 Connect this provider to normal mission stepping, the actual object/platform
 population, player/projectile publication and matching render transforms before
-admitting the live surface. The current download remains .14.2; no new capture
-or ordinary collision is established by these dependency controls.
+admitting the live surface. At this acquisition stage the download was .14.2; these dependency controls
+did not establish a new capture or ordinary collision. Later deliveries above
+retain their separate receipt-bound acceptance.
 
 An independent descriptor-dispatch control also identifies the pub's second
 callback as a secondary callback. The historical private initializer alias is

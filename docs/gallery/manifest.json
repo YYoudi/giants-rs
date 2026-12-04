@@ -4249,9 +4249,36 @@
     "media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp": "7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596",
     "media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp": "664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c",
     "media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp": "ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c",
-    "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50"
+    "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50",
+    "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp": "0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632",
+    "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
+    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e"
   },
   "screenshots": [
+    {
+      "title": "Guard barracks health geometry after 21 ordinary hits",
+      "caption": "Close view from actual player contact on the Story4 mission2 guard barracks. After 21 pistol hits, source health fraction 0.75 remains visible and collidable. Supplied ordinary commands on the downloadable executable; partial native fidelity.",
+      "image": "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp",
+      "preview_tag": "preview-2026.12.04.1",
+      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+    },
+    {
+      "title": "Guard barracks retired after ordinary pistol damage",
+      "caption": "Gordon & Bennett's Dilemma after actual player contact, 84 pistol hits, source health stages, retirement and expiry of all 60 effects. Neighboring scenery remains visible. Supplied gameplay commands with rendering and real muted sinks; native fidelity remains partial.",
+      "image": "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp",
+      "preview_tag": "preview-2026.12.04.1",
+      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+    },
+    {
+      "title": "Mission selector restored after two live-effect cancellations",
+      "caption": "The same executable returns to the ordinary Story4 mission selector after two destruction, cancellation and fresh-entry cycles. Both old tickets release all owned entities and draw owners. This image shows the final menu, with lifecycle behavior established by the matching runtime reports.",
+      "image": "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp",
+      "preview_tag": "preview-2026.12.04.1",
+      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+    },
     {
       "title": "Kabuto with the mission entry camera",
       "image": "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp",

@@ -431,7 +431,14 @@ fn drive(
                 // prepares a fresh scene. A single-entry wall budget can expire
                 // during a healthy later opening. This only bounds diagnostics;
                 // no clock, readiness or source-terminal predicate is changed.
-                300. * replay.cycles.max(1) as f32
+                // A source building may require a long ordinary coastal route
+                // before contact, firing and real effect expiry can begin.
+                let per_entry = if building_interaction_probe() {
+                    600.
+                } else {
+                    300.
+                };
+                per_entry * replay.cycles.max(1) as f32
             },
         "mission replay timed out before its real endpoint"
     );

@@ -1,10 +1,12 @@
 {
   "schema_version": 1,
-  "tag": "preview-2026.11.21.1",
-  "source_commit": "712f579661bf126b0142af55e2aeef4795deff5b",
-  "executable_sha256": "c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10",
-  "archive_sha256": "33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10",
+  "tag": "preview-2026.12.04.1",
+  "source_commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+  "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4",
+  "archive_sha256": "1664a868d605358b61d58dfb77f9589f6008b10c433172f1a647d4a8080db269",
   "checks": [
+    "guard_barracks_damage_gpu",
+    "guard_barracks_cancel_reentry_gpu",
     "pub_current_mesh_gpu",
     "pub_cancel_reentry_gpu",
     "static_palm_stump_gpu",
@@ -18,6 +20,7 @@
     "selected_cinematic_transport"
   ],
   "limitations": [
+    "barracks_later_primary",
     "palm_remaining_profiles",
     "ripper_combat_incomplete",
     "building_remaining_families",

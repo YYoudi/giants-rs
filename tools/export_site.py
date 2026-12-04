@@ -14,6 +14,8 @@ FIELDS = ('id', 'kind', 'group', 'title', 'status', 'scope', 'detail')
 LABELS = {'done': 'Complete in stated scope', 'partial': 'Partial', 'todo': 'Not started'}
 PRIVATE = re.compile(r'[A-Za-z]:[\\/]|(?:evidence|\.local)[\\/]|Users[\\/]', re.I)
 PREVIEW_CHECKS = {
+    'guard_barracks_damage_gpu': 'Declared Story4 guard barracks receives player contact and 84 ordinary pistol hits through five source health poses, real muted sound sinks, retirement and expiry of 60 effects on the matching executable. Supplied commands; later spawning AI and other projectile impact families remain open',
+    'guard_barracks_cancel_reentry_gpu': 'Two guard-barracks destruction and live-effect cancellation cycles release all old mission entities and draw owners, then create a fresh declaration on re-entry. Supplied ordinary commands on the matching executable',
     'pub_current_mesh_gpu': 'Ordinary pub contact and three distinct pistol impacts use the current source-owned body, persistent player/projectile shapes and matching rigid shader pose; no shot callback, invented damage, burst or retirement. Supplied normal commands, not native fidelity',
     'pub_cancel_reentry_gpu': 'Two ordinary pub contact/unchanged-hit and cancellation cycles release the old mission and enter again with a fresh owner; zero effects are required for this callbackless profile. Supplied commands, not Windows input',
     'static_palm_stump_gpu': 'Class101 ordinary contact and normal pistol destruction retire fourteen static-model parts, submit source wood effects/audio, expire the effect graph and retain fresh contacts on the independent stump; supplied controls, not native fidelity',
@@ -55,12 +57,13 @@ PREVIEW_CHECKS = {
     'shared_body_focus_os': 'F7 focuses initial Delphi and Kabuto bodies from ordinary mission inspection; gameplay controls remain unavailable',
 }
 PREVIEW_LIMITS = {
+    'barracks_later_primary': 'The admitted barracks use acquired initialization, collision, damage and retirement services; later spawning/AI and complete native primary/secondary/world scheduling remain unverified',
     'generic_platform_footprints': 'Collision projections retain actual initial meshes and explicit unresolved generic platform-footprint candidates; no complete footprint service or successful empty replacement is inferred',
     'named_actor_constructor': 'Full named actor initialization still requires its actual registry and initialization owner; collision-only projection does not grant full bridge actor readiness',
-    'sustained_os_controls_unverified': 'The scoped Windows discrete menu/view/fire/re-entry check does not certify sustained held movement/jet, OS-aimed tree destruction or complete encounters',
+    'sustained_os_controls_unverified': 'Held Windows movement/jet, OS-aimed destruction and complete encounters remain unverified on this executable; supplied-command rendering is a separate scope',
     'palm_remaining_profiles': 'Palm collision uses the acquired initial idle pose; live wind/collision alignment, other vegetation classes and heavy-actor felling remain unverified or unacquired',
     'high_village_ai_platform': 'High Village ordinary player entry follows the completed return film, but Ripper AI refuses an unacquired source-platform cold command46; its full mission is not certified',
-    'ripper_combat_incomplete': 'Complete lethal combat, death/cleanup, special close attacks and full encounters remain incomplete. An unsupported lethal pistol contact preserves living Ripper AI; actual failed callbacks isolate the affected owner, and failed projectile services acknowledge no damage',
+    'ripper_combat_incomplete': 'Ripper lethal/health-drop/corpse services are connected in source with separately scoped controls; complete encounters on this preview remain unverified. Special close attacks and projectile impact consumers remain incomplete, and failed services acknowledge no damage',
     'building_remaining_families': 'Generic actor radial/Raster3 platform owners, replacements beyond the acquired profiles, restricted-weapon/special scenery, other base-building callbacks and building-objective credit still require their real consumers; a configured health word alone does not imply destructibility',
     'building_fx_policy': 'Building FX use source burst and acquired mixed-scene resources with an explicit partial host-frame, terrain-only, birth-reference and asynchronous-audio profile; native complete-list/force/audio scheduling and pixel/audio parity remain unverified',
     'cinematic_native_fidelity': 'The Wife completion film reaches its source terminal; native timing/RNG interleaving, complete collision coverage, animation blending and full visual/audio fidelity remain unverified',

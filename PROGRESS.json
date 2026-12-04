@@ -10,7 +10,7 @@
       "title": "Complete Mecc campaign",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common building executable. This does not certify High Village completion, remaining missions or a complete campaign."
+      "detail": "Preview .12.04.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common guard-barracks executable. High Village completion, remaining missions and complete native campaign fidelity remain unverified."
     },
     {
       "id": "campaign-delphi",
@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 includes ordinary Ripper movement/ranged attacks and bounded reciprocal nonlethal damage. PR #37 is merged into main at 0a9cde5; its exact local executable passes two rendered supplied-command The Wife death/cleanup/menu/re-entry cycles, with both classes moving and attacking and zero owned entities after both returns. Death FX, health-item presentation, lethal Mecc continuation and Windows-aimed encounters remain incomplete. The second audio snapshot retains a pending request. Main source does not update the existing download. See OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Preview .12.04.1 includes merged Ripper movement/ranged attacks, bounded reciprocal nonlethal damage and the acquired death/cleanup source from PR #37. The NPC lane exact main0a9cde5 executable separately passes two rendered supplied-command The Wife death/cleanup/menu/re-entry cycles with both classes moving and attacking and zero owned entities after both returns. These separate receipts do not certify complete encounters on the new preview. Death FX, health-item presentation, lethal Mecc continuation and Windows-aimed encounters remain incomplete; that second audio snapshot retains a pending request. See OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",
@@ -433,7 +433,7 @@
       "title": "Scenery collisions and destruction",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 adds the declared pub current body/player/projectile/render consumers and two unchanged-hit/cancel/fresh-entry cycles. Admitted palm/stump and barracks damage/effects/cleanup are rechecked on the same executable. Class686 canonical ownership, other families, live wind, generic footprints, restricted callbacks, building objective credit and full native scheduling/fidelity remain open."
+      "detail": "Preview .12.04.1 adds declared guard-barracks player/projectile geometry, normal pistol health stages, source effects/audio and retirement, with complete expiry and two live-effect cleanup/re-entry cycles. Earlier pub, palm/stump and miniature/Ripper barracks pass on the same receipt. Other families, later spawning/AI, NPC projectile impacts, generic footprints, restricted callbacks, objective credit and full native fidelity remain open."
     },
     {
       "id": "water-environment",

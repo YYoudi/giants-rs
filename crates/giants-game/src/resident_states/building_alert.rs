@@ -18,13 +18,19 @@ impl Session {
             if !actor.acquired_construction
                 || actor.ripper_primary_running
                 || actor.world_tick_running
-                || actor
-                    .ripper_primary
-                    .as_ref()
-                    .is_some_and(|m| m.failure().is_some())
             {
-                return Err("building alert requires idle acquired list owners".into());
+                return Err(format!(
+                    "building alert requires idle acquired list owners: owner={id:?} class={} acquired={} primary_running={} world_running={} primary_failure={:?}",
+                    actor.class,
+                    actor.acquired_construction,
+                    actor.ripper_primary_running,
+                    actor.world_tick_running,
+                    actor.ripper_primary.as_ref().and_then(|m| m.failure()),
+                ));
             }
+            // Alert fields remain owned between callbacks, including after a
+            // primary failure. Binding the target preserves that failure latch
+            // and grants no subsequent primary/frame acknowledgement.
             let fields = actor
                 .construction_fields
                 .as_ref()
@@ -100,7 +106,7 @@ impl Session {
             .ok_or("building alert source absent or foreign")?;
         if !source.acquired_construction
             || source.seed.storage.state() != 98
-            || !matches!(source.class, 1060 | 1226)
+            || !matches!(source.class, 686 | 1060 | 1226)
         {
             return Err("building alert source outside acquired barracks profile".into());
         }

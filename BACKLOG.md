@@ -236,18 +236,18 @@ BUILDINGS.md. A new ELF lookup rechecks literal barracks names directly against
 all 4,769 prototype PS2 functions; names and CSV demangling remain separate,
 unknown navigation routes. No new PC/prototype PS2 attribution is confirmed.
 
-Next ordinary building delivery: class686's actual Story4 mission2 barracks.
-Acquire its canonical declaration/placement and first state98 initializer on the
-real owner, then current health-channel geometry, physical/projectile consumers,
-source reactions/audio/effects and lifecycle. Preserve its existing constructor,
-initial, damage and geometry guards until independent native evidence and the
-ordinary common-executable path pass. The existing 73 projected cold words and
-shared numeric state are insufficient to admit the whole actor. Continue from
-prototype PS2 names under RECONSTRUCTION_METHOD.md, retain PC aliases and exact
-binary identities, and keep raw research private. Class834, other families,
-generic platforms, restricted callbacks and objective credit remain required.
-The state27 canopy has no declared player/projectile role; do not invent palm
-trunk reactions for it. Configured health alone never establishes destructibility.
+Preview .12.04.1 delivers the declared class686 Story4 mission2 barracks.
+The same receipt passes ordinary floor support, 84 pistol hits, source health
+stages, actual muted audio, retirement and all 60 effects expired. Two live-effect
+cancellation/fresh-entry cycles release all old entities and draw owners.
+Preserve the independent PC/prototype PS2 lookup, aliases and unknown attribution.
+
+Remaining ordinary building work includes class834 and other excluded families,
+generic platform footprints, restricted callbacks and objective credit. Barracks
+later spawning/AI and NPC projectile impacts require their actual producers and
+consumers. The state27 canopy has no declared player/projectile role; configured
+health alone never establishes destructibility. Follow RECONSTRUCTION_METHOD.md
+before further native analysis and keep detailed corpus evidence private.
 
 Owner feedback delivered in preview .14.1: normal pistol hits destroy admitted
 class102 palms, hide their exact foliage owner, play the source wood burst/sound

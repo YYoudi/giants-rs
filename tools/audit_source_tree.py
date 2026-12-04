@@ -183,6 +183,7 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     '255008d2688ae59bb2a4d50cb96c7c8bb0c9519fe2fcc8aeaeab17728cc77b72',
 })
 # Reviewed merged frame/pub navigation: retained qualified routes and limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cba1fa732b9b9b65760ae58993108697bde4188bc7cf1420d2b9bde9978f36e1')
 # Reviewed concurrent pub/NPC index union: minimal unknown retirement/clock
 # routes retained with their source links and explicit implementation limits.
@@ -268,7 +269,30 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba
 # branch. Reviewed as a VP8-only image without embedded metadata. Keep its
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
+# Reviewed exact concurrent Delphi navigation variants: bounded PC search routes,
+# unknown attribution and explicit platform/scheduling limits; no raw listings.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '3d9a46639e6fc0f77501d669a006ed6f54558db7ae68a388b4717c8a737c2f24',
+    'db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099',
+})
+
+# Reviewed minimal class686 navigation extension; existing aliases retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('924148ccebcd12d6c3f6f1c55429afda388f8a727038a32750fa56953edb5e87')
+
+# Reviewed exact concurrent swimming navigation extension; names remain unknown
+# and bounded PC controls do not establish ABI or complete gameplay fidelity.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('715eeba5c09c251e28aa754842b406c88cd8a7146c26adaf2bb1290758439468')
+
 REVIEWED_HISTORICAL_IMAGES = {
+    # Reviewed .12.04.1 receipt-bound Bevy display copies; VP8-only bytes.
+    'docs/gallery/media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp': '0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632',
+    'docs/gallery/media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp': 'fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2',
+    'docs/gallery/media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp': 'f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e',
+    # Reviewed concurrent Delphi Bevy display at09ba071, exact metadata-free VP8.
+    'docs/gallery/media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp': 'd5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893',
+    # Reviewed concurrent Bevy Kabuto entry display at 2612749. Exact VP8-only
+    # bytes, visually inspected and pinned by that commit's gallery manifest.
+    'docs/gallery/media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp': 'e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50',
     # Reviewed VP8-only Delphi display copy pinned by the gallery at ef62ce1.
     'docs/gallery/media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp': 'ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f',
     # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.

@@ -9,7 +9,7 @@ do not establish complete playable missions or fidelity.
 
 1. Obtain your own legal PC installation of Giants: Citizen Kabuto.
 2. Download the Windows x64 ZIP from
-   [preview .21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1).
+   [preview .12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1).
    Use this explicit prerelease link to get the executable described below.
 3. Extract the ZIP and keep its bundled notices. Move **giants-rs.exe** beside
    the original **Giants.exe**, in the game folder containing `Bin`. The different
@@ -46,17 +46,20 @@ and prints the launch arguments without opening a game window.
 
 ## What to expect
 
-For Rippers, select **Preview tools -> Browse all missions -> Mecc Story 2 ->
-The Wife**, then skip the opening with Escape once the cinematic is running.
-Approach the declared enemies using normal movement and the jetpack to trigger
-their perception. Movement, ranged attacks and bounded
-nonlethal damage use the ordinary runtime, with no activation script or flag.
-The .21.1 executable was checked in a rendered encounter with supplied player
-commands. Movement, shots and damage in both directions were observed. A lethal
-hit on Mecc can suspend the attacker, and Ripper death and drops remain outside
-this release's supported encounter. See
-[the NPC integration record](OWNED_NPCS.md#main-integration-of-ripper-movement-and-attacks)
-for the exact encounter evidence and remaining limits.
+For the new guard barracks, choose **Preview tools -> Browse all missions ->
+Mecc Story 4 -> Gordon & Bennett's Dilemma**. Approach the declared building and
+shoot with the normal pistol. Its source health poses update rendering and
+collision; terminal damage plays source sounds/effects and removes the barracks.
+Returning to the menu and entering again restores it. No activation script is needed.
+
+For Rippers, choose **Mecc Story 2 -> The Wife** and use normal movement/jet to
+approach the declared enemies. Their movement, ranged attacks and bounded
+nonlethal damage use the common runtime. Lethal, health-drop and corpse services
+are present in the merged source with separately scoped controls. This preview's
+building/mission regressions do not certify complete encounters: a lethal Mecc
+continuation, special close attacks and projectile impact consumers remain
+incomplete. See [the NPC integration record](OWNED_NPCS.md) and the bundled
+release notes for precise evidence and remaining limits.
 
 Open **Preview tools -> Browse all missions**.
 For the added class101 palms, choose **Mecc Story 1 -> A Boy Called Timmy**.
