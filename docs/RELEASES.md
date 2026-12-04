@@ -1,5 +1,25 @@
 # Preview releases and milestone integration
 
+## Published preview .12.04.1 — guard barracks
+
+[Windows preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1) adds the
+declared guard barracks in Mecc Story4, Gordon & Bennett's Dilemma. Normal player
+contact and pistol damage drive its source health poses, hit sounds, explosion,
+retirement and cleanup. The same executable passes 84 hits, five health fractions,
+expiry of 60 effects and two live-effect cancellation/fresh-entry cycles with
+zero remaining owned entities and draw owners.
+
+Earlier pub, palm/stump, miniature/Ripper barracks and selected mission-return
+paths are rechecked on this receipt. Supplied ordinary commands run with real
+rendering and muted audio sinks. Sustained OS controls, later spawning/AI, NPC
+projectile impacts, restricted callbacks, objective credit and full native
+fidelity remain open. No new prototype PS2 attribution is confirmed.
+
+Runtime source `012bd7ebeead04050822d0e0debe7f696543aff0`.
+Executable SHA256 `f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4`.
+ZIP SHA256 `1664a868d605358b61d58dfb77f9589f6008b10c433172f1a647d4a8080db269`.
+See PREVIEW_NOTES.md for the bounded acceptance and remaining prerequisites.
+
 ## Ripper common-source integration - 21 November 2026
 
 Current main and the NPC contribution are combined in runtime
