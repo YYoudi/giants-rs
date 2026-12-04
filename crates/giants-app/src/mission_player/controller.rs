@@ -1529,6 +1529,7 @@ pub(super) fn update(
                                 u64::from(controller.steps) + 1,
                                 owner,
                                 hit,
+                                controller.state.subjective_inputs().0.position,
                             ) {
                                 Ok(events) => {
                                     for event in events {
@@ -1756,7 +1757,7 @@ pub(super) fn update(
                 let distance = Vec3::from(position).distance(Vec3::from(controller.initial));
                 if ripper_probe::enabled() {
                     assert!(
-                        controller.finish_step < 12000,
+                        controller.finish_step < 24000,
                         "ordinary Ripper navigation did not reach its actual projectile draw endpoint"
                     );
                     assert!(

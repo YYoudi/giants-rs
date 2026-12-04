@@ -87,6 +87,21 @@ pub(crate) fn ripper_explosion(ops: &[u8]) -> bool {
         .count();
     matches!(children, 11 | 21) && &ops[PREFIX.len() + children..] == SUFFIX
 }
+// Complete class73/230 death roots. Their fixed configuration and immediate
+// children are behind the null-object gate. Original named mode8 controls
+// consume no RNG and allocate no child during this initial pass. Active child
+// emission and retirement remain separate required consumers.
+pub(crate) fn ripper_death_root(ops: &[u8]) -> bool {
+    let prefix = [3, 6, 0x17, 0x1b, 0x21];
+    if !ops.starts_with(&prefix) {
+        return false;
+    }
+    let children = ops[prefix.len()..]
+        .iter()
+        .take_while(|&&op| op == 0x10)
+        .count();
+    (1..=64).contains(&children) && ops.get(prefix.len() + children..) == Some(&[7, 2])
+}
 // Acquired compound stone-burst null pass. Every admitted block has a complete
 // source3 constructor and lifetime; positional sound is sampled before it.
 // The commands below skip their active stores/children on a null object. This
@@ -129,6 +144,15 @@ fn curved_dust_blocks(ops: &[u8]) -> bool {
     children > 0
         && children <= 64
         && ops.get(5 + children..) == Some(&[7, 3, 6, 0x35, 4, 0x0f, 7, 2])
+}
+// Complete source health-attachment frames. The original mode4 wrapper and
+// null-object VM traverse their fixed scale/periodic-child commands without
+// actor creation or RNG. Active source56 emission remains a separate service.
+pub(crate) fn health_attachment(ops: &[u8]) -> bool {
+    matches!(
+        ops,
+        [0x24, 6, 0x1b, 0x56, 0x56, 0x56, 7, 2] | [0x24, 6, 0x56, 0x56, 0x56, 7, 2]
+    )
 }
 /// Admit the whole acquired frame, never a name, address or first opcode.
 /// Range operands are decoded and validated before any random state commits.
@@ -224,6 +248,7 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
         crate::vimp_ghost::Recipe::project(program)?;
     }
     if !old
+        && !health_attachment(&ops)
         && !fixed_sizes
         && !ranged
         && !flat_blocks(&ops)
@@ -244,6 +269,7 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
         && !ghost
         && !death
         && !ripper_explosion(&ops)
+        && !ripper_death_root(&ops)
         && !compound_blocks(&ops)
         && !stone_child
         && !barracks_child

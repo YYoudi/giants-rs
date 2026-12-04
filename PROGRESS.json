@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 includes the merged Ripper partial-pistol injury and unsupported-lethal-contact protection, retaining living AI. Earlier NPC-lane controls separately observe repeated injury, shared blood/audio and later primary steps. Common building/campaign regression is checked on this executable; complete encounters, lethal combat, death/cleanup and special close attacks remain incomplete. See OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Preview .14.2 includes Ripper movement/ranged attacks, partial-pistol injury and unsupported-lethal-contact protection. A 21 November recheck of the actual public executable observes movement, shots and reciprocal nonlethal damage with supplied player commands. The later common-source local build additionally observes two Ripper deaths/core retirements and clean re-entry cycles; one attacker refuses the missing lethal Mecc continuation. Death FX, health-item presentation, full player death and OS-aimed encounters remain incomplete. This later receipt does not update the .14.2 download. See OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",

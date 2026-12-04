@@ -1,4 +1,30 @@
 // Supplied expiry boundary, not a flight query, complete world or device.
+#[test]
+fn failed_enemy_reference_pass_preserves_failure_and_launch_history() {
+    for class in [90, 232] {
+        let mut session = Session::new(1931);
+        let shot = expiry_fixture(&mut session, class);
+        let source = session.enemy_projectile(shot).unwrap().launch.as_ref().unwrap().source;
+        assert!(session.incoming_actor_references(source).unwrap().contains(&shot));
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 0);
+        session.residents.get_mut(&source.serial).unwrap()
+            .construction_fields.as_mut().unwrap().object_flags |= 0x8000;
+        // A live continuation still requires the separate nullable-owner path.
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 0);
+        let meta = session.residents.get_mut(&shot.serial).unwrap().enemy_projectile.as_mut().unwrap();
+        meta.phase = crate::enemy_projectile::Phase::Failed;
+        meta.failure = Some("retained actual impact boundary".into());
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 1);
+        assert!(!session.incoming_actor_references(source).unwrap().contains(&shot));
+        let meta = session.enemy_projectile(shot).unwrap();
+        assert_eq!(meta.launch.as_ref().unwrap().source, source);
+        assert_eq!(meta.phase, crate::enemy_projectile::Phase::Failed);
+        assert_eq!(meta.failure.as_deref(), Some("retained actual impact boundary"));
+        assert!(session.get(shot).is_some());
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 0);
+    }
+}
+
 fn expiry_fixture(session: &mut Session, class: i32) -> Id {
     let source = fixture_actor(session, if class == 90 { 73 } else { 230 }, 23);
     let shot = fixture_actor(session, class, 6);

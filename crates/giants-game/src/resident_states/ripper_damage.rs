@@ -5,7 +5,10 @@
 use super::*;
 use crate::{audio_parameters::Random, state23_damage};
 mod partial_pistol;
-pub use partial_pistol::{Contact as PartialPistolContact, Services as PartialPistolServices};
+pub use partial_pistol::{
+    Contact as PartialPistolContact, DeathServices as PartialPistolDeathServices,
+    Services as PartialPistolServices,
+};
 
 #[derive(Debug, Default)]
 pub(super) struct Owned {
@@ -13,21 +16,27 @@ pub(super) struct Owned {
     failed: Option<String>,
 }
 
-struct Adapter<'a, S> {
+struct Adapter<'a, S: ?Sized> {
     session: &'a mut Session,
     services: &'a mut S,
     owner: Id,
     attempt: Arc<()>,
 }
-impl<S: State23Services> state23_damage::Services<Id> for Adapter<'_, S> {
+impl<S: State23Services + ?Sized> state23_damage::Services<Id, crate::attached_effect_context::Id>
+    for Adapter<'_, S>
+{
     fn execute(
         &mut self,
-        actor: &state23_damage::State<Id>,
-        service: state23_damage::Service<Id>,
+        actor: &RipperDamageState,
+        service: RipperDamageService,
         random: &mut Random,
     ) -> Result<(), String> {
         self.session
             .publish_ripper_damage_stage(self.owner, &self.attempt, actor)?;
+        let removed = match &service {
+            state23_damage::Service::RemoveEffect { effect } => Some(*effect),
+            _ => None,
+        };
         let result = self.services.execute(self.session, actor, service, random);
         if !self
             .session
@@ -35,11 +44,114 @@ impl<S: State23Services> state23_damage::Services<Id> for Adapter<'_, S> {
         {
             return Err("damage service removed or replaced its callback scope".into());
         }
+        if result.is_ok()
+            && let Some(effect) = removed
+        {
+            let primary = self
+                .session
+                .residents
+                .get_mut(&self.owner.serial)
+                .unwrap()
+                .ripper_primary
+                .as_mut()
+                .ok_or("removed Ripper effect lost its primary owner")?;
+            let mut state = primary.state().clone();
+            if state.effect != Some(effect) {
+                return Err("removed Ripper effect differs from its canonical primary".into());
+            }
+            state.effect = None;
+            primary.refresh_owned_frame(state)?;
+        }
         result
     }
 }
 
 impl Session {
+    /// Actual list3 family exclusion for the acquired Mecc-only corpse path.
+    /// A possible mana recipient requires its genuine mana/creation owner.
+    pub fn check_ripper_corpse_without_mana(&self) -> Result<(), String> {
+        for id in self.list(3) {
+            let actor = self.get(id).ok_or("corpse player-list owner absent")?;
+            let fields = actor
+                .construction_fields
+                .as_ref()
+                .ok_or("corpse player fields absent")?;
+            if fields.configuration[20] == 3 || actor.class == 1080 {
+                return Err("Ripper corpse has a potentially mana-eligible player family".into());
+            }
+        }
+        Ok(())
+    }
+    pub fn update_ripper_corpse_without_mana(
+        &mut self,
+        id: Id,
+        input: crate::ripper_primary_turn::FrameInput<'_, Id>,
+        global_seconds: f32,
+        parameters: crate::ripper_corpse::Parameters,
+        random: &mut Random,
+        services: &mut impl crate::ripper_primary_turn::Services<Id, crate::attached_effect_context::Id>,
+    ) -> Result<crate::ripper_primary_turn::Outcome, String> {
+        let mut corpse = self.state23_snapshot(id)?;
+        let amount = if corpse.class == 230 {
+            parameters.large_mana
+        } else {
+            parameters.medium_mana
+        };
+        if f64::from(corpse.timer) - f64::from(global_seconds) >= 0.
+            && amount != 0.
+            && corpse.control & 8 == 0
+        {
+            self.check_ripper_corpse_without_mana()?;
+        }
+        struct NoManaFamily;
+        impl crate::ripper_corpse::Services<Id, crate::attached_effect_context::Id> for NoManaFamily {
+            fn create_mana(
+                &mut self,
+                _: &RipperDamageState,
+                _: f32,
+                _: &mut Random,
+            ) -> Result<bool, String> {
+                // The actual source list3 was checked immediately above. This
+                // branch creates nothing and consumes no RNG in the PC helper.
+                Ok(false)
+            }
+        }
+        let result = self.update_ripper_owned_primary(
+            id,
+            input,
+            random,
+            services,
+            |_, machine, input, random, services| {
+                machine.advance_corpse(
+                    input.context,
+                    &mut corpse,
+                    global_seconds,
+                    parameters,
+                    random,
+                    &mut NoManaFamily,
+                    services,
+                )
+            },
+        );
+        if matches!(
+            result,
+            Ok(crate::ripper_primary_turn::Outcome::CompletedCorpse)
+        ) && self.actor_world_flags(id)? & 0x8000 != 0
+        {
+            // Witness the source corpse callback, not caller-supplied flags.
+            self.residents
+                .get_mut(&id.serial)
+                .unwrap()
+                .ripper_retirement
+                .marked = true;
+        }
+        result
+    }
+    pub(super) fn ripper_damage_is_running(&self, id: Id) -> bool {
+        self.get(id).is_some_and(|actor| {
+            actor.ripper_damage.active.is_some() && actor.ripper_damage.failed.is_none()
+        })
+    }
     pub fn state23_damage_failure(&self, id: Id) -> Option<&str> {
         self.get(id)?.ripper_damage.failed.as_deref()
     }
@@ -65,7 +177,7 @@ impl Session {
         &mut self,
         id: Id,
         attempt: &Arc<()>,
-        state: &state23_damage::State<Id>,
+        state: &RipperDamageState,
     ) -> Result<(), String> {
         if state.id != id || !self.ripper_damage_attempt(id, attempt) {
             return Err("damage publication lost its actual callback scope".into());

@@ -5,6 +5,7 @@ pub(crate) struct RipperInputSnapshot {
     pub target_actor: Option<giants_game::resident_states::Id>,
     pub target_position: Option<[f32; 3]>,
     pub target_mode: Option<u32>,
+    pub failed_shot: Option<giants_game::resident_states::Id>,
     pub floor_height: f32,
     pub target_has_launch: bool,
     pub projectile_source: Option<giants_game::resident_states::Id>,
@@ -21,6 +22,7 @@ pub(crate) struct RipperInputSnapshot {
     pub pistol_target_active: bool,
     pub blood_quads: usize,
     pub unsupported_lethal: Option<(giants_game::resident_states::Id, u32, u64, Option<u64>)>,
+    pub death: Option<(giants_game::resident_states::Id, u64, bool, bool, bool)>,
 }
 impl Runtime {
     pub(crate) fn ripper_input_snapshot(
@@ -84,6 +86,28 @@ impl Runtime {
         let pistol = component.and_then(|c| c.pistol_hit_snapshot());
         let pistol_hit = pistol.map(|(id, serial, step, _)| (id, serial, step));
         Ok(RipperInputSnapshot {
+            failed_shot: session.list(0).into_iter().find(|&id| {
+                session.enemy_projectile(id).is_some_and(|meta| {
+                    meta.phase == giants_game::enemy_projectile::Phase::Failed
+                        && meta.failure.is_some()
+                        && meta
+                            .launch
+                            .as_ref()
+                            .is_some_and(|launch| Some(launch.source) == target_actor)
+                })
+            }),
+            death: component
+                .and_then(|c| c.death_snapshot())
+                .map(|(id, _, step)| {
+                    let retired = component.is_some_and(|c| c.corpse_retired(id));
+                    (
+                        id,
+                        step,
+                        retired || session.actor_world_flags(id).is_ok_and(|f| f & 0x8000 != 0),
+                        component.is_some_and(|c| c.actor_quarantined(id)),
+                        retired,
+                    )
+                }),
             unsupported_lethal: component.and_then(|c| c.unsupported_lethal_snapshot()),
             pistol_hit,
             pistol_target_health: pistol_hit
