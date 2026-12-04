@@ -38,6 +38,7 @@ impl State {
                     })
                     .collect::<Result<Vec<_>, String>>()?;
                 Ok(Draw {
+                    vertex_alpha: None,
                     rigid: None,
                     texture: None,
                     class: draw.class,
@@ -169,6 +170,7 @@ impl State {
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             draws.push(Draw {
+                vertex_alpha: None,
                 rigid: None,
                 texture: None,
                 class,

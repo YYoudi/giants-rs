@@ -2067,9 +2067,14 @@ named splash request before its owner-sound draw/submission, with two native/Rus
 falling-water comparisons and retained failure-prefix controls. Ordinary App
 entry still refuses a required splash. The first remaining consumer is the
 source detached vertical-fade actor's actual world ownership/tick and per-vertex
-alpha renderer, followed by queued owner audio. Reuse the canonical effect and
-vertical-fade kernels; the generic mixed renderer explicitly lacks that render
-service. Do not equate context registration with visible playback or remove the
+alpha submission, followed by queued owner audio. The common mission renderer
+now accepts completed unlit vertex-reference alpha, retains the checked additive
+material program and updates the same owned mesh attributes on later draws.
+Its source class966 attribute/material ownership control passes; this is not a
+GPU splash observation. Connect the actual canonical actor's alpha producer to
+this consumer. Reuse the canonical effect and vertical-fade kernels; the generic
+mixed simulation still explicitly lacks that render service. Do not equate
+context registration with visible playback or remove the
 guard to admit unsupported water entry. Connect and test this ordinary entry
 before expanding request matrices or rare variants. Turbo/water jump/combat and
 the full primary/target/post/held schedule remain part of the full goal.

@@ -1398,6 +1398,18 @@ window or audio and does not admit a live Delphi controller. See OWNED_DELPHI.md
 
 ## Optional owned Delphi physical composition check
 
+With `GIANTS_DELPHI_ROOT` set to the compatible installation, the bounded common
+mission alpha consumer has an installed resource check:
+
+```powershell
+cargo test --locked -p giants-app source_delphi_splash_vertex_alpha_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+This uses the actual splash model and checks vertex-reference alpha order,
+additive material admission, replacement of owned mesh attributes and removal.
+It supplies completed alpha and does not exercise a GPU, ordinary splash birth,
+world callback timing or sound transport. The fast-water App guard stays active.
+
 For the owned ordinary Delphi physical/jump/ANM/history composition, with the same
 `GIANTS_DELPHI_ROOT` and isolated target, run:
 

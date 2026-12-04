@@ -370,6 +370,11 @@ Its shader-name lookup in the prototype PS2 returned no match; the relationship
 remains **unknown**. The acquired PC gradient descriptor differs from a plain
 material fade. Native state controls supply explicit capabilities and a recording
 device, and do not establish live renderer selection or GPU pixel fidelity.
+The common mission adapter in
+[`mission_npc_scene::unlit`](../crates/giants-app/src/mission_npc_scene/unlit.rs)
+consumes completed vertex-reference alpha with those existing bounded material
+programs. It owns no fade clock or native callback acknowledgement. The same
+unknown search routes apply; this adapter confirms no additional identity.
 
 The literal prototype PS2 name `object_lock_logic` is an **unknown** search
 route to the acquired PC debug-1.1 helper at0x00473b30 and the canonical

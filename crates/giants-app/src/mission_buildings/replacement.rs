@@ -313,6 +313,7 @@ impl Placed {
             .ok_or("replacement selected LOD absent")?
             .clone();
         crate::mission_runtime::NpcDraw {
+            vertex_alpha: None,
             rigid: Some(crate::mission_runtime::NpcRigidProfile {
                 asset: asset.clone(),
                 matrix: self.matrix,

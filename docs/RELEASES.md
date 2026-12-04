@@ -27,6 +27,13 @@ and actual sound transport still need their common runtime consumers. The last
 rendered swim/shore receipt remains `6bc36c2` below; its display copies and the
 public .12.04.1 preview are unchanged.
 
+The common mission draw consumer now accepts completed per-reference vertex
+alpha with the existing bounded additive shader programs, updating owned mesh
+attributes each draw. A source class966 attribute/material ownership check and
+the existing Delphi and rigid-renderer regressions pass. Canonical splash birth,
+world callback timing, alpha production and sound transport remain unbound on
+the ordinary fast-water path; this adds no rendered delivery or download.
+
 ## Published preview .12.04.1 — guard barracks
 
 [Windows preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1) adds the

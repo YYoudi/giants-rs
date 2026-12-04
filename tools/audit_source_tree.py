@@ -391,6 +391,8 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/e26b1917b0f02308d518b0407c07d27be
 
 # Reviewed combined Delphi/main navigation prose; exact document only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("3d9a46639e6fc0f77501d669a006ed6f54558db7ae68a388b4717c8a737c2f24")
+# Reviewed minimal mission alpha adapter link; existing unknown routes retained.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("2717e01bfc6836f1b0315c730e07d4250c2c90c687d880e3a4affbec3d0b6efe")
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
