@@ -17,6 +17,12 @@ original-PC motion comparison has no differences. The combined source passes
 1,121 portable Rust tests (287 ignored), strict workspace Clippy, formatting and
 45 Python tests. No new prototype identity or Windows download is claimed.
 The immutable published preview .21.1 remains the current playable receipt.
+The source build also renders Kabuto's initial body with its entry camera through
+a supplied common-menu replay, without F7 or audio. A missing body/capture camera
+allowlist was found by the first timed-out attempt and corrected; the successful
+capture retains the initial-pose, incomplete-scene and no-live-input limitations.
+The dashboard display copy is archived against the source revision, not the
+current download. Installed pub body and ordinary App regressions also pass.
 
 ## Published preview .21.1 - solid pub and common building regressions
 
