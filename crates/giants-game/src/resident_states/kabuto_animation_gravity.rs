@@ -9,6 +9,20 @@ impl Session {
         frame: crate::kabuto_animation_gravity::Frame<'_>,
         services: &mut crate::actor_animation_phase::Services<'_>,
     ) -> Result<crate::kabuto_animation_gravity::View, String> {
+        self.advance_kabuto_animation_gravity_with_events(
+            owner, resources, number, frame, services, None,
+        )
+    }
+    #[allow(clippy::too_many_arguments)] // Explicit optional world backend preserves existing callers.
+    pub(crate) fn advance_kabuto_animation_gravity_with_events(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        frame: crate::kabuto_animation_gravity::Frame<'_>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+        events: Option<&mut dyn crate::animation_event_dispatch::Services>,
+    ) -> Result<crate::kabuto_animation_gravity::View, String> {
         let actor = self
             .get(owner)
             .ok_or("Kabuto ANM owner absent or foreign")?;
@@ -117,7 +131,7 @@ impl Session {
             .unwrap()
             .animation_gravity_entered = Some(number);
         let result = (|| {
-            let pass = pipeline.advance_sample(
+            let pass = pipeline.advance_sample_with_events(
                 &fields,
                 crate::actor_animation_phase::Sample {
                     model: state.model,
@@ -126,6 +140,7 @@ impl Session {
                     support_part: contact.support_part,
                 },
                 seconds,
+                events,
             )?;
             fields.channels = pass.channels;
             let gravity = crate::mecc_gravity::apply(

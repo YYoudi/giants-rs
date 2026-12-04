@@ -28,7 +28,7 @@ pub(crate) struct CampaignCompletion {
 mod barracks_tests;
 mod campaign;
 mod combat_globals;
-mod kabuto;
+pub(crate) mod kabuto;
 mod landing;
 mod mecc_hit_clock;
 mod npc;
@@ -1160,7 +1160,8 @@ impl Runtime {
                 .as_ref()
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
-            return Err("Kabuto live input/physical frame driver and material device routing are not connected yet".into());
+            entry.validate_world()?;
+            return Err("Kabuto ordinary controls still require the idle continuation, foot-contact effects and material device routing".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -4124,21 +4125,26 @@ mod tests {
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_ROOT; actual menu request, common spawn, cold ownership and second entry; no window or sound"]
     fn source_kabuto_menu_entry_constructs_owned_group_and_reenters() {
-        check_source_kabuto_menu_entry(false, false);
+        check_source_kabuto_menu_entry(false, false, false);
     }
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; common menu/spawn and explicit mode-1 unclipped camera, stale-owner/return/re-entry, no GPU or gameplay claim"]
     fn source_kabuto_inspection_camera_uses_owned_mode_profile_and_reenters() {
-        check_source_kabuto_menu_entry(true, false);
+        check_source_kabuto_menu_entry(true, false, false);
     }
 
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_ROOT; failed external animation metadata must preserve constructor identity and pending admission, no window or sound"]
     fn source_kabuto_missing_animation_definitions_retains_owned_group() {
-        check_source_kabuto_menu_entry(false, true);
+        check_source_kabuto_menu_entry(false, true, false);
+    }
+    #[test]
+    #[ignore = "Requires supplied installation/metadata; bounded menu-owned source cycles, body/camera, cleanup and fresh re-entry; no hardware input/GPU/gameplay claim."]
+    fn source_kabuto_menu_driver_retains_body_camera_and_reenters() {
+        check_source_kabuto_menu_entry(false, false, true);
     }
 
-    fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool) {
+    fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -4175,6 +4181,12 @@ mod tests {
         payload.plan = plan;
         payload.kabuto = Ok(Some(prepared));
         let mut world = World::new();
+        if drive {
+            // These are global plugin resources, installed before mission
+            // ownership in the real App. Bevy stores resources as entities.
+            world.init_resource::<Assets<AudioSource>>();
+            crate::mission_audio::install_actor_engine_for_test(&mut world);
+        }
         let baseline = world.query::<Entity>().iter(&world).count();
         let mut previous_cache: Option<
             std::sync::Weak<giants_game::kabuto_animation_cache::ColdCache>,
@@ -4329,6 +4341,42 @@ mod tests {
                     retained_random
                 );
                 assert!(runtime.startup().is_err());
+                if drive {
+                    let bank = runtime.sound_bank(ticket).unwrap();
+                    crate::mission_audio::mount_actor_bank_for_test(&mut world, ticket, bank)
+                        .unwrap();
+                    let profile =
+                        giants_game::kabuto_step_draw::Profile::read(&std::path::PathBuf::from(
+                            std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap(),
+                        ))
+                        .unwrap();
+                    crate::mission_audio::with_actor_stops(&mut world, ticket, |audio| {
+                        let audio = std::cell::RefCell::new(audio);
+                        let mut sound = |s: &giants_game::resident_states::Session, id, kind, cue| match kind {
+                            giants_game::kabuto_action_select::Sound::Stop => audio.borrow_mut().stop(s,id,cue),
+                            giants_game::kabuto_action_select::Sound::Start => audio.borrow_mut().start_owner(s,id,cue),
+                        };
+                        let mut primary = |id,cue| audio.borrow_mut().enqueue_owner(id,cue);
+                        let mut draw = |_| Err("required foot renderer unavailable in bounded source entry control".into());
+                        let mut events = kabuto::AnimationEvents {
+                            owner, primary:&mut primary, profile:&profile, draw:&mut draw,
+                        };
+                        for _ in 0..20 {
+                            runtime.advance_kabuto(ticket, giants_game::player_input_channels::Commands {
+                                axes:[0,0,32,0],buttons:0,
+                            },1./120.,1.,false,&mut sound,&mut events)?;
+                            let (_, body) = runtime.kabuto_body().ok_or("menu-owned source body absent")?;
+                            assert_eq!(body.owner,owner);
+                            assert!(body.current(&runtime.active.as_ref().unwrap().resident_states));
+                            let candidate = runtime.environment_candidate()?.ok_or("menu-owned camera absent")?;
+                            assert_eq!(candidate.camera_source,"kabuto_entry_world");
+                            assert!(candidate.eye.into_iter().all(f32::is_finite));
+                        }
+                        assert!(runtime.startup().is_err(),"bounded source cycles must not fabricate Ready");
+                        Ok(())
+                    }).unwrap();
+                    crate::mission_audio::release_actor_bank_for_test(&mut world, ticket);
+                }
                 if camera {
                     let executable = std::path::PathBuf::from(
                         std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap(),

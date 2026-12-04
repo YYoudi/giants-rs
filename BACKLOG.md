@@ -8,6 +8,32 @@ The owner's active main-lane objective remains ordinary building collision and
 damage below. Concurrent Kabuto dependency notes retain their separate source
 and acceptance scope; they do not replace that objective or update the download.
 
+## Kabuto source integration in progress - 5 December 2026
+
+The mission owner now retains the ordered source driver, real slow-area inputs,
+shared mission RNG/animation epochs and current body/camera results. Ordinary
+keyboard/mouse scheduling reads the saved Kabuto movement map and mouse settings;
+it remains behind the actual gameplay/film/menu gates and supplies no Ready event.
+The common snapshot renderer refreshes deformation and the current entry camera;
+this new dynamic rendering path has not yet been visually validated.
+
+Bounded installed controls run twenty supplied forward-input source cycles on
+the common menu-owned actor, retire its registration/material at a completed
+frame, and enter a fresh mission owner. They also retain the first step sound
+request before refusing an unavailable footprint renderer. The original-PC step
+frame builder agrees with 256 finite supplied matrix cases; its graphics endpoints
+are recording providers, not device/world-rendering proof. The actual registered
+footprint image decodes and projects through the shared static terrain consumer.
+
+**Next ordinary blocker:** initial no-input/release reaches the real held-reference
+continuation and its following caller policy, which the driver still refuses.
+Acquire that continuation before sealing an idle frame: it is not permission to
+skip selection, acknowledge a tail or clear history. Then connect the actual
+footprint device consumer and required contact effects to continue walking past
+the first event. Camera/controls, continuous release, pause, return and re-entry
+still need ordinary graphical/hardware validation. All four native initializer
+requirements remain pending. No new playable preview or fidelity is claimed.
+
 ## Kabuto ordinary entry ownership - 4 December 2026
 
 The common mission completion path now gives its actual Kabuto owner a scoped

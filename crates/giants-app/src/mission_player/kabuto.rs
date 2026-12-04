@@ -1,0 +1,178 @@
+//! Ordinary profile input to the menu-owned Kabuto driver. Loading/film/menu
+//! gates stay real: this system never supplies Ready or enables F7 gameplay.
+//! Prototype PS2 kabuto_move/turn/look/strafe remain unknown parent routes.
+use bevy::{input::mouse::AccumulatedMouseMotion, prelude::*};
+use giants_game::{
+    control_layout, control_options::ControlOptions, player_input_channels as channels,
+};
+
+#[derive(Resource, Default)]
+pub(super) struct Input {
+    ticket: u64,
+    channels: channels::State,
+    mouse: Vec2,
+    remainder: f64,
+    profile: Option<Result<giants_game::kabuto_step_draw::Profile, String>>,
+    failure: Option<String>,
+    cursor_owned: bool,
+}
+fn release_cursor(world: &mut World, input: &mut Input) {
+    if input.cursor_owned {
+        for mut cursor in world
+            .query::<&mut bevy::window::CursorOptions>()
+            .iter_mut(world)
+        {
+            cursor.visible = true;
+            cursor.grab_mode = bevy::window::CursorGrabMode::None;
+        }
+        input.cursor_owned = false;
+    }
+}
+fn held(
+    options: &ControlOptions,
+    name: &str,
+    keys: &ButtonInput<KeyCode>,
+    mouse: &ButtonInput<MouseButton>,
+) -> bool {
+    let (row, (_, initial, _)) = control_layout::KABUTO
+        .iter()
+        .enumerate()
+        .find(|(_, v)| v.0 == name)
+        .expect("source Kabuto movement binding");
+    let physical = options.0[2]
+        .get(&(row as u8))
+        .map_or(*initial, String::as_str);
+    crate::mecc_input::physical_pressed(physical, keys, mouse, false)
+}
+pub(super) fn update(world: &mut World) {
+    let source = world
+        .resource::<crate::mission_runtime::Runtime>()
+        .kabuto_input_source();
+    let frontend = world.resource::<crate::frontend_scene::Scene>();
+    let controls = frontend.mecc_controls().clone(); // Aggregate profile contains all three character maps.
+    let enabled = source
+        .as_ref()
+        .is_some_and(|(ticket, _, _)| *ticket == frontend.flow.ticket)
+        && frontend.flow.phase == giants_game::mission_loading::Phase::Gameplay
+        && !crate::mission_showcase::free(world)
+        && !world.contains_resource::<crate::cinematic_camera::Cinematic>()
+        && world.contains_resource::<crate::world_scene::Scene>();
+    world.resource_scope(|world, mut input: Mut<Input>| {
+        let Some((ticket,owner,executable))=source else {
+            release_cursor(world,&mut input);
+            *input=Input::default();
+            return;
+        };
+        if input.ticket!=ticket {
+            release_cursor(world,&mut input);
+            *input=Input { ticket, profile:Some(giants_game::kabuto_step_draw::Profile::read(&executable)), ..Default::default() };
+        }
+        if !enabled || input.failure.is_some() {
+            release_cursor(world,&mut input);
+            input.mouse=Vec2::ZERO;
+            input.channels=channels::State::default();
+            input.remainder=0.;
+            return;
+        }
+        let mut focused=false;
+        for (window,mut cursor) in world.query::<(&Window,&mut bevy::window::CursorOptions)>().iter_mut(world) {
+            focused |= window.focused;
+            cursor.visible = !window.focused;
+            cursor.grab_mode=if window.focused { bevy::window::CursorGrabMode::Locked } else { bevy::window::CursorGrabMode::None };
+        }
+        input.cursor_owned=true;
+        let keys=world.resource::<ButtonInput<KeyCode>>();
+        let buttons=world.resource::<ButtonInput<MouseButton>>();
+        let movement=if focused {
+            ["InpRunFwd","InpRunBkwd","InpSideRight","InpSideLeft"].map(|name|held(&controls,name,keys,buttons))
+        } else { [false;4] };
+        if focused {
+            input.mouse+=world.resource::<AccumulatedMouseMotion>().delta;
+        } else {
+            input.mouse=Vec2::ZERO;
+        }
+        // Same bounded source-host policy as the shared player schedule. These
+        // are actual Time/input samples, not replay commands or earned history.
+        input.remainder+=world.resource::<Time>().delta_secs_f64().min(0.1);
+        let step=1./120.;
+        while input.remainder+f64::EPSILON>=step {
+            let result=(||->Result<(),String> {
+                let mut counters=[0;3];
+                for (out,value) in counters[..2].iter_mut().zip(input.mouse.to_array()) {
+                    let value=f64::from(value).trunc();
+                    if !value.is_finite() || value<f64::from(i32::MIN) || value>f64::from(i32::MAX) {
+                        return Err("Kabuto mouse requires finite signed device counters".into());
+                    }
+                    *out=value as i32;
+                }
+                input.mouse-=Vec2::new(counters[0] as f32,counters[1] as f32);
+                let command=input.channels.assemble(channels::Frame {
+                    axes:[0;4],buttons:0,movement,
+                    mouse:channels::Mouse::from_raw(if focused { channels::MouseGate::Enabled } else { channels::MouseGate::Blocked },
+                        counters,controls.1,[1,4,0],[false,!controls.2,false])?,
+                }).map_err(str::to_owned)?;
+                let profile=input.profile.as_ref().ok_or("Kabuto event profile not prepared")?
+                    .as_ref().map_err(Clone::clone)?;
+                world.resource_scope(|world,mut runtime:Mut<crate::mission_runtime::Runtime>| {
+                    crate::mission_audio::with_actor_stops(world,ticket,|audio| {
+                        let audio=std::cell::RefCell::new(audio);
+                        let mut sound=|session:&giants_game::resident_states::Session,id,kind,cue|match kind {
+                            giants_game::kabuto_action_select::Sound::Stop=>audio.borrow_mut().stop(session,id,cue),
+                            giants_game::kabuto_action_select::Sound::Start=>audio.borrow_mut().start_owner(session,id,cue),
+                        };
+                        let mut primary=|id,cue|audio.borrow_mut().enqueue_owner(id,cue);
+                        // This remains a required device/world service. Do not
+                        // acknowledge a packet merely to keep the actor moving.
+                        let mut draw=|_|Err("Kabuto foot projection renderer not connected".into());
+                        let mut events=crate::mission_runtime::kabuto::AnimationEvents {
+                            owner,primary:&mut primary,profile,draw:&mut draw,
+                        };
+                        runtime.advance_kabuto(ticket,command,step as f32,1.,false,&mut sound,&mut events)
+                    })
+                })
+            })();
+            if let Err(error)=result {
+                error!("mission_kabuto_input_refused ticket={ticket} error={error} ready_not_synthesized=true");
+                input.failure=Some(error);
+                release_cursor(world,&mut input);
+                break;
+            }
+            input.remainder-=step;
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn movement_uses_kabuto_profile_without_mecc_binding_aliases() {
+        let mut options = ControlOptions::default();
+        let row = control_layout::KABUTO
+            .iter()
+            .position(|v| v.0 == "InpRunFwd")
+            .unwrap();
+        options.bind(2, row, "KeyJ");
+        let mut keys = ButtonInput::default();
+        keys.press(KeyCode::KeyW);
+        let mouse = ButtonInput::default();
+        assert!(!held(&options, "InpRunFwd", &keys, &mouse));
+        assert!(crate::mecc_input::pressed(
+            Some(&options),
+            crate::mecc_input::Action::Forward,
+            &keys,
+            &mouse,
+            false
+        ));
+        keys.release(KeyCode::KeyW);
+        keys.press(KeyCode::KeyJ);
+        assert!(held(&options, "InpRunFwd", &keys, &mouse));
+        assert!(!crate::mecc_input::pressed(
+            Some(&options),
+            crate::mecc_input::Action::Forward,
+            &keys,
+            &mouse,
+            false
+        ));
+    }
+}

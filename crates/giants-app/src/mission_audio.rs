@@ -635,6 +635,130 @@ fn stop_actor_sound(
     );
     Ok(ids)
 }
+
+/// Synchronous actor-stop access to the common ticket-owned voice store. This
+/// does not acknowledge playback, mount an empty replacement bank, or queue a
+/// stop behind a later actor start.
+pub(crate) struct ActorStops<'a> {
+    world: &'a mut World,
+    mounted: &'a mut Mounted,
+    requests: &'a mut VecDeque<Request>,
+}
+impl ActorStops<'_> {
+    /// Ordered owner-sound request to the existing common service. This accepts
+    /// a source request, never acknowledges an AudioSink or completed playback.
+    pub(crate) fn start_owner(
+        &mut self,
+        session: &giants_game::resident_states::Session,
+        owner: giants_game::resident_states::Id,
+        sound: u32,
+    ) -> Result<(), String> {
+        if session.get(owner).is_none() {
+            return Err(
+                "actor sound request requires the mounted live ticket owner and cue".into(),
+            );
+        }
+        self.enqueue_owner(owner, sound)
+    }
+    /// Event callers have the current validated ANM actor snapshot rather than
+    /// a second borrow of its mutating Session. The audio consumer revalidates
+    /// this exact typed owner before starting a voice.
+    pub(crate) fn enqueue_owner(
+        &mut self,
+        owner: giants_game::resident_states::Id,
+        sound: u32,
+    ) -> Result<(), String> {
+        if owner.ticket() != self.mounted.ticket || sound >= 2000 {
+            return Err("actor sound request requires the mounted ticket owner and cue".into());
+        }
+        self.requests.push_back(Request {
+            ticket: self.mounted.ticket,
+            event: Event::ActorSound {
+                owner,
+                sound,
+                kind: giants_game::actor_sound::Kind::Owner,
+            },
+        });
+        Ok(())
+    }
+    #[cfg(test)]
+    pub(crate) fn queued_owner_requests(
+        &self,
+        owner: giants_game::resident_states::Id,
+        sound: u32,
+    ) -> usize {
+        self.requests.iter().filter(|r| matches!(r.event, Event::ActorSound { owner:id, sound:cue, .. } if id==owner && cue==sound)).count()
+    }
+    pub(crate) fn stop(
+        &mut self,
+        session: &giants_game::resident_states::Session,
+        owner: giants_game::resident_states::Id,
+        sound: u32,
+    ) -> Result<(), String> {
+        if owner.ticket() != self.mounted.ticket || session.get(owner).is_none() {
+            return Err("actor stop requires the mounted live ticket owner".into());
+        }
+        // Earlier collected starts for this exact actor/sample must not restart
+        // the sound after this synchronous stop. Other actors and cues survive.
+        self.requests.retain(|r| {
+            !(r.ticket == self.mounted.ticket
+                && matches!(r.event, Event::ActorSound { owner: id, sound: cue, .. }
+                    if id == owner && cue == sound))
+        });
+        stop_actor_sound(self.world, self.mounted, owner, sound)?;
+        Ok(())
+    }
+}
+pub(crate) fn with_actor_stops<T>(
+    world: &mut World,
+    ticket: u64,
+    run: impl FnOnce(&mut ActorStops<'_>) -> Result<T, String>,
+) -> Result<T, String> {
+    if !world.contains_resource::<Engine>() {
+        return Err("actor audio engine is not installed".into());
+    }
+    world.resource_scope(|world, mut engine: Mut<Engine>| {
+        let Engine {
+            mounted, requests, ..
+        } = &mut *engine;
+        let mounted = mounted
+            .as_mut()
+            .filter(|m| m.ticket == ticket)
+            .ok_or("actor audio bank is not mounted for this ticket")?;
+        run(&mut ActorStops {
+            world,
+            mounted,
+            requests,
+        })
+    })
+}
+#[cfg(test)]
+pub(crate) fn install_actor_engine_for_test(world: &mut World) {
+    world.init_resource::<Engine>();
+}
+#[cfg(test)]
+pub(crate) fn mount_actor_bank_for_test(
+    world: &mut World,
+    ticket: u64,
+    bank: giants_game::gameplay_sound_bank::Bank,
+) -> Result<(), String> {
+    let mounted = mount_bank(world, ticket, bank)?;
+    world.insert_resource(Engine {
+        mounted: Some(mounted),
+        attempted: Some(ticket),
+        requests: VecDeque::new(),
+    });
+    Ok(())
+}
+#[cfg(test)]
+pub(crate) fn release_actor_bank_for_test(world: &mut World, ticket: u64) {
+    world.resource_scope(|world, mut engine: Mut<Engine>| {
+        if engine.mounted.as_ref().is_some_and(|m| m.ticket == ticket) {
+            release(world, engine.mounted.take().unwrap());
+        }
+        engine.requests.retain(|r| r.ticket != ticket);
+    });
+}
 fn drain_actor_stops(
     world: &mut World,
     mounted: &mut Mounted,

@@ -519,6 +519,27 @@ impl Factory {
     ) -> Result<crate::kabuto_animation_gravity::View, String> {
         session.advance_kabuto_animation_gravity(owner, &self.resources, number, frame, services)
     }
+    /// Same guarded phase, with the caller's real ordered event effects. The
+    /// ordinary no-backend API retains its explicit unsupported boundaries.
+    #[allow(clippy::too_many_arguments)]
+    pub fn advance_animation_gravity_with_events(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        frame: crate::kabuto_animation_gravity::Frame<'_>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+        events: &mut dyn crate::animation_event_dispatch::Services,
+    ) -> Result<crate::kabuto_animation_gravity::View, String> {
+        session.advance_kabuto_animation_gravity_with_events(
+            owner,
+            &self.resources,
+            number,
+            frame,
+            services,
+            Some(events),
+        )
+    }
     /// Displacement-derived model rates after the owned additional contacts.
     /// Animation, force production and the primary remainder stay pending.
     pub fn advance_model_motion(

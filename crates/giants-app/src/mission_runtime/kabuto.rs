@@ -2,10 +2,22 @@
 //! primary admission remain separate; this is not a successful controller stub.
 use super::{Active, Runtime};
 use giants_game::kabuto_geometry_registry::Registry;
+mod driver;
+mod services;
+mod world;
+pub(crate) use services::AnimationEvents;
 
 pub(super) struct Entry {
     pub(super) registry: Registry,
     pub camera: Result<Camera, String>,
+    world: Result<world::World, String>,
+    driver: Result<driver::Driver, String>,
+}
+impl Entry {
+    pub(super) fn validate_world(&self) -> Result<(), String> {
+        self.world.as_ref().map_err(Clone::clone)?;
+        self.driver.as_ref().map(|_| ()).map_err(Clone::clone)
+    }
 }
 
 pub(super) struct Camera {
@@ -17,6 +29,9 @@ pub(super) struct Camera {
     _modes: giants_game::camera_mode::State,
     _owners: giants_game::camera_owner::State<super::ActorId>,
     _pose: giants_game::mecc_camera_update::State,
+    catalog: giants_game::camera_profile::ExecutableCatalog,
+    query_context: giants_game::kabuto_reference_ray::Initial,
+    scaled_input: bool,
 }
 
 impl Camera {
@@ -56,27 +71,49 @@ impl Camera {
             .to_bits(),
         ])
     }
-    fn prepare(active: &mut Active, owner: super::ActorId) -> Result<Self, String> {
-        use giants_game::{
-            camera_initial, camera_mode, camera_owner, camera_profile, camera_projection,
-        };
-        Self::signature(&active.resident_states, owner)?;
-        let prepared = active
+    fn prepare(
+        active: &mut Active,
+        owner: super::ActorId,
+        geometry: &world::World,
+    ) -> Result<Self, String> {
+        let executable = active
             .payload
             .kabuto
             .as_ref()
             .map_err(Clone::clone)?
             .as_ref()
-            .ok_or("Kabuto factory absent")?;
-        let catalog = camera_profile::ExecutableCatalog::read(&prepared.executable)?;
-        let cold = camera_initial::Cold::read(&prepared.executable)?;
+            .ok_or("Kabuto factory absent")?
+            .executable
+            .clone();
+        let asset = active.payload.world.as_ref().map_err(Clone::clone)?.clone();
+        Self::prepare_owner(
+            &mut active.resident_states,
+            owner,
+            &executable,
+            &asset.terrain,
+            geometry,
+        )
+    }
+    fn prepare_owner(
+        session: &mut giants_game::resident_states::Session,
+        owner: super::ActorId,
+        executable: &std::path::Path,
+        terrain: &giants_formats::gti::Terrain,
+        geometry: &world::World,
+    ) -> Result<Self, String> {
+        use giants_game::{
+            camera_initial, camera_mode, camera_owner, camera_profile, camera_projection,
+        };
+        Self::signature(session, owner)?;
+        let catalog = camera_profile::ExecutableCatalog::read(executable)?;
+        let cold = camera_initial::Cold::read(executable)?;
         // Explicit fresh Rust runtime policy: select this mission's controlled
         // player and request third person. Loader words seed this lifecycle;
         // they do not prove the native warm/reset/mission-entry writers.
         let owners = camera_owner::State::new(Some(owner), cold.reference_status);
         let mut modes = cold.modes()?;
         let mut projection = None;
-        active.resident_states.change_camera_mode(
+        session.change_camera_mode(
             &mut modes,
             &owners,
             camera_mode::Command {
@@ -94,10 +131,10 @@ impl Camera {
                 Ok(())
             },
         )?;
-        let signature = Self::signature(&active.resident_states, owner)?;
+        let signature = Self::signature(session, owner)?;
         let profile = catalog
             .record(camera_profile::from_session(
-                &active.resident_states,
+                session,
                 &owners,
                 &modes,
                 Some(owner),
@@ -105,34 +142,17 @@ impl Camera {
             )?)?
             .camera
             .for_kabuto(f32::from_bits(signature[8]))?;
-        let world = active.payload.world.as_ref().map_err(Clone::clone)?;
-        let colliders =
-            giants_game::declared_mesh_scene::prepare_players(&active.payload.plan, &world.terrain);
-        // Use the same source-declared, prepared static cohort as the common
-        // player route. Unknown building families remain explicit omissions;
-        // this is not a claim about a complete native live camera object list.
-        for need in &colliders.needs {
-            println!(
-                "mission_kabuto_camera_mesh_omission ticket={} key={:?} reason={}",
-                active.ticket, need.key, need.reason,
-            );
-        }
         let query = giants_game::terrain_queries::StaticTerrainQuery::new(
-            &world.terrain,
-            1. / world.terrain.spacing,
+            terrain,
+            1. / terrain.spacing,
             giants_game::arithmetic::Precision::Double53,
         )?;
-        let mut key = u32::MAX;
-        while colliders.player_objects.iter().any(|o| o.fields.id == key) {
-            key = key
-                .checked_sub(1)
-                .filter(|k| *k != 0)
-                .ok_or("Kabuto camera identity exhausted")?;
-        }
-        let mut world =
-            giants_game::mecc_camera_wall::World::new(&query, key, &colliders.player_objects);
-        let f = active
-            .resident_states
+        let mut world = giants_game::mecc_camera_wall::World::new(
+            &query,
+            geometry.actor_key(),
+            geometry.objects(),
+        );
+        let f = session
             .get(owner)
             .unwrap()
             .construction_fields
@@ -144,7 +164,7 @@ impl Camera {
                 number: 1,
                 position: f.position,
                 yaw: f.angles[0],
-                pitch: active.resident_states.camera_look_angle(owner)?,
+                pitch: session.camera_look_angle(owner)?,
                 look_height: f32::from_bits(f.configuration[22]),
                 scale: f.scale,
                 skip_floor: f.object_flags & 0x10 != 0,
@@ -161,7 +181,142 @@ impl Camera {
             _modes: modes,
             _owners: owners,
             _pose: pose,
+            catalog,
+            query_context: giants_game::kabuto_reference_ray::Initial::read(executable)?,
+            scaled_input: cold.scaled_input,
         })
+    }
+    /// Outer camera pass after the actor's current physical/animation work.
+    /// Query preparation still consumes the preceding published viewport.
+    fn advance(
+        &mut self,
+        session: &mut giants_game::resident_states::Session,
+        terrain: &giants_formats::gti::Terrain,
+        geometry: &world::World,
+        number: u64,
+        seconds: f32,
+    ) -> Result<(), String> {
+        let signature = Self::signature(session, self.owner)?;
+        self._owners.select_from_session(
+            session,
+            giants_game::camera_owner::Input {
+                controlled: Some(self.owner),
+                reference: self.query_context.reference,
+                override_enabled: 0,
+                override_owner: None,
+            },
+            &mut |_, _, _| Err("Kabuto authored camera reference producer not connected".into()),
+        )?;
+        let profile = self
+            .catalog
+            .record(giants_game::camera_profile::from_session(
+                session,
+                &self._owners,
+                &self._modes,
+                Some(self.owner),
+                self.scaled_input,
+            )?)?
+            .camera
+            .for_kabuto(f32::from_bits(signature[8]))?;
+        let query = giants_game::terrain_queries::StaticTerrainQuery::new(
+            terrain,
+            1. / terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )?;
+        let mut world = giants_game::mecc_camera_wall::World::new(
+            &query,
+            geometry.actor_key(),
+            geometry.objects(),
+        );
+        let f = session
+            .get(self.owner)
+            .unwrap()
+            .construction_fields
+            .as_ref()
+            .unwrap();
+        let output = self._pose.advance(
+            giants_game::mecc_camera_update::Input {
+                number,
+                position: f.position,
+                yaw: f.angles[0],
+                pitch: session.camera_look_angle(self.owner)?,
+                look_height: f32::from_bits(f.configuration[22]),
+                scale: f.scale,
+                skip_floor: f.object_flags & 0x10 != 0,
+                seconds,
+                profile,
+            },
+            &mut world,
+        )?;
+        self.output = output;
+        self.signature = signature;
+        Ok(())
+    }
+    fn clear_reference_request(&mut self) {
+        self.query_context.word = 0;
+        self.query_context.reference = -1;
+        self._owners.clear_reference_status();
+        self.query_context.word204 = 0;
+    }
+    fn query_ray(
+        &self,
+        session: &giants_game::resident_states::Session,
+        world: &mut world::World,
+    ) -> Result<giants_game::kabuto_reference_query::Ray, String> {
+        use giants_game::kabuto_reference_ray as ray;
+        let actor = session
+            .get(self.owner)
+            .ok_or("Kabuto query camera owner retired")?;
+        let parameters = ray::Parameters::from_owned_payload(
+            actor
+                .seed
+                .storage
+                .data()
+                .ok_or("Kabuto query payload absent")?,
+        )?;
+        struct Geometry<'a> {
+            camera: &'a Camera,
+            session: &'a giants_game::resident_states::Session,
+            world: &'a mut world::World,
+        }
+        impl ray::Geometry for Geometry<'_> {
+            fn actor(&mut self) -> Result<ray::ActorGeometry, String> {
+                let bounds = self.world.bounds(self.session, self.camera.owner)?;
+                let affine = self.session.actor_current_affine(self.camera.owner)?;
+                Ok(ray::ActorGeometry {
+                    lower: bounds.lower,
+                    upper: bounds.upper,
+                    basis_y: [affine.matrix[1], affine.matrix[5], affine.matrix[9]],
+                })
+            }
+            fn viewport(&mut self) -> Result<ray::Viewport, String> {
+                Ok(ray::Viewport {
+                    origin: self.camera.output.viewport_origin,
+                    direction: self.camera.output.viewport_forward,
+                })
+            }
+        }
+        ray::prepare(
+            ray::Context {
+                words: [
+                    self.query_context.word,
+                    self._modes.mode(),
+                    self._modes.view(),
+                ],
+                active: u8::from(self.scaled_input),
+                current_state: Some(u32::from(actor.seed.storage.state())),
+            },
+            session
+                .kabuto_reference_state(self.owner)?
+                .reference
+                .is_some(),
+            parameters,
+            &mut Geometry {
+                camera: self,
+                session,
+                world,
+            },
+        )
     }
     pub fn current(&self, session: &giants_game::resident_states::Session) -> bool {
         Self::signature(session, self.owner).is_ok_and(|s| s == self.signature)
@@ -176,6 +331,16 @@ impl Camera {
 }
 
 impl Runtime {
+    pub(crate) fn kabuto_input_source(&self) -> Option<(u64, super::ActorId, std::path::PathBuf)> {
+        let active = self.active.as_ref()?;
+        let prepared = active.payload.kabuto.as_ref().ok()?.as_ref()?;
+        let owner = active.player_owner().ok()?;
+        active
+            .resident_states
+            .kabuto_group(owner)
+            .filter(|g| !g.cleaned_up())?;
+        Some((active.ticket, owner, prepared.executable.clone()))
+    }
     /// Runs once after the ordinary mission publishes its actual player owner,
     /// using the same random stream as its subsequent animation/audio phases.
     pub(super) fn initialize_kabuto_resources(&mut self, ticket: u64) {
@@ -207,11 +372,43 @@ impl Runtime {
             )?;
             Ok(registry)
         })();
-        let result = result.map(|registry| Entry {
-            registry,
-            camera: active
-                .player_owner()
-                .and_then(|owner| Camera::prepare(active, owner)),
+        let result = result.map(|registry| {
+            let world = active
+                .payload
+                .world
+                .as_ref()
+                .map_err(Clone::clone)
+                .and_then(|asset| {
+                    world::World::prepare(
+                        active.ticket,
+                        &active.payload.plan,
+                        &asset.terrain,
+                        &active.resident_states,
+                    )
+                });
+            let camera = world.as_ref().map_err(Clone::clone).and_then(|geometry| {
+                active
+                    .player_owner()
+                    .and_then(|owner| Camera::prepare(active, owner, geometry))
+            });
+            let driver = active
+                .payload
+                .kabuto
+                .as_ref()
+                .map_err(Clone::clone)
+                .and_then(|p| {
+                    p.as_ref()
+                        .ok_or_else(|| "Kabuto factory absent".to_string())
+                })
+                .and_then(|p| {
+                    driver::Driver::prepare(active.ticket, &active.payload.plan, &p.executable)
+                });
+            Entry {
+                registry,
+                camera,
+                world,
+                driver,
+            }
         });
         match &result {
             Ok(entry) => println!(
@@ -225,6 +422,85 @@ impl Runtime {
         // A failed attempt is retained. Ordinary frame polling must not replay
         // completed resource effects or repeatedly advance the shared stream.
         active.kabuto_resources = Some(result);
+    }
+
+    /// Ordered source cycles on the actual ordinary menu-owned actor. Real
+    /// caller input, clock and event/audio backends remain required; exposing
+    /// this service does not admit the normal keyboard schedule or fake Ready.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn advance_kabuto(
+        &mut self,
+        ticket: u64,
+        commands: giants_game::player_input_channels::Commands,
+        seconds: f32,
+        sensitivity: f32,
+        global_request: bool,
+        sound: &mut services::OwnerSound<'_>,
+        events: &mut dyn giants_game::animation_event_dispatch::Services,
+    ) -> Result<(), String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto source frame ticket is not active")?;
+        if active.payload.kabuto_camera_inspection.is_some() {
+            return Err("Kabuto ordinary frame cannot consume an inspection camera".into());
+        }
+        let owner = active.player_owner()?;
+        let areas = active.payload.signals.areas.snapshot(|id| {
+            active
+                .resident_states
+                .get(id)
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.dispatch_context)
+                .ok_or_else(|| "Kabuto slow-area owner absent".into())
+        })?;
+        let query_areas: Vec<_> = areas
+            .iter()
+            .map(|area| giants_game::object_time_precision::Area {
+                radius_squared: area.radius_squared,
+                multiplier: area.factor,
+                owner_id: area.source_owner,
+                center: area.center[..2].try_into().unwrap(),
+            })
+            .collect();
+        let entry = active
+            .kabuto_resources
+            .as_mut()
+            .ok_or("Kabuto mission resources have not run")?
+            .as_mut()
+            .map_err(|e| e.clone())?;
+        let prepared = active
+            .payload
+            .kabuto
+            .as_ref()
+            .map_err(Clone::clone)?
+            .as_ref()
+            .ok_or("Kabuto factory absent")?;
+        let terrain = &active.payload.world.as_ref().map_err(Clone::clone)?.terrain;
+        let body = entry.driver.as_mut().map_err(|e| e.clone())?.advance(
+            &prepared.factory,
+            &mut active.resident_states,
+            owner,
+            &active.payload.plan,
+            terrain,
+            entry.world.as_mut().map_err(|e| e.clone())?,
+            entry.camera.as_mut().map_err(|e| e.clone())?,
+            driver::Frame {
+                commands: commands.bytes(),
+                seconds,
+                areas: &query_areas,
+                slow_areas: &areas,
+                sensitivity,
+                global_request,
+            },
+            &mut active.variant_random,
+            &mut active.cinematic_epoch,
+            sound,
+            events,
+        )?;
+        active.payload.kabuto_body = Some(std::sync::Arc::new(body));
+        Ok(())
     }
 }
 

@@ -919,9 +919,10 @@ impl Session {
         group.procedural_texture = Some(texture);
         Ok(())
     }
-    /// Acquired custom destructor phase for a registered cold group. Marking
-    /// retains actors/lists. The common state transition and GPU release remain
-    /// separate; this does not retire the owner or admit another player.
+    /// Acquired custom destructor for a registered cold group or an earned,
+    /// completed ordinary source frame. Its empty-extra-reference profile does
+    /// not depend on physical pose/channel values. Marking retains actors/lists;
+    /// the common owner transition and GPU release remain separate.
     pub fn cleanup_registered_kabuto(
         &mut self,
         owner: Id,
@@ -937,7 +938,10 @@ impl Session {
         if actor.class != 1
             || actor.seed.storage.state() != 1
             || group.cleaned_up
-            || group.primary_started
+            || (group.primary_started
+                && !group
+                    .completed_frame
+                    .is_some_and(|receipt| receipt.current(self)))
             || group.extra.is_some()
             || actor.world_tick.is_some()
             || actor.controlled_motion.is_some()
@@ -948,7 +952,7 @@ impl Session {
                 .is_none_or(|p| p.len() != 844 || p[0x32c..0x330] != [0; 4])
         {
             return Err(
-                "Kabuto cleanup outside acquired cold/empty-extra-reference profile".into(),
+                "Kabuto cleanup requires cold or completed source frame and empty-extra-reference profile".into(),
             );
         }
         let handle = group

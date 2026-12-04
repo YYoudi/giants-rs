@@ -1,0 +1,431 @@
+//! Ordered source driver for the ordinary mission's existing Kabuto owner.
+//! Explicit missing services quarantine the cycle; they never earn history.
+use super::{Camera, services, world::World};
+use giants_game::{
+    actor_animation_phase,
+    animation_channels::Blending,
+    animation_epoch::Stamp,
+    attached_effect_context,
+    audio_parameters::Random,
+    instances::Plan,
+    kabuto_action_policy, kabuto_action_select,
+    kabuto_auxiliary::ExtraFactory,
+    kabuto_geometry_mode::NotificationContext,
+    kabuto_initial::Factory,
+    kabuto_primary_tail::CameraRanges,
+    kabuto_widgets,
+    object_time_precision::Area,
+    player_body,
+    resident_states::{Id, Session},
+};
+
+pub(super) struct Driver {
+    number: u64,
+    failure: Option<String>,
+    contexts: attached_effect_context::Pool<Id>,
+    extra: ExtraFactory,
+    pub widgets: kabuto_widgets::State,
+    ranges: CameraRanges,
+}
+pub(super) struct Frame<'a> {
+    pub commands: [u8; 8],
+    pub seconds: f32,
+    pub areas: &'a [Area],
+    pub slow_areas: &'a [giants_game::object_time::SlowArea],
+    pub sensitivity: f32,
+    pub global_request: bool,
+}
+impl Driver {
+    pub fn prepare(ticket: u64, plan: &Plan, executable: &std::path::Path) -> Result<Self, String> {
+        Ok(Self {
+            number: 0,
+            failure: None,
+            contexts: attached_effect_context::Pool::from_active_resources(
+                ticket,
+                plan.resources(),
+            ),
+            extra: ExtraFactory::load(plan.resources())?,
+            widgets: kabuto_widgets::State::read(executable)?,
+            ranges: CameraRanges::read(executable)?,
+        })
+    }
+    #[allow(clippy::too_many_arguments)] // Explicit mission-owned providers, no global replacements.
+    pub fn advance(
+        &mut self,
+        factory: &Factory,
+        session: &mut Session,
+        owner: Id,
+        plan: &Plan,
+        terrain: &giants_formats::gti::Terrain,
+        world: &mut World,
+        camera: &mut Camera,
+        frame: Frame<'_>,
+        random: &mut Random,
+        stamp: &mut Stamp,
+        sound: &mut services::OwnerSound<'_>,
+        events: &mut dyn giants_game::animation_event_dispatch::Services,
+    ) -> Result<player_body::Prepared, String> {
+        if let Some(error) = &self.failure {
+            return Err(format!("Kabuto source driver quarantined: {error}"));
+        }
+        let result = self.advance_inner(
+            factory, session, owner, plan, terrain, world, camera, frame, random, stamp, sound,
+            events,
+        );
+        if let Err(error) = &result {
+            self.failure = Some(error.clone());
+        }
+        result
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn advance_inner(
+        &mut self,
+        factory: &Factory,
+        session: &mut Session,
+        owner: Id,
+        plan: &Plan,
+        terrain: &giants_formats::gti::Terrain,
+        world: &mut World,
+        camera: &mut Camera,
+        frame: Frame<'_>,
+        random: &mut Random,
+        stamp: &mut Stamp,
+        sound: &mut services::OwnerSound<'_>,
+        events: &mut dyn giants_game::animation_event_dispatch::Services,
+    ) -> Result<player_body::Prepared, String> {
+        if camera.owner != owner || !camera.current(session) {
+            return Err("Kabuto source driver requires the current owned camera".into());
+        }
+        let number = self
+            .number
+            .checked_add(1)
+            .ok_or("Kabuto frame counter exhausted")?;
+        let parent_present = session
+            .get(owner)
+            .ok_or("Kabuto driver owner absent")?
+            .attachment
+            .is_some();
+        if !session.begin_kabuto_motion_history(owner, number, frame.commands)? {
+            return Err("Kabuto source driver did not acquire fresh history".into());
+        }
+        factory.advance_motion_prefix(
+            session,
+            owner,
+            number,
+            giants_game::kabuto_motion_prefix::Frame {
+                global_seconds: frame.seconds,
+                areas: frame.slow_areas,
+                sensitivity: frame.sensitivity,
+                local_owner: true,
+                skip_heading: false,
+                parent_present,
+            },
+        )?;
+        world.classify(factory, session, owner, number, terrain)?;
+        let network = NotificationContext {
+            session_mode: 0,
+            peer_ids: &[],
+            local_peer: 0,
+            owner_word: 0,
+        };
+        world.additional_contacts(
+            factory,
+            session,
+            owner,
+            number,
+            false,
+            &network,
+            |_, _, _| Err("Kabuto source contact action backend not connected"),
+        )?;
+        factory.advance_model_motion(session, owner, number, frame.seconds, frame.slow_areas)?;
+        factory.advance_animation_gravity_with_events(
+            session,
+            owner,
+            number,
+            giants_game::kabuto_animation_gravity::Frame {
+                global_seconds: frame.seconds,
+                areas: frame.slow_areas,
+                materials: Some(world.materials()?),
+            },
+            &mut actor_animation_phase::Services {
+                contexts: &mut self.contexts,
+                random,
+                stamp,
+                blending: Blending::Enabled,
+            },
+            events,
+        )?;
+        factory.advance_control_force(session, owner, number)?;
+        session.prepare_actor_affine(owner)?;
+        let mut services = services::Offline {
+            world,
+            owner,
+            seconds: frame.seconds,
+            areas: frame.areas,
+            global_request: frame.global_request,
+            protocol_error: None,
+            sound,
+        };
+        factory.advance_resources(session, owner, number, &mut services)?;
+        let ray = camera.query_ray(session, services.world)?;
+        factory.advance_reference_query(session, owner, number, ray, &mut services)?;
+        factory.advance_query_feedback(session, owner, number, &mut services)?;
+        let geometry = factory.advance_query_geometry(
+            session,
+            owner,
+            number,
+            &self.extra,
+            giants_game::kabuto_query_geometry::Frame {
+                global_seconds: frame.seconds,
+                areas: frame.areas,
+                network: &network,
+                materials: Some(services.world.materials()?),
+            },
+            &mut actor_animation_phase::Services {
+                contexts: &mut self.contexts,
+                random,
+                stamp,
+                blending: Blending::Enabled,
+            },
+            &mut services,
+        )?;
+        if let Some(error) = services.protocol_error.take() {
+            return Err(error);
+        }
+        if geometry.next != giants_game::kabuto_query_geometry::Next::ReactionAdmission {
+            return Err(format!(
+                "Kabuto source geometry requires {:?}",
+                geometry.next
+            ));
+        }
+        let reaction = factory.advance_reaction_admission(session, owner, number, &mut services)?;
+        if reaction.next != giants_game::kabuto_reaction_admission::Next::ResourceCharge {
+            return Err(format!(
+                "Kabuto source reaction requires {:?}",
+                reaction.next
+            ));
+        }
+        factory.advance_action_charge(session, owner, number, &mut services)?;
+        let policy = factory.advance_action_policy(session, owner, number, &mut services)?;
+        let continuation = match policy.next {
+            kabuto_action_policy::Next::Locomotion => {
+                factory.select_admitted_actions(
+                    session,
+                    owner,
+                    number,
+                    &mut services::Selector {
+                        services: &mut services,
+                        random,
+                    },
+                )?;
+                factory.resolve_actions(session, owner, number)?
+            }
+            kabuto_action_policy::Next::Selection(_) => {
+                factory.resolve_action_policy(session, owner, number)?
+            }
+            kabuto_action_policy::Next::Required(required) => {
+                return Err(format!("Kabuto source policy requires {required:?}"));
+            }
+        };
+        match continuation {
+            kabuto_action_select::Continuation::Commit => {
+                factory.commit_resolved_actions(
+                    session,
+                    owner,
+                    number,
+                    Some(services.world.materials()?),
+                    &mut actor_animation_phase::Services {
+                        contexts: &mut self.contexts,
+                        random,
+                        stamp,
+                        blending: Blending::Enabled,
+                    },
+                    &mut services,
+                )?;
+            }
+            kabuto_action_select::Continuation::SkipCommit => {}
+            kabuto_action_select::Continuation::HeldReferences => {
+                return Err("Kabuto source held-reference continuation not connected".into());
+            }
+        }
+        let body =
+            player_body::Prepared::from_kabuto_frame(plan.resources(), session, owner, number)?;
+        factory.complete_frame(
+            session,
+            owner,
+            number,
+            stamp,
+            &mut services::Tail {
+                services: &mut services,
+                camera,
+                widgets: &mut self.widgets,
+                ranges: &self.ranges,
+            },
+        )?;
+        camera.advance(session, terrain, services.world, number + 1, frame.seconds)?;
+        self.number = number;
+        Ok(body)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    #[ignore = "Requires supplied installation/metadata; real ordered source cycles, no device playback, ordinary input or gameplay claim."]
+    fn source_kabuto_driver_retains_frames_and_quarantines_missing_event() {
+        check_source_driver(true);
+    }
+    #[test]
+    #[ignore = "Requires supplied installation/metadata; observes the real initial no-input continuation, not a playable idle claim."]
+    fn source_kabuto_driver_initial_idle_requires_real_continuation() {
+        check_source_driver(false);
+    }
+    fn check_source_driver(forward: bool) {
+        use bevy::prelude::{App, AssetApp, AssetPlugin, AudioSource, MinimalPlugins};
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
+        let executable =
+            std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap());
+        let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin").join(source.catalog)).unwrap(),
+            u32::MAX,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Kstory1", 0).unwrap())
+                .unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let asset = giants_game::load_world(&root, "Kstory1").unwrap();
+        let globals =
+            giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+                .unwrap();
+        let mut factory = Factory::load(
+            &plan,
+            packet.world.as_ref().unwrap(),
+            packet.mission.as_ref().unwrap(),
+            std::sync::Arc::new(globals),
+        )
+        .unwrap();
+        factory
+            .prepare_animation_definitions(
+                &giants_game::kabuto_animation_cache::Definitions::read(&executable).unwrap(),
+            )
+            .unwrap();
+        let mut session = Session::new(1997);
+        let owner = factory
+            .construct_declared(&mut session, Blending::Enabled, 1)
+            .unwrap();
+        giants_game::declared_residents::construct_acquired(&plan, &mut session);
+        let mut world = World::prepare(1997, &plan, &asset.terrain, &session).unwrap();
+        let mut camera =
+            Camera::prepare_owner(&mut session, owner, &executable, &asset.terrain, &world)
+                .unwrap();
+        let mut driver = Driver::prepare(1997, &plan, &executable).unwrap();
+        let mut random = Random(1);
+        let mut stamp = Stamp(0);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>();
+        let source = plan.resources();
+        let (language, _) =
+            giants_game::gameplay_sound_bank::voice_language(&source.archives, &source.language)
+                .unwrap();
+        let bank = giants_game::gameplay_sound_bank::Bank::prepare(
+            &source.classes.visits,
+            &source.archives,
+            &language,
+            false,
+            [0x486, 0x472, 0x6dc, 0x6dd],
+        )
+        .unwrap();
+        crate::mission_audio::mount_actor_bank_for_test(app.world_mut(), 1997, bank).unwrap();
+        crate::mission_audio::with_actor_stops(app.world_mut(), 1997, |audio| {
+            let audio = std::cell::RefCell::new(audio);
+            let mut sound = |s: &Session, id, kind, cue| match kind {
+                kabuto_action_select::Sound::Stop => audio.borrow_mut().stop(s, id, cue),
+                kabuto_action_select::Sound::Start => audio.borrow_mut().start_owner(s, id, cue),
+            };
+            let mut primary = |id,cue| audio.borrow_mut().enqueue_owner(id,cue);
+            let profile = giants_game::kabuto_step_draw::Profile::read(&executable).unwrap();
+            assert!(plan.resources().classes.textures.lookup(profile.texture_name()).is_some());
+            let image = plan.resources().image_request(profile.texture_name()).decoded.unwrap();
+            assert!(image.dimensions().into_iter().all(|n| n>0));
+            let mut draw_calls = 0;
+            let mut draw = |packet: giants_game::kabuto_step_draw::Packet| {
+                let mapping = packet.mapping().map_err(str::to_owned)?;
+                let receiver = giants_game::cinematic_shadow_terrain::project_loaded(&asset.terrain,&mapping).map_err(str::to_owned)?;
+                assert!(!receiver.vertices.is_empty());
+                assert!(receiver.vertices.iter().all(|v| v.position.into_iter().chain(v.uv).all(f32::is_finite)));
+                draw_calls+=1;
+                Err("Kabuto foot projection renderer not connected".into())
+            };
+            let mut events = services::AnimationEvents {
+                owner, primary: &mut primary, profile:&profile, draw:&mut draw,
+            };
+            let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
+            for step in 1..=if forward {21} else {1} {
+                let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
+                let result = driver
+                    .advance(
+                        &factory,
+                        &mut session,
+                        owner,
+                        &plan,
+                        &asset.terrain,
+                        &mut world,
+                        &mut camera,
+                        Frame {
+                            commands,
+                            seconds: 1. / 120.,
+                            areas: &[],
+                            slow_areas: &[],
+                            sensitivity: 1.,
+                            global_request: false,
+                        },
+                        &mut random,
+                        &mut stamp,
+                        &mut sound,
+                        &mut events,
+                    );
+                if !forward {
+                    let error = result.err().expect("initial idle continuation must be explicit");
+                    assert!(error.contains("held-reference continuation not connected"),"{error}");
+                    assert_eq!(driver.number,0);
+                    assert!(factory.captured_completed_frame(&session,owner,1).is_err());
+                    break;
+                }
+                if step == 21 {
+                    let error = result.err().expect("required event must refuse");
+                    assert!(error.contains("Kabuto foot projection renderer not connected"), "{error}");
+                    assert!(factory.captured_completed_frame(&session,owner,21).is_err());
+                    let before_retry = (random.0, stamp.0, camera.output.view, driver.number);
+                    let replay = driver.advance(&factory,&mut session,owner,&plan,&asset.terrain,&mut world,&mut camera,
+                        Frame { commands:[0;8],seconds:1./120.,areas:&[],slow_areas:&[],sensitivity:1.,global_request:false },
+                        &mut random,&mut stamp,&mut sound,&mut events).err().expect("quarantined frame must refuse");
+                    assert!(replay.starts_with("Kabuto source driver quarantined:"));
+                    assert_eq!((random.0,stamp.0,camera.output.view,driver.number),before_retry);
+                    assert_eq!(driver.number,20);
+                    assert_eq!(audio.borrow().queued_owner_requests(owner,1056),1);
+                    break;
+                }
+                let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
+                assert!(body.current(&session));
+                assert!(camera.current(&session));
+                assert!(
+                    factory
+                        .captured_completed_frame(&session, owner, step)
+                        .unwrap()
+                        .current(&session)
+                );
+            }
+            assert_eq!(draw_calls,usize::from(forward));
+            let position = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
+            if forward { assert_ne!(initial.map(f32::to_bits),position.map(f32::to_bits)); }
+            eprintln!("Source-only continuous actor: initial={initial:?} after20={position:?}; required first event at21, not gameplay");
+            Ok(())
+        })
+        .unwrap();
+    }
+}
