@@ -263,6 +263,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
 REVIEWED_HISTORICAL_IMAGES = {
+    # Reviewed VP8-only Delphi display copy pinned by the gallery at ef62ce1.
+    'docs/gallery/media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp': 'ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f',
     # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
     'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
     'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
