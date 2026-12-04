@@ -190,6 +190,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f253f1706804f8a0ba
 # all-reference history review valid before that gallery update enters main;
 # this permits neither other images nor another path or modified bytes.
 REVIEWED_HISTORICAL_IMAGES = {
+    # Reviewed .21.1 Bevy display copies; exact metadata-free bytes.
+    'docs/gallery/media/e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8.webp': 'e03acc1df7fffcb6d86b9ab8f8fe039268d093e590c552696e71c2271520b6e8',
+    'docs/gallery/media/7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596.webp': '7a2b84346ff4ad4e780e31b5276e0fb675ef81995004d53871ba228f3af19596',
+    'docs/gallery/media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp': '664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c',
+    'docs/gallery/media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp': 'ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c',
     # Visually reviewed .14.2 Bevy display copies, metadata-free exact bytes.
     'docs/gallery/media/98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4.webp': '98c5a936b528c4980d1e91f9a0a7348332c91d129acaf65fa544d942a42cf8e4',
     'docs/gallery/media/12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3.webp': '12160950c544ee43d3200d24ce71837fcd19f7d1201817fd3d11bfbef4e19ad3',

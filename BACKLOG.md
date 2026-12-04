@@ -109,35 +109,32 @@ class686 admission. Its constructor/frame guards remain intact. Story4 mission2
 declares this barracks; its projectile mesh now prepares while its player mesh
 and canonical damage/effect owner still require integration.
 
-Keep the early-map pub53 collision gap prioritized. Its actual source declaration
-now constructs a cold owner with specification, channels and constructor lists;
-the original constructor matches 73 projected words without normalization. An
-installed Story1 control preserves the world-tick and collision-pose refusals and
-rejects duplicate ownership. The existing shared movement service matches 96
-original state7 primary controls with source pub parameters and supplied state.
-The new Session-owned pub body now composes history, the full zero-command
-primary, terrain/environment finalization and current bounds/ordered rigid
-collision geometry. Dirty-pool native controls establish fresh zero histories;
-32 initializations and 384 phase steps at 120 Hz match the original. The phase
-ordinal and failure latch reject double consumption and stale mesh/cache use.
-The ordinary consumer now starts it from its actual declaration, advances once
-per shared clock sample and publishes persistent player/projectile/environment
-meshes plus the same pose to rigid shader/LOD/admission/sort consumers. The actual
-Story1 map control covers its platform candidates and duplicate clock consumption;
-the NPC suffix boundary must preserve the new persistent owner. Next complete
-graphical ordinary contact/shot/pose and cancellation/fresh-entry acceptance on
-one recorded candidate, then coherent main/build/dashboard publication. Existing Ripper
-environment snapshots contain an empty mesh and cannot substitute for this pub
-provider; an empty platform list is not a successful query over a real map.
-The native control's explicitly empty population and additional snapshot helpers
-do not certify that integration. Do not replace it with a fixed initial collision.
-No new preview is delivered by this source dependency. Its configured health
-does not imply destructibility. The separate class1045 canopy has no declared
-player/projectile role and its initial state27 descriptor has no shot callback;
-do not invent palm-trunk reactions for it. Actual original dispatcher controls
-leave supplied state7/27 actors unchanged. Those controls establish no complete
-initialization, state transition or graphical acceptance. BUILDINGS.md owns the
-bounded acquisition details; all new PS2 attributions remain unknown.
+Preview .21.1 delivers the early-map pub53 current body/player/projectile/render
+consumers. Ordinary contact and three callbackless pistol hits pass on its common
+executable, followed by two distinct-ticket contact/hit/cancel/fresh-entry cycles.
+The same receipt rechecks admitted palms/stumps, both barracks, their effects and
+cleanup, Starving/The Wife/RoadHome natural progression and selected menu/film
+regressions. These use supplied ordinary commands; interrupted Windows inspection
+provides no completed held-input or OS-aimed destruction acceptance for this build.
+
+The original pub constructor/primary controls, dirty fresh histories, current
+mesh selector and platform-query role findings remain acquisition evidence in
+BUILDINGS.md. A new ELF lookup rechecks literal barracks names directly against
+all 4,769 prototype PS2 functions; names and CSV demangling remain separate,
+unknown navigation routes. No new PC/prototype PS2 attribution is confirmed.
+
+Next ordinary building delivery: class686's actual Story4 mission2 barracks.
+Acquire its canonical declaration/placement and first state98 initializer on the
+real owner, then current health-channel geometry, physical/projectile consumers,
+source reactions/audio/effects and lifecycle. Preserve its existing constructor,
+initial, damage and geometry guards until independent native evidence and the
+ordinary common-executable path pass. The existing 73 projected cold words and
+shared numeric state are insufficient to admit the whole actor. Continue from
+prototype PS2 names under RECONSTRUCTION_METHOD.md, retain PC aliases and exact
+binary identities, and keep raw research private. Class834, other families,
+generic platforms, restricted callbacks and objective credit remain required.
+The state27 canopy has no declared player/projectile role; do not invent palm
+trunk reactions for it. Configured health alone never establishes destructibility.
 
 Owner feedback delivered in preview .14.1: normal pistol hits destroy admitted
 class102 palms, hide their exact foliage owner, play the source wood burst/sound

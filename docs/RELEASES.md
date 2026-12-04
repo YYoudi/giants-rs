@@ -1,6 +1,39 @@
 # Preview releases and milestone integration
 
-## Pub ordinary consumers - candidate source after .14.2
+## Published preview .21.1 - solid pub and common building regressions
+
+[Windows preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1)
+adds the ordinary declared pub's current player/projectile collision and matching
+rigid render pose. Open Preview tools -> Browse all missions -> Mecc Story 1 ->
+A Boy Called Timmy. Contact its actual mesh and shoot with the normal pistol:
+its source state has no shot callback, so the geometry stops the projectile
+without invented health loss, explosion or retirement. No feature script is needed.
+
+This exact executable passes rendered pub contact and three distinct unchanged
+hits, then two ordinary contact/hit/cancellation/fresh-entry cycles with zero
+remaining owned entities and no fabricated effects. The same receipt checks
+palm destruction/expiry/independent stump contacts, live palm cleanup cycles,
+both admitted barracks and their effects/cleanup, Starving, The Wife and the
+carried RoadHome return through natural films and next-player entry. Development
+menu and selected Story4 cinematic/text/cleanup controls remain separately scoped.
+These are supplied ordinary commands; interrupted Windows menu inspection does
+not establish Windows-held movement, jet or aimed destruction on this build.
+
+The pub uses its acquired primary body phase, not full native secondary/world
+scheduling or fidelity. Class686 canonical admission, other tree/building
+families, live wind, generic footprints, restricted callbacks, objective credit,
+complete combat and campaign coverage remain open. No new prototype PS2
+attribution is confirmed. Earlier failures and interruptions are retained.
+Validation: 1,121 portable Rust tests/273 ignored, 45 Python tests, formatting,
+strict Clippy and receipt-bound package/notices checks. Source publication does
+not establish third-party redistribution rights.
+
+Runtime source: `712f579661bf126b0142af55e2aeef4795deff5b`.
+Executable SHA256: `c6c97aa3ef581c34c6eccdfef73939e21f1327a32c992095412b500bc2ed0a10`.
+ZIP SHA256: `33bc54f5895b416e8ef80a085e4f08d78d59788245f9141ce30d592cff3dda10`.
+Later documentation commits do not change this fixed runtime receipt.
+
+## Pub ordinary consumer acquisition before .21.1
 
 The acquired pub body now enters through ordinary mission initialization and
 advances once per actual shared world-clock sample. Persistent player, projectile
@@ -12,7 +45,7 @@ actual map candidates and duplicate clock requests; graphical contact, normal
 shots and cancellation/fresh entry on the common executable remain required.
 The current .14.2 download and its capture receipt remain unchanged.
 
-## Pub body phase - source dependency after .14.2
+## Historical pub body phase before .21.1
 
 The pub's source-owned Session identity now retains fresh movement/history,
 terrain/environment finalization, current bounds and ordered rigid collision
@@ -34,7 +67,7 @@ controls, formatting, strict workspace Clippy and all 45 Python tests pass.
 The separate original-PC phase comparison uses the current GNU Rust library;
 its empty-population and snapshot-helper scope is retained above.
 
-## Pub cold ownership - source dependency after .14.2
+## Historical pub cold ownership before .21.1
 
 The ordinary Story1 pub now retains its authored cold resident identity,
 specification, channels and constructor lists. The complete original constructor

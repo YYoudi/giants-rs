@@ -1,38 +1,30 @@
 # Ordinary building collision and damage integration
 
-Newer source connects the pub body to ordinary mission initialization and one
-advance per shared world-clock sample. The same completed pose supplies persistent
-player/projectile/environment meshes, callbackless hit observation and rigid
-shader matrices, LOD/admission and sort inputs. Rebuilding the NPC contact suffix
-retains these persistent entries. The pub's actual raster platform membership
-uses its current geometry; other nearby unprepared candidates remain errors.
-Missing candidate bounds cannot become a successful empty query. This is still
-outside the .14.2 download until graphical/contact/shot and lifecycle acceptance
-on a receipt-bound candidate. The source dependency sections below retain their
-earlier narrower controls.
+Preview .21.1 adds the declared pub's current body to ordinary player,
+projectile/environment and rigid-render consumers. One advance per shared
+world-clock sample supplies persistent meshes, custom shader matrices,
+LOD/admission and sorting. Declaration ordinals remain separate from render
+file offsets. Callbackless pistol hits preserve the source state and create no
+invented damage, bursts or retirement. Current pub platform membership uses its
+own geometry; unprepared neighbours remain errors rather than empty successes.
 
-The first graphical candidate exposed an index/offset mismatch: collision
-attribution uses declaration ordinals, while rigid instances use source-file
-offsets. These identities are now carried separately, with an installed
-consumer lookup regression. That rejected candidate also timed out during its
-supplied approach; it provided no completed contact/shot/capture acceptance.
-The input fixture now uses terrain routing for pubs, without changing their
-pose, physics, health or ordinary input admission.
-The next graphical candidate acknowledged the pub's current rigid draw but
-still failed its endpoint while the pilot was blocked by another building.
-The fixture now conservatively avoids actual neighbouring collision bounds;
-this is command planning, not reconstructed pathfinding or a collision policy.
-Installed map routing remains intermediate evidence until the rendered path
-reaches contact, unchanged shots and cleanup on the same executable.
+The exact common executable passes rendered contact and three distinct hits,
+then repeats contact/hits on two distinct tickets with normal cancellation,
+zero remaining owned entities and fresh owners. Admitted palm destruction,
+expiry/stump contacts and live-effect cleanup, both barracks, Starving/The Wife/
+RoadHome progression and selected menu/cinematic controls pass on the same receipt.
+Commands are supplied through ordinary services. Interrupted Windows menu
+inspection does not establish held movement/jet, aimed destruction or fidelity.
 
-The corrected candidate subsequently completed actual pub mesh contact, three
-distinct callbackless hits, unchanged collision owners and a rendered capture.
-Its first cancellation control was rejected before gameplay because the earlier
-diagnostic admitted only live-effect cancellation. The fixture now separately
-admits the explicit unchanged-pub cycle and requires zero effects there; the
-live-effect assertion remains required for destructible profiles. Fresh-entry
-acceptance and a matching release remain pending. Interrupted Windows menu
-inspection does not count as completed manual gameplay or lifecycle evidence.
+The acquisition retains failed index/offset and obstructed-pilot candidates.
+Separate declaration/render keys, conservative fixture-only obstacle routing and
+an explicit zero-effect pub cancellation branch resolved those controls. They
+change no physics, health, collision admission, native readiness or live-effect
+requirements for destructible profiles. The acquired primary phase remains
+separate from full native secondary/animation/world scheduling and variants.
+Class686 and other unadmitted families retain their guards and remaining work;
+BACKLOG.md is the detailed task authority. Earlier narrower sections below are
+acquisition history, not a claim of complete native actor or world admission.
 
 Preview .14.2 additionally delivers class101 palms: ordinary contact/pistol
 destruction, fourteen static-part retirements, source wood/audio, complete effect
@@ -52,7 +44,7 @@ did not enable it.
 BACKLOG.md owns detailed acceptance; RECONSTRUCTION_METHOD.md governs
 every native acquisition, beginning with literal prototype PS2 names.
 
-## Source continuation after .14.2: usage words and excluded scenery
+## Historical source continuation after .14.2: usage words and excluded scenery
 
 Class686's one-byte class record adds a bit to the second usage word. Original-PC
 controls retain existing bits and a following scale record, execute the actual
