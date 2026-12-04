@@ -20,6 +20,20 @@ Executable SHA256 `f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f49200
 ZIP SHA256 `1664a868d605358b61d58dfb77f9589f6008b10c433172f1a647d4a8080db269`.
 See PREVIEW_NOTES.md for the bounded acceptance and remaining prerequisites.
 
+## Current Delphi combined candidate - no new download
+
+Testable source `6bc36c2b1b513a0d85a3a913e7fa99146697121d`, executable SHA256
+`1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911` combines current main's guard-barracks work
+with the Delphi driver. All 1,129 portable Rust and 45 Python tests, strict Clippy,
+formatting and the installed source shoreline/cleanup/re-entry control pass.
+Two muted rendered controls repeat 32 wet frames and first dry contact after
+235 wet frames on this exact build, with inspected manifest-bound display copies.
+The earlier `95bbbb1` Windows menu/activation-failure receipt remains separate;
+no new OS-input acceptance, audible proof or complete mission readiness follows.
+Use the ordinary menu and controls described below with user-supplied data.
+The public .12.04.1 download is unchanged; splash, water jump, turbo and combat
+remain required. The native swimming kernels are unchanged by this main merge.
+
 ## Delphi ordinary swimming candidate - no new download
 
 Testable local source: `95bbbb10921cb6d2f4cc2afdef2ad785edde2951`; MinGW executable SHA256

@@ -43,6 +43,13 @@ The Windows menu renders on this same executable; fresh window selection and
 activation recovery still fail with `failed to activate captured window`.
 This establishes no new Windows input or audible acceptance, and no new preview.
 
+Combined source `6bc36c2` repeats both rendered probes and the installed shoreline
+and re-entry control after merging the latest guard-barracks main. Its receipt
+and qualified gallery copies supersede the display selection above without
+changing the earlier evidence. The Delphi swimming kernels are unchanged by the
+merge. It passes 1,129 portable Rust and 45 Python tests, strict Clippy and format.
+New OS input, splash, turbo and complete mission/fidelity acceptance remain open.
+
 ## Water-contact decision component
 
 Intermediate dependency only: `delphi_water::plan` prepares the acquired PC wet

@@ -4256,20 +4256,22 @@
     "media/6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5.webp": "6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5",
     "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp": "0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632",
     "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
-    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e"
+    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
+    "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp": "2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9",
+    "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53"
   },
   "screenshots": [
     {
       "title": "Delphi ordinary swimming source candidate",
-      "image": "media/c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281.webp",
-      "caption": "After slow shoreline entry and 32 actual wet frames, the same source-owned Delphi uses the swimming animation and retained normal camera. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 9d35d43ba7dbab086ea71cf590c2234372d3fc1faefeae81fb75a93d7bd5b1e1.",
-      "commit": "95bbbb10921cb6d2f4cc2afdef2ad785edde2951"
+      "image": "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp",
+      "caption": "After slow shoreline entry and 32 actual wet frames, the same source-owned Delphi uses the swimming animation and retained normal camera. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
+      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
     },
     {
       "title": "Delphi first dry contact after swimming",
-      "image": "media/6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5.webp",
-      "caption": "After 235 actual wet frames the source contact becomes dry and submits the owned held reset and positional stop. This near-shore image captures the first dry-contact frame, with the animation blend still in progress. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 9d35d43ba7dbab086ea71cf590c2234372d3fc1faefeae81fb75a93d7bd5b1e1.",
-      "commit": "95bbbb10921cb6d2f4cc2afdef2ad785edde2951"
+      "image": "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp",
+      "caption": "After 235 actual wet frames the source contact becomes dry and submits the owned held reset and positional stop. This near-shore image captures the first dry-contact frame, with the animation blend still in progress. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
+      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
     },
     {
       "title": "Delphi in the combined runtime",
