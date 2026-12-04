@@ -124,6 +124,9 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                'ff17acf1136bcda4a7ab43810f0cec702b34b0caee3ffd8c71142484a174ab3d'}}
 # Reviewed merged navigation prose; existing minimal aliases and statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('67e98798a96ac460d3afcda1fab6d139ec49c948a5d91b3d9af7c216d8065015')
+# Reviewed concurrent Kabuto/Ripper/pub navigation prose; no corpus or new
+# attribution confirmation. This exact historical document keeps all other checks.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7dba0f780b4deb9065b6bbccf61eb8a37f5f091cc22d20161240dadd76866701')
 
 
 # Reviewed minimal navigation aliases in two concurrent history blobs and

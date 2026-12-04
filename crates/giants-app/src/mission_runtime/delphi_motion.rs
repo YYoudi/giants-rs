@@ -9,6 +9,7 @@ pub(super) struct Driver {
     contexts: giants_game::attached_effect_context::Pool<ActorId>,
     failure: Option<String>,
     pending_effects: usize,
+    last_commands: [u8; 8],
 }
 impl Driver {
     pub fn prepare(active: &mut Active, root: &std::path::Path) -> Result<Self, String> {
@@ -110,6 +111,7 @@ impl Driver {
             contexts,
             failure: None,
             pending_effects: 0,
+            last_commands: [0; 8],
         })
     }
     pub fn advance(
@@ -196,7 +198,7 @@ impl Driver {
                 number,
             )?,
         ));
-        if number == 1 || number.is_multiple_of(32) {
+        if number == 1 || number.is_multiple_of(32) || commands.bytes() != self.last_commands {
             let position = active
                 .resident_states
                 .get(self.owner)
@@ -211,6 +213,7 @@ impl Driver {
                 commands.bytes()
             );
         }
+        self.last_commands = commands.bytes();
         Ok(())
     }
 }

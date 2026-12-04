@@ -248,6 +248,7 @@ fn delphi_motion(
             .get(&(row as u8))
             .map_or(*initial, String::as_str);
         crate::mecc_input::physical_pressed(binding, &keys, &mouse, false)
+            || crate::mecc_input::physical_pressed(binding, &keys, &mouse, true)
     };
     let result = (|| -> Result<(), String> {
         let mut commands = crate::mecc_input::owned_commands(
