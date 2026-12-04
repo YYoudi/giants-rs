@@ -25,12 +25,12 @@ impl Session {
     ) -> Result<policy::View, String> {
         let charge = self.captured_kabuto_action_charge(owner, resources, number)?;
         let g = self.kabuto_group(owner).unwrap();
-        if g.action_policy.entered.is_some()
-            || g.action_select_entered.is_some()
-            || g.action_gate_completed.is_some()
-            || g.held_reference_entered.is_some()
-            || g.animation_commit_entered.is_some()
-            || g.primary_tail_entered.is_some()
+        if g.action_policy.entered == Some(number)
+            || g.action_select_entered == Some(number)
+            || g.action_gate_completed == Some(number)
+            || g.held_reference_entered == Some(number)
+            || g.animation_commit_entered == Some(number)
+            || g.primary_tail_entered == Some(number)
         {
             return Err("Kabuto action policy requires unconsumed ordered caller work".into());
         }
@@ -149,10 +149,10 @@ impl Session {
             return Err("Kabuto policy requires locomotion selection before its gate".into());
         };
         let g = self.kabuto_group(owner).unwrap();
-        if g.action_select_entered.is_some()
-            || g.action_gate_completed.is_some()
-            || g.animation_commit_entered.is_some()
-            || g.primary_tail_entered.is_some()
+        if g.action_select_entered == Some(number)
+            || g.action_gate_completed == Some(number)
+            || g.animation_commit_entered == Some(number)
+            || g.primary_tail_entered == Some(number)
         {
             return Err("Kabuto directed selection gate already consumed or out of order".into());
         }

@@ -28,6 +28,7 @@ pub(crate) struct CampaignCompletion {
 mod barracks_tests;
 mod campaign;
 mod combat_globals;
+mod kabuto;
 mod landing;
 mod mecc_hit_clock;
 mod npc;
@@ -159,6 +160,7 @@ struct Active {
     // owned driver must still reject a prior development-motion publication.
     controlled_mecc_owner: Option<ActorId>,
     owned_mecc: Option<owned::Driver>,
+    kabuto_resources: Option<Result<kabuto::Entry, String>>,
     landing: Option<landing::Driver>,
     campaign: Option<Result<campaign::State, String>>,
 }
@@ -244,6 +246,7 @@ struct KabutoPreparation {
     factory: giants_game::kabuto_initial::Factory,
     // Retain a failed later resource phase separately from constructor ownership.
     animation_definitions: Result<(), String>,
+    executable: std::path::PathBuf,
 }
 
 fn prepare_kabuto(
@@ -284,6 +287,7 @@ fn prepare_kabuto_with_executable(
     Ok(Some(KabutoPreparation {
         factory,
         animation_definitions,
+        executable: executable.to_path_buf(),
     }))
 }
 fn requests_delphi(packet: &PreparedMission) -> bool {
@@ -1149,7 +1153,14 @@ impl Runtime {
                 .resident_states
                 .kabuto_group(owner)
                 .ok_or("Kabuto initial group absent")?;
-            return Err("Kabuto initialization and native controller are not connected yet".into());
+            let entry = active
+                .kabuto_resources
+                .as_ref()
+                .ok_or("Kabuto mission resources have not run")?
+                .as_ref()
+                .map_err(Clone::clone)?;
+            entry.camera.as_ref().map_err(Clone::clone)?;
+            return Err("Kabuto live input/physical frame driver and material device routing are not connected yet".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -2250,6 +2261,23 @@ impl Runtime {
                 camera_source: "kabuto_profile_inspection",
             }));
         }
+        if let Some(Ok(entry)) = &active.kabuto_resources {
+            let camera = entry.camera.as_ref().map_err(Clone::clone)?;
+            if active.player_owner()? != camera.owner || !camera.current(&active.resident_states) {
+                return Err(
+                    "Kabuto entry camera owner or pose changed before a new camera pass".into(),
+                );
+            }
+            return Ok(Some(EnvironmentCandidate {
+                ticket: active.ticket,
+                asset,
+                camera: camera.validation(),
+                models: Arc::clone(&active.payload.models),
+                eye: camera.output.pose.eye,
+                lod_scale: 1.,
+                camera_source: "kabuto_entry_world",
+            }));
+        }
         // Gameplay-world inspection must not require a supported opening Flick.
         // This is only a declared-start inspection camera, not a playback bind.
         if let Ok(player) = &active.payload.player {
@@ -2394,6 +2422,7 @@ fn clear(runtime: &mut Runtime, commands: &mut Commands) {
                 active.ticket
             ),
         }
+        kabuto::release(&mut active);
         let (field_actors, field_guns, field_shadows) = active.resident_states.actor_field_counts();
         let (released_state_sets, released_state_references) =
             active.resident_states.state_resource_counts();
@@ -3493,9 +3522,11 @@ fn drive(
                     bindings,
                     controlled_mecc_owner: None,
                     owned_mecc: None,
+                    kabuto_resources: None,
                     landing: None,
                     campaign,
                 });
+                runtime.initialize_kabuto_resources(pending.ticket);
                 runtime.initialize_owned_pickup(pending.ticket);
             }
             Err(error) => {
@@ -3959,6 +3990,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             };
@@ -4159,9 +4191,7 @@ mod tests {
         assert_eq!(prepared.animation_definitions.is_err(), missing_definitions);
         let start = prepared.factory.declared_start().clone();
         let mut payload = payload();
-        if camera {
-            payload.world = Ok(Arc::new(giants_game::load_world(&root, "Kstory1").unwrap()));
-        }
+        payload.world = Ok(Arc::new(giants_game::load_world(&root, "Kstory1").unwrap()));
         payload.packet = packet;
         payload.plan = plan;
         payload.kabuto = Ok(Some(prepared));
@@ -4245,7 +4275,7 @@ mod tests {
                     .any(|s| s.starts_with("initial player construction:"))
             );
             assert_eq!(owner.ticket(), ticket);
-            if camera {
+            {
                 let mut runtime = Runtime {
                     active: Some(Active {
                         ticket,
@@ -4266,44 +4296,118 @@ mod tests {
                         bindings,
                         controlled_mecc_owner: None,
                         owned_mecc: None,
+                        kabuto_resources: None,
                         landing: None,
                         campaign: None,
                     }),
                     ..Default::default()
                 };
-                let executable =
-                    std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap());
-                runtime
-                    .prepare_kabuto_camera_inspection(&executable)
-                    .unwrap();
-                let candidate = runtime.environment_candidate().unwrap().unwrap();
-                assert_eq!(candidate.ticket, ticket);
-                assert_eq!(candidate.camera_source, "kabuto_profile_inspection");
-                assert!(candidate.eye.into_iter().all(f32::is_finite));
-                assert!(candidate.camera.projection.into_iter().all(f32::is_finite));
-                assert!(runtime.startup().is_err());
-                runtime
-                    .prepare_kabuto_camera_inspection(&executable)
-                    .unwrap();
-                let active = runtime.active.as_mut().unwrap();
-                assert!(body.current(&active.resident_states));
-                assert!(active.resident_states.camera_look_angle(owner).unwrap() < 0.);
+                runtime.initialize_kabuto_resources(ticket);
+                let active = runtime.active.as_ref().unwrap();
+                if missing_definitions {
+                    assert!(active.kabuto_resources.as_ref().unwrap().is_err());
+                    assert_eq!(active.variant_random.0, 1);
+                    assert!(
+                        active
+                            .resident_states
+                            .kabuto_group(owner)
+                            .unwrap()
+                            .geometry_registration
+                            .is_none()
+                    );
+                } else {
+                    let entry = active.kabuto_resources.as_ref().unwrap().as_ref().unwrap();
+                    assert_eq!(entry.registry.order().collect::<Vec<_>>(), [owner]);
+                    let group = active.resident_states.kabuto_group(owner).unwrap();
+                    assert_eq!(
+                        entry
+                            .registry
+                            .owner(group.geometry_registration.as_ref().unwrap())
+                            .unwrap(),
+                        owner
+                    );
+                    assert!(Arc::ptr_eq(
+                        entry.registry.texture().unwrap(),
+                        group.procedural_texture.as_ref().unwrap()
+                    ));
+                    let mut expected = giants_game::audio_parameters::Random(1);
+                    for _ in 0..giants_game::kabuto_texture::WIDTH {
+                        expected.next_15();
+                    }
+                    assert_eq!(active.variant_random.0, expected.0);
+                    entry
+                        .camera
+                        .as_ref()
+                        .unwrap_or_else(|e| panic!("ordinary entry camera: {e}"));
+                    let candidate = runtime.environment_candidate().unwrap().unwrap();
+                    assert_eq!(candidate.camera_source, "kabuto_entry_world");
+                    assert!(candidate.eye.into_iter().all(f32::is_finite));
+                }
+                let retained_random = runtime.active.as_ref().unwrap().variant_random.0;
+                runtime.initialize_kabuto_resources(ticket);
                 assert_eq!(
-                    active
-                        .resident_states
-                        .kabuto_group(owner)
-                        .unwrap()
-                        .pending
-                        .len(),
-                    4
+                    runtime.active.as_ref().unwrap().variant_random.0,
+                    retained_random
                 );
-                active.resident_states.clear();
-                assert!(runtime.environment_candidate().is_err());
-                assert!(
+                assert!(runtime.startup().is_err());
+                if camera {
+                    let executable = std::path::PathBuf::from(
+                        std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap(),
+                    );
                     runtime
                         .prepare_kabuto_camera_inspection(&executable)
-                        .is_err()
-                );
+                        .unwrap();
+                    let candidate = runtime.environment_candidate().unwrap().unwrap();
+                    assert_eq!(candidate.ticket, ticket);
+                    assert_eq!(candidate.camera_source, "kabuto_profile_inspection");
+                    assert!(candidate.eye.into_iter().all(f32::is_finite));
+                    assert!(candidate.camera.projection.into_iter().all(f32::is_finite));
+                    assert!(runtime.startup().is_err());
+                    runtime
+                        .prepare_kabuto_camera_inspection(&executable)
+                        .unwrap();
+                    let active = runtime.active.as_mut().unwrap();
+                    assert!(body.current(&active.resident_states));
+                    assert!(active.resident_states.camera_look_angle(owner).unwrap() < 0.);
+                    assert_eq!(
+                        active
+                            .resident_states
+                            .kabuto_group(owner)
+                            .unwrap()
+                            .pending
+                            .len(),
+                        4
+                    );
+                }
+                let active = runtime.active.as_mut().unwrap();
+                if !missing_definitions {
+                    let texture = Arc::downgrade(
+                        active
+                            .resident_states
+                            .kabuto_group(owner)
+                            .unwrap()
+                            .procedural_texture
+                            .as_ref()
+                            .unwrap(),
+                    );
+                    kabuto::release(active);
+                    let entry = active.kabuto_resources.as_ref().unwrap().as_ref().unwrap();
+                    assert!(entry.registry.is_empty());
+                    assert!(entry.registry.texture().is_none());
+                    assert!(texture.upgrade().is_none());
+                    kabuto::release(active); // Exact owner already retired; no replay.
+                }
+                active.resident_states.clear();
+                if camera {
+                    assert!(runtime.environment_candidate().is_err());
+                    assert!(
+                        runtime
+                            .prepare_kabuto_camera_inspection(&std::path::PathBuf::from(
+                                std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap()
+                            ))
+                            .is_err()
+                    );
+                }
                 let active = runtime.active.take().unwrap();
                 payload = active.payload;
                 residents = active.resident_states;
@@ -4378,6 +4482,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             }),
@@ -4746,6 +4851,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             }),
@@ -5053,6 +5159,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             }),
@@ -5552,6 +5659,7 @@ mod tests {
                     bindings,
                     controlled_mecc_owner: None,
                     owned_mecc: None,
+                    kabuto_resources: None,
                     landing: None,
                     campaign: None,
                 }),
@@ -5625,6 +5733,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             }),
@@ -5759,6 +5868,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
                 landing: None,
                 campaign: None,
             }),

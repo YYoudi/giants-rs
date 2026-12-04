@@ -129,6 +129,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
             }),
             ..Default::default()
         };

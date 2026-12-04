@@ -65,6 +65,7 @@ fn installed_normal_pub_consumes_shared_clock_and_persistent_collision_prefixes(
             bindings,
             controlled_mecc_owner: None,
             owned_mecc: None,
+            kabuto_resources: None,
             landing: None,
             campaign: None,
         }),

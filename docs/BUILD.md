@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+For earned Kabuto component-frame completion/re-entry, use the same compatible
+installation and external executable metadata provider, then run:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_frame_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These CPU controls join actual preceding phases, ANM and required tail services;
+check both admission routes and late refusal; and enter the next motion/contact
+phase while retaining prior state. They do not prove a full second frame,
+ordinary input, live world providers, GPU output or initializer readiness.
+
 For the owned ordinary animation policy, use the same compatible installation
 and external metadata provider as the action-prefix controls, then run:
 

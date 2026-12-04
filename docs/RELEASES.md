@@ -17,6 +17,30 @@ This source/local-build milestone publishes no competing Windows preview. The
 fixed .14.2 download/receipts remain unchanged. Main retains common build and
 dashboard publication; do not defer supported living interaction for FX research.
 
+## Kabuto source checkpoint - 4 December 2026
+
+Common mission completion now owns Kabuto's CPU geometry registration and texture
+on the mission random stream, prepares its external-profile entry camera over
+loaded terrain and declared static meshes, and retires the cold registration on
+exit. Unknown mesh families remain reported omissions. The camera mode writer
+and motion prefix share their current owned look angle. Admission still refuses
+the absent live input/physical frame driver and device material routing; all four
+native initializer requirements remain pending. This is a startup dependency,
+not playable Kabuto or native/world/collision fidelity.
+
+Validation: three installed common-entry/cancellation/re-entry controls, two
+motion/angle controls and four component-frame regressions; the 384-case bounded
+original-PC motion comparison has no differences. The combined source passes
+1,121 portable Rust tests (287 ignored), strict workspace Clippy, formatting and
+45 Python tests. No new prototype identity or Windows download is claimed.
+The immutable published preview .21.1 remains the current playable receipt.
+The source build also renders Kabuto's initial body with its entry camera through
+a supplied common-menu replay, without F7 or audio. A missing body/capture camera
+allowlist was found by the first timed-out attempt and corrected; the successful
+capture retains the initial-pose, incomplete-scene and no-live-input limitations.
+The dashboard display copy is archived against the source revision, not the
+current download. Installed pub body and ordinary App regressions also pass.
+
 ## Published preview .21.1 - solid pub and common building regressions
 
 [Windows preview-2026.11.21.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.21.1)
@@ -98,6 +122,30 @@ The public .14.2 package and dashboard capture receipt remain unchanged.
 
 Validation on the combined source: 1,118 portable Rust tests (261 ignored), three targeted installed
 controls, strict workspace Clippy, formatting and all 45 Python tests pass.
+
+## Kabuto earned component-frame completion - source dependency
+
+The acquired ordinary Session schedule now validates real phase/selection/ANM
+receipts, invokes required tail services and seals its actual animation epoch.
+Only that completed receipt permits a later history entry through the existing
+wrapper gate. Numbered phase guards preserve prior state without fixture resets.
+Installed controls cover both admission routes, late refusal and the next
+motion/contact entry with persistent targets, geometry and payload. This is not
+a complete second frame, full native/world schedule or ordinary gameplay.
+Actual App input/world/camera providers and initializer/startup consumers remain
+unfinished. All four initializer gates remain pending. The published .21.1 package is retained; no additional
+GPU/input acceptance, screenshot or Windows download is claimed.
+
+Validation before main synchronization: 1,120 portable Rust tests pass (282 ignored). Four installed frame
+controls, ten preceding action controls and three reaction controls pass. Format,
+strict workspace Clippy, 45 Python tests and site/JavaScript checks pass. These
+remain component checks with required world providers supplied explicitly.
+
+Combined validation with the retained .21.1 building milestone: 1,121 portable
+Rust tests pass (286 ignored), all four frame controls and both installed pub
+body/runtime controls pass. Strict Clippy, formatting, 45 Python tests and
+site/JavaScript checks pass. The immutable .21.1 runtime receipt remains separate.
+
 ## Kabuto ordinary policy to shared animation - source dependency
 
 The bounded ordinary policy now consumes the actual reaction/resource-action

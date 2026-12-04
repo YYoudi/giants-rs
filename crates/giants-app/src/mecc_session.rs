@@ -110,7 +110,9 @@ pub fn capture_allowed(world: &World) -> bool {
             .is_some_and(|scene| {
                 matches!(
                     scene.camera_source,
-                    "declared_start_debug_camera" | "kabuto_profile_inspection"
+                    "declared_start_debug_camera"
+                        | "kabuto_profile_inspection"
+                        | "kabuto_entry_world"
                 ) && scene.cinematic_capture_ready
             })
     {

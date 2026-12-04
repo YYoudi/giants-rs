@@ -122,6 +122,7 @@ mod tests {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
             });
             let owner = runtime.active.as_ref().unwrap().player_owner().unwrap();
             assert_ne!(previous_owner, Some(owner));

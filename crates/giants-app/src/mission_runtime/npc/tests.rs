@@ -131,6 +131,7 @@ fn npc_render_control(auxiliaries: bool) {
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
             }),
             ..Default::default()
         };
@@ -395,6 +396,7 @@ fn normal_vimp_component_control(
                 bindings,
                 controlled_mecc_owner: None,
                 owned_mecc: None,
+                kabuto_resources: None,
             }),
             ..Default::default()
         };

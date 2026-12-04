@@ -36,6 +36,7 @@ pub struct Group {
     pub(crate) primary_started: bool,
     pub(crate) motion: crate::kabuto_motion_prefix::State,
     pub(crate) motion_history: Option<u64>,
+    pub(crate) completed_frame: Option<crate::kabuto_frame::Completed>,
     pub(crate) motion_prefix_completed: Option<u64>,
     pub(crate) classification_completed: Option<u64>,
     pub(crate) object_contacts_completed: Option<u64>,
@@ -471,6 +472,26 @@ impl Factory {
     ) -> Result<crate::kabuto_action_select::Continuation, String> {
         session.resolve_kabuto_action_policy(owner, &self.resources, number)
     }
+    /// Run the required real tail after ordinary admission/selection/ANM, then
+    /// seal this component frame. No initializer or full-world readiness follows.
+    pub fn complete_frame(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        stamp: &mut crate::animation_epoch::Stamp,
+        services: &mut impl crate::kabuto_primary_tail::Services,
+    ) -> Result<crate::kabuto_frame::Completed, String> {
+        session.complete_kabuto_frame(owner, &self.resources, number, stamp, services)
+    }
+    pub fn captured_completed_frame(
+        &self,
+        session: &Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_frame::Completed, String> {
+        session.captured_kabuto_completed_frame(owner, &self.resources, number)
+    }
     pub fn advance_resources(
         &self,
         session: &mut Session,
@@ -653,6 +674,35 @@ impl Factory {
         self.procedural_texture
             .get_or_insert_with(|| Arc::new(crate::kabuto_texture::prepare(random)))
     }
+    /// Register an already constructed, still cold mission player. This lets
+    /// the App use its actual shared random stream after publishing the actor
+    /// identity. CPU registration does not acknowledge material upload or
+    /// primary admission. Prototype PS2 attribution remains unknown.
+    pub fn register_geometry(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        registry: &mut crate::kabuto_geometry_registry::Registry,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<(), String> {
+        let group = session.kabuto_group(owner).ok_or("Kabuto group absent")?;
+        if group.primary_started
+            || group.cleaned_up
+            || !Arc::ptr_eq(&group.declared_class, &self.resources.specification)
+            || session
+                .get(owner)
+                .is_none_or(|a| a.class != 1 || a.seed.storage.state() != 1)
+        {
+            return Err("Kabuto registration requires this factory's cold active owner".into());
+        }
+        let mut staged = registry.staged();
+        let mut next_random = *random;
+        let handle = staged.register(owner, &mut next_random)?;
+        session.bind_kabuto_geometry_registry(owner, handle, staged.texture().unwrap().clone())?;
+        *registry = staged;
+        *random = next_random;
+        Ok(())
+    }
     /// Atomic CPU group publication for the acquired normal cold profile. This
     /// does not perform marker relocation or satisfy the returned pending services.
     pub fn construct(
@@ -809,6 +859,7 @@ impl Factory {
             primary_started: false,
             motion: crate::kabuto_motion_prefix::State::default(),
             motion_history: None,
+            completed_frame: None,
             motion_prefix_completed: None,
             classification_completed: None,
             object_contacts_completed: None,

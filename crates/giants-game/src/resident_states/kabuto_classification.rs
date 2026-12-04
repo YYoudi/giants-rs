@@ -24,7 +24,7 @@ impl Session {
             || group.geometry_transition_failure.is_some()
             || group.motion_history != Some(number)
             || group.motion_prefix_completed != Some(number)
-            || group.classification_completed.is_some()
+            || group.classification_completed == Some(number)
             || !Arc::ptr_eq(&group.declared_class, &resources.specification)
             || self
                 .specification(owner)

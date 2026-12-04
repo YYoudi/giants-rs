@@ -125,7 +125,11 @@ pub(super) fn probe(
     p[0x344..0x348].copy_from_slice(&0.5f32.to_le_bytes());
     let buttons = if matches!(
         case,
-        Case::ChargeFailure | Case::ChargeSelect | Case::PolicySelection
+        Case::ChargeFailure
+            | Case::ChargeSelect
+            | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale
     ) {
         8u32
     } else {
@@ -245,8 +249,12 @@ pub(super) fn probe(
             | Case::ChargeFailure
             | Case::ChargeSelect
             | Case::Policy
+            | Case::Frame
+            | Case::FrameTailFailure
             | Case::PolicyFailure
             | Case::PolicySelection
+            | Case::FrameSelection
+            | Case::FrameStale
     ) {
         super::action_charge_tests::probe(factory, foreign, s, owner, number, case, animation);
     }

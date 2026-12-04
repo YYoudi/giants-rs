@@ -13,7 +13,9 @@ then the bounded common reaction caller in
 and the resource-driven action prefix in
 [`kabuto_action_charge`](../crates/giants-game/src/kabuto_action_charge.rs),
 followed by the bounded ordinary animation policy in
-[`kabuto_action_policy`](../crates/giants-game/src/kabuto_action_policy.rs).
+[`kabuto_action_policy`](../crates/giants-game/src/kabuto_action_policy.rs)
+and the owned component-frame receipt in
+[`kabuto_frame`](../crates/giants-game/src/kabuto_frame.rs).
 They retain acquired caller locals and the consumed query clock. This assigns
 no prototype routine identity, ABI or complete controller implementation; its
 signature interpretation remains unassigned.
