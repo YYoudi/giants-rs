@@ -138,7 +138,7 @@ impl State {
         world: &mut impl World,
     ) -> Result<Output, String> {
         input.profile = input.profile.for_kabuto(gain)?;
-        self.advance_profile(input, world, None)
+        self.advance_profile(input, world, None, None)
     }
     pub fn output(&self) -> Option<&Output> {
         self.output.as_ref()
@@ -150,7 +150,7 @@ impl State {
     /// This entry retains the scoped PC behavior documented by this module.
     #[doc(alias = "SetupCameraDataNormal")]
     pub fn advance(&mut self, input: Input, world: &mut impl World) -> Result<Output, String> {
-        self.advance_profile(input, world, None)
+        self.advance_profile(input, world, None, None)
     }
     /// Ordinary third-person class-3 distance policy (source camera mode zero).
     /// The caller still supplies acquired
@@ -164,13 +164,25 @@ impl State {
         if !input.skip_floor && input.position[2] < 0. {
             return Err("Delphi underwater camera floor policy remains unacquired".into());
         }
-        self.advance_profile(input, world, Some(flags))
+        self.advance_profile(input, world, Some(flags), None)
+    }
+    /// Normal class-3 camera with actual personality and damage fields. Callers
+    /// without that owner retain the older below-water refusal above.
+    pub fn advance_delphi_third_person_with_subject(
+        &mut self,
+        input: Input,
+        flags: u32,
+        subject: crate::delphi_camera_floor::Subject,
+        world: &mut impl World,
+    ) -> Result<Output, String> {
+        self.advance_profile(input, world, Some(flags), Some(subject))
     }
     fn advance_profile(
         &mut self,
         input: Input,
         world: &mut impl World,
         delphi_flags: Option<u32>,
+        subject: Option<crate::delphi_camera_floor::Subject>,
     ) -> Result<Output, String> {
         let p = input.profile;
         if self.failure.is_some()
@@ -202,7 +214,7 @@ impl State {
             return Err("camera requires the next finite ordinary source frame".into());
         }
         self.number = input.number;
-        let result = self.run(input, world, delphi_flags);
+        let result = self.run(input, world, delphi_flags, subject);
         match result {
             Ok(output) => {
                 self.output = Some(output.clone());
@@ -219,6 +231,7 @@ impl State {
         input: Input,
         world: &mut impl World,
         delphi_flags: Option<u32>,
+        subject: Option<crate::delphi_camera_floor::Subject>,
     ) -> Result<Output, String> {
         let p = input.profile;
         let mut distance = p.distance;
@@ -232,7 +245,19 @@ impl State {
             let pose =
                 Profile { distance, ..p }.unclipped_pose_kernel(input.position, input.yaw, pitch);
             let (mut eye, forward, up) = (pose.eye, pose.forward, pose.up);
-            if input.skip_floor {
+            if let Some(subject) = subject {
+                if let crate::delphi_camera_floor::Sample::Keep(height) =
+                    crate::delphi_camera_floor::sample(
+                        subject,
+                        input.position[2],
+                        eye[2],
+                        input.skip_floor,
+                    )?
+                {
+                    eye[2] = height;
+                    break (eye, forward, up);
+                }
+            } else if input.skip_floor {
                 break (eye, forward, up);
             }
             floor_queries += 1;

@@ -6,6 +6,20 @@ export of the private symbol corpus or a complete PC-to-PS2 attribution table.
 The central [reconstruction method](RECONSTRUCTION_METHOD.md) defines binary
 identities, attribution evidence and the required name lookup.
 
+## Delphi water navigation
+
+The raw prototype PS2 symbol `reaper_walkrun_go__FP6OBJECT` is an **unknown**
+navigation route to [`delphi_water::plan`](../crates/giants-game/src/delphi_water.rs)
+and the acquired wet decision in `delphi_physical`. The interpretation of the
+encoded signature and its exact PC counterpart remain unassigned. Original PC
+request/argument controls establish only that bounded PC decision; the name
+does not confirm water animation, splash/audio execution or playable swimming.
+
+The separately confirmed `SetupCameraDataNormal` route also leads to
+[`delphi_camera_floor`](../crates/giants-game/src/delphi_camera_floor.rs).
+Its acquired PC floor decision and required health owner do not confirm a new
+prototype helper identity or complete PC/prototype camera equivalence.
+
 ## Reviewed identities
 
 These routine identities are already confirmed by the central method. Their

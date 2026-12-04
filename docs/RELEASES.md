@@ -19,6 +19,14 @@ The earlier failed short-key attempt is retained privately; the candidate keeps
 short press edges. Portable Rust tests, installed source-driver/geometry controls,
 45 Python tests, formatting and strict Clippy pass within their declared scopes.
 
+Subsequent source-only work checks the PC water-request/force decision and the
+normal camera's living/dead floor distinction. The latter is connected to actual
+owned health fields; a source shoreline route now continues beyond the earlier
+camera refusal and reaches the physical immersion barrier after frame 246.
+Quarantine prevents further advances and a fresh ticket passes. These are native
+decision and supplied-command integration checks, outside the local executable
+receipt above. They add no water gameplay or new download.
+
 ## Published preview .14.2 - additional palms and checked wife-return chains
 
 [Windows preview-2026.11.14.2](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.11.14.2)

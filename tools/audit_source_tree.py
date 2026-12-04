@@ -122,6 +122,8 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                'f7e4796f4304094585f3888c7ecc41a3ffaed9feb51ed56be75ce5dc4a464270',
                                'fec0bcb9d32839696060f3d3d3ed4c24ac2d15f49e923a271613cfb9edf3939c',
                                'ff17acf1136bcda4a7ab43810f0cec702b34b0caee3ffd8c71142484a174ab3d'}}
+# Reviewed minimal Delphi water navigation; attribution remains unknown.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099")
 # Reviewed merged navigation prose; existing minimal aliases and statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('67e98798a96ac460d3afcda1fab6d139ec49c948a5d91b3d9af7c216d8065015')
 # Reviewed concurrent Kabuto/Ripper/pub navigation prose; no corpus or new

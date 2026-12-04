@@ -220,9 +220,22 @@ impl<'a, W: mecc_camera_update::World, S: Sink> Normal<'a, W, S> {
         };
         let flags = fields.control_flags;
         let output = if class == 3 {
-            self.parts
-                .pose
-                .advance_delphi_third_person(input, flags, self.world)?
+            if let Some(physical) = session.delphi_physical(controlled) {
+                self.parts.pose.advance_delphi_third_person_with_subject(
+                    input,
+                    flags,
+                    crate::delphi_camera_floor::Subject {
+                        personality: fields.configuration[14],
+                        damage: physical.accumulated_damage,
+                        maximum_damage: f32::from_bits(fields.configuration[12]),
+                    },
+                    self.world,
+                )?
+            } else {
+                self.parts
+                    .pose
+                    .advance_delphi_third_person(input, flags, self.world)?
+            }
         } else {
             self.parts.pose.advance(input, self.world)?
         };

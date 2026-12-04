@@ -39,6 +39,21 @@ unfinished scopes; do not discard failed or interrupted evidence.
 
 ## Optional installed reconstruction controls
 
+With `GIANTS_DELPHI_CAMERA_FLOOR_CONTROL` pointing to the private original PC
+branch observations, run `cargo test --locked -p giants-game
+original_pc_camera_floor_decisions --target x86_64-pc-windows-gnu -- --ignored`.
+The 512 supplied header/eye cases execute the real personality predicate and stop
+before terrain or distance work. They compare the terrain decision and retained/
+clamped eye, without claiming a complete camera, projection, walls or rendering.
+
+With a private original-PC decision observation file selected through
+`GIANTS_DELPHI_WATER_CONTROL`, run `cargo test --locked -p giants-game
+original_pc_water_decisions --target x86_64-pc-windows-gnu -- --ignored`.
+The 256 supplied actor/global-field cases compare splash decisions/positions and
+wet force arguments. They stop before callbacks, with the force continuation
+sampled separately after the sound boundary; no splash/audio execution, force
+application, complete frame or playable swimming follows from this control.
+
 With `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE`, run `cargo test --locked
 -p giants-app source_delphi_scene_entry --target x86_64-pc-windows-gnu -- --ignored`.
 The actual menu request, environment candidate, source terrain and eligible rigid
@@ -54,6 +69,16 @@ the initial random state are supplied. Unresolved physical declarations stay
 reported, and the complete target/post/held schedule remains outside this control.
 This verifies resource and physical-component integration. GPU rendering,
 complete startup and real input acceptance require separate checks.
+
+The second ticket also follows actual source terrain toward the shoreline with
+backward commands. This route exposed the earlier overbroad underwater camera
+refusal; the normal camera now consumes the checked living/dead floor decision
+with the actual owned damage fields. A failed ticket cannot advance again, and
+cleanup/fresh entry remain checked. These checks do not establish swimming.
+After the camera correction, this route reaches the physical immersion refusal
+after completed frame 246. It requires no splash at that slow entry, retains
+the last snapshot without advertising it as current, refuses repeated advances
+and verifies a fresh successful ticket after quarantine.
 
 The local Delphi source candidate additionally connects the stored REAPER
 keyboard/mouse bindings to that mission-owned physical component and camera.

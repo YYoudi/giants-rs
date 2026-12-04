@@ -1766,6 +1766,24 @@ retained and reported, without scene/audio transport. Water, turbo, combat and
 the complete target/post/held schedule remain required. This is a local source
 candidate, not a new downloadable preview or complete mission admission.
 
+The next water dependency now has a checked decision component: original-PC
+controls compare the immersion splash threshold/position and ordinary/alternate
+force arguments. The real physical component consumes that decision but still
+refuses the wet frame. Bind actual splash/audio, held-equipment transitions and
+water animation consumers before admitting swimming; do not turn a parameter
+plan or a required request into a successful callback. See OWNED_DELPHI.md for
+the control boundaries. Existing dry local-build interaction evidence is unchanged.
+The installed shoreline route exposed the camera's blanket below-zero refusal
+at physical frame 200. A 512-case original PC branch control now checks the
+living/dead floor distinction, consumed by the shared normal camera with actual
+personality and physical damage fields. Low-level interfaces without those
+owners still refuse. Further direct calls after a camera failure are quarantined
+before another physical advance. Continue with the physical splash/audio and
+swimming animation consumers; these components do not admit wet gameplay.
+The checked source route now reaches that physical refusal after completed
+frame 246, with no splash required for its slow entry. It preserves the last
+snapshot without publishing it as current and checks quarantine/cleanup/fresh entry.
+
 The shared body renderer now refreshes its existing mesh vertices and lit camera
 parameters when it receives a newly completed Delphi physical-frame snapshot.
 The installed source-entry control exercises this consumer across 32 steps on

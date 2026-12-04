@@ -220,6 +220,9 @@ impl Runtime {
             .take()
             .ok_or("Delphi entry absent")?;
         let result = (|| -> Result<(), String> {
+            if let Some(error) = &state.motion_failure {
+                return Err(error.clone());
+            }
             let world = active.payload.world.as_ref().map_err(Clone::clone)?;
             if !Arc::ptr_eq(world, &scene.asset) {
                 return Err("Delphi motion scene changed".into());
@@ -487,7 +490,7 @@ mod tests {
                 .enter_delphi_scene(&mut scene, &view, &mut buffers)
                 .unwrap()
         );
-        for ticket in [1201, 1202, 1203] {
+        for ticket in [1201, 1202, 1203, 1204] {
             let packet = Arc::new(
                 giants_game::mission_loading::prepare(&root, menu.request("Rstory1", 0).unwrap())
                     .unwrap(),
@@ -730,6 +733,91 @@ mod tests {
                 .position;
             assert_ne!(position[..2], start_position[..2]);
             assert_eq!(scene.camera_source, "delphi_source_live");
+            if ticket == 1202 {
+                // Continue from the actual source start and completed motion;
+                // no position, floor or water flag is supplied to the actor.
+                let mut refusal = None;
+                for _ in 0..600 {
+                    let completed = runtime.delphi_body().unwrap().1.completed_frame();
+                    if let Err(error) = runtime.advance_delphi_motion(
+                        giants_game::player_input_channels::Commands {
+                            axes: [0, 0, -32, 0],
+                            buttons: 0,
+                        },
+                        1. / 60.,
+                        1.,
+                        &mut scene,
+                        &view,
+                        &mut buffers,
+                    ) {
+                        assert!(error.starts_with("Delphi immersion transition"), "{error}");
+                        assert_eq!(
+                            runtime
+                                .active
+                                .as_ref()
+                                .unwrap()
+                                .payload
+                                .delphi_body
+                                .as_ref()
+                                .unwrap()
+                                .completed_frame(),
+                            completed,
+                            "{error}"
+                        );
+                        assert!(runtime.delphi_body().is_none());
+                        refusal = Some(error);
+                        break;
+                    }
+                }
+                let refusal = refusal.expect("source backward route must reach its water boundary");
+                assert!(
+                    refusal.starts_with("Delphi immersion transition"),
+                    "{refusal}"
+                );
+                assert!(refusal.contains("swimming animation and transport remain unbound"));
+                let completed = runtime
+                    .active
+                    .as_ref()
+                    .unwrap()
+                    .payload
+                    .delphi_body
+                    .as_ref()
+                    .unwrap()
+                    .completed_frame();
+                println!("delphi_source_water_boundary completed={completed:?} refusal={refusal}");
+                // Retain the last completed dry frame. A missing wet consumer
+                // must never execute another frame on this ticket.
+                assert_eq!(
+                    runtime
+                        .advance_delphi_motion(
+                            giants_game::player_input_channels::Commands {
+                                axes: [0; 4],
+                                buttons: 0
+                            },
+                            1. / 60.,
+                            1.,
+                            &mut scene,
+                            &view,
+                            &mut buffers,
+                        )
+                        .unwrap_err(),
+                    refusal
+                );
+                assert_eq!(
+                    runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .payload
+                        .delphi_body
+                        .as_ref()
+                        .unwrap()
+                        .completed_frame(),
+                    completed
+                );
+                assert!(runtime.delphi_body().is_none());
+                assert!(runtime.prepare_delphi_motion().is_err());
+            }
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));
             queue.apply(&mut ecs);

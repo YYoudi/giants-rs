@@ -541,9 +541,22 @@ impl Owned {
         )?;
         let c = placed.state;
         if c.physics_flags & 0x40 != 0 {
-            return Err(
-                "Delphi immersion transition requires its acquired water/effect producer".into(),
-            );
+            let water = crate::delphi_water::plan(
+                crate::delphi_water::Input {
+                    previous_physics: p[0],
+                    current_physics: c.physics_flags,
+                    controls: f.control_flags,
+                    incoming_vertical_velocity: self.view.velocity[2],
+                    position: c.current,
+                },
+                crate::delphi_water::Parameters::from_globals(e.globals)?,
+            )?
+            .ok_or("Delphi wet contact lost its water decision")?;
+            return Err(format!(
+                "Delphi immersion transition requires its acquired water/effect producer: splash={} force={:?}; swimming animation and transport remain unbound",
+                water.splash.is_some(),
+                water.force
+            ));
         }
         f.position = c.current;
         f.current = c.previous;

@@ -1,5 +1,59 @@
 # Owned Delphi construction, physical state and animation
 
+## Water-contact decision component
+
+Intermediate dependency only: `delphi_water::plan` prepares the acquired PC wet
+physical caller's splash request and two possible force-parameter profiles. It
+consumes the actual preceding/current contact flags and the vertical velocity
+saved before integration, uses a strict threshold, and places the splash at the
+current horizontal position with zero height. The alternate profile follows
+control bit 0x8000; its actual live producer remains separate. Global parameters
+come from the user-supplied data through the checked scalar reader.
+
+A 256-case original-PC decision control covers dry/wet and preceding contact,
+threshold boundaries, unrelated flag bits and distinct parameter values. It
+observes 26 required splash submissions and 128 wet force-call argument sets,
+including the explicit contact override. Native execution stops before the
+splash/force callbacks. The force continuation is a separate supplied-register
+slice after the sound boundary; it does not execute or acknowledge splash,
+sound, random draws, force application, ANM or a complete physical frame. Rust
+agrees on the selected parameters and splash positions within those boundaries.
+Earlier private harness attempts are retained; their incorrect stack boundary
+did not establish a no-splash behavior.
+
+The physical component now uses this decision to identify its missing immersion
+services and retains its refusal before publishing a completed wet frame. Water
+animations, held-equipment transitions, splash/audio transport, the full schedule
+and actual swimming remain required. This does not change the last tested local
+ground-motion build or the published download. Prototype PS2 naming was searched;
+attribution remains unknown, without importing prototype signatures or layouts.
+
+The source shoreline route exposed an overbroad camera refusal at physical frame
+200. `delphi_camera_floor::sample` now distinguishes the acquired PC branches:
+an actor with personality bit one, exhausted health and position below zero
+keeps its eye at least four units high without querying terrain. Other admitted
+subjects, including living Delphi below zero, use the ordinary terrain policy.
+The actual skip-floor input retains its separate bypass. A 512-case original PC
+branch control executes the real personality predicate, stopping before terrain
+queries or distance updates; it matches the Rust decision and retained/clamped
+eye height. It does not compare the complete normal camera or renderer.
+
+The shared normal camera supplies personality/maximum damage from its owned
+actor and accumulated damage from that actor's physical component. Interfaces
+without an explicit health owner retain their earlier below-water refusal.
+Subsequent direct motion calls after any camera failure now refuse before
+advancing again, retaining an already completed physical snapshot. The installed
+source route and cleanup checks remain supplied-command integration evidence,
+separate from the last local Windows build and successful playable swimming.
+
+With that camera consumer connected, the same source route reaches the physical
+immersion refusal after completed frame 246. This slow entry requires no splash;
+its selected force parameters come from actual global data. The last completed
+snapshot remains retained privately but is no longer advertised as current after
+the failed physical phase. Repeated direct calls cannot advance it. The control
+also checks a fresh successful entry after quarantine and retained invalid
+projection. No wet-frame completion, animation, effect or audio is acknowledged.
+
 Select and resume work under the shared [gameplay-first
 objective](GOAL_GAMEPLAY_FIRST.md). Prioritize the ordinary player-visible path and
 its first missing caller/consumer before rare variants. Dated controls and
