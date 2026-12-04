@@ -1,5 +1,15 @@
 # Preview releases and milestone integration
 
+## Delphi fast-water request dependency - no new rendered delivery or download
+
+The optional owned physical profile now orders real source effect preparation
+before owner-sound selection/submission. Two bounded native/Rust falling-water
+controls and source failure/quarantine checks pass. This does not enable the
+ordinary splash path: active effect ownership/ticking, vertical-fade rendering
+and actual sound transport still need their common runtime consumers. The last
+rendered swim/shore receipt remains `6bc36c2` below; its display copies and the
+public .12.04.1 preview are unchanged.
+
 ## Published preview .12.04.1 — guard barracks
 
 [Windows preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1) adds the

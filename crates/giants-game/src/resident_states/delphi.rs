@@ -8,6 +8,10 @@ enum Entry<'a> {
         manual: Option<crate::delphi_physical::ManualRotation>,
         reset: crate::delphi_dry_reset::Context<'a>,
     },
+    Water {
+        manual: Option<crate::delphi_physical::ManualRotation>,
+        context: crate::delphi_water::Context<'a>,
+    },
     Controlled {
         manual: crate::delphi_physical::ManualRotation,
         camera: Option<crate::delphi_camera::Context<'a>>,
@@ -316,6 +320,20 @@ impl Session {
     ) -> Result<crate::delphi_physical::View, String> {
         self.advance_delphi_phases(id, e, ground, services, Entry::Swimming { manual, reset })
     }
+    /// Ordinary swimming physical/secondary with required source effect and
+    /// owner-sound consumers in their acquired caller order. The caller owns
+    /// world effect activation/ticking/rendering; this is not full admission.
+    pub fn advance_delphi_water(
+        &mut self,
+        id: Id,
+        e: crate::delphi_physical::Environment<'_>,
+        manual: Option<crate::delphi_physical::ManualRotation>,
+        context: crate::delphi_water::Context<'_>,
+        ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+    ) -> Result<crate::delphi_physical::View, String> {
+        self.advance_delphi_phases(id, e, ground, services, Entry::Water { manual, context })
+    }
     /// Entered prefix -> manual heading/look -> jump/body alignment/physical/history ->
     /// dry sword secondary -> zero-time ANM. Full primary remains separate.
     pub fn advance_delphi_controlled(
@@ -509,29 +527,48 @@ impl Session {
         if self.delphi_target_running {
             return Err("Delphi physical entry during local targeting is unprepared".into());
         }
-        let (locomotion, manual, mut camera, mut post, mut reserve, mut primary_tail, mut reset) =
-            match entry {
-                Entry::Physical => (false, None, None, None, None, None, None),
-                Entry::Locomotion => (true, None, None, None, None, None, None),
-                Entry::Swimming { manual, reset } => {
-                    (true, manual, None, None, None, None, Some(reset))
-                }
-                Entry::Controlled {
-                    manual,
-                    camera,
-                    post,
-                    reserve,
-                    primary_tail,
-                } => (
-                    true,
-                    Some(manual),
-                    camera,
-                    post,
-                    reserve,
-                    primary_tail,
-                    None,
-                ),
-            };
+        let (
+            locomotion,
+            manual,
+            mut camera,
+            mut post,
+            mut reserve,
+            mut primary_tail,
+            mut reset,
+            mut splash,
+        ) = match entry {
+            Entry::Physical => (false, None, None, None, None, None, None, None),
+            Entry::Locomotion => (true, None, None, None, None, None, None, None),
+            Entry::Swimming { manual, reset } => {
+                (true, manual, None, None, None, None, Some(reset), None)
+            }
+            Entry::Water { manual, context } => (
+                true,
+                manual,
+                None,
+                None,
+                None,
+                None,
+                Some(context.reset),
+                Some(context.splash),
+            ),
+            Entry::Controlled {
+                manual,
+                camera,
+                post,
+                reserve,
+                primary_tail,
+            } => (
+                true,
+                Some(manual),
+                camera,
+                post,
+                reserve,
+                primary_tail,
+                None,
+                None,
+            ),
+        };
         let actor = self
             .get(id)
             .ok_or("Delphi physical owner absent or foreign")?;
@@ -553,6 +590,7 @@ impl Session {
             || cycle.resources.authored_camera != camera.is_some()
             || cycle.resources.post_physical != post.is_some()
             || cycle.resources.swimming.is_some() != reset.is_some()
+            || cycle.resources.water_requests != splash.is_some()
             || cycle.resources.reserve != reserve.is_some()
             || cycle.resources.primary_tail != primary_tail.is_some()
             || cycle.resources.proximity_continuation
@@ -702,6 +740,12 @@ impl Session {
                         payload[at..at + 4].copy_from_slice(&value.to_le_bytes());
                     }
                     result
+                }
+                crate::delphi_physical::Phase::Splash(request) => {
+                    let world = splash.as_mut().ok_or("Delphi splash consumers absent")?;
+                    world.register(self, &mut pipeline.contexts, &mut pipeline.random, request)?;
+                    let cue = crate::delphi_water::splash_sound(&mut pipeline.random);
+                    world.sound(id, cue)
                 }
                 crate::delphi_physical::Phase::Animation {
                     fields,
@@ -1078,6 +1122,13 @@ impl Session {
             }
             None => {
                 let error = failure.unwrap();
+                if cycle.resources.water_requests {
+                    // A completed effect request or failed sound submission
+                    // cannot rewind its published contexts/random prefix. The
+                    // incomplete physical body stays unadvertised/quarantined.
+                    *services.contexts = pipeline.contexts;
+                    *services.random = pipeline.random;
+                }
                 if cycle.view.failure.is_none() {
                     cycle = before_cycle;
                     cycle.view.failure = Some(error.clone());
@@ -1506,6 +1557,10 @@ impl Session {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "delphi_water_tests.rs"]
+mod water_tests;
 
 #[cfg(test)]
 mod physical_tests {

@@ -1,5 +1,39 @@
 # Owned Delphi construction, physical state and animation
 
+## Fast-water splash request ordering - intermediate dependency
+
+The optional `Session::advance_delphi_water` profile places its required named
+effect consumer after first ANM/model/gravity and before wet control forces.
+It then consumes one draw from the composing stream to select the owner-bound
+sound. Both consumers are required; the ordinary App driver retains its earlier
+splash refusal until the actual effect world tick and renderer are connected.
+Context registration alone does not establish an active actor or visible splash.
+Active construction must remain in its later world phase: moving its additional
+random draws into the request callback would change the following player sound.
+
+Two independent original-PC/Rust trajectories agree over 128 frames each,
+including complete owned character cohorts, effect-request position, the five
+source-program preparation draws, following sound selection and final RNG.
+The native helper returns an allocated effect context; the unchanged first word
+of its request argument is not its return value. Both controls use supplied
+initial height, static deep terrain, fixed clock and commands. The native sound
+bank is absent; Rust records submission at that explicit boundary. No active
+effect tick, audible backend, GPU or complete world fidelity follows.
+
+An installed failure control registers the actual source effect context, refuses
+the following sound, retains that context and consumed random prefix, quarantines
+the unfinished physical owner and refuses replay. Refusing effect creation does
+not consume the following sound-selection draw. Cleanup and fresh ownership are
+checked. Retaining those request effects does not claim exact native error-path
+parity for the incomplete character body.
+
+**Next runtime blocker:** bind the existing detached vertical-fade particle to
+the actual common world owner and its per-vertex alpha/render consumer, then
+connect the queued owner sound. The generic mixed-effect renderer currently
+refuses vertical-fade services; do not remove that refusal or enable fast water
+entry by acknowledging preparation alone. Keep the existing swim/shore delivery
+and its build receipts separate from this request-order dependency.
+
 ## Ordinary swimming source candidate
 
 The common mission-owned physical driver now consumes actual wet contact,

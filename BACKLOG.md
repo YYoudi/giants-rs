@@ -2035,6 +2035,18 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+Fast-water follow-up: the optional physical profile now dispatches the actual
+named splash request before its owner-sound draw/submission, with two native/Rust
+falling-water comparisons and retained failure-prefix controls. Ordinary App
+entry still refuses a required splash. The first remaining consumer is the
+source detached vertical-fade actor's actual world ownership/tick and per-vertex
+alpha renderer, followed by queued owner audio. Reuse the canonical effect and
+vertical-fade kernels; the generic mixed renderer explicitly lacks that render
+service. Do not equate context registration with visible playback or remove the
+guard to admit unsupported water entry. Connect and test this ordinary entry
+before expanding request matrices or rare variants. Turbo/water jump/combat and
+the full primary/target/post/held schedule remain part of the full goal.
+
 4 December swimming source candidate: the same mission driver now applies
 ordinary wet forces, actual sword swimming animations and ordered held visibility.
 Its source Rstory1 route passes slow entry, 235 wet frames and return to land,

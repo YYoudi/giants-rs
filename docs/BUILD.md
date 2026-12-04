@@ -138,6 +138,14 @@ with a fresh output directory; preserve its source/executable receipt.
 
 ## Validate the delivered interaction
 
+For the optional splash refusal/lifecycle control, configure `GIANTS_DELPHI_ROOT`
+and the acquired `GIANTS_DELPHI_EXECUTABLE`, then run `cargo test --locked
+-p giants-game source_delphi_splash_failure --target x86_64-pc-windows-gnu --
+--ignored`. It uses source resources with supplied falling pose, flat terrain,
+clock and request sinks. Actual source context registration, effect/sound refusal,
+retained RNG and quarantine/replay/cleanup are checked. It does not activate or
+render the splash, bind an audio device or enable the ordinary fast-water path.
+
 Run the synthetic commands below, then exercise the requested interaction in
 the rendered common application, including its effects/audio, mission transition
 or cancellation and fresh entry. Keep supplied-command evidence separate from

@@ -52,6 +52,35 @@ impl Splash {
     pub const EFFECT: &str = "FXB_Splash";
     pub const FLAGS: u32 = 8;
 }
+/// Required request consumers bound to the actual controlled owner. Effect
+/// context registration precedes the independent sound-selection draw. A
+/// registered context is not an activated world actor or rendered splash.
+pub trait SplashWorld {
+    /// Register the actual named context for its later world phase. Do not
+    /// activate/tick an effect actor here: that would move its random draws
+    /// ahead of the PC caller's following sound selection.
+    fn register(
+        &mut self,
+        session: &mut crate::resident_states::Session,
+        contexts: &mut crate::attached_effect_context::Pool<crate::resident_states::Id>,
+        random: &mut crate::audio_parameters::Random,
+        request: Splash,
+    ) -> Result<(), String>;
+    fn sound(&mut self, owner: crate::resident_states::Id, cue: u32) -> Result<(), String>;
+}
+pub struct Context<'a> {
+    pub reset: crate::delphi_dry_reset::Context<'a>,
+    pub splash: &'a mut dyn SplashWorld,
+}
+/// Acquired PC caller selection after the named effect's complete initial pass.
+/// The real composing stream is required; creating a new seed here is invalid.
+pub fn splash_sound(random: &mut crate::audio_parameters::Random) -> u32 {
+    if (random.next_15() * 100) >> 15 < 50 {
+        0x6df
+    } else {
+        0x6e0
+    }
+}
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Plan {
     pub splash: Option<Splash>,
@@ -97,6 +126,17 @@ pub fn plan(i: Input, p: Parameters) -> Result<Option<Plan>, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn original_pc_sound_choices_follow_the_effect_draw_prefix() {
+        for (prefix, cue, after) in [
+            (3403800452, 0x6df, 1030492215),
+            (4079776401, 0x6e0, 1287834384),
+        ] {
+            let mut random = crate::audio_parameters::Random(prefix);
+            assert_eq!(splash_sound(&mut random), cue);
+            assert_eq!(random.0, after);
+        }
+    }
 
     #[test]
     #[ignore = "Requires private GIANTS_DELPHI_WATER_CONTROL original-PC decision observations; no complete frame or callback proof"]

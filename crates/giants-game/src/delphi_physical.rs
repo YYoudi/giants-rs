@@ -10,6 +10,7 @@ pub struct Resources {
     pub(crate) materials: Arc<crate::mecc_contact_materials::Catalog>,
     pub(crate) locomotion: Option<crate::delphi_locomotion::Clips>,
     pub(crate) swimming: Option<crate::delphi_swimming::Clips>,
+    pub(crate) water_requests: bool,
     pub(crate) manual_rotation: bool,
     pub(crate) authored_camera: bool,
     pub(crate) post_physical: bool,
@@ -25,6 +26,7 @@ impl std::fmt::Debug for Resources {
             .field("radius", &self.radius)
             .field("locomotion", &self.locomotion)
             .field("swimming", &self.swimming)
+            .field("water_requests", &self.water_requests)
             .field("manual_rotation", &self.manual_rotation)
             .field("authored_camera", &self.authored_camera)
             .field("post_physical", &self.post_physical)
@@ -62,6 +64,7 @@ impl Resources {
             materials,
             locomotion: None,
             swimming: None,
+            water_requests: false,
             manual_rotation: false,
             authored_camera: false,
             post_physical: false,
@@ -103,6 +106,15 @@ impl Resources {
             );
         }
         self.swimming = Some(clips);
+        Ok(self)
+    }
+    /// Require the acquired named splash and owner-sound consumers. This binds
+    /// request dispatch only; world effect activation/rendering remain separate.
+    pub fn with_water_requests(mut self) -> Result<Self, String> {
+        if self.swimming.is_none() {
+            return Err("Delphi splash requests require the prepared swimming profile".into());
+        }
+        self.water_requests = true;
         Ok(self)
     }
     /// Freeze the acquired manual-rotation producer into a locomotion cycle.
@@ -235,6 +247,7 @@ pub(crate) struct Output {
 }
 pub(crate) enum Phase<'a> {
     BeforeHeading,
+    Splash(crate::delphi_water::Splash),
     DryReset {
         fields: &'a mut Fields,
         payload: &'a mut [u8],
@@ -571,7 +584,9 @@ impl Owned {
                 crate::delphi_water::Parameters::from_globals(e.globals)?,
             )?
             .ok_or("Delphi wet contact lost its water decision")?;
-            if self.resources.swimming.is_none() || water.splash.is_some() {
+            if self.resources.swimming.is_none()
+                || water.splash.is_some() && !self.resources.water_requests
+            {
                 return Err(format!(
                     "Delphi immersion transition requires its acquired water/effect producer: splash={} force={:?} swimming_prepared={}",
                     water.splash.is_some(),
@@ -659,6 +674,9 @@ impl Owned {
             Precision::Double53,
         )?;
         let speed = if let Some(water) = water {
+            if let Some(request) = water.splash {
+                consume(Phase::Splash(request))?;
+            }
             water.force.speed
         } else {
             e.globals.scalar(0x728).map_err(|e| e.to_string())?
