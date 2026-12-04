@@ -6,6 +6,13 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+4 December follow-up: the reproduced corpse hold comes from a retained failed
+enemy projectile's source-owner link. The bounded common reference pass now
+clears that live link when its source is marked, preserving failed impact and
+launch history. Original launch/reference controls and the regression pass.
+Next acceptance is the ordinary rendered death, cleanup, menu and fresh entry
+on a new receipt. Active-shot nullable-owner consumers remain required.
+
 Keep movement and attacks in the ordinary Mecc path deliverable independently of
 unfinished death fragments/trails and health-item presentation. The NPC/main
 source merge is built at `94ad75de5209953130277a967eeef5103fb85123`, executable

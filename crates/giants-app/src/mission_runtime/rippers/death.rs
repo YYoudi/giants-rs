@@ -170,6 +170,13 @@ impl State {
         frame: &live::Frame<'_>,
         device: &mut impl giants_game::actor_retirement::Services,
     ) -> Result<(), String> {
+        let cleared = session.clear_failed_enemy_marked_sources()?;
+        if cleared != 0 {
+            println!(
+                "mission_ripper_failed_projectile_sources_cleared ticket={} count={cleared} impact_failures_retained=true",
+                frame.ticket
+            );
+        }
         struct Release<'a, D> {
             contexts: &'a mut Pool<Id>,
             device: &'a mut D,

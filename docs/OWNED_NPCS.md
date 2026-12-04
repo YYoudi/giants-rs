@@ -11,6 +11,14 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Common-source build recheck, 4 December 2026
 
+The retained-failed-projectile reference pass is now connected before corpse
+retirement. Four fresh original-PC launch-prefix controls confirm the owner-link
+store. The common pass clears that link before core removal in the inspected
+PC caller. Rust preserves launch attribution separately from the cleared live
+reference and retains the failed impact and projectile. A regression covers both
+classes, unmarked/live cases and repeated clearing. Active-shot nullable owners
+remain a separate required continuation. This change awaits rendered acceptance.
+
 The follow-up reference investigation runs the pinned PC common reference pass
 on a supplied state6 header. Sixteen marked/unmarked combinations confirm that
 the four common links clear only marked referents. The state6-specific reference

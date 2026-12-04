@@ -8875,6 +8875,53 @@ impl Session {
         }
         result
     }
+    /// Bounded common reference pass for retained failed class90/232 shots.
+    /// Native state6 has no reference callback; its header owner link is cleared
+    /// by the common pass before core removal. Keep failed impact receipts and
+    /// launch history. Active shots still require their nullable-owner consumers.
+    pub fn clear_failed_enemy_marked_sources(&mut self) -> Result<usize, String> {
+        let mut selected = Vec::new();
+        for id in self.list(0) {
+            let actor = self.get(id).ok_or("reference-pass actor absent")?;
+            let Some(meta) = &actor.enemy_projectile else {
+                continue;
+            };
+            if meta.phase != crate::enemy_projectile::Phase::Failed
+                || meta.failure.is_none()
+                || meta.source_reference_cleared
+            {
+                continue;
+            }
+            let Some(launch) = &meta.launch else { continue };
+            if self.actor_world_flags(launch.source)? & 0x8000 == 0 {
+                continue;
+            }
+            if !actor.acquired_construction
+                || !matches!(actor.class, 90 | 232)
+                || actor.seed.storage.profile() != Profile::Debug
+                || actor.seed.storage.state() != 6
+                || actor
+                    .seed
+                    .storage
+                    .data()
+                    .is_none_or(|data| data.len() != 36)
+            {
+                return Err("marked enemy owner reference outside acquired state6 profile".into());
+            }
+            selected.push(id);
+        }
+        for id in &selected {
+            self.residents
+                .get_mut(&id.serial)
+                .unwrap()
+                .enemy_projectile
+                .as_mut()
+                .unwrap()
+                .source_reference_cleared = true;
+        }
+        Ok(selected.len())
+    }
+
     /// Conservative inventory of live typed references. Clearing a reference is
     /// a separate acquired operation; deletion must not silently orphan actors.
     pub fn incoming_actor_references(&self, id: Id) -> Result<Vec<Id>, String> {
@@ -8957,7 +9004,12 @@ impl Session {
                 .as_ref()
                 .and_then(|m| m.launch.as_ref())
             {
-                refers |= launch.source == id;
+                refers |= launch.source == id
+                    && !actor
+                        .enemy_projectile
+                        .as_ref()
+                        .unwrap()
+                        .source_reference_cleared;
             }
             if let Some(crate::enemy_projectile::FlightOutcome::ObjectContact { target, .. }) =
                 actor
