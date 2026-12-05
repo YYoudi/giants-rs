@@ -408,7 +408,21 @@ mod tests {
     fn source_kabuto_running_jump_lands_and_recovers() {
         check_source_driver(true, true, false, true);
     }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; installed unmatched attack request and released lifecycle, not delivered combat"]
+    fn source_kabuto_unmatched_attack_keeps_actual_frames_without_inventing_target() {
+        check_source_driver_action(false, true, false, false, 4);
+    }
     fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool, jump: bool) {
+        check_source_driver_action(forward, rendered_assets, long_idle, jump, 0);
+    }
+    fn check_source_driver_action(
+        forward: bool,
+        rendered_assets: bool,
+        long_idle: bool,
+        jump: bool,
+        button: u32,
+    ) {
         use bevy::prelude::{App, AssetApp, AssetPlugin, AudioSource, MinimalPlugins};
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
         let executable =
@@ -554,7 +568,7 @@ mod tests {
             }
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            let steps=if jump {360} else if long_idle {1200} else if rendered_assets || forward {900} else {20};
+            let steps=if button!=0 || jump {360} else if long_idle {1200} else if rendered_assets || forward {900} else {20};
             let mut highest_z=initial[2];
             let mut saw_air=false;
             let mut saw_landing_family=false;
@@ -565,8 +579,9 @@ mod tests {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
                 // PC input catalog binds InpKbJump to this command bit. This
                 // supplied request must expose its real missing consumer.
-                let commands = if jump && step==21 { [0,0,u8::from(forward),0,0,0x10,0,0] }
+                let mut commands = if jump && step==21 { [0,0,u8::from(forward),0,0,0x10,0,0] }
                     else if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
+                if button!=0 && ((21..=40).contains(&step) || step==120 || step==240) {commands[4..].copy_from_slice(&button.to_le_bytes());}
                 let expected_gain=giants_game::kabuto_size::camera_gain(session.get(owner).unwrap().seed.storage.data().unwrap()).unwrap();
                 let history=session.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
                 if jump && step==21 {
@@ -637,6 +652,7 @@ mod tests {
                     break;
                 }
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
+                if button!=0 {assert!(session.kabuto_query_target_state(owner).unwrap().accepted.is_none());assert!(!session.kabuto_target_status(owner,None,7).unwrap());assert!(!session.kabuto_target_status(owner,Some(owner),7).unwrap());}
                 if jump && step==21 {
                     assert_eq!(session.get(owner).unwrap().channels.unwrap()[0][0],if forward {170} else {167});
                     assert!(factory.captured_completed_frame(&session,owner,step).is_ok());
@@ -658,6 +674,7 @@ mod tests {
                     assert!(error.contains("body model cache belongs to another"),"{error}");
                     let mut other=Session::new(1998);
                     let other_owner=factory.construct_declared(&mut other,Blending::Enabled,1).unwrap();
+                    if button!=0 {assert!(session.kabuto_target_status(owner,Some(other_owner),7).is_err());assert!(session.kabuto_target_status(other_owner,None,7).is_err());}
                     let error=player_body::Prepared::from_kabuto_frame_cached(plan.resources(),&mut other,other_owner,step,&mut driver.body_model).err().unwrap();
                     assert!(error.contains("body model cache belongs to another"),"{error}");
                     other.clear();
@@ -762,6 +779,12 @@ mod tests {
                     assert!(!matches!(actor.channels.unwrap()[0][0],154|155|157|162|166..=171|188),"must leave the jump/recovery animation through its actual continuation");
                     assert!(highest_z>initial[2]+0.25,"actual source launch must produce a positive flight: initial={initial:?} highest={highest_z}");
                     eprintln!("Source jump complete: running={forward} completed_frames={} highest_z={highest_z} final_clip={} actual_ground=true actual_impact_family=true; CPU source path only",driver.number,actor.channels.unwrap()[0][0]);
+                } else if button!=0 {
+                    assert_eq!(driver.number,steps);
+                    assert!(driver.failure.is_none());
+                    assert!(session.kabuto_query_target_state(owner).unwrap().accepted.is_none());
+                    assert!(factory.captured_completed_frame(&session,owner,steps).is_ok());
+                    eprintln!("Unmatched attack complete: 360 actual source frames, held/released/repeated button4 requests, no target supplied or selected; positive combat remains unimplemented");
                 } else {
                     assert_eq!(driver.number,if long_idle {1200} else {900});
                     assert_eq!(driver.impact_retired % 7,0);
