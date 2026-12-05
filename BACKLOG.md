@@ -77,6 +77,10 @@ RNG states (not sampled float results). Active death-child constructors, emitter
 canonical scheduling/drawing and cleanup remain required before any rendered FX
 claim. Continue from that actual consumer; keep the main playable receipt below
 and do not substitute cinematic presentation services for Session ownership.
+Local build `ca54b3c5` passes two rendered Wife combat/death/core-retirement/menu
+cycles. Both deaths now stop at the actual head child active constructor after
+preparation; the new visible pieces/spray remain absent. See OWNED_NPCS.md for
+the exact receipt and supplied-command/Windows-input distinction.
 
 
 Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected

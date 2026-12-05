@@ -28,6 +28,21 @@ followed by canonical body updates, drawing and retirement. Do not reuse the
 cinematic presentation ledger as a substitute Session world or claim full death
 FX from the preparation results. The playable main receipt below remains distinct.
 
+The local GNU build from `ca54b3c554c4bc1e10f467cefd15738d7708ed93`, SHA256
+`f7258f2b8e368ff3218740d76f2e1564cd032fc43b0a84f9a7b08467ac415b2e`,
+passes a 199.922-second rendered The Wife control with supplied normal commands:
+two actual class230 pistol deaths, two core corpse retirements, three enemy
+launches, no actor quarantine, two zero-entity menu returns and zero audio assets
+with pending=false on both releases. Two class232 impacts on the second entry
+copy twenty damage each and actual recoil into the Mecc controller; these are
+not class230 melee witnesses. The inspected final capture is the mission menu.
+Both deaths now reach the actual `FX_LRip_head` active-constructor refusal after
+preparation; each retains one real hidden support body, not completed visible
+pieces or spray. No horizontal Ripper movement or Windows input is established.
+The 1,169-test workspace, strict all-target Clippy and forty-five Python controls
+pass; 348 installed controls remain ignored by the portable suite. This is local
+NPC progress, without a new main integration, launcher or preview download.
+
 
 ### Held-player melee: local candidate, rendered case still unverified
 
