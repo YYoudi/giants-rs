@@ -570,5 +570,14 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('8b7be2b646f18d59
 # Reviewed query-dependency integration: unchanged probable death alias only.
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('11c9d5b7d58d4c9df2679cbed1cf714d6e51ee2bc4da0d02e7c88121948c8b51')
 
+# Reviewed concurrent Kabuto navigation: existing aliases and unknown statuses.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('2f8e95c41d6c7ce9cb7e88d24ed1e1e09a3588ca4529fd9a980ec898277dedcd')
+# Display pair pinned by 797be3d: visually inspected, exact SHA256 and VP8-only
+# chunks. Retained loading/partial banner and caption's diagnostic limitations.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp': '54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e',
+    'docs/gallery/media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp': 'b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a',
+})
+
 if __name__ == '__main__':
     main()
