@@ -2062,6 +2062,17 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December pre-world display dependency: `delphi_display` borrows the actual
+owned alternate model, retains preceding animation channels and publishes the
+camera-owner/activity gate without mutating the source actor. Four independent
+PC/source steps agree on 172 selected values, including explicitly supplied
+inter-frame channels. The three installed movement controls now use the actual
+producer rather than a supplied successful boolean; the new display control
+also passes. Native startup, actual camera lifecycle/post-world display, target
+queries, notifications and audio sequence ownership remain unfinished. Wire those
+consumers into the common App before admitting ordinary terrestrial dash. This
+bounded dependency does not establish ordinary input, rendering or fidelity.
+
 5 December retained slide follow-up: the common App owns the real context,
 two-channel emitter, local loop sink and dust/rubble descendants. Its binding
 uses the effect's own sampled reference after ANM, with the actual parent affine

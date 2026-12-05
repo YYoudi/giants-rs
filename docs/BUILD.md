@@ -1,5 +1,18 @@
 # Build on Windows with MinGW
 
+The Delphi pre-world display control uses the same compatible
+`GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` setup as the installed movement
+controls below:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_display_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It constructs and initializes actual owned actors, reuses their alternate
+specification and checks active/inactive preparation, retained supplied channels,
+source invariance, the display gate and late refusal. Lifecycle/camera inputs
+remain supplied. No post-world, render, ordinary dash or OS input proof is implied.
+
 The explicit Delphi swimming probe also admits `ground-landing-visible` and
 `ground-landing` capture endpoints using the same setup below. It earns a dry
 shore approach and downhill jump through supplied controller commands. The

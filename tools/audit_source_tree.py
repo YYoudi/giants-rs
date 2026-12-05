@@ -503,6 +503,9 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).updat
     '6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47',
     '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc'})
 
+# Reviewed minimal Delphi display navigation; exact blob/path only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("db32f55bc58b482c0b7f1eb0c10248120667becb0c09653e9f8b86ccfa43862b")
+
 
 def scan(root):
     approved = approved_images(root)

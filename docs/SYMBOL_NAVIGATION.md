@@ -1,5 +1,14 @@
 # Original symbol navigation
 
+Delphi pre-world display preparation is implemented in
+[`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the
+camera-owner/activity predicate in
+[`first_person`](../crates/giants-game/src/first_person.rs).
+The required prototype PS2 lookup leaves this attribution **unknown**: no raw
+symbol or demangled interpretation was selected. The private records retain the
+PC aliases and both binary identities. This bounded producer does not establish
+post-world rendering, startup or ordinary dash availability.
+
 The literal prototype PS2 name `sound_setup_sequence` is an **unknown**
 navigation route to the required sound constructor in
 [`delphi_movement_activation`](../crates/giants-game/src/delphi_movement_activation.rs)

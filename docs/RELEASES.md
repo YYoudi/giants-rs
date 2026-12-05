@@ -1,5 +1,15 @@
 # Preview releases and milestone integration
 
+## Delphi pre-world display dependency - 5 December 2026
+
+The source display producer now reuses the actual owned alternate specification,
+retains preceding animation channels and feeds the installed movement controls.
+Four original-PC/source steps agree on 172 selected values. The new installed
+display control and three movement controls pass. Camera lifecycle, post-world
+display, target queries, notification and sequence transport still need runtime
+ownership before ordinary terrestrial dash can be enabled. This source dependency
+publishes no new Windows download or rendered gameplay claim. See OWNED_DELPHI.md.
+
 ## Delphi retained slide and voice ownership - 5 December 2026
 
 Source `9611552`, GNU executable SHA256

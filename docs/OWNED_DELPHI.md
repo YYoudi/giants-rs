@@ -1,5 +1,28 @@
 # Owned Delphi construction, physical state and animation
 
+## Pre-world display dependency - 5 December 2026
+
+`delphi_display` now prepares the owned Delphi display snapshot from the real
+source actor and its already loaded alternate specification. It preserves the
+preceding display animation channels, keeps the source payload owned by the
+original actor and exposes the acquired camera-owner/activity gate. Inactive
+preparation retains the prior snapshot. Failed or replayed preparation is refused.
+It does not run the separate Mecc subjective controller.
+
+Four independent original-PC/source steps agree on 172 selected scalar/channel
+values across active/inactive views and explicitly supplied inter-frame channel
+writes. This is not a complete header, native startup or post-world comparison.
+The installed movement controls now consume this producer instead of a supplied
+successful display boolean; all three movement controls and the new installed
+display control pass. Camera lifecycle, queries, notification and audio sequence
+boundaries remain supplied in these component controls. Prototype PS2 attribution
+remains unknown after the required lookup; no name or layout was transferred.
+
+The common App still refuses ordinary terrestrial dash. Its actual camera/display
+lifecycle and post-world consumers, target/readiness, notifications and sequence
+transport must be connected before enabling that action. No new executable,
+rendered acceptance or public download is established by this dependency.
+
 ## Retained slide runtime and cancellation - 5 December 2026
 
 The common menu-to-Delphi application owns the retained slide context,

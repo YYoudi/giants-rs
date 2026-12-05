@@ -42,6 +42,7 @@ struct Runtime {
     constants: crate::delphi_target_movement::Constants,
     notifications: Vec<Option<Id>>,
     displayed: Vec<Id>,
+    display: crate::delphi_display::State,
 }
 impl Runtime {
     fn new(ticket: u64, source: &crate::scene_resources::SceneResources) -> Self {
@@ -61,6 +62,8 @@ impl Runtime {
             constants: crate::delphi_target_movement::Constants::read(&exe).unwrap(),
             notifications: vec![],
             displayed: vec![],
+            // Supplied display-lifecycle channels, not a native startup claim.
+            display: crate::delphi_display::State::new([[0; 9]; 4]),
         }
     }
     fn step(
@@ -93,6 +96,22 @@ impl Runtime {
             crate::arithmetic::Precision::Double53,
         )
         .unwrap();
+        // A recoverable physical preflight refusal can reuse this already
+        // completed pre-world phase; never replay preparation for that frame.
+        if self.display.gate(number, Some(owner), owner).is_err() {
+            let modes = crate::camera_mode::State::new(0, 1, 0.)?;
+            self.display.prepare(
+                number,
+                session,
+                crate::mecc_subjective::PreWorldCamera {
+                    modes: &modes,
+                    forced: 0,
+                    profile: 0,
+                    controlled: Some(owner),
+                    owner,
+                },
+            )?;
+        }
         session.advance_delphi_targeted_controlled(
             owner,
             crate::delphi_physical::Environment {
@@ -141,7 +160,7 @@ impl Runtime {
                     display: &mut |session, id| {
                         assert!(session.get(id).is_some());
                         self.displayed.push(id);
-                        Ok(true)
+                        self.display.gate(number, Some(owner), id)
                     },
                 },
             },
