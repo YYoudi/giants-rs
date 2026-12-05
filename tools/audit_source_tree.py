@@ -841,5 +841,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f83c1d0cf737bd5764
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).update(['1a87a688124edeb31bf9af7d36aa60fc23de9e8e1f848bfab636b8e1d17eef98', '84970bf3cadb2be86344a0a40a412ce2a1d1ed0ef7d9db1b2b3119c30a577601', 'df9a42a336c8308a356ae64461d030fa98fa2f7b1e513482fbac41c360536b07'])
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
 
+# Exact concurrent Delphi adapter/authority navigation prose; qualified unknown routes only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '5b94a6362d4afcb231e777ba27eba8b1add1cd1a6e5ad3db3cd5bc9b94cfc8d9',
+    '866efba509ee6aa4b3a9832e461bab9810e75d0dda9c68cade27436033a08e01',
+})
+
 if __name__ == '__main__':
     main()
