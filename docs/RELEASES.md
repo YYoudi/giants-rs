@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Ripper radial player injury - 5 December 2026
+
+Source `4e287ef`, executable SHA256
+`cc44dd67dfdb43709aa985fdd81444659a83007d57d4b49924636835508ed1cd`,
+passes rendered Story1 radial injury/recoil followed by classic melee. Six
+ground reactions finish traversal, effect/audio submission and projectile
+retirement without a projectile quarantine. The current controller receives
+11.0416765 radial damage and three 25-point melee hits, leaving HUD health14.
+OWNED_NPCS.md pins the exact scope, pub health blocker, native controls and
+earlier partial/failed receipts. The gallery includes the inspected display copy.
+Action1, other active radial recipients, declared-object impacts, full death/
+effect/menu acceptance and Windows input remain open. No new preview download.
+
 ## Ripper action2 ordinary runtime integration - 5 December 2026
 
 Runtime `56d84d8` connects Story1's declared stationary guard to real target

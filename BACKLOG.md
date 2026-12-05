@@ -6,6 +6,17 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Runtime `4e287ef`, 5 December: ordinary Mecc radial injury/recoil now passes in
+rendered Story1. All six observed ground blasts complete their actual traversal,
+effect/audio submission and projectile retirement without projectile quarantine.
+One11.0416765 radial hit and three 25-point melee hits leave HUD health14; three
+classic actors move. Class53/state7 pub header health is now source-owned, with
+no invented pub damage or body readiness. OWNED_NPCS.md pins the build and image.
+This bounded control does not validate NPC death/menu/re-entry or Windows input.
+Next: retain this normal-menu interaction while completing action1, other active
+radial/peer-hit recipients and declared-object impacts. Keep full death FX/items,
+remaining maps and native fidelity open. No competing preview is published.
+
 Runtime `136ce69`, 5 December: Story1 now passes two bounded action3 movement/
 enemy-launch/pistol-death/core-retirement/menu-re-entry encounters, with an
 actual fresh1/4 objective credit after each kill. Both returns release every

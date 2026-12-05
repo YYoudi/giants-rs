@@ -4267,9 +4267,16 @@
     "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
     "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp": "b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a",
     "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e",
-    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a"
+    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a",
+    "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64"
   },
   "screenshots": [
+    {
+      "title": "Ripper explosion and melee damage in Story1",
+      "image": "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp",
+      "commit": "4e287ef43b3f563a329f0e5b44eaaf143bf649b0",
+      "caption": "An enemy explosion removes 11.04 health with recoil; three subsequent melee hits leave Mecc at 14 health. Six ground reactions finish with projectile retirement. Actual ordinary runtime and supplied player commands. The nearby Ripper is cropped and poses/camera remain imperfect. Full combat, other recipients, Windows input and native fidelity remain unverified. This source build is separate from the older downloadable preview."
+    },
     {
       "title": "Kabuto movement and camera after menu re-entry",
       "image": "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp",

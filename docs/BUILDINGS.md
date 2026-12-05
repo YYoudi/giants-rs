@@ -1,5 +1,12 @@
 # Ordinary building collision and damage integration
 
+The Ripper radial bridge now reads class53/state7 pub health from its actual
+constructor: zero accumulated damage and the configured limit. Exact PC
+constructor, kind2 dispatcher and wrapper controls retain the callbackless
+header unchanged. This supplies no destruction, body readiness or successful
+NPC projectile object-contact consumer. See [OWNED_NPCS.md](OWNED_NPCS.md) for
+the rendered radial player-injury receipt and remaining boundaries.
+
 ## Guard barracks in preview .12.04.1
 
 The declared Story4 mission2 class686 shares the canonical constructor, first
