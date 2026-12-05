@@ -862,5 +862,8 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/56d961f06468bf73598eca139da140b2b
 # Exact final state0/runtime receipt, retained minimal aliases only.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('1ae79722adaa2c1a15ae7571519ab86366730ed56a0f3b8bb0328aa402223802')
 
+# Exact concurrent Delphi composition prose; unchanged unknown-attribution aliases.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('ac560be04f91c164c623b00e475322a5c1887e822fa321934853d2129cafbbdd')
+
 if __name__ == '__main__':
     main()

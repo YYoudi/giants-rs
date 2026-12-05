@@ -14,9 +14,8 @@ The latest source passes 1,166 portable tests (347 external controls ignored),
 strict Clippy, seven ordinary Kabuto menu controls and six shared installed
 Delphi/NPC/Mecc/platform/state0/house controls. The earlier full seventeen-Kabuto
 suite below passed before this NPC-only main update; Kabuto Rust sources are
-unchanged. The first state0 control attempt lacked its required building-root
-environment variable; the configured repeat passes. No successful callback,
-damage or readiness is fabricated, and ordinary attack remains disabled.
+unchanged. No successful callback, damage or readiness is fabricated, and
+ordinary attack remains disabled.
 The published Windows download remains separate from this source receipt.
 
 ## Combined current-main movement build - 5 December 2026
