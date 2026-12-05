@@ -1131,5 +1131,8 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/fc1449ffd8beaa7510b9c158770e7c864
 # Reviewed minimal camera-point navigation routes; unknown correspondences only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f707ed900b3c1ed0e81a6c3f6a5b26f4ec2649ed3c5e31aa187e994fb91875c6')
 
+# Reviewed independently written point provider; only three retained PC aliases.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/delphi_target_camera.rs', set()).add('1ebce0019b5e2bbef9c27f9ac2752a1d14e39caa598588c6074321e1a622f3b8')
+
 if __name__ == '__main__':
     main()
