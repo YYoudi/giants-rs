@@ -14,6 +14,11 @@ Session and ordinary app adapters preserve actual shop identities. Independent
 PC comparisons establish component behavior, not a confirmed prototype function
 identity, signature or memory layout. Entry-pose/refill and complete ordinary
 weapon execution remain open; see the central method for exact scope.
+The literal prototype PS2 `mecc_fire_logic__FP6OBJECT` is an **unknown** route to
+the separately acquired numeric perturbation in
+[`mecc_shot_spread`](../crates/giants-game/src/mecc_shot_spread.rs). Its original-PC
+control supplies the two CRT draws and proves only that instruction span, not
+the live RNG phase, complete firing callback or ordinary weapon execution.
 `WeaponIdGetSlot__FP6OBJECT`, `WeaponIdCheck__FP6OBJECT` and
 `item_get_ammo` / `item_use_ammo` are **unknown** routes for
 [`mecc_weapon_inventory`](../crates/giants-game/src/mecc_weapon_inventory.rs)

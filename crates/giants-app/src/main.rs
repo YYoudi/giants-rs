@@ -58,6 +58,7 @@ mod mission_carry;
 mod mission_dressing;
 mod mission_effects;
 mod mission_environment;
+mod mission_equipment;
 mod mission_film;
 mod mission_flight_audio;
 mod mission_jet_scene;
@@ -1954,6 +1955,7 @@ fn launch(arguments: Vec<std::ffi::OsString>) -> Result<(), Box<dyn std::error::
             .add_plugins(mission_dressing::Plugin)
             .add_plugins(mission_weapon::Plugin)
             .add_plugins(mission_shops::Plugin)
+            .add_plugins(mission_equipment::Plugin)
             .add_plugins(blood_scene::Plugin)
             .add_plugins(mission_messages_hud::Plugin)
             .add_plugins(mission_audio::Plugin)

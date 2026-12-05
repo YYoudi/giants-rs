@@ -669,6 +669,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
 )
 
 
+# Reviewed additional unknown prototype route for bounded machinegun spread;
+# existing minimal aliases unchanged, no native listings or corpus published.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '668b1eb9338f03aeebfc3e00feee3f9eae3cb3af047f39d1259074106a81c50c'
+)
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

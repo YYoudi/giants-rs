@@ -92,6 +92,8 @@ impl State {
     }
 }
 pub struct Plugin;
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct ShopUpdate;
 impl bevy::app::Plugin for Plugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<State>()
@@ -105,6 +107,7 @@ impl bevy::app::Plugin for Plugin {
             .add_systems(
                 Update,
                 update
+                    .in_set(ShopUpdate)
                     .before(crate::mission_player::PlayerUpdate)
                     .before(crate::frontend_scene::input)
                     .run_if(crate::mecc_session::frontend_available),

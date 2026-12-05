@@ -13,6 +13,7 @@ pub(crate) mod kabuto_steps;
 pub(crate) mod ripper_probe;
 pub(crate) mod route_probe;
 pub(crate) use controller::Controller;
+pub(crate) use controller::HeldPart;
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct PlayerUpdate;

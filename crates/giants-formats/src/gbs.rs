@@ -1,7 +1,7 @@
 //! Measured GBS options 6/7 and positive triangle-list runs only.
 use crate::{Error, slice};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Material {
     pub texture: String,
     pub bump_texture: String,

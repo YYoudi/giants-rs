@@ -16,6 +16,14 @@ pub struct Weapon {
     pub references: Vec<[f32; 16]>,
 }
 
+/// Supplied rigid-weapon geometry routed through the existing common material
+/// capabilities. Preparing it does not select, grant or execute the weapon.
+pub struct Arsenal {
+    pub weapon: Weapon,
+    pub surfaces: Vec<crate::body_pipeline::Surface>,
+    pub normals: Vec<[f32; 3]>,
+}
+
 /// Native icon table words2/1 for left/right. Last ordered write wins.
 pub fn wield_class(catalog: &Catalog, icon: i32, right: bool) -> Result<i32, &'static str> {
     let icon = catalog.icons.get(&icon).ok_or("weapon icon absent")?;
@@ -58,14 +66,80 @@ pub fn lock_matrix(
         ratio, 0., 0., 0., 0., ratio, 0., 0., 0., 0., ratio, 0., 0., 0., 0., 1.,
     ];
     let multiply = crate::attachments::multiply;
+    // Rigid pistol references retain their existing contract. Other supplied
+    // handles can carry scale: use the already acquired cofactor inverse with
+    // the same ANM flag convention, rather than treating scale as rotation.
+    let child_inverse = if child_flags & 6 != 0 {
+        crate::animation::inverse_affine(child, child_flags)?
+    } else {
+        crate::attachments::inverse(child, child_flags)?
+    };
     Ok(multiply(
         multiply(multiply(world, parent), scale),
-        crate::attachments::inverse(child, child_flags)?,
+        child_inverse,
     ))
 }
 
 impl Weapon {
     pub fn load(
+        resources: &SceneResources,
+        catalog: &Catalog,
+        icon: i32,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        let weapon = Self::prepare_geometry(resources, catalog, icon)?;
+        // Retain the original pistol-only presentation contract for callers
+        // that do not dispatch the common material surfaces.
+        if weapon
+            .model
+            .mesh
+            .subobjects
+            .iter()
+            .any(|p| p.material.flags != 0xc0000010)
+        {
+            return Err("held weapon surface outside checked pistol profile".into());
+        }
+        Ok(weapon)
+    }
+    pub fn load_arsenal(
+        resources: &SceneResources,
+        catalog: &Catalog,
+        icon: i32,
+    ) -> Result<Arsenal, Box<dyn std::error::Error>> {
+        let weapon = Self::prepare_geometry(resources, catalog, icon)?;
+        let normal_policy = crate::body_pipeline::Normals::select(
+            false,
+            weapon.model.mesh.normal_count != 0,
+            false,
+            false,
+        );
+        let surfaces = weapon
+            .model
+            .mesh
+            .subobjects
+            .iter()
+            .map(|part| {
+                crate::body_pipeline::preview_surface(
+                    normal_policy,
+                    &part.material,
+                    weapon
+                        .model
+                        .alpha_textures
+                        .contains(&part.material.texture.to_ascii_lowercase()),
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let normals = crate::body_pipeline::prepare_normals(
+            &weapon.model.mesh,
+            &weapon.model.mesh.positions,
+            false,
+        )?;
+        Ok(Arsenal {
+            weapon,
+            surfaces,
+            normals,
+        })
+    }
+    fn prepare_geometry(
         resources: &SceneResources,
         catalog: &Catalog,
         icon: i32,
@@ -151,15 +225,6 @@ impl Weapon {
             .map_err(Clone::clone)?
             .declared_scale()?;
         let model = resources.model_rgb565(class, 0)?;
-        // Share the previously checked ordinary lit pistol pass; reject new surfaces.
-        if model
-            .mesh
-            .subobjects
-            .iter()
-            .any(|p| p.material.flags != 0xc0000010)
-        {
-            return Err("held weapon surface outside checked pistol profile".into());
-        }
         Ok(Self {
             class,
             model,

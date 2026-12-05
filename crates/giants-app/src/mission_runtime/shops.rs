@@ -10,6 +10,34 @@ pub(crate) struct ShopEntry {
     pub allowed: bool,
 }
 impl Runtime {
+    pub(crate) fn prepare_selected_weapon_art(
+        &self,
+        ticket: u64,
+        icon: i32,
+        root: &std::path::Path,
+    ) -> Result<giants_game::held_weapon::Arsenal, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("weapon equipment ticket absent")?;
+        let player = active.player_owner()?;
+        let slots = active.resident_states.mecc_weapon_slots(player)?;
+        if slots.icons[slots.selected] != icon || !slots.owns(icon) {
+            return Err("weapon art requires the actual selected owned inventory item".into());
+        }
+        let catalog = giants_formats::weapons::parse_with_profile(
+            &std::fs::read(root.join("Bin/weapondefs.bin")).map_err(|e| e.to_string())?,
+            giants_formats::weapons::Profile::Debug,
+        )
+        .map_err(|e| e.to_string())?;
+        giants_game::held_weapon::Weapon::load_arsenal(
+            active.payload.plan.resources(),
+            &catalog,
+            icon,
+        )
+        .map_err(|e| e.to_string())
+    }
     pub(crate) fn prepare_weapon_shops(
         &mut self,
         ticket: u64,

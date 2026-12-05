@@ -192,3 +192,46 @@ wield replacement, additional firing profiles and real targeting feedback remain
 open. The acquired cleanup helpers cancel weapon effects/audio and alternate
 weapon state; they are not evidence that carried people must be dropped.
 Keep the complete ordinary arsenal and release acceptance in BACKLOG.md active.
+
+## Selected weapon geometry and machinegun spread checkpoint
+
+`held_weapon::Weapon::load_arsenal` prepares supplied rigid weapon geometry,
+normal data, source references and the existing common lit/reflection material
+routes. The original pistol-only loader retains its contract. Seven additional
+weapon profiles prepare from an installed folder; their initial body attachment
+and muzzle controls pass alongside the base pistol. The Machine Gun's scaled
+handle now uses the existing acquired affine cofactor inverse; rigid pistol
+references retain their previous path. No fabricated unscaled handle replaces it.
+
+The mission equipment owner reads the selected owned Session item, prepares its
+actual geometry and shares the environment's generated reflection cube. Its own
+meshes, textures, materials and buffers have an explicit release owner. It binds
+to the current world-body pose without acknowledging native wield timing or a
+complete secondary callback. The old pistol is hidden for a different selection;
+its first-person overlay is not reused as a different weapon's presentation.
+First-person additional-weapon resources, native wield timing and rendered
+cancellation/re-entry still need their own integration and acceptance.
+
+A window-rendered ordinary-command control passes on development executable
+SHA256 `b4e9656fb8d574bc30a5ecaf49e1ac168245d63d227c279ca79d896ec68ee994`.
+It reaches High Village's actual mini-shop, buys the Machine Gun by pointer UI,
+prepares its three real model parts and supplied materials, and draws them from
+the controlled character's current pose. The inspected capture shows the held
+weapon and the selected HUD slot with 800 ammunition. This is a private dirty
+development snapshot with a source/build receipt, not a released package. Earlier
+failed controls are retained: an early capture did not wait for reflection
+preparation; the next control exposed the old scaled-reference refusal. They are
+not counted as successful weapon drawing. Focus/input levels are supplied, not
+Windows-event input proof. Precise raster, pose and native timing fidelity remain
+unverified. The firing guard still prevents a purchased weapon from shooting the
+old pistol. This checkpoint does not complete the ordinary arsenal goal or alter
+the public download.
+
+The separate `mecc_shot_spread` component preserves the machinegun's two ordered
+fifteen-bit random draws, quantized trigonometry, float product stores, wide
+distance and float percentage constant. A private original-PC instruction-span
+comparison passes 272 contexts, executing the actual sine-table initialization
+prefix and trig/distance kernels. The CRT draw provider is explicitly supplied;
+live RNG ownership/interleaving, later reference query, nozzle effects, complete
+shot construction, ammunition and runtime firing are not established by that
+numeric comparison. The prototype naming route remains unknown.

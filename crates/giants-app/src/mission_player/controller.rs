@@ -77,6 +77,30 @@ pub(crate) struct Controller {
     subjective_draw_visible: Option<bool>,
 }
 impl Controller {
+    pub(crate) fn equipment_ticket(&self) -> u64 {
+        self.ticket
+    }
+    pub(crate) fn equip_weapon_art(
+        &mut self,
+        weapon: giants_game::held_weapon::Weapon,
+    ) -> Result<(), String> {
+        if self.owned_backend || self.owned_motion_failed {
+            return Err("ordinary weapon art requires its unfailed presentation controller".into());
+        }
+        self.state.weapon = weapon;
+        self.subjective.frame = None;
+        self.state.set_subjective_weapon(None);
+        Ok(())
+    }
+    pub(crate) fn equipment_pose(&self) -> Result<Option<[f32; 16]>, String> {
+        if !self.state.alive() || self.state.first_person_view() {
+            return Ok(None);
+        }
+        self.state.render_weapon_matrix().map_err(|e| e.to_string())
+    }
+    pub(crate) fn equipment_visibility(&self) -> (bool, bool) {
+        (self.state.alive(), self.state.first_person_view())
+    }
     fn refresh_contacts(
         &mut self,
         runtime: &mut crate::mission_runtime::Runtime,
@@ -223,6 +247,12 @@ impl Controller {
         held: bool,
     ) {
         let (camera, scale, motion) = self.state.subjective_inputs();
+        if self.state.weapon.class != player.weapon.class {
+            self.subjective.frame = None;
+            self.state.set_subjective_weapon(None);
+            self.subjective.observe(camera);
+            return;
+        }
         if !self.state.first_person_view() || !self.state.alive() {
             self.subjective.observe(camera);
             self.state.set_subjective_weapon(None);
@@ -496,7 +526,7 @@ impl Controller {
     }
 }
 #[derive(Component)]
-pub(super) struct HeldPart {
+pub(crate) struct HeldPart {
     pub ticket: u64,
     pub index: usize,
     pub buffer: Handle<bevy::render::storage::ShaderBuffer>,
@@ -506,6 +536,7 @@ pub(super) struct HostTime<'w> {
     simulation: Res<'w, Time>,
     real: Res<'w, Time<Real>>,
     shops: ResMut<'w, crate::mission_shops::State>,
+    equipment: Res<'w, crate::mission_equipment::State>,
 }
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct AudioRequests<'w, 's> {
@@ -539,6 +570,7 @@ pub(super) fn update(
         simulation: time,
         real: real_time,
         mut shops,
+        equipment,
     } = host_time;
     let cursor_ticket = runtime.active_ticket().filter(|ticket| {
         *ticket == frontend.flow.ticket
@@ -568,7 +600,8 @@ pub(super) fn update(
             controller.pending_mouse = Vec2::ZERO;
             controller.fire_press.clear();
             controller.boost_press.clear();
-            if shop_probe() && shops.probe_complete {
+            if shop_probe() && shops.probe_complete && equipment.ready_for_probe(controller.ticket)
+            {
                 controller.replay_done = true;
             }
             continue;
@@ -2179,6 +2212,10 @@ pub(super) fn update(
                 };
             }
             if let Some(gun) = gun.filter(|p| p.ticket == controller.ticket) {
+                if controller.state.weapon.class != prepared.prepared.weapon.class {
+                    *visibility = Visibility::Hidden;
+                    continue;
+                }
                 let Some(matrix) = matrix else {
                     *visibility = Visibility::Hidden;
                     continue;

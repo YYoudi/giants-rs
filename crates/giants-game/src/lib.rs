@@ -112,6 +112,7 @@ pub mod mecc_periodic_scan;
 pub mod mecc_presentation;
 mod mecc_secondary;
 pub mod mecc_shot;
+pub mod mecc_shot_spread;
 pub mod mecc_smoke_effect;
 mod mecc_smoke_particle;
 pub mod mecc_special;

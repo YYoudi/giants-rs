@@ -13,6 +13,14 @@ unimplemented common-world phase. Developer examples `minishop_entry_control`,
 adapters. Keep their source inputs and comparison reports private. They do not
 establish ordinary GUI purchases or usable additional weapons.
 
+The read-only `weapon_profile_inspect` example accepts a supplied installation
+followed by icon identifiers. It checks actual resources, common material
+capabilities and initial-body attachment/muzzle preparation; output inventories
+stay private. `mecc_shot_spread_control` is a numeric comparison adapter for
+supplied point words and two ordered random draws. Neither runner grants an item,
+establishes live RNG phase nor verifies ordinary weapon firing. See
+SHOPS_AND_ARSENAL.md for the separately rendered development checkpoint.
+
 For the installed mini-shop declaration/owner lifecycle control, set
 `GIANTS_SHOP_ROOT` to a compatible supplied installation and run:
 
