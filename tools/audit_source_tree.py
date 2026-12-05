@@ -403,6 +403,24 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('8ece7fa3cfca859b9e
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4d60d2742be90e72f0c6fa4f139f5141330f6e9bbc78061d1afcb019ab2d0185')
 
 
+# Reviewed public concurrent navigation revisions: qualified Delphi water,
+# detached-context and mission-failure source routes only. Existing identity
+# statuses and no-ABI/no-corpus limits are retained; exact sole-path bytes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '645283bd0022de502e3cdb62dce3acceb0815217e9727dd77deccff222100647',
+    '7ed0000590cb225d3e9622c3f7f81dc9a9171e83bcee5edef88b0b250f6c62f5',
+    '2717e01bfc6836f1b0315c730e07d4250c2c90c687d880e3a4affbec3d0b6efe',
+})
+# Public concurrent Delphi Bevy display copies, pinned by the manifest at
+# f208027. Visually reviewed VP8-only files without embedded metadata. Keep
+# their historical refs auditable without importing their gallery or runtime.
+for _reviewed_delphi_contact_image in (
+    '4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147',
+    'cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702',
+):
+    REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_delphi_contact_image}.webp'] = _reviewed_delphi_contact_image
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
