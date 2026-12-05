@@ -12,8 +12,8 @@ type Effect = crate::attached_effect_context::Id;
 mod guard_tests;
 
 impl Session {
-    pub(crate) fn validate_guard_secondary_shot(
-        &self,
+    pub(crate) fn begin_guard_secondary_shot(
+        &mut self,
         id: Id,
         state: &crate::state23_animation::State,
         target: [f32; 3],
@@ -30,9 +30,15 @@ impl Session {
             || state.mode != 86
             || combat.mode != state.mode
             || !actor.world_tick_running
-            || !actor.ripper_animation_consumed
+            // Secondary reads the channels completed by the preceding ANM
+            // pass; this frame's ANM pass must still be pending.
+            || actor.ripper_animation_consumed
             || actor.ripper_animation_failed
             || actor.state23_animation_failed
+            || !actor.state23_animation_running
+            || actor.ripper_primary_running
+            || actor.ripper_primary_epoch == 0
+            || actor.guard_shot_epoch == Some(actor.ripper_primary_epoch)
             || actor.channels.as_ref() != Some(&state.channels)
             || self.actor_finalization(id)?.phase()
                 != crate::resident_finalization::Phase::MotionFinished
@@ -50,6 +56,9 @@ impl Session {
                 "guard secondary target differs from its current raw source position".into(),
             );
         }
+        let epoch = actor.ripper_primary_epoch;
+        // This records a real request, not resource/projectile availability.
+        self.residents.get_mut(&id.serial).unwrap().guard_shot_epoch = Some(epoch);
         Ok(())
     }
     pub fn update_ripper_guard(

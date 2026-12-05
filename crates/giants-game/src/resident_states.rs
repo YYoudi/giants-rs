@@ -495,6 +495,8 @@ pub struct Resident {
     affine_cache: Option<OwnedAffine>,
     state23_animation_counter: i32,
     state23_animation_failed: bool,
+    state23_animation_running: bool,
+    guard_shot_epoch: Option<u64>,
     acquired_construction: bool,
     kabuto_player_fields: bool,
     kabuto_group: Option<crate::kabuto_initial::Group>,
@@ -777,6 +779,8 @@ impl Session {
                 affine_cache: None,
                 state23_animation_counter: 0,
                 state23_animation_failed: false,
+                state23_animation_running: false,
+                guard_shot_epoch: None,
                 acquired_construction: false,
                 kabuto_player_fields: false,
                 kabuto_group: None,
@@ -3517,7 +3521,7 @@ impl Session {
         self.check_ripper_damage_available(id)?;
         let mut combat = self.state23_snapshot(id)?;
         let actor = self.get(id).ok_or("animation actor absent")?;
-        if actor.state23_animation_failed {
+        if actor.state23_animation_failed || actor.state23_animation_running {
             return Err("state23 animation service attempt already failed; cancellation or explicit recovery required".into());
         }
         let channels = actor.channels.ok_or("state23 animation channels absent")?;
@@ -3563,14 +3567,26 @@ impl Session {
             forward_speed: 0.,
             channels,
         };
-        let mut adapter = State23AnimationAdapter {
-            attempted: false,
-            session: self,
-            source: id,
-            services,
+        self.residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .state23_animation_running = true;
+        let (result, attempted) = {
+            let mut adapter = State23AnimationAdapter {
+                attempted: false,
+                session: self,
+                source: id,
+                services,
+            };
+            let result = crate::state23_animation::update(state, context, random, &mut adapter);
+            (result, adapter.attempted)
         };
-        let result = crate::state23_animation::update(state, context, random, &mut adapter);
-        let attempted = adapter.attempted;
+        if self.ticket != id.ticket {
+            return Err("secondary service replaced its Session scope".into());
+        }
+        if let Some(actor) = self.residents.get_mut(&id.serial) {
+            actor.state23_animation_running = false;
+        }
         let next = match result {
             Ok(next) => next,
             Err(error) => {
@@ -11051,8 +11067,10 @@ impl Session {
             || fields.action != 2
             || actor.state23_combat.as_ref().is_none_or(|c| c.mode != 86)
             || !actor.world_tick_running
-            || !actor.ripper_animation_consumed
+            || actor.ripper_animation_consumed
             || actor.ripper_animation_failed
+            || !actor.state23_animation_running
+            || actor.guard_shot_epoch != Some(actor.ripper_primary_epoch)
             || self.actor_finalization(id)?.phase()
                 != crate::resident_finalization::Phase::MotionFinished
         {

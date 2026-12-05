@@ -352,7 +352,7 @@ impl<E: Copy, S: Dependencies<E>> Bridge<'_, '_, E, S> {
             return Err("guard secondary firing scope consumed or invalid".into());
         }
         self.session
-            .validate_guard_secondary_shot(self.source, state, target)?;
+            .begin_guard_secondary_shot(self.source, state, target)?;
         let context = self
             .session
             .get(self.source)
