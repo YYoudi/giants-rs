@@ -4260,9 +4260,16 @@
     "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp": "2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9",
     "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53",
     "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp": "4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147",
-    "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp": "cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702"
+    "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp": "cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702",
+    "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp": "d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c"
   },
   "screenshots": [
+    {
+      "title": "Delphi swimming jump and water re-entry",
+      "image": "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp",
+      "caption": "After 32 actual wet frames, a supplied ordinary jump exits the water for 60 frames, then resumes swimming and creates this second animated splash. The common application retains the same player, normal camera and body, retires the first splash and starts two actual muted owner voices. Commands/time are supplied after the real mission start and opening skip; Windows input, turbo/combat, washed-out materials, full scheduling and native fidelity remain unverified. Local source build outside the published preview.",
+      "commit": "781014cf2b06abb61b997aea3202261881e7a2d8"
+    },
     {
       "title": "Delphi source water-entry splash",
       "image": "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp",

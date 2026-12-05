@@ -1,5 +1,29 @@
 # Build on Windows with MinGW
 
+For the explicit Delphi rendered swimming-jump control, launch the common build
+with a compatible supplied installation and external metadata executable:
+
+```powershell
+$env:GIANTS_MISSION_REPLAY = 'showcase-delphi-body'
+$env:GIANTS_SHOWCASE_WORLD = 'Rstory1'
+$env:GIANTS_SHOWCASE_MISSION = '0'
+$env:GIANTS_CINEMATIC_SKIP_PROBE = '1'
+$env:GIANTS_DELPHI_WATER_PROBE = '1'
+$env:GIANTS_DELPHI_WATER_CAPTURE = 'water-jump'
+$env:GIANTS_AUDIO_MUTE = '1'
+# Set GIANTS_DELPHI_EXECUTABLE to the compatible supplied metadata executable.
+# Wait for the process and record its exit and output as for other GPU probes.
+# Run giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER --offscreen
+#     --silent-capture --muted-transport --capture YOUR_CAPTURE.png
+```
+
+This opt-in control supplies commands/time after actual entry/opening skip. It
+requests one jump after 32 observed wet frames and requires actual dry frames,
+12 wet re-entry frames and a positive-alpha splash draw before completion.
+The same normal player/body/camera/world-effect/audio consumers run. It is not
+Windows input, full primary scheduling or a native fidelity claim. Use a fresh
+process/environment for ordinary launch; OWNED_DELPHI.md pins the checked build.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 

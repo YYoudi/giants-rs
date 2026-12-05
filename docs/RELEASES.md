@@ -1,5 +1,20 @@
 # Preview releases and milestone integration
 
+## Delphi ordinary swimming-jump source follow-up — 5 December 2026
+
+Source `781014cf2b06abb61b997aea3202261881e7a2d8`, MinGW executable SHA256
+`295793da7c7e55de250897257d519c78da8cb2eb30971af8e3f3c6533c7b0b4c`, passes
+the rendered common-application swimming jump: one supplied jump after 32 actual
+wet frames, 60 dry frames, 12 wet re-entry frames and a second canonical splash
+with actual muted owner voice. The same body and normal camera follow; the first
+splash retires. The dashboard image pins this source. Two independent 256-frame
+idle/forward native/source controls agree on compared cohorts, requests and RNG.
+Portable Rust tests (1,133), Python tests (45), strict Clippy and formatting pass.
+OWNED_DELPHI.md records the launch path, controls and evidence boundaries.
+Windows input, specialized jump variants, turbo/energy, combat, materials, full
+scheduling/campaign and native fidelity remain unfinished. This source/local
+build milestone leaves the .12.04.1 download unchanged.
+
 ## Ripper lethal-hit source follow-up - 4 December 2026
 
 PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.

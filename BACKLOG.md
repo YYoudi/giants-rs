@@ -2062,6 +2062,19 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December ordinary swimming-jump follow-up: source `781014c` now passes
+one supplied jump after 32 actual wet frames in the common rendered application,
+60 dry frames, return to swimming and a second real splash/actual muted owner
+voice. The first effect retires and the same player/body/normal camera remain.
+The receipt and dashboard image are pinned in OWNED_DELPHI.md. Two independent
+256-frame idle/forward native/source controls agree on the compared cohorts and
+RNG. Windows input remains unverified. Next prioritize ordinary water-movement
+turbo/energy and its visible feedback; retain specialized jump variants, combat,
+materials and complete primary/target/post/held/world scheduling. The full goal
+stays active. Earlier milestones below retain their own build identities; the
+.12.04.1 download is unchanged.
+
+
 Fast-water source follow-up: the ordinary driver registers the real named
 context, selects/submits its owner sound, then activates the canonical class966
 actor in a later host world phase. Prior bodies use real shared world services,

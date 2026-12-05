@@ -1,5 +1,42 @@
 # Owned Delphi construction, physical state and animation
 
+## Ordinary jump out of swimming — 5 December 2026
+
+Launch source `781014cf2b06abb61b997aea3202261881e7a2d8` with
+`giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER`.
+The receipt-bound MinGW executable SHA256 is
+`295793da7c7e55de250897257d519c78da8cb2eb30971af8e3f3c6533c7b0b4c`.
+Use Preview tools -> Browse all missions -> Delphi first world -> Yan, the
+Samurai Smartie; Escape skips the opening. Physical WASD maps to ZQSD on AZERTY,
+Alt jumps, mouse looks, F6 toggles free inspection and Escape returns to the menu.
+Alt while swimming now reaches the ordinary jumping animation and returns to
+swimming after the fall. The first dry secondary preserves concealed held state;
+the following physical reset reveals it through the existing service.
+
+The rendered common-application control supplies one jump after 32 actual wet
+frames, releases it, observes 60 dry frames and 12 wet re-entry frames, and captures
+the second canonical splash at step 391. The normal camera and evaluated body
+follow the same player; the first effect retires and two actual muted owner
+voices start. The log also observes the player above the water plane during the
+arc. The dashboard display copy pins this exact executable. Commands/time and
+opening skip are supplied, not Windows input; no pose/contact/result is injected.
+
+Two independent original-PC/source controls compare 256 complete-cohort frames
+each, idle and forward swimming jump, including animation, held visibility,
+reference caches, payload, named splash preparations, sound selection and shared
+RNG. Each compares 2,040,576 normalized words without a difference. Initial
+pose/grid/clock/commands and TLS/request boundaries are explicit; active native
+world effects/rendering/audio are outside those CPU controls. Specialized aquatic
+jump modes are not established by this ordinary jump. Fresh prototype PS2 lookup
+remains uncertain and confirms no new PC identity or layout.
+
+Validation: 1,133 portable Rust tests, 45 Python tests, strict all-target Clippy,
+formatting and the receipt-bound rendered control pass. Earlier splash/shore and
+menu-cycle results below retain their own executable receipts. Windows input,
+turbo/energy, combat, washed-out materials, full primary/target/post/held/world
+scheduling, campaign readiness and native fidelity remain unfinished. This source
+build is outside the published .12.04.1 download.
+
 ## Rendered live-splash menu cycles
 
 The latest lifecycle build is source
