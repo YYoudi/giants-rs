@@ -44,6 +44,7 @@ mod mecc_death;
 mod mecc_enemy_hit;
 mod mecc_hit_source;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
+mod mission_objectives;
 #[cfg(test)]
 mod parented_frame_tests;
 #[cfg(test)]

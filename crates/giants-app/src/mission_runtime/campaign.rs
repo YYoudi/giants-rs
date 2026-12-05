@@ -12,6 +12,9 @@ pub(super) struct State {
     pub progress: mission_notice::State,
     pub completed: bool,
     pub queued: bool,
+    /// Only actual predicate consumption grants this receipt. Later witnessed
+    /// core retirement may retain it; mere disappearance never supplies credit.
+    consumed_deaths: std::collections::BTreeMap<giants_game::declared_residents::Key, Id>,
 }
 impl State {
     pub fn prepare(
@@ -23,6 +26,7 @@ impl State {
             progress: Default::default(),
             completed: false,
             queued: false,
+            consumed_deaths: Default::default(),
         })
     }
     pub fn advance(
@@ -71,13 +75,56 @@ impl State {
                 );
             }
         }
+        for (key, definition) in &mut self.program.passive_targets {
+            let owner = session
+                .declaration(*key)
+                .ok_or("objective current proximity owner absent")?;
+            if let Some(request) = session.check_passive_mission_proximity(
+                owner,
+                definition,
+                input,
+                &mut self.progress,
+                context,
+            )? {
+                session.post_mission_lookup(&request, catalog, now)?;
+                println!(
+                    "mission_objective_proximity ticket={} placement={} counter={} required={} canonical_owner=true source_predicate=true",
+                    player.ticket(),
+                    key.index,
+                    self.progress.counter,
+                    self.program.required
+                );
+            }
+        }
         for key in &self.program.death_targets {
+            if let Some(previous) = self.consumed_deaths.get(key) {
+                if session
+                    .declaration(*key)
+                    .or_else(|| session.retired_declaration(*key))
+                    != Some(*previous)
+                {
+                    return Err(
+                        "consumed objective owner lost without matching retirement history".into(),
+                    );
+                }
+                if session
+                    .get(*previous)
+                    .and_then(|a| a.construction_fields.as_ref())
+                    .is_some_and(|f| f.response_flags & 15 != 0)
+                {
+                    return Err(
+                        "consumed objective mark was rearmed without its source producer".into(),
+                    );
+                }
+                continue;
+            }
             let owner = session
                 .declaration(*key)
                 .ok_or("objective live death owner absent; disappearance is not credit")?;
             if let Some(request) =
-                session.check_barracks_mission_death(owner, &mut self.progress, context)?
+                session.check_declared_mission_death(owner, &mut self.progress, context)?
             {
+                self.consumed_deaths.insert(*key, owner);
                 session.post_mission_lookup(&request, catalog, now)?;
                 println!(
                     "mission_objective_death ticket={} placement={} counter={} required={} canonical_owner=true source_predicate=true",
