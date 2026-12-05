@@ -25,17 +25,17 @@ interaction was extended through .11.4. Retain the full game scope and follow
 the current delivery at the top of BACKLOG.md. Do not close an active gameplay
 objective on dependency tests alone.
 
-Current owner objective, 5 December 2026: continue the Mecc mission objectives,
-triggers, rules and mechanics through reusable, source-backed owners. Follow
-docs/MISSION_PROGRESSION.md for the central method and the active BACKLOG.md
-acceptance. Start with the next declared mission after the delivered chain;
-inspect authored targets and their real producers before deciding what credits
-completion. Preserve the building services documented in docs/BUILDINGS.md.
-The .12.05.1 milestone extends that chain through High Village and ordinary
-Grandpa Borjoyzee entry. Its objective completion remains the next acquisition;
-entry alone is not mission completion. Keep newer source-only character services
-distinct from the exact published preview receipt.
-CPU decisions, inspected declarations and static meshes are dependencies only.
+Current owner objective, 5 December 2026: make ordinary Mecc weapon shops,
+purchases, useful additional weapons, inventory slots/ammunition HUD and the
+source crosshair work before extending the next mission. The targeted/in-range
+reticle must follow actual acquired eligibility, range and occlusion, not a
+constant red color. Use the player's supplied resources. See
+[SHOPS_AND_ARSENAL.md](docs/SHOPS_AND_ARSENAL.md) for the modular integration
+method and the active BACKLOG.md acceptance. Keep shop catalog/eligibility,
+purchase, inventory/equipment, firing/projectiles/damage and UI owners separate
+and reusable for Delphi. Examine throwable/backpack extensions without delaying
+the complete ordinary weapon-shop path. Preserve the delivered mission/building
+services and exact preview receipts; CPU-only services do not finish this goal.
 
 Starving's twenty-meat return shipped in .12.1. Preview .12.2 extends The Wife
 through its real rescue condition, natural completion cinematic and the following

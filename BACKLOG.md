@@ -4,7 +4,48 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
-## Active main objective - modular Mecc mission progression, 5 December 2026
+## Active main objective - Mecc shops, arsenal and HUD, 5 December 2026
+
+Before further mission completion, deliver an ordinary menu-to-mission path:
+enter a declared Mecc shop, obtain an available weapon through its real purchase
+rules, see owned weapon slots and ammunition, select the weapon and damage an
+actual barracks. Recover the game's HUD/crosshair resources. Red targeting must
+require the acquired target/weapon-range predicate and actual visibility rather
+than an arbitrary UI hover or distance. Keep version differences and uncertainty
+explicit; consult prototype PS2 names first and independently acquire PC behavior.
+
+The central feature method is docs/SHOPS_AND_ARSENAL.md; native research remains
+in docs/RECONSTRUCTION_METHOD.md. Separate catalog/access/transaction,
+inventory/equipment, firing/projectile/damage and presentation services so Delphi
+can reuse the shop framework with its own acquired rules. Do not copy Mecc ammo,
+signatures, menu layout or item restrictions into Delphi by analogy.
+
+Current intermediate dependency: the shared menu-art adapter decodes sixteen
+actual Mecc/Delphi crosshair/weapon/slot/equipment textures in an installed control.
+The resource inventory stays private. This is not shop, weapon or HUD gameplay
+acceptance and does not change the .12.05.1 download.
+
+Scope order: a complete usable weapons shop and a useful acquired weapon against
+barracks first; inventory HUD and source range-sensitive reticle are part of that
+path. Inspect mines/grenades and shield/bush/repair/healing/pop-up-bomb equipment;
+integrate independently acquired profiles when feasible and retain the rest here.
+No free ownership, fabricated currency, damage multiplier or test-only grant may
+stand in for ordinary purchasing and consumption.
+
+Acceptance: real authored shop access, availability and transaction/refusal rules;
+actual inventory/capacity/ammo/selection/use; normal fire and source hit/damage
+consumers; rendered HUD/icons and eligible/ineligible/out-of-range/occluded target
+feedback; repeated input, interruption, cancellation and re-entry. Run the normal
+menu-first rendered path and relevant campaign/building/NPC regressions on the
+same Windows GNU executable. Publish validated main, receipt/notices/checksums,
+independently verified preview and matching dashboard captures with CI/site checks.
+Keep the rest of the Mecc arsenal and Delphi campaign scope open. No original
+assets or private native corpus enter Git or the preview package.
+
+## Previous mission milestone - High Village and shared Mecc progression
+
+Further mission acquisition, including Grandpa completion, follows this shop /
+weapon delivery. Preserve the achieved mission services and their evidence.
 
 Continue the ordinary Mecc campaign after Starving, The Wife and The Road Home.
 The selected delivered-rule milestone is High Village. Its five marked placements are

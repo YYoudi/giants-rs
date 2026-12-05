@@ -17,7 +17,7 @@ does not yet state this priority order. A documentation milestone does not
 complete the ongoing game reconstruction goal.
 
 The five-lane consolidation and first ordinary Mecc/living-interaction deliveries
-are historical milestones. The active mission objective is defined at the top
+are historical milestones. The active gameplay objective is defined at the top
 of BACKLOG.md, with shared mission methodology in
 [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md). Work alone, prefer background
 work and keep sound muted. The owner authorized necessary full-screen game tests.
