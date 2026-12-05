@@ -10,6 +10,17 @@ families, selection/scalar ownership and linked consumers remain prerequisites
 for ordinary dash. This source dependency adds no public download or new
 rendered/Windows-input acceptance. Prototype PS2 attribution remains unknown.
 
+Combined source `f35b5e0739ccc8b27c9f7a1622c509088b80d128`, GNU executable
+SHA256 `e0c671a277b6c591d787bb8805c0a8eede8b8733de17b3d215696d97bb8d350a`,
+passes the existing Delphi rendered full-slide and two live-descendant
+cancellation/re-entry routes, plus Kabuto's two common-menu movement/camera/
+jump sessions and intervening clean return. Commands/time/focus are supplied;
+Windows events and new target/dust rendering remain unverified. Combined
+portable tests (1,175), fourteen Delphi and three App controls, three Kabuto
+controls, strict Clippy and 45 Python checks pass. The private ten-member draft
+passes integrity verification with distribution assessment pending; no public
+package changes. OWNED_DELPHI.md retains the exact visual and gameplay limits.
+
 ## Delphi owned pending selection - 5 December 2026
 
 The component now binds the actual common population, owner pose/facing and

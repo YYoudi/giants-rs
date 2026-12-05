@@ -20,6 +20,25 @@ Selected-player identity, viewport, scalar, other cached-bound owners and the
 linked/proxy consumers remain prerequisites for ordinary App dash. This is a
 component dependency, with no new Windows-input or rendered-target acceptance.
 
+The combined build at `f35b5e0739ccc8b27c9f7a1622c509088b80d128`, GNU
+executable SHA256
+`e0c671a277b6c591d787bb8805c0a8eede8b8733de17b3d215696d97bb8d350a`,
+passes the existing supplied-command full-slide route in 18.14s and two live
+descendant cancellation/re-entry cycles in 34.15s. Both tickets have two actual
+draw owners; 14/28 cumulative particle assets release with none missing, and
+the actual muted voices retire without premature generic stop. The same binary
+passes two Kabuto common-menu movement/camera/standing-running-jump sessions
+with an intervening clean return in 109.70s. Inspected endpoints remain partial
+scenes after recovery/retirement: Delphi's water/back view and Kabuto's cropped
+legs/floating distant scenery establish no target, dust or fidelity acceptance.
+
+Combined source checks pass: 1,175 portable Rust tests, fourteen installed Delphi
+target/movement controls, three Delphi App entry/water/re-entry controls, two
+Kabuto actual-target/navigation controls, one unmatched-attack continuation,
+strict Clippy and 45 Python checks. The receipt-bound private ten-member draft
+passes integrity verification; its distribution assessment remains pending and
+it does not supersede the public preview. The branch includes main `0429264`.
+
 ## Owned pending selection and held health - 5 December 2026
 
 The running local caller can now search the Session's actual common-list order

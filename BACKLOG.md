@@ -2502,6 +2502,16 @@ world scheduling or ordinary dash. Other target families, mission selection,
 scalar, linked/proxy and downstream consumers remain required. Do not refresh
 geometry during selection or substitute a fresh mesh computation for its cache.
 
+Combined source `f35b5e07` / GNU executable SHA256
+`e0c671a277b6c591d787bb8805c0a8eede8b8733de17b3d215696d97bb8d350a`
+retains main `0429264` and passes Delphi full-slide/live-descendant re-entry and
+Kabuto standing/running-jump menu regressions on that same binary. Combined
+portable, installed Delphi/App/Kabuto, Clippy and Python controls pass; the
+private draft passes integrity verification. These regress existing runtime
+paths, not App pending-target admission, Windows events or native fidelity.
+Continue live selection/scalar/other-family bounds and linked/proxy consumers;
+do not close ordinary dash or the full Delphi objective on this dependency.
+
 5 December owned pending selection: the running local caller now consumes the
 actual common list, owner pose/preceding facing and lazy owned eligibility. The
 whole-list control exposed an absent held state0 damage owner; cold class669
