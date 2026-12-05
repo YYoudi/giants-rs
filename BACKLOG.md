@@ -231,11 +231,22 @@ matrix outputs agree with fresh source loads. This addresses a frame-budget
 dependency for the common renderer, not hardware acceptance or initializer
 readiness. Actual current deformation and camera ownership are unchanged.
 
-**Next ordinary blocker:** connect the actual impact draw consumer and retained
-footprint submission/fading, with real device/initializer ownership. Reuse the
-common current ANM/model/camera and renderer services, including the retained
-source specification flags; do not make a separate character executable or force
-Ready. Then validate menu -> mission, hardware walk/look/release, pause, return
+The current impact draw consumer now connects class671/672 to the common mission
+renderer using current source ANM vertices, affine, camera personality and fade.
+It requires the finished current callback and rejects foreign/stale contexts;
+its cached geometry retains exact specification ownership. The 900-cycle source
+walk checks current draws and camera-facing separation. Two menu-owned tickets
+each pass 1,200 supplied cycles plus ten further released cycles through actual
+shared renderer assets, including current mesh/material updates, expiry and
+complete asset release. This is CPU/ECS integration, not GPU/input acceptance.
+The child specification modifier remains retained with its native meaning open.
+
+**Next ordinary blocker:** actual projection submission/material/device and
+initializer consumers plus graphical validation. Submission lifetime remains
+unverified; a retained queue is a hypothesis, not an established requirement.
+Reuse the common current ANM/model/camera and renderer services; do not make a
+separate character executable or force Ready. Then validate menu -> mission,
+hardware walk/look/release, pause, return
 and re-entry on an exact common build. Unsupported special-action/target paths
 remain open. All four native initializer requirements stay pending; no new
 playable preview or fidelity is claimed.

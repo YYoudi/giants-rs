@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Kabuto shared impact presentation dependency - 5 December 2026
+
+The Kabuto branch connects real source contact impacts to the common mission
+renderer with current ANM vertices, source affine, camera-facing personality and
+transparency. The 900-cycle walk checks surviving draw identities and current
+frames. Two menu-owned tickets each exercise the existing 1,200-cycle sequence
+plus ten released cycles through real mesh/material updates and guarded asset
+retirement. This is CPU/ECS integration; GPU output, hardware input, native
+submission lifetime and actual initializer/device consumers remain unverified.
+All four native requirements and ordinary admission refusal stay intact.
+No new preview download, main delivery or fidelity claim follows.
+
 ## Ripper held-combat observation follow-up - 5 December 2026
 
 Revision `d4761ce` observes the already integrated ordinary consumers, with no

@@ -1,5 +1,27 @@
 # Owned cold Kabuto construction
 
+Current shared-renderer dependency: actual class671/672 contact impacts now
+submit their current source ANM vertices, affine, camera-facing personality and
+fade to the ordinary mission renderer. Presentation requires a finished current
+world callback; foreign tickets, stale frames and invalid views refuse. Immutable
+geometry stays bound to its actual source specification. The child specification
+modifier is retained separately and its native consumer remains unacquired; it
+is not reinterpreted as billboard personality or a force-cache instruction.
+
+The 900-cycle source walk checks every surviving impact submission, repeatable
+current vertices and camera-facing behavior without advancing shared time/RNG
+or allocating actors in the renderer. Two real menu-owned tickets each run the
+existing 1,200-cycle sequence and ten further released cycles through the shared
+renderer asset control. Current meshes/materials update; expired owners and all
+ticket-owned assets retire. These are CPU/ECS asset controls, not GPU pixels or
+hardware input acceptance. All four native initializer requirements and ordinary
+startup refusal remain. No new preview is published.
+
+Next validate the actual ordinary projection/material/device and initializer
+consumers, then the menu/keyboard/mouse path on an exact common build. Native
+projection submission lifetime remains unverified: the earlier retained-queue
+wording is an open hypothesis, not proof that such a queue must be implemented.
+
 The source driver now retains immutable model/texture inputs per actor, class,
 specification and resource context. Animation, positions, normals, affine matrices
 and real phase receipts still update every cycle. Comparisons against fresh source

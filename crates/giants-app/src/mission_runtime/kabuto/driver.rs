@@ -29,6 +29,7 @@ pub(super) struct Driver {
     impact_report: Option<giants_game::kabuto_step_impact::WorldReport>,
     impact_retired: usize,
     body_model: Option<player_body::ModelCache>,
+    impact_draw: super::impact_draw::State,
 }
 pub(super) struct Frame<'a> {
     pub commands: [u8; 8],
@@ -53,7 +54,21 @@ impl Driver {
             impact_report: None,
             impact_retired: 0,
             body_model: None,
+            impact_draw: super::impact_draw::State::new(ticket, plan.resources()),
         })
+    }
+    pub(super) fn impact_draws(
+        &mut self,
+        session: &mut Session,
+        view: [f32; 16],
+    ) -> Result<Vec<super::super::NpcDraw>, String> {
+        if let Some(error) = &self.failure {
+            return Err(format!("Kabuto impact draw driver quarantined: {error}"));
+        }
+        if self.number == 0 {
+            return Ok(vec![]);
+        }
+        self.impact_draw.draws(session, self.number, view)
     }
     #[allow(clippy::too_many_arguments)] // Explicit mission-owned providers, no global replacements.
     pub fn advance(
@@ -578,6 +593,47 @@ mod tests {
                 }
                 assert!(body.current(&session));
                 assert!(camera.current(&session));
+                if rendered_assets {
+                    if step==1 {
+                        assert!(driver.impact_draws(&mut Session::new(1998),camera.output.view).is_err());
+                        let mut view=camera.output.view;
+                        view[0]=f32::NAN;
+                        assert!(driver.impact_draws(&mut session,view).is_err());
+                    }
+                    let before=(random.0,stamp.0,session.counts());
+                    let draws=driver.impact_draws(&mut session,camera.output.view).unwrap();
+                    let ids=session.list(0).into_iter().filter(|&id| session.kabuto_step_impact(id).is_some()).collect::<Vec<_>>();
+                    assert_eq!(draws.len(),ids.len(),"all surviving current impact actors must be submitted");
+                    for (draw,id) in draws.iter().zip(ids) {
+                        assert_eq!(draw.id,super::super::super::npc::DrawOwner::Actor(id));
+                        assert_eq!(draw.frame,step);
+                        assert!(!draw.positions.is_empty());
+                        assert!(draw.positions.iter().flatten().all(|v|v.is_finite()));
+                        assert_eq!(draw.positions.len(),draw.geometry.mesh.positions.len());
+                        let source=session.kabuto_step_impact_draw(id,step).unwrap().unwrap();
+                        assert_eq!(draw.transparency.to_bits(),source.transparency.to_bits());
+                        assert_eq!(draw.center.map(f32::to_bits),source.position.map(f32::to_bits));
+                        assert!(session.kabuto_step_impact_draw(id,step+1).is_err());
+                    }
+                    assert_eq!((random.0,stamp.0,session.counts()),before,"presentation cannot allocate actors or advance shared clocks/random");
+                    if !draws.is_empty() && (step==300 || step==steps) {
+                        let again=driver.impact_draws(&mut session,camera.output.view).unwrap();
+                        for (a,b) in draws.iter().zip(&again) {
+                            assert!(std::sync::Arc::ptr_eq(&a.geometry,&b.geometry));
+                            assert_eq!(a.positions.iter().flatten().map(|x|x.to_bits()).collect::<Vec<_>>(),b.positions.iter().flatten().map(|x|x.to_bits()).collect::<Vec<_>>());
+                        }
+                        let mut view=camera.output.view;
+                        // Rotate the actual view basis without changing simulation.
+                        for row in 0..3 {view.swap(row*4,row*4+1);}
+                        let turned=driver.impact_draws(&mut session,view).unwrap();
+                        let mut facing_changed=false;
+                        for (a,b) in again.iter().zip(&turned) {
+                            if a.class==671 {assert_eq!(a.positions,b.positions,"child specification modifier cannot turn on actor billboard personality");}
+                            if a.class==672 && a.positions!=b.positions {facing_changed=true;}
+                        }
+                        assert!(facing_changed,"real center facing consumes the supplied current camera");
+                    }
+                }
                 if rendered_assets && forward && step==21 {
                     assert_eq!(monitored.seen.last().copied(),Some((Some(session.kabuto_group(owner).unwrap().motion_prefix().model),expected_gain)));
                     eprintln!("First actual source foot packet completed with gain={expected_gain} and no required impact creation");

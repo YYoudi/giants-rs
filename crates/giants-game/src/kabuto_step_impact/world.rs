@@ -16,6 +16,21 @@ pub struct Report {
     pub updated: Vec<Id>,
     pub marked: Vec<Id>,
 }
+
+/// Current source-owned presentation inputs. This does not acknowledge the
+/// native draw queue, LOD policy or the child specification modifier's meaning.
+pub struct DrawState {
+    pub class: i32,
+    pub number: u64,
+    pub epoch: u32,
+    pub matrix: [f32; 16],
+    pub personality: u32,
+    pub position: [f32; 3],
+    pub scale: f32,
+    pub angle: f32,
+    pub transparency: f32,
+    pub specification_flags: u32,
+}
 #[derive(Debug)]
 pub(crate) struct Owned {
     pub number: Option<u64>,

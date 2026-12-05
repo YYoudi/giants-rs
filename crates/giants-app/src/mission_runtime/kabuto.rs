@@ -3,6 +3,7 @@
 use super::{Active, Runtime};
 use giants_game::kabuto_geometry_registry::Registry;
 mod driver;
+mod impact_draw;
 mod services;
 mod world;
 pub(crate) use services::AnimationEvents;
@@ -331,6 +332,31 @@ impl Camera {
 }
 
 impl Runtime {
+    pub(crate) fn kabuto_impact_draws(
+        &mut self,
+        ticket: u64,
+        view: [f32; 16],
+    ) -> Result<Vec<super::NpcDraw>, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto impact draw mission ticket absent")?;
+        if !matches!(active.payload.kabuto, Ok(Some(_))) {
+            return Ok(vec![]);
+        }
+        let entry = active
+            .kabuto_resources
+            .as_mut()
+            .ok_or("Kabuto impact resources have not run")?
+            .as_mut()
+            .map_err(|e| e.clone())?;
+        entry
+            .driver
+            .as_mut()
+            .map_err(|e| e.clone())?
+            .impact_draws(&mut active.resident_states, view)
+    }
     pub(crate) fn kabuto_step_resources(
         &self,
         ticket: u64,

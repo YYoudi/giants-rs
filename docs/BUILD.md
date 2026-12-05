@@ -1,5 +1,15 @@
 # Build on Windows with MinGW
 
+The installed `source_kabuto_driver_` controls also consume every surviving
+class671/672 impact through current world-frame receipts, actual ANM vertices,
+source affine/camera-facing personality and fade. The menu-driver control runs
+the common renderer's real mesh/image/material update and retirement path on
+both tickets, including ten further released cycles after each existing sequence.
+These are CPU/ECS asset checks, not graphical output or native draw-lifetime
+parity. Foreign tickets/stale frames/invalid views refuse, and child specification
+modifiers remain separate from actor personality. Ordinary startup still refuses
+its real initializer/device and graphical requirements; no synthetic Ready.
+
 The source driver controls also check immutable body-asset reuse across cycles,
 bit-identical poses/normals/matrices and texture bytes against fresh loads, and
 rejection of foreign tickets, resource contexts and replacement specifications.

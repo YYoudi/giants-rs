@@ -1170,7 +1170,7 @@ impl Runtime {
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
             entry.validate_world()?;
-            return Err("Kabuto ordinary controls still require retained foot-draw queue/render validation, contact-impact drawing, material device routing and unsupported action/target continuations".into());
+            return Err("Kabuto ordinary controls still require foot-projection and contact-impact graphical validation, actual initializer/device consumers and unsupported action/target continuations".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -4512,6 +4512,16 @@ mod tests {
                             assert_eq!(candidate.camera_source,"kabuto_entry_world");
                             assert!(candidate.eye.into_iter().all(f32::is_finite));
                         }
+                        let asset=runtime.active.as_ref().unwrap().payload.world.as_ref().unwrap().clone();
+                        runtime=crate::mission_npc_scene::check_render_assets(
+                            std::mem::take(&mut runtime),asset,
+                            |runtime| {
+                                for _ in 0..10 {
+                                    projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
+                                    runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {axes:[0;4],buttons:0},
+                                        1./120.,1.,false,&mut sound,&mut events).unwrap();
+                                }
+                            },false);
                         let current=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap();
                         assert_ne!(initial.position[..2],current.position[..2],"real source walking after idle must change horizontal position");
                         assert_ne!(initial.angles,current.angles,"supplied turn/look must retain their current owner");

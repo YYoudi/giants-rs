@@ -529,6 +529,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
     '451d56ef6c767dea3e2f7c6be8f6bb73b80a8130d60b5b627359a21a8fa7f5e4',
     'c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db',
 })
+# Exact public PR merge union of those summaries and existing Kabuto navigation.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47'
+)
 
 
 def scan(root):

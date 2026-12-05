@@ -204,6 +204,63 @@ impl ActorWorldServices for Adapter<'_, '_> {
     }
 }
 impl Session {
+    /// Presentation must consume an actually finished current world callback.
+    /// An older report, an unfinished birth or a quarantined callback cannot
+    /// publish a pose. Retired objects have no remaining draw identity.
+    pub fn kabuto_step_impact_draw(
+        &self,
+        id: Id,
+        number: u64,
+    ) -> Result<Option<crate::kabuto_step_impact::DrawState>, String> {
+        let a = self.get(id).ok_or("impact draw owner absent/foreign")?;
+        let state = a
+            .kabuto_step_world
+            .as_ref()
+            .ok_or("impact draw world owner absent")?;
+        if state.number != Some(number)
+            || state.failure.is_some()
+            || a.world_tick_running
+            || a.world_tick
+                .as_ref()
+                .is_none_or(|t| t.phase() != crate::actor_world_tick::Phase::Finished)
+        {
+            return Err("impact draw requires its current completed world callback".into());
+        }
+        let fields = a
+            .construction_fields
+            .as_ref()
+            .ok_or("impact draw fields absent")?;
+        if fields.object_flags & 0x4000c080 != 0 {
+            return Ok(None);
+        }
+        let spec = self
+            .specification(id)
+            .ok_or("impact draw specification absent")?;
+        let (transparency, specification_flags) = match a.kabuto_step_impact.as_ref() {
+            Some(Metadata::Center(center)) if a.class == 672 => {
+                (center.transparency, spec.metadata.flags)
+            }
+            Some(Metadata::Child {
+                transparency,
+                specification_flags,
+                ..
+            }) if a.class == 671 => (*transparency, *specification_flags),
+            _ => return Err("impact draw metadata class mismatch".into()),
+        };
+        Ok(Some(crate::kabuto_step_impact::DrawState {
+            class: a.class,
+            number,
+            epoch: a.mecc_animation_stamp,
+            matrix: self.actor_current_affine(id)?.matrix,
+            personality: fields.configuration[14],
+            position: fields.position,
+            scale: fields.scale,
+            angle: fields.angles[0],
+            transparency,
+            specification_flags,
+        }))
+    }
+
     fn mark_impact(&mut self, id: Id) -> Result<(), String> {
         let a = self
             .residents
