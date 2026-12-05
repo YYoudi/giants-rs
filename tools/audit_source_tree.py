@@ -432,6 +432,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("8df60652cf9bb472d9
 # Reviewed concurrent Kabuto foot-contact source/diagnostic links; explicitly
 # unknown correspondence and CPU scope, without corpus or ABI additions.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("a3ca9815ba2b343503f6d9963653f11b66a1ca8566b380ce1cddff963c765533")
+# Reviewed concurrent contact-impact source links and explicit limits; the parent
+# document is already pinned above. No corpus, ABI or new attribution is added.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("82f09231496d1471e46b03eb2530eb456b1fbae6e1ae60868b294726ab2771c2")
 
 def scan(root):
     approved = approved_images(root)
