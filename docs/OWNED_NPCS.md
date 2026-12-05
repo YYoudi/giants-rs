@@ -30,6 +30,28 @@ right mouse thrust, Space boost, left mouse pistol and Escape to return. No
 script or environment variable activates the Rippers. The earlier 112/113 free-large controls failed at the missing
 class219 lethal consumer and do not establish this success.
 
+The same binary's 251.531-second Story1 regression exits0 and observes actors
+6/7/61 moving more than five horizontal units on both tickets, twelve enemy
+launches, five actual projectile injuries, two pistol deaths (actors6/61), two
+corpse retirements and two menu returns with zero entities/audio assets and
+pending=false. Its overall and legacy bounded acceptance are **false**: the
+unimplemented action1 actor76 is quarantined on each entry, and the original
+specific objective-credit endpoint is not satisfied. Only ticket1's actual
+placement2 death is credited1/4; no ticket3 credit is inferred from actor61's
+retirement. These observations establish the delivered NPC subset, not complete
+Story1 admission, progression or mission completion. The final image is again
+the selection menu. Mission rules are preserved.
+
+A separate 87.141-second same-binary nonlethal pistol capture passes with one
+enemy launch and no actor quarantine. Its inspected view shows Mecc, the living
+large Ripper and actual blood quads. Pose/material and blood placement/scale
+fidelity remain incomplete. The pinned VP8-only dashboard display copy carries
+this limited scope; it is not the final menu image or a death/cleanup receipt.
+Synthetic validation passes1148 workspace tests (326 ignored), the installed
+marker lifecycle control,45 Python tests and strict all-target Clippy. Genuine
+Windows input remains unverified: activation failed twice after the documented
+single window refresh/retry, and the isolated manual test was stopped.
+
 The ordinary pistol lethal consumer now handles the actual class219 marker
 owned by a free large Ripper. The acquired PC callback marks that child for
 retirement; it does not select the retreat closing animation. Session validates

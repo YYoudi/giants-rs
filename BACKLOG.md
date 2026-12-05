@@ -77,7 +77,12 @@ reference/external-asset retirement. The exact combined-main executable passes
 two rendered encounters, two corpse retirements and menu/re-entry with no actor
 quarantine; four enemy projectiles and actual reciprocal player damage/recoil
 are observed. OWNED_NPCS.md pins the receipt, failed predecessors and limits.
-This control observes ranged attacks, not horizontal NPC displacement. Keep the
+The same-build Story1 control observes three moving classic actors on both
+entries, twelve launches, reciprocal injury, two NPC deaths/retirements and clean
+menu returns. Its overall/legacy bounded verdict remains false: action1 refuses
+and its specific objective-credit endpoint is not met. Do not alter the mission
+rules or infer credit from an unrelated retired guard. The Wife control observes
+ranged attacks, not horizontal NPC displacement. Keep the
 source action1, other active radial/peer-hit recipients, declared-object impacts,
 full effects/items, other maps, Windows input and native fidelity open. No
 competing preview is published; the .12.05.1 download has its own older receipt.

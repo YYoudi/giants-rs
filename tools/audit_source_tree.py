@@ -764,5 +764,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'db32f55bc58b482c0b7f1eb0c10248120667becb0c09653e9f8b86ccfa43862b',
 })
 
+# Visually inspected exact-build Bevy pistol-contact display copy; VP8-only.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp'] = 'f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd'
+
 if __name__ == '__main__':
     main()
