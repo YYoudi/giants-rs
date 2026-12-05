@@ -1,5 +1,24 @@
 # Preview releases and milestone integration
 
+## Authored Ripper action3 and wider-map observations - 5 December 2026
+
+Runtime `823aed7` retains source action3 through the acquired ordinary Ripper
+entry/primary and owned surface/fire/contact consumers. Its GNU executable
+`ce7bf8d1303c908c100f6a74e392d5d0a9e46d0e2bd4e3f0519269f273eb9b60`
+passes a bounded Story1 selected-action chase/own-projectile observation in
+203.282 seconds and two full High Village death/core-retirement/menu-re-entry
+regressions in 218.390 seconds. Story1 still retains three actor quarantines
+and real projectile-contact refusals; its image has substantial camera
+occlusion. High Village releases all entities/audio assets but both audio
+snapshots retain a pending request. OWNED_NPCS.md separates these scopes from
+whole-map combat, full death FX, Windows input and native fidelity. Broader
+Story1/Story4 objective-owner and Grandpa entry barriers remain real. No new
+prototype PS2 attribution or downloadable preview package is claimed.
+
+The same binary also passes a95.172-second The Wife melee/grab/throw/release
+regression: actual35+25 damage leaves the free Mecc at health40, with no actor
+quarantine. This is separate from death/menu acceptance and Windows input.
+
 ## High Village Ripper combat integration - 5 December 2026
 
 Runtime `560782a`, GNU executable

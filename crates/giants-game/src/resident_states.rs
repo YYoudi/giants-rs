@@ -2849,7 +2849,8 @@ impl Session {
             || !matches!(s.entry.mode, 31 | 34 | 44)
             || s.entry.context != 100
             || s.entry.class != 73
-            || s.entry.action != 0
+            || !crate::state23_entry::ordinary_action(s.entry.action)
+            || s.entry.action != original.entry.action
             || s.entry.active_limit.to_bits() != 0
             || s.entry.saved_parameter.to_bits() != original.entry.parameter.to_bits()
             || s.entry.parameter.to_bits() != expected.to_bits()
@@ -7156,8 +7157,8 @@ impl Session {
         if actor.class != 73
             || snapshot.entry.class != 73
             || snapshot.entry.mode != 44
-            || snapshot.entry.action != 0
-            || f.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || actor
                 .channels
                 .as_ref()
@@ -7196,8 +7197,8 @@ impl Session {
         if actor.class != 73
             || snapshot.entry.class != 73
             || snapshot.entry.mode != 32
-            || snapshot.entry.action != 0
-            || f.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || snapshot.parameter_184.to_bits() != 0
             || actor
                 .channels
@@ -7245,7 +7246,8 @@ impl Session {
             .ok_or("surface result fields absent")?;
         if snapshot.entry.class != 73
             || !matches!(snapshot.entry.mode, 32 | 33)
-            || snapshot.entry.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || snapshot.parameter_184.to_bits() != 0
             || actor
                 .channels
@@ -8089,8 +8091,8 @@ impl Session {
             .ok_or("primary fire source fields absent")?;
         if !matches!((source.class, snapshot.entry.mode), (73, 39) | (230, 65))
             || snapshot.entry.class != source.class
-            || snapshot.entry.action != 0
-            || f.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || source
                 .channels
                 .as_ref()

@@ -83,6 +83,7 @@ impl Runtime {
         ticket: u64,
         position: [f32; 3],
         target_class: Option<i32>,
+        target_action: Option<u32>,
     ) -> Result<RipperInputSnapshot, String> {
         let draws = self.npc_draws(ticket)?;
         let component = self
@@ -93,6 +94,20 @@ impl Runtime {
             .iter()
             .filter(|d| matches!(d.class, 73 | 230))
             .filter(|d| target_class.is_none_or(|class| d.class == class))
+            .filter(|d| {
+                target_action.is_none_or(|action| match d.id {
+                    NpcDrawOwner::Actor(id) => self.active.as_ref().is_some_and(|active| {
+                        active.ticket == ticket
+                            && active.resident_states.get(id).is_some_and(|actor| {
+                                actor
+                                    .construction_fields
+                                    .as_ref()
+                                    .is_some_and(|f| f.action == action)
+                            })
+                    }),
+                    _ => false,
+                })
+            })
             .filter(|d| match d.id {
                 NpcDrawOwner::Actor(id) => component.is_some_and(|c| !c.actor_quarantined(id)),
                 _ => false,

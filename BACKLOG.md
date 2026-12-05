@@ -113,6 +113,21 @@ Ripper maps in the ordinary runtime. Resolve a missing platform/collision owner
 only when the actual encounter requires it; do not return to rare fragments or
 replace a provider with empty geometry. Keep carried-wife/collision owners and
 the source mission flow intact. No forced player/NPC pose or collider removal.
+
+Runtime `823aed7` admits source action3 through the acquired ordinary
+Ripper continuation while retaining that action and canonical snapshot checks.
+Its native prefix controls are intermediate evidence. A bounded actual Story1
+chase/own-projectile observation succeeds with both action3 owners moving;
+three other actor quarantines and projectile-contact refusals remain. This is
+not whole-map combat acceptance. The same build passes two High Village death/
+retirement/menu-re-entry sessions, with zero entities/audio assets but pending
+audio at both returns. OWNED_NPCS.md pins exact receipts and observed limits.
+Earlier Story1/Story4 encounter controls remain failed at distinct authored
+actions and the real unbound objective-owner combat guard. Grandpa's ordinary
+entry remains refused at command11 relocation. Connect the actual NPC death/
+proximity owners and other authored action continuations progressively, while
+the mission lane owns player-entry/progression. No default counter or marker.
+
 Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.
