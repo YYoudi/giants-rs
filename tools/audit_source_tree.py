@@ -124,6 +124,11 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
 # Exact concurrent Delphi index and its main merge: reviewed parents plus
 # qualified navigation prose only. No corpus or new attribution confirmation.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    # Reviewed bounded actions0/3 continuation; no new native identity.
+    '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc',
+    # Reviewed concurrent bounded Kabuto navigation and merged de-duplicated index.
+    '6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47',
+    '8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
     'db7592a7124624fc87f2c18ab1f8bc42c75cbf24af68d6fb7a156d3e65d3d099',
     '3d9a46639e6fc0f77501d669a006ed6f54558db7ae68a388b4717c8a737c2f24',
 })
@@ -292,6 +297,27 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('924148ccebcd12d6c3
 # Reviewed exact concurrent swimming navigation extension; names remain unknown
 # and bounded PC controls do not establish ABI or complete gameplay fidelity.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('715eeba5c09c251e28aa754842b406c88cd8a7146c26adaf2bb1290758439468')
+
+# Reviewed exact mission-death source/comment and methodology revisions. The
+# sole added PC alias identifies the independently controlled death predicate;
+# these contain no native listing, byte signature or private research payload.
+# Concurrent navigation revisions preserve the existing minimal alias lines
+# while retaining explicit unknown/probable attribution and fidelity limits.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add(
+    'd8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).update({
+    # Reviewed merged death/entry method; existing minimal PC alias unchanged.
+    '5dc94851cc034fc9c4865af25ccbc15cfb8e7b86d306729d0e36231476425853',
+    # Explicit entry/current-pub follow-up; prior minimal death alias unchanged.
+    'c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db',
+    'afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c',
+    '28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'b950e4f5955f11349c3dab304117716ca766230e9af71db53114884f88701a17',
+    '6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67',
+    '70fa82a4652d958acd47ceb239829770c1e95a06ac8b894db48d5089d988f498',
+})
 
 REVIEWED_HISTORICAL_IMAGES = {
     # Reviewed .12.04.1 receipt-bound Bevy display copies; VP8-only bytes.
@@ -673,6 +699,61 @@ def main():
     if report['findings']:
         raise SystemExit(1)
 
+
+
+# Reviewed concurrent mission prose/source revision: existing probable death alias,
+# no new native listing, signature, corpus or attribution status. Exact path/blob.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109')
+
+# Reviewed concurrent mission prose/source revision: existing probable death alias,
+# no new native listing, signature, corpus or attribution status. Exact path/blob.
+REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add('44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553')
+
+# Reviewed local milestone summary: existing probable alias, no new corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a')
+
+# Reviewed query-dependency integration: unchanged probable death alias only.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('11c9d5b7d58d4c9df2679cbed1cf714d6e51ee2bc4da0d02e7c88121948c8b51')
+
+# Reviewed concurrent Kabuto navigation: existing aliases and unknown statuses.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('2f8e95c41d6c7ce9cb7e88d24ed1e1e09a3588ca4529fd9a980ec898277dedcd')
+# Display pair pinned by 797be3d: visually inspected, exact SHA256 and VP8-only
+# chunks. Retained loading/partial banner and caption's diagnostic limitations.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp': '54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e',
+    'docs/gallery/media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp': 'b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a',
+})
+
+# Reviewed merged/corrected objective-owner method: unchanged minimal alias and
+# attribution statuses; no new native listing, ABI or corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({'b26fc444c044f18cad825828245f6dd9b70834f2893ecda6bedb3e055de7e7d6', 'b094f6965b7f60396b62cabdea493af297c88a043dc9abaa97207bd0ad24762a'})
+# Exact VP8-only Delphi display copy at 5dc403d, inspected with its caption.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp'] = '0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe'
+
+# Reviewed concurrent Kabuto jump boundary: existing aliases, unknown route,
+# no implemented-jump, ABI or native initialization claim. Exact blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e')
+
+# Reviewed CI merge/concurrent navigation prose: existing minimal aliases,
+# separately scoped action2 owner and still-unknown jump route; no new ABI,
+# complete jump or native initialization claim. Exact paths/blobs only.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('7cc30150054c7b0aaf6099b285ca28f13129ccf000032191e722663a01283606')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18')
+
+
+# Reviewed receipt-bound Mecc mission summary: same minimal probable alias,
+# no new corpus, ABI/layout or confirmed-attribution claim. Exact bytes only.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('3d2883f7ea1ca6d15f3600be677d317c2d7032a0a0732f74fbbe74cf90b0ba6e')
+# Three visually inspected same-build Bevy display copies; VP8-only, no metadata.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp': 'a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942',
+    'docs/gallery/media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp': 'a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b',
+    'docs/gallery/media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp': 'd3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb',
+})
+
+# Exact merged mission summary: preserves concurrent action2/radial boundaries;
+# same existing probable alias, no new corpus or confirmed attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('80e06a7a9c3314acc00a01abf06bc60b39afbbd5bff1058f95265d88b745b734')
 
 if __name__ == '__main__':
     main()

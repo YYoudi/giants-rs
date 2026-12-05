@@ -1,5 +1,66 @@
 # Build on Windows with MinGW
 
+For read-only mission-rule inventory from a compatible supplied installation,
+run `mission_rules_inspect` in giants-formats with a game folder and one or more
+world identifiers; run `mission_objectives_inspect` in giants-game with a game
+folder, world identifier and menu index. These developer examples read plain
+catalog members and never grant gameplay credit. Keep their installation-derived
+output in private research storage, outside Git.
+
+For the local High Village live-owner objective control, set
+`GIANTS_BUILDING_ROOT` to a compatible installation, then run:
+
+```powershell
+cargo test --locked -p giants-game installed_high_village_objectives_keep_live_one_shots_across_session_reentry --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game mission_objectives --target x86_64-pc-windows-gnu
+```
+
+The installed control constructs real declared owners but supplies terminal
+health/retirement inputs. It checks mark consumption, suppression and ticket
+re-entry, not actual weapon hits, FX, HUD, rendering or ordinary gameplay.
+
+For rendered multi-target building-objective acceptance, the existing exclusive
+muted/offscreen `showcase-mecc` building-input probe also accepts
+`GIANTS_MISSION_BUILDING_OBJECTIVES=1` with
+`GIANTS_MISSION_BUILDING_CAPTURE=destroyed`. It selects only the admitted mission's
+actual death-target keys, supplies ordinary movement/look/fire commands and
+waits for the normal next ticket. It never writes health, poses, marks, counters
+or completion. Mission credit is wired in normal gameplay without these flags;
+this option only drives and observes the acceptance run. Keep OS input and full
+native fidelity separate.
+
+Campaign-changing pilots require a real frontend profile. For an isolated user
+directory, first launch the ordinary menu without replay flags, then run the
+pilot with that same `--user-data-root`. This uses the normal profile creation
+and persistence services. A catalog-only replay into an empty directory can
+reach the next scene but fail to save progression; retain that failed report,
+and do not treat scene entry alone as persistence acceptance.
+
+Player-start checks use `cargo test --locked -p giants-game player_start
+--target x86_64-pc-windows-gnu`. With `GIANTS_BUILDING_ROOT` set, the ignored
+`installed_mecc_entry_respects_no_marker_and_requested_marker_sources` control
+uses actual Borjoyzee resources and a supplied continuation pose; it does not
+prove gameplay or complete native continuity. The synthetic
+`a_pub_shaped_collider_cannot_supply_an_absent_body_owner` rejects a collider
+without its canonical pub. With `GIANTS_BUILDING_ROOT` set, the ignored
+`installed_pub_platform_requires_current_geometry_and_same_canonical_owner`
+checks actual current geometry and stale-session rejection. With
+`GIANTS_NPC_ROOT` set, the ignored App control
+`installed_high_village_effect_platforms_match_current_scene` constructs and
+advances the actual ordinary pub before binding its current platform geometry.
+That control supplies clock samples and has no GPU/OS acceptance.
+The ignored App control
+`installed_damaged_house_preserves_non_raster_platform_dependency` uses
+`GIANTS_NPC_ROOT` to change actual class1002 health geometry and check the
+solid/raster dependency split, including rejection of a newly raster-capable
+cohort. It supplies hits and does not establish a rendered encounter.
+
+
+The exclusive supplied objective pilots share normal look/fire/retreat commands
+against actual nearby live Rippers. A carried player first leaves an actual
+support through the existing return pilot. This changes acceptance inputs only;
+ordinary gameplay gains no automatic aiming, damage, health or mission credit.
+
 The explicit Kabuto input-resource diagnostic uses
 `GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,
 `GIANTS_SHOWCASE_WORLD=Kstory1` and `GIANTS_SHOWCASE_MISSION=0` with silent

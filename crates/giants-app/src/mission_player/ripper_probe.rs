@@ -124,11 +124,137 @@ pub(super) struct Input {
     pub flight_revision: u64,
     pub impact_step: Option<u64>,
 }
+pub(super) struct Defense {
+    pub axes: Vec2,
+    pub thrust: bool,
+}
+/// Solve supplied look commands from the actual muzzle and camera aim sphere.
+/// This does not change ordinary aim, projectiles, collision or damage.
+pub(super) fn pistol_look_target(
+    state: &crate::mecc_dev_scene::State,
+    target: [f32; 3],
+) -> Result<[f32; 3], String> {
+    let (muzzle, current_aim) = state.combat_pose().map_err(|e| e.to_string())?;
+    let muzzle = Vec3::from(muzzle);
+    let eye = Vec3::from(state.subjective_inputs().0.position);
+    let direction = (Vec3::from(target) - muzzle)
+        .try_normalize()
+        .ok_or("pistol target coincides with muzzle")?;
+    let offset = muzzle - eye;
+    let along = offset.dot(direction);
+    let radius = Vec3::from(current_aim).distance(eye);
+    let discriminant = along * along + radius * radius - offset.length_squared();
+    if !discriminant.is_finite() || discriminant < 0. {
+        return Err("pistol aim sphere has no forward intersection".into());
+    }
+    Ok((muzzle + direction * (-along + discriminant.sqrt())).to_array())
+}
+/// Supplied look/fire/retreat/jet only; ordinary gameplay has no automatic defense.
+pub(super) fn objective_defense(
+    state: &mut crate::mecc_dev_scene::State,
+    navigation: &mut Navigation,
+    runtime: &mut Runtime,
+    ticket: u64,
+    step: u32,
+) -> Result<Option<Defense>, String> {
+    let position = state.mission_snapshot().0;
+    let Some((owner, mut aim)) = runtime.mission_probe_threat(ticket, position)? else {
+        navigation.defense_anchor = None;
+        return Ok(None);
+    };
+    // Let the authored-return pilot leave a real support before turning toward
+    // a threat; shooting through its roof is not a successful combat control.
+    let support = state.mission_physical_snapshot().1;
+    if state.carried_load().0
+        && support != 0
+        && state.mission_colliders().iter().any(|o| {
+            o.fields.id == support
+                && (0..2).all(|i| {
+                    position[i] >= o.fields.bounds.min[i] && position[i] <= o.fields.bounds.max[i]
+                })
+        })
+    {
+        navigation.defense_anchor = None;
+        return Ok(None);
+    }
+    if state.ripper_held_source().is_none() {
+        aim[2] += 8.;
+    }
+    let distance = ((aim[0] - position[0]).hypot(aim[1] - position[1])).hypot(aim[2] - position[2]);
+    // Keep progressing toward the objective outside the close encounter.
+    // A distant actor behind cover must not monopolize this input pilot.
+    if distance > 180. {
+        navigation.defense_anchor = None;
+        return Ok(None);
+    }
+    let anchor = *navigation.defense_anchor.get_or_insert(position);
+    let mut waypoint = Vec2::new(anchor[0], anchor[1])
+        + Vec2::X
+            * if (step / 240).is_multiple_of(2) {
+                24.
+            } else {
+                -24.
+            };
+    if distance < 80. {
+        let away = Vec2::new(position[0] - aim[0], position[1] - aim[1]).normalize_or_zero() * 40.;
+        waypoint += away;
+    }
+    let velocity = state.mission_physical_snapshot().3;
+    // Feedback changes command levels only. It stops inherited airborne
+    // momentum from turning a short sidestep into a cross-map retreat.
+    let correction =
+        waypoint - Vec2::new(position[0], position[1]) - Vec2::new(velocity[0], velocity[1]) * 0.5;
+    let movement_yaw = correction.x.atan2(-correction.y);
+    let movement_level = (correction.length() / 24.).min(1.);
+    let fuel = state.mission_snapshot().1;
+    if fuel <= 10. {
+        navigation.defense_recharging = true;
+    } else if fuel >= 90. {
+        navigation.defense_recharging = false;
+    }
+    let height = position[2] - aim[2].max(anchor[2]);
+    if distance >= 220. || height >= 60. {
+        navigation.defense_hovering = false;
+    } else if distance < 180. && height <= 20. {
+        navigation.defense_hovering = true;
+    }
+    let thrust = navigation.defense_hovering && !navigation.defense_recharging;
+    let aim = pistol_look_target(state, aim)?;
+    let camera = state.subjective_inputs().0;
+    let desired = (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]));
+    let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
+    let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
+    state.mission_look(
+        Vec2::new(
+            (camera.angles[0].to_radians() - desired + std::f32::consts::PI)
+                .rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI,
+            pitch + camera.angles[1].to_radians(),
+        ),
+        false,
+    );
+    if step.is_multiple_of(240) {
+        println!(
+            "mission_objective_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
+        );
+    }
+    Ok(Some(Defense {
+        axes: Vec2::from_array(super::route_probe::look_relative_axes(
+            [0., movement_level],
+            movement_yaw,
+            desired,
+        )),
+        thrust,
+    }))
+}
 /// Pilot input memory only. The ordinary controller still owns fuel, altitude,
 /// physics and sound. Separate release/hold thresholds prevent a supplied RMB
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    defense_recharging: bool,
+    defense_hovering: bool,
+    defense_anchor: Option<[f32; 3]>,
     inspection_reported: bool,
     departure: Option<(u32, giants_game::volume_queries::Bounds)>,
     departure_finished: bool,

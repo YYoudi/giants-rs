@@ -42,6 +42,8 @@ pub(crate) struct Controller {
     probe_recharge: bool,
     ripper_navigation: ripper_probe::Navigation,
     probe_route: Option<route_probe::Route>,
+    probe_hunt_route: Option<route_probe::Route>,
+    probe_was_defending: bool,
     probe_escape: route_probe::Escape,
     owned_backend: bool,
     owned_audio_backend: bool,
@@ -408,7 +410,7 @@ impl Controller {
                 // Observe repeated source attack/orbit cycles after approach.
                 // The capture predicate and ordinary runtime are unchanged.
                 24000
-            } else if Self::campaign_probe() {
+            } else if Self::campaign_probe() || crate::frontend_scene::building_objectives_probe() {
                 120000
             } else if Self::vimp_contact_probe() {
                 12000
@@ -470,6 +472,8 @@ impl Controller {
             probe_recharge: false,
             ripper_navigation: Default::default(),
             probe_route: None,
+            probe_hunt_route: None,
+            probe_was_defending: false,
             probe_escape: Default::default(),
             initial,
             minimum_fuel: 100.,
@@ -783,6 +787,7 @@ pub(super) fn update(
             let tick = controller.steps;
             let mut building_fire = false;
             let mut ripper_fire = false;
+            let mut objective_defense_fire = false;
             if replay_running {
                 let probe = std::env::var("GIANTS_SUBJECTIVE_PROBE").ok();
                 let toggle = match probe.as_deref() {
@@ -941,11 +946,71 @@ pub(super) fn update(
                         .next(position)
                         .unwrap_or(goal)
                 });
-                if let Some(target) = route_target.or(meat_target).or_else(|| {
-                    (!crate::frontend_scene::objective_interaction_probe())
-                        .then(|| runtime.npc_target(controller.ticket))
-                        .flatten()
-                }) {
+                let hunt_target = (return_target.is_none()
+                    && meat_target.is_none()
+                    && !crate::frontend_scene::objective_interaction_probe())
+                .then(|| runtime.npc_target(controller.ticket))
+                .flatten();
+                let hunt_waypoint =
+                    hunt_target
+                        .filter(|_| Controller::campaign_probe())
+                        .map(|goal| {
+                            let position = controller.state.mission_snapshot().0;
+                            if controller.probe_hunt_route.is_none() {
+                                let obstacles = controller
+                                    .state
+                                    .mission_colliders()
+                                    .iter()
+                                    .filter(|o| o.fields.object_flags & 0x8000 == 0)
+                                    .map(|o| [o.fields.bounds.min, o.fields.bounds.max])
+                                    .collect::<Vec<_>>();
+                                controller.probe_hunt_route =
+                                    Some(
+                                        [
+                                            scene.asset.config.slope_thresholds[0],
+                                            scene.asset.config.slope_thresholds[1],
+                                            0.35,
+                                        ]
+                                        .into_iter()
+                                        .find_map(|normal| {
+                                            route_probe::Route::prepare_avoiding(
+                                                &scene.asset.terrain,
+                                                position,
+                                                goal,
+                                                normal,
+                                                &obstacles,
+                                            )
+                                            .ok()
+                                        })
+                                        .unwrap_or_else(
+                                            || {
+                                                route_probe::Route::direct(
+                            &scene.asset.terrain, position, goal,
+                        ).expect("diagnostic hunt flight approach within source terrain")
+                                            },
+                                        ),
+                                    );
+                            }
+                            if let Some(waypoint) =
+                                controller.probe_hunt_route.as_mut().unwrap().next(position)
+                            {
+                                waypoint
+                            } else {
+                                // Replan from the current actor to a new live target only
+                                // after traversing the sampled route. No actor is moved.
+                                controller.probe_hunt_route = None;
+                                goal
+                            }
+                        });
+                if hunt_target.is_none() {
+                    controller.probe_hunt_route = None;
+                }
+                let following_route = route_target.is_some() || hunt_waypoint.is_some();
+                if let Some(target) = route_target
+                    .or(meat_target)
+                    .or(hunt_waypoint)
+                    .or(hunt_target)
+                {
                     let position = controller.state.mission_snapshot().0;
                     let dx = target[0] - position[0];
                     let dy = target[1] - position[1];
@@ -953,21 +1018,35 @@ pub(super) fn update(
                     let camera = controller.state.subjective_inputs().0;
                     let yaw = camera.angles[0].to_radians();
                     let desired = dx.atan2(-dy);
+                    let aim = if let Some(mut live) =
+                        hunt_target.filter(|_| Controller::campaign_probe())
+                    {
+                        live[2] += 8.;
+                        ripper_probe::pistol_look_target(&controller.state, live)
+                            .expect("diagnostic live hunt aim from actual muzzle")
+                    } else {
+                        [target[0], target[1], target[2] + 8.]
+                    };
+                    let aim_yaw = if hunt_target.is_some() && Controller::campaign_probe() {
+                        (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]))
+                    } else {
+                        desired
+                    };
                     let horizontal =
-                        (target[0] - camera.position[0]).hypot(target[1] - camera.position[1]);
-                    let pitch = (camera.position[2] - target[2] - 8.).atan2(horizontal.max(1.));
+                        (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
+                    let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
                     controller.state.mission_look(
                         Vec2::new(
-                            (yaw - desired + std::f32::consts::PI)
+                            (yaw - aim_yaw + std::f32::consts::PI)
                                 .rem_euclid(std::f32::consts::TAU)
                                 - std::f32::consts::PI,
                             pitch + camera.angles[1].to_radians(),
                         ),
                         false,
                     );
-                    if (return_target.is_some() && target[2] - position[2] > 5.)
+                    if (following_route && target[2] - position[2] > 5.)
                         || distance
-                            > if meat_target.is_some() || return_target.is_some() {
+                            > if meat_target.is_some() || following_route {
                                 2.
                             } else if Controller::vimp_contact_probe() {
                                 0.
@@ -989,7 +1068,7 @@ pub(super) fn update(
                         boost = distance > 300. && tick % 360 == 0;
                         if Controller::campaign_probe() {
                             let fuel = controller.state.mission_snapshot().1;
-                            if return_target.is_some() {
+                            if return_target.is_some() || meat_target.is_none() {
                                 let pilot = &mut *controller;
                                 let commands = pilot.probe_escape.commands(
                                     position,
@@ -1023,18 +1102,27 @@ pub(super) fn update(
                             }
                         }
                     }
+                    // Aim at the live actor while following the sampled route.
+                    // Rotate only the supplied keyboard axes into that look frame.
+                    axes = Vec2::from_array(route_probe::look_relative_axes(
+                        axes.to_array(),
+                        desired,
+                        aim_yaw,
+                    ));
                 }
             }
             if replay_running && crate::frontend_scene::building_interaction_probe() {
+                let objectives = crate::frontend_scene::building_objectives_probe()
+                    .then(|| runtime.campaign_death_targets(controller.ticket));
                 axes = Vec2::ZERO;
                 thrust = false;
                 boost = false;
                 let position = controller.state.mission_snapshot().0;
-                if let Some((id, target)) = controller
-                    .state
-                    .buildings
-                    .probe_target(position, controller.building_probe_target)
-                {
+                if let Some((id, target)) = controller.state.buildings.probe_target(
+                    position,
+                    controller.building_probe_target,
+                    objectives.as_deref(),
+                ) {
                     if controller.building_probe_target.is_none() {
                         controller.building_probe_entry = controller
                             .state
@@ -1060,6 +1148,7 @@ pub(super) fn update(
                             let obstacles = if std::env::var("GIANTS_MISSION_BUILDING_CLASS")
                                 .as_deref()
                                 == Ok("53")
+                                || crate::frontend_scene::building_objectives_probe()
                             {
                                 controller
                                     .state
@@ -1127,25 +1216,8 @@ pub(super) fn update(
                         && contacts > 0
                         && distance >= 70.
                     {
-                        let (muzzle, current_aim) = controller
-                            .state
-                            .combat_pose()
-                            .expect("building input fixture requires the actual pistol muzzle");
-                        let muzzle = Vec3::from(muzzle);
-                        let eye = Vec3::from(camera.position);
-                        let direction = (Vec3::from(target) - muzzle)
-                            .try_normalize()
-                            .expect("building input fixture target coincides with the muzzle");
-                        let offset = muzzle - eye;
-                        let along = offset.dot(direction);
-                        let radius = Vec3::from(current_aim).distance(eye);
-                        let discriminant =
-                            along * along + radius * radius - offset.length_squared();
-                        assert!(
-                            discriminant.is_finite() && discriminant >= 0.,
-                            "building input fixture aim sphere has no forward intersection"
-                        );
-                        (muzzle + direction * (-along + discriminant.sqrt())).to_array()
+                        ripper_probe::pistol_look_target(&controller.state, target)
+                            .expect("building input fixture requires its real pistol aim")
                     } else {
                         target
                     };
@@ -1240,6 +1312,43 @@ pub(super) fn update(
                         .state
                         .mission_look(Vec2::new(0., camera.angles[1].to_radians()), false);
                 }
+            }
+            let defense = if replay_running
+                && (crate::frontend_scene::building_objectives_probe()
+                    || crate::frontend_scene::objective_interaction_probe()
+                    || Controller::campaign_probe())
+            {
+                let ticket = controller.ticket;
+                let Controller {
+                    state,
+                    ripper_navigation,
+                    ..
+                } = &mut *controller;
+                ripper_probe::objective_defense(
+                    state,
+                    ripper_navigation,
+                    &mut runtime,
+                    ticket,
+                    tick,
+                )
+                .expect("ordinary mission defense input failed")
+            } else {
+                None
+            };
+            if defense.is_none() && std::mem::take(&mut controller.probe_was_defending) {
+                // A retreat can leave the sampled route's previous segment.
+                // Replan from the actual current player before resuming the
+                // objective pilot; no pose or collision owner is changed.
+                controller.probe_route = None;
+                controller.probe_hunt_route = None;
+                controller.probe_escape = Default::default();
+            }
+            if let Some(defense) = defense {
+                controller.probe_was_defending = true;
+                axes = defense.axes;
+                thrust = defense.thrust;
+                boost = false;
+                objective_defense_fire = true;
             }
             if controller.owned_backend {
                 let seconds = controller.remainder.min(0.1) as f32;
@@ -1453,7 +1562,9 @@ pub(super) fn update(
                     );
                 }
             }
-            let fire = if replay_running && ripper_probe::enabled() {
+            let fire = if replay_running && objective_defense_fire {
+                true
+            } else if replay_running && ripper_probe::enabled() {
                 ripper_fire
             } else if replay_running && crate::frontend_scene::building_interaction_probe() {
                 building_fire
@@ -1659,12 +1770,20 @@ pub(super) fn update(
                                         result.update.geometry.is_none()
                                     };
                                     if reached {
-                                        controller.building_probe_terminal = true;
-                                        controller.finish_step = if phase == "settled" {
-                                            120000
+                                        if crate::frontend_scene::building_objectives_probe() {
+                                            // Select the next actual source owner; only normal
+                                            // movement/aim/fire inputs produce further damage.
+                                            controller.building_probe_target = None;
+                                            controller.building_probe_entry = None;
+                                            controller.probe_route = None;
                                         } else {
-                                            tick + 60
-                                        };
+                                            controller.building_probe_terminal = true;
+                                            controller.finish_step = if phase == "settled" {
+                                                120000
+                                            } else {
+                                                tick + 60
+                                            };
+                                        }
                                     }
                                 }
                                 audio.building.write(result.update);
