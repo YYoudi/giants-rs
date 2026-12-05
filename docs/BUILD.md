@@ -662,6 +662,32 @@ Present receipts; inspect the actual captured image separately. Normal gameplay
 does not depend on these selectors. See MISSION_PROGRESSION.md for source and
 scope boundaries, and OWNED_NPCS.md for exact graphical receipts.
 
+The same muted The Wife Ripper diagnostic accepts
+`GIANTS_MISSION_RIPPER_CAPTURE_GRAB=held-combat` with target class230. It supplies
+ordinary pistol/movement/look commands, first to injure and then to shoot during
+a real grab. Its capture endpoint requires death/retirement of the actual held
+source and release of the living controller. Verify emitted-shot serials and
+parent identities against the actual hit/death logs; an input command alone is
+not a hit. For two menu/re-entry cycles, also select its explicit
+`GIANTS_MISSION_RIPPER_CAPTURE_DEATH=1` and `GIANTS_MISSION_RIPPER_CYCLES=2`;
+the lifecycle admission guard requires that existing death selector. Neither
+selector activates NPCs in ordinary play or supplies health/availability.
+
+The guarded ordinary Ripper diagnostic also admits authored Story2 scenario
+indices 0 through 4 with the existing normal Mecc controller. This changes only
+test selection; ordinary NPC admission still follows the selected source plan.
+Starving! scenario0 has separate rendered encounter and two-session death/
+retirement/menu-re-entry acceptance in OWNED_NPCS.md. Admission of another index
+is not its encounter acceptance. RoadHome now has separate carried-player
+encounter/cleanup acceptance. Its supplied pilot first follows the actual return
+destination out of its initial support bounds; no collider or pose is changed.
+
+`GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION=1` is an exclusive RoadHome diagnostic
+with the existing death pilot and no cycles/grab selector. It captures after
+2,400 actual player steps and reports nearby collider projections, physical
+support and carried load. This is scene inspection, explicitly not an NPC
+encounter-success endpoint or proof of contact with every nearby collider.
+
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
 rustup target add x86_64-pc-windows-gnu --toolchain stable-x86_64-pc-windows-gnu

@@ -1529,14 +1529,15 @@ pub(super) fn update(
                         origin,
                     });
                     println!(
-                        "mission_player_fire ticket={} tick={tick} shot={} interval_bits={} before_bits={} cooldown_bits={} held={fire} alive={} origin={:?} aim_profile=camera_center_500 effects_native=false",
+                        "mission_player_fire ticket={} tick={tick} shot={} interval_bits={} before_bits={} cooldown_bits={} held={fire} alive={} origin={:?} ripper_parent={:?} aim_profile=camera_center_500 effects_native=false",
                         controller.ticket,
                         pistol.fired,
                         pistol.definition.interval.to_bits(),
                         before.to_bits(),
                         pistol.cooldown.to_bits(),
                         controller.state.alive(),
-                        origin
+                        origin,
+                        controller.state.ripper_held_source()
                     );
                 }
                 for hit in result.world_hits {

@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Current source renders ordinary Ripper movement, attacks, Mecc death/retry and positive grab/throw. Runtime 33d6c83 passes The Wife hold/throw and two-session menu re-entry with real 25-point damage and released session/audio ownership. The .12.04.1 download remains older. Held camera/physics fidelity, shooting a Ripper while held, active radial/peer hits, death FX/items and Windows combat remain open; see OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Main fe77645 integrates ordinary Ripper movement, attacks, Mecc death/retry and positive grab/throw. Its exact build passes The Wife hold/throw and two-session menu re-entry. Observation revision d4761ce additionally verifies actual pistol hits while held, the holding Ripper death, controller release and corpse retirement. Revision 6b4aba5 verifies Starving! encounters. Revision 2ed71b8 verifies RoadHome movement, attacks, reciprocal damage while carrying the wife, deaths and two clean menu/re-entry cycles after a source-destination departure; other maps remain unverified. The .12.04.1 download remains older. Held camera/physics fidelity, active radial/peer hits, death FX/items, broader rendered map coverage and Windows combat remain open; see OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",

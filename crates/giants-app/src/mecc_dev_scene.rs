@@ -248,6 +248,9 @@ impl State {
             self.motion.velocity,
         )
     }
+    pub(crate) fn ripper_held_source(&self) -> Option<giants_game::resident_states::Id> {
+        self.ripper_held.map(|held| held.source())
+    }
     pub(crate) fn mission_fire_step(
         &mut self,
         dt: f32,

@@ -6,6 +6,8 @@ pub(crate) struct RipperInputSnapshot {
     pub player_center: Option<[f32; 3]>,
     pub player_vertical_speed: Option<f32>,
     pub player_held: bool,
+    pub held_source: Option<giants_game::resident_states::Id>,
+    pub target_health: Option<(f32, f32)>,
     pub player_throw: Option<(giants_game::resident_states::Id, u64)>,
     pub target: Option<[f32; 3]>,
     pub target_actor: Option<giants_game::resident_states::Id>,
@@ -107,6 +109,11 @@ impl Runtime {
             player_held: active
                 .controlled_mecc_owner
                 .is_some_and(|id| session.ripper_held_player(id).is_some()),
+            held_source: active
+                .controlled_mecc_owner
+                .and_then(|id| session.ripper_held_player(id)),
+            target_health: target_actor
+                .and_then(|id| session.state23_combat(id).map(|s| (s.damage, s.limit))),
             player_throw: active
                 .controlled_mecc_owner
                 .and_then(|id| session.ripper_player_throw(id)),

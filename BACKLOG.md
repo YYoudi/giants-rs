@@ -60,16 +60,50 @@ An exact-build rendered The Wife hold/throw passes with actual25-point damage;
 a separate two-session hold/throw/menu cancellation/re-entry control also passes,
 both returns leaving zero entities/audio assets and no pending audio.
 OWNED_NPCS.md pins the receipt, controls and observed boundaries. The common
-marked-parent release is connected and CPU-checked; its graphical kill-while-held
-control remains required. Keep this bounded delivery independent of rare FX.
+marked-parent release is connected. Observation revision `d4761ce` now passes a
+rendered pistol kill while held: four actually emitted held shots hit the same
+source actor, followed by its death, controller release and corpse retirement.
+The same build also passes two actual held kills, releases, corpse retirements
+and menu/re-entry cycles. Both returns release all entities/audio assets; the
+first retains pending audio. Existing hierarchy/group/protected-target lethal
+refusals remain explicit, with no affected actor quarantine. OWNED_NPCS.md pins
+the exact build and boundaries. Keep this delivery independent of rare FX.
 No new preview is published and the existing download remains a separate receipt.
 
 The same executable also passes two actual pistol/NPC-death/core-retirement/
 menu re-entry cycles. Both returns leave zero entities/audio assets; the second
 audio snapshot retains a pending request. Keep this explicit cleanup boundary.
 
-**Next ordinary acceptance:** integrate the validated source/local main build,
-then exercise a player shot and source death while held. Retain the held-camera
+PR #41 integrates this delivery into main `fe77645`. Its exact main rebuild is
+byte-identical to the rendered runtime above; the main Windows workflow and
+Pages deployment both pass. A further two-session rendered control cancels
+while actually held, before either throw, and re-enters successfully. Both
+returns release all entities/assets; both audio snapshots retain a pending
+request. This does not claim Windows-input gameplay or a new preview download.
+
+Story2 coverage: revision `6b4aba5` verifies two actual Starving! NPC-death/
+retirement/menu-re-entry cycles, moving class73 owners and enemy projectile
+launches, with zero quarantined Rippers and zero remaining entities/audio assets
+or pending audio on both returns. A separate inspected encounter image shows
+the living Ripper, real pistol injury/blood and Mecc health100. All five Story2
+scenario declaration/binding controls pass; this is not all-world live coverage.
+OWNED_NPCS.md pins the exact build and supplied-command boundaries.
+
+RoadHome coverage `2ed71b8`: a source-destination departure pilot traverses the
+actual starting support without changing collision or carried-wife ownership.
+Two complete encounters now pass movement, four enemy launches, reciprocal
+player/NPC damage, two deaths/core retirements and menu/re-entry, with zero
+entities/audio assets or pending audio at both returns and no actor quarantine.
+The supplementary inspected encounter shows the carried wife and an injured
+Mecc outside the structure. Earlier terrain-only/collision-bound pilots remain
+failed navigation controls. OWNED_NPCS.md pins receipts and boundaries.
+
+**Next ordinary acceptance:** verify High Village and the remaining authored
+Ripper maps in the ordinary runtime. Resolve a missing platform/collision owner
+only when the actual encounter requires it; do not return to rare fragments or
+replace a provider with empty geometry. Keep carried-wife/collision owners and
+the source mission flow intact. No forced player/NPC pose or collider removal.
+Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.
 Do not invent a linked-kill Mecc death consumer or infer it from parent removal.

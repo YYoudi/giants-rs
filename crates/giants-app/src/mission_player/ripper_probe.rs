@@ -27,17 +27,28 @@ fn check(
 ) -> Result<(), String> {
     if replay != "showcase-mecc"
         || world != "Story2"
-        || mission != Some(1)
+        || !mission.is_some_and(|index| index < 5)
         || !muted
         || owned
         || vimp
         || !(1..=120).contains(&flights)
     {
-        return Err("Ripper input probe requires muted showcase-mecc / Story2 mission1, the normal controller, no competing NPC/objective probe and capture revision1..120".into());
+        return Err("Ripper input probe requires muted showcase-mecc / an authored Story2 mission0..4, the normal controller, no competing NPC/objective probe and capture revision1..120".into());
     }
     Ok(())
 }
 pub(crate) fn validate(app: &App) -> Result<(), String> {
+    if std::env::var_os("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").is_some()
+        && (std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() != Ok("1")
+            || !enabled()
+            || std::env::var("GIANTS_SHOWCASE_WORLD").as_deref() != Ok("Story2")
+            || std::env::var("GIANTS_SHOWCASE_MISSION").as_deref() != Ok("2")
+            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some()
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").is_some())
+    {
+        return Err("navigation inspection requires the exclusive ordinary RoadHome death pilot; its frame capture is not encounter acceptance".into());
+    }
     if let Some(mode) = failure_probe()
         && (!enabled()
             || !matches!(mode.as_str(), "menu" | "retry-quit")
@@ -51,10 +62,10 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
     }
     target_class()?;
     if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
-        && (!matches!(mode.as_str(), "1" | "hold") || target_class()? != Some(230))
+        && (!matches!(mode.as_str(), "1" | "hold" | "held-combat") || target_class()? != Some(230))
     {
         return Err(
-            "grab capture requires actual class230 and hold or completed-throw endpoint".into(),
+            "grab capture requires actual class230 and hold, completed-throw or held-combat endpoint".into(),
         );
     }
     if std::env::var_os("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").is_some()
@@ -102,7 +113,12 @@ pub(super) struct Input {
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    inspection_reported: bool,
+    departure: Option<(u32, giants_game::volume_queries::Bounds)>,
+    departure_finished: bool,
+    route_departing: bool,
     grab_seen: bool,
+    held_source: Option<giants_game::resident_states::Id>,
     throw_seen: Option<u32>,
     player_death_reported: bool,
     recharging: bool,
@@ -146,9 +162,15 @@ pub(super) fn input(
 ) -> Result<Input, String> {
     let position = state.mission_snapshot().0;
     let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
+    let inspect_navigation =
+        std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() == Ok("1");
     let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
-    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold"));
+    let held_combat = grab_mode.as_deref() == Some("held-combat");
+    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold" | "held-combat"));
     navigation.grab_seen |= snapshot.player_held;
+    if let Some(source) = snapshot.held_source {
+        navigation.held_source = Some(source);
+    }
     if grab
         && navigation.grab_seen
         && snapshot.player_throw.is_some()
@@ -171,7 +193,7 @@ pub(super) fn input(
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
     let death = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
-    let pistol = pistol || lethal_boundary || death;
+    let pistol = pistol || lethal_boundary || death || held_combat;
     let routed = retreat || close || hit || pistol;
     let chase =
         routed || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CHASE").as_deref() == Ok("1");
@@ -252,8 +274,20 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if grab {
-            if grab_mode.as_deref() == Some("hold") {
+        capture: if inspect_navigation {
+            step >= 2400 // Actual completed player steps, not an NPC success endpoint.
+        } else if grab {
+            if held_combat {
+                navigation.held_source.is_some()
+                    && !snapshot.player_held
+                    && state.ripper_held_source().is_none()
+                    && snapshot
+                        .death
+                        .is_some_and(|(id, _, marked, failed, retired)| {
+                            Some(id) == navigation.held_source && marked && retired && !failed
+                        })
+                    && state.remaining_health() > 0.
+            } else if grab_mode.as_deref() == Some("hold") {
                 snapshot.player_held
             } else {
                 navigation.throw_seen.is_some_and(|at| step >= at + 120)
@@ -364,7 +398,13 @@ pub(super) fn input(
         input.fire = pistol
             && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
             && !(death && snapshot.death.is_some())
-            && if death {
+            && if held_combat {
+                snapshot.player_held
+                    || (navigation.held_source.is_none()
+                        && snapshot
+                            .target_health
+                            .is_some_and(|(damage, limit)| damage < limit * 0.5))
+            } else if death {
                 true
             } else if lethal_boundary {
                 snapshot.unsupported_lethal.is_none()
@@ -372,15 +412,50 @@ pub(super) fn input(
                 snapshot.pistol_hit.is_none()
             }
             && distance < 180.;
-        let waypoint = if routed && !navigation.approach_done && distance > 250. {
-            if navigation.route_actor != snapshot.target_actor {
+        // A terrain-only chase from inside a support building can point into
+        // its underside. The supplied player first follows the actual authored
+        // return destination until outside that support's bounds. This changes
+        // commands only, never the collider, carried actor or mission state.
+        let mut departure_goal = None;
+        if routed && state.carried_load().0 && !navigation.departure_finished {
+            if navigation.departure.is_none() {
+                let support = state.mission_physical_snapshot().1;
+                navigation.departure = state
+                    .mission_colliders()
+                    .iter()
+                    .find(|o| o.fields.id == support)
+                    .map(|o| (support, o.fields.bounds));
+            }
+            if let Some((support, bounds)) = navigation.departure {
+                if (0..2).any(|i| position[i] < bounds.min[i] || position[i] > bounds.max[i]) {
+                    navigation.departure_finished = true;
+                    navigation.route = None;
+                    navigation.route_actor = None;
+                    println!(
+                        "mission_ripper_departure_observed ticket={ticket} step={step} support={support} position={position:?} outside_actual_bounds=true supplied_player_commands=true forced_pose=false"
+                    );
+                } else {
+                    departure_goal = Some(runtime.campaign_return_target(ticket).ok_or(
+                        "carried-player departure pilot requires the actual authored return target",
+                    )?);
+                }
+            }
+        }
+        input.fire &= departure_goal.is_none();
+        let waypoint = if routed
+            && (departure_goal.is_some() || !navigation.approach_done && distance > 250.)
+        {
+            if navigation.route_actor != snapshot.target_actor
+                || navigation.route_departing != departure_goal.is_some()
+            {
                 navigation.route = Some(super::route_probe::Route::prepare(
                     terrain,
                     position,
-                    snapshot.target_position.unwrap_or(target),
+                    departure_goal.unwrap_or(snapshot.target_position.unwrap_or(target)),
                     0.35,
                 )?);
                 navigation.route_actor = snapshot.target_actor;
+                navigation.route_departing = departure_goal.is_some();
             }
             navigation
                 .route
@@ -391,7 +466,9 @@ pub(super) fn input(
             None
         };
         let camera = state.subjective_inputs().0;
-        let aim = if let Some(waypoint) = waypoint {
+        let aim = if held_combat && snapshot.player_held {
+            snapshot.target.unwrap_or(target)
+        } else if let Some(waypoint) = waypoint {
             waypoint
         } else if chase
             || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CONTINUATION").as_deref() == Ok("1")
@@ -509,6 +586,36 @@ pub(super) fn input(
             );
         }
     }
+    if inspect_navigation && input.capture && !navigation.inspection_reported {
+        navigation.inspection_reported = true;
+        println!(
+            "mission_ripper_navigation_inspected ticket={ticket} step={step} position={position:?} physical={:?} carried_load={:?} supplied_axes={:?} thrust={} boost={} encounter_acceptance=false forced_pose=false os_input=false",
+            state.mission_physical_snapshot(),
+            state.carried_load(),
+            input.axes,
+            input.thrust,
+            input.boost
+        );
+        let distance = |bounds: giants_game::volume_queries::Bounds| {
+            (0..3)
+                .map(|i| (position[i] - position[i].clamp(bounds.min[i], bounds.max[i])).powi(2))
+                .sum::<f32>()
+        };
+        let mut colliders = state.mission_colliders().iter().collect::<Vec<_>>();
+        colliders.sort_by(|a, b| distance(a.fields.bounds).total_cmp(&distance(b.fields.bounds)));
+        for collider in colliders.into_iter().take(8) {
+            println!(
+                "mission_ripper_navigation_collider id={} parent={} object_flags={:#x} collision_flags={:#x} bounds={:?} triangles={} npc_owner={:?} actual_projection=true contact_claim=false",
+                collider.fields.id,
+                collider.fields.parent,
+                collider.fields.object_flags,
+                collider.fields.collision_flags,
+                [collider.fields.bounds.min, collider.fields.bounds.max],
+                collider.triangles.len(),
+                state.mission_npc_hit_owner(collider.fields.id)
+            );
+        }
+    }
     Ok(input)
 }
 
@@ -535,8 +642,24 @@ mod tests {
     #[test]
     fn probe_refuses_other_transports_missions_and_controller_backends() {
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 80).is_ok());
+        for mission in [0, 2, 3, 4] {
+            assert!(
+                check(
+                    "showcase-mecc",
+                    "Story2",
+                    Some(mission),
+                    true,
+                    false,
+                    false,
+                    80
+                )
+                .is_ok()
+            );
+        }
         assert!(check("showcase-mecc", "Story2", Some(1), false, false, false, 80).is_err());
-        assert!(check("showcase-mecc", "Story2", Some(0), true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story2", Some(5), true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story2", None, true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story1", Some(1), true, false, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, true, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, true, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 121).is_err());

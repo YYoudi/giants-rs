@@ -1,6 +1,56 @@
 # Preview releases and milestone integration
 
+## RoadHome Ripper encounter coverage - 5 December 2026
+
+Revision `2ed71b8`, GNU executable
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+passes two complete RoadHome movement/attack/reciprocal-damage/pistol-death/
+corpse-retirement/menu-re-entry sessions with the actual carried-wife owner.
+Both returns leave zero entities/audio assets and no pending audio or Ripper
+quarantine. A separate inspected scene shows the wife, injured Mecc and Rippers
+after leaving the starting structure. The supplied pilot uses the actual return
+destination to leave its support, without changing ordinary gameplay, collision
+or mission state. Earlier failed navigation controls remain failed. OWNED_NPCS.md
+records exact receipts and the distinction between scene inspection, encounter
+acceptance and Windows input. No preview package or new attribution is claimed.
+
+## Starving! Ripper encounter coverage - 5 December 2026
+
+Revision `6b4aba5` extends only the guarded supplied-player diagnostic to the
+five already admitted Story2 scenarios. Its exact GNU executable
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two Starving! movement/enemy-launch/pistol-death/corpse-retirement/menu-
+re-entry sessions, with zero quarantined Rippers and zero remaining entities,
+audio assets or pending audio at both returns. A separate inspected encounter
+image shows the living Ripper and actual pistol injury/blood. OWNED_NPCS.md pins
+the source/build, ordinary menu, separate populations and supplied-input limits.
+At this earlier milestone RoadHome remained unverified after two failed pilot approaches;
+its experimental collision-bound route is outside this delivery. No native
+acquisition, new attribution, mission completion or preview package is claimed.
+
+## Ripper held-combat observation follow-up - 5 December 2026
+
+Revision `d4761ce` observes the already integrated ordinary consumers, with no
+weapon/AI/damage behavior change. The exact GNU executable
+`ff8bf6c4872cffbc403b04970d60711c26dc2a8cf7f005168a9c3f7426d5e673`
+passes a rendered The Wife encounter through four actual shots while held,
+the holding Ripper's death, marked-parent controller release and corpse-core
+retirement. The final image shows the free living Mecc. OWNED_NPCS.md retains
+the receipt, supplied-command scope and separate failed Windows activation
+attempt. A separate complete two-session held-kill/release/corpse-retirement/
+menu-re-entry control passes on the same executable. Both returns leave zero
+entities/audio assets; only the first retains pending audio. Existing protected
+lethal variants remain refused, without quarantining the actor. This publishes
+no preview.
+
 ## Ripper positive hold/throw source milestone - 5 December 2026
+
+Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) at main
+`fe77645aabafe18309e564c1fb197b7daa38504a`; the exact main rebuild is byte-identical
+to the runtime below. The main Windows workflow and Pages deployment both pass.
+A further rendered two-session cancellation while actually held, before a throw,
+also passes on this executable. Both returns leave zero entities/audio assets;
+both retain a pending audio request. See OWNED_NPCS.md for evidence scope.
 
 Runtime `33d6c83` connects the ordinary held Mecc pose/controller and source
 detach/impulse/kind3 continuation. Its exact MinGW executable
