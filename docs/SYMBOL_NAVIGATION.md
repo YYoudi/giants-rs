@@ -56,6 +56,17 @@ PC point/AABB fallback differs from the prototype's summed-radius test. The
 central method pins both binary digests; old PC aliases remain valid. See
 [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md) for the bounded runtime scope.
 
+The raw prototype PS2 symbol `mission_check_obj_death__FP6OBJECT`
+(prototype address `0x0016d980`) is a **probable**, unconfirmed route to PC
+debug-1.1 `FUN_00497480` and
+[`mission_objectives::death`](../crates/giants-game/src/mission_objectives.rs).
+The inherited PC evidence includes the health/retirement alternative, objective
+mark, three suppression gates, time guard and one-shot counter/mark updates.
+This integration reuses that acquired producer rather than confirming a new
+identity. Formatting/translation/GUI continuation and platform/version differences
+retain their own boundaries. Both binary digests remain pinned centrally;
+the PC alias is preserved and no prototype ABI or layout is imported.
+
 ## Fresh startup and tree search routes awaiting attribution
 
 The literal prototype names `read_world_list` and

@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## High Village Ripper combat integration - 5 December 2026
+
+Runtime `560782a`, GNU executable
+`6884067aa87bc0b30f2b2c8ac8456e8b0870a3ef9d9a39134373756e401becf2`,
+passes two ordinary High Village movement/enemy-launch/expiry/pistol-death/
+corpse-core-retirement/menu-re-entry encounters in 206.516 seconds. Both menu
+returns release every entity/audio asset with no pending audio or Ripper actor
+quarantine. The actual campaign death-objective owner and canonical current pub
+platform projection remove the encountered combat/effect blockers. No player
+injury, full death FX/items, High Village mission completion, Windows-input combat
+or native world scheduling is established by this control. OWNED_NPCS.md records
+exact receipts, earlier failures and attribution boundaries. This source/local
+build milestone does not publish or update a downloadable preview package.
+
 ## RoadHome Ripper encounter coverage - 5 December 2026
 
 Revision `2ed71b8`, GNU executable
