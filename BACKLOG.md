@@ -2062,6 +2062,15 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December terrestrial-dash dependency: all 576 native/source activation calls
+now agree, including 48 complete new-sequence constructions through the real
+shared Rust sequence pool and duplicate retirement (701,946 compared words).
+The older control stopped those 48 cases at constructor entry. Supplied target
+positions and offline/null-device boundaries remain explicit; pending queue
+creation is not playback. Ordinary target readiness and typed active targets,
+then physical/reserve/HUD scheduling, remain the first runtime blockers. The
+current playable source build and public download are unchanged.
+
 5 December held-boost shore follow-up: exact `cac290b` source build passes the
 common source-start route, 54 boost frames and 32 consecutive physical dry frames
 with the request still held, ordinary ground selection, actual owner sound stop

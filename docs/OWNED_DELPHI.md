@@ -1135,6 +1135,19 @@ runtime, not live Delphi input, full-world geometry order or rendered fidelity.
 
 ## Target movement and activation services - 9 November 2026
 
+5 December follow-up: a new independent control executes all 576 activation
+callbacks, including the 48 previously stopped at sequence-constructor entry.
+The Rust control uses the real shared `mecc_jet_owned::Pool`, retains typed
+handles and compares their canonical creation identities, pending definitions,
+remaining value and duplicate retirement with the native queue. All 701,946
+compared header/payload/queue words agree. There are 144 readiness-off returns,
+384 existing-sequence activations and 48 new-sequence activations. The supplied
+selected owner, offline notification, empty held list, null positional sound
+bank, allocator and target positions bound this control. Queue creation remains
+pending: no sequence playback or rendered dash is established. This extends the
+older prefix evidence below; ordinary target readiness, typed active-target
+lifetime and physical/reserve scheduling still block the terrestrial dash.
+
 `delphi_target_movement::advance` now computes the acquired finite movement toward
 an actual linked actor position or the retained fallback point. It copies the
 cached target, clears the inline force triplet, stores squared distance before

@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Delphi terrestrial-dash dependency control — 5 December 2026
+
+All 576 native/source activation calls agree, including 48 complete pending
+sequence constructions through the shared Rust pool and duplicate retirement;
+701,946 header/payload/queue words are compared. The earlier acquisition stopped
+those 48 cases at constructor entry. Target positions and offline/null-device
+boundaries remain supplied. This is CPU dependency evidence, with no runtime
+behavior change, sequence playback, terrestrial dash or energy gauge delivery.
+The held-boost shore source build and public download retain their own receipts.
+Ordinary target readiness/ownership and physical/reserve scheduling remain open.
+
 ## Delphi held-boost shore source follow-up — 5 December 2026
 
 Source `cac290bc381e2bf3943ab4e83559c996be0ab688`, MinGW executable SHA256

@@ -1,5 +1,13 @@
 # Original symbol navigation
 
+The literal prototype PS2 name `sound_setup_sequence` is an **unknown**
+navigation route to the required sound constructor in
+[`delphi_movement_activation`](../crates/giants-game/src/delphi_movement_activation.rs)
+and the shared pending-sequence owner in
+[`mecc_jet_owned`](../crates/giants-game/src/mecc_jet_owned.rs).
+CPU composition controls cover new pending sequences and duplicate retirement;
+they do not establish ordinary dash availability, playback or prototype ABI.
+
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in
 [`kabuto_resource_timers`](../crates/giants-game/src/kabuto_resource_timers.rs)

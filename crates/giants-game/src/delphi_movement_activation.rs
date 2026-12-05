@@ -1,5 +1,9 @@
 //! Acquired targeted-movement activation, including its required sound sequence,
 //! target resolution, held visibility and positional stop services.
+//! The prototype PS2 `sound_setup_sequence` name is an unknown navigation route
+//! for the required constructor; it establishes no PC identity or prototype ABI.
+//! The shared `mecc_jet_owned::Pool` owns pending sequence handles. Its use here
+//! has CPU controls; ordinary target/physical scheduling remains separate.
 use crate::delphi_target_movement as movement;
 
 pub struct State<K, H> {
