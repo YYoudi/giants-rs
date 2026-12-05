@@ -12,6 +12,13 @@ use crate::{
 };
 use std::{collections::BTreeMap, sync::Arc};
 
+#[derive(Default)]
+pub(crate) struct EventFrame<'a> {
+    pub affine: Option<crate::actor_affine::Cache>,
+    pub model: Option<[f32; 4]>,
+    pub epoch: Option<&'a mut crate::animation_epoch::Stamp>,
+}
+
 pub(crate) struct Input<'a> {
     pub owner: Id,
     pub fields: &'a Fields,
@@ -131,7 +138,7 @@ impl Bank {
         contexts: &mut Pool<Id>,
         random: &mut Random,
     ) -> Result<u32, String> {
-        self.dispatch_with_events(input, contexts, random, None, None, None)
+        self.dispatch_with_events(input, contexts, random, None, EventFrame::default())
     }
     pub fn dispatch_with_events(
         &mut self,
@@ -139,8 +146,7 @@ impl Bank {
         contexts: &mut Pool<Id>,
         random: &mut Random,
         mut services: Option<&mut dyn crate::animation_event_dispatch::Services>,
-        affine_cache: Option<crate::actor_affine::Cache>,
-        model: Option<[f32; 4]>,
+        mut frame: EventFrame<'_>,
     ) -> Result<u32, String> {
         let Input {
             owner,
@@ -240,16 +246,17 @@ impl Bank {
                             }
                             request => request,
                         };
-                        services.execute(
-                            crate::animation_event_dispatch::Actor {
-                                owner,
-                                fields,
-                                references,
-                                affine: affine_cache,
-                                model,
-                            },
-                            request,
-                        )?;
+                        let actor = crate::animation_event_dispatch::Actor {
+                            owner,
+                            fields,
+                            references,
+                            affine: frame.affine,
+                            model: frame.model,
+                        };
+                        match frame.epoch.as_deref_mut() {
+                            Some(epoch) => services.execute_with_epoch(actor, request, epoch)?,
+                            None => services.execute(actor, request)?,
+                        }
                     }
                 }
             }

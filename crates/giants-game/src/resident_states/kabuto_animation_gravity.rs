@@ -16,7 +16,19 @@ impl crate::animation_event_dispatch::Services for EventBackend<'_> {
         if actor.owner != self.owner {
             return Err("Kabuto event owner changed during ANM".into());
         }
-        self.world.execute_in_session(self.session, actor, request)
+        self.world.execute(actor, request)
+    }
+    fn execute_with_epoch(
+        &mut self,
+        actor: crate::animation_event_dispatch::Actor<'_>,
+        request: crate::animation_event_dispatch::Request,
+        epoch: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        if actor.owner != self.owner {
+            return Err("Kabuto event epoch owner changed during ANM".into());
+        }
+        self.world
+            .execute_in_session(self.session, actor, request, epoch)
     }
     fn contact_scalar(&mut self, owner: Id) -> Result<f32, String> {
         if owner != self.owner {

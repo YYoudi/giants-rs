@@ -1170,7 +1170,7 @@ impl Runtime {
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
             entry.validate_world()?;
-            return Err("Kabuto ordinary controls still require retained foot-draw queue/render validation, contact-impact world callbacks/drawing/retirement, material device routing and remaining idle/target continuations".into());
+            return Err("Kabuto ordinary controls still require retained foot-draw queue/render validation, contact-impact drawing, material device routing and remaining idle/target continuations".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -4431,7 +4431,7 @@ mod tests {
                         };
                         let mut primary = |id,cue| audio.borrow_mut().enqueue_owner(id,cue);
                         let mut draw = |_| Err("required foot renderer unavailable in bounded source entry control".into());
-                        let mut contact=|_:&mut giants_game::resident_states::Session,_:giants_game::animation_event_dispatch::Actor<'_>,_,_|Err("required foot contact continuation unavailable in bounded menu control".into());
+                        let mut contact=|_:&mut giants_game::resident_states::Session,_:giants_game::animation_event_dispatch::Actor<'_>,_,_,_:&mut giants_game::animation_epoch::Stamp|Err("required foot contact continuation unavailable in bounded menu control".into());
                         let mut events = kabuto::AnimationEvents {
                             owner, primary:&mut primary, profile:&profile, draw:&mut draw,contact:&mut contact,
                         };

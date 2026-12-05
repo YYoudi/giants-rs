@@ -1,15 +1,14 @@
 # Build on Windows with MinGW
 
-The installed `source_kabuto_` App controls below now include bounded initial
-idle frames and the common menu owner's idle -> turn/look/walk -> release ->
-cleanup -> fresh-entry sequence. They retain source frame receipts and refuse
-the first unsupported step renderer when absent. The installed projection-asset
-control now earns 600 forward cycles with actual Session-owned impact births,
-resolving the previous cycle275 creation refusal. Impact world callbacks, ANM,
-drawing and retirement remain required. This current-frame
-diagnostic does not validate native retained-queue/fading behavior. Ordinary
-gameplay admission, real hardware input, dynamic GPU output and longer
-idle/target continuations remain unverified.
+The installed `source_kabuto_` App controls include the common menu owner's
+bounded idle -> supplied turn/look/walk -> release -> cleanup -> fresh-entry
+sequence. The projection-asset walk now earns900 forward cycles with current
+body/camera and source impact callbacks, ANM/shared epoch and children-first
+retirement. It removes378 expired actors. A longer idle control preserves the
+actual cycle237 random-variation refusal and replay quarantine. These controls
+use supplied input; ordinary gameplay admission, hardware input, dynamic GPU
+output, retained footprint rendering and initializer/device consumers remain
+unverified.
 
 The optional positive-mode foot-contact comparison requires a private,
 identity-bound `GIANTS_KABUTO_CONTACT_CONTROL` fixture:
@@ -27,6 +26,7 @@ The impact kernels and resource-backed birth additionally have private controls:
 ```powershell
 cargo test --locked -p giants-game installed_kabuto_impact_fit_and_primary_match_original --target x86_64-pc-windows-gnu -- --ignored
 cargo test --locked -p giants-game source_kabuto_impact_birth_uses_actual_resources_and_matches_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_impact_world_matches_original_and_retires_owned_family --target x86_64-pc-windows-gnu -- --ignored
 ```
 
 Configure `GIANTS_KABUTO_IMPACT_FIT` and `GIANTS_KABUTO_IMPACT_TICK` to their private
@@ -35,6 +35,12 @@ endpoints are supplied. Birth also needs `GIANTS_KABUTO_ROOT` and
 `GIANTS_KABUTO_IMPACT_BIRTH`: its bounded seven-actor receipt uses original
 resource/class/specification/reference construction. Source allocation release
 does not prove native expiry, rendering or ordinary mission cancellation.
+The additional `GIANTS_KABUTO_IMPACT_WORLD` fixture covers fifty original-PC
+callback/ANM/affine frames after that same birth, including shared epoch and
+marking at expiry. Host traversal/history and the no-area global clock are
+supplied. Source-only guards additionally exercise outside-reference protection,
+children-first teardown and replay refusal; native deletion and raster remain
+outside this control.
 
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:

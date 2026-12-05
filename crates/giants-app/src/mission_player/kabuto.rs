@@ -123,7 +123,7 @@ pub(super) fn update(world: &mut World) {
                         let mut primary=|id,cue|audio.borrow_mut().enqueue_owner(id,cue);
                         let target=std::cell::RefCell::new((&mut *steps,&mut *meshes));
                         let mut draw=|packet| {let mut target=target.borrow_mut();let (steps,meshes)=&mut *target;steps.draw(ticket,owner,meshes,packet)};
-                        let mut contact=|session:&mut giants_game::resident_states::Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar|target.borrow_mut().0.contact(session,actor,kind,scalar);
+                        let mut contact=|session:&mut giants_game::resident_states::Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar,epoch:&mut giants_game::animation_epoch::Stamp|target.borrow_mut().0.contact(session,actor,kind,scalar,epoch);
                         let mut events=crate::mission_runtime::kabuto::AnimationEvents {
                             owner,primary:&mut primary,profile,draw:&mut draw,contact:&mut contact,
                         };

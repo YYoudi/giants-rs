@@ -150,12 +150,20 @@ their bounded source birth agrees with the complete original resource-backed
 caller. The growth-fit kernel matches 64 original controls and the callback's
 scalar/mark decisions match 96 controls with supplied clock/mark endpoints.
 
-The installed driver now completes 600 supplied forward-input cycles (five
-seconds at 120 Hz), retaining current body/camera, 295 projection submissions
-and 129 real seven-actor impact families. These are source actors and CPU assets,
-not an ordinary input/rendered session. Impact callbacks, animation, drawing and
-retirement still need their actual common world consumers. The former frame275
-creation refusal below is resolved; its original failed receipt stays retained.
+The current source driver completes 900 supplied forward-input cycles (7.5
+seconds at120Hz), retaining current body/camera, 437 projection submissions and
+378 expired impact actors removed. Common list-order callbacks, real source-area
+clocks, ANM/shared epoch and guarded children-first retirement are connected.
+A fifty-frame original-PC control agrees on callback/ANM/affine state and expiry;
+its host traversal/history and no-area clock are supplied. A separate source
+negative control protects the whole family while an outside owner refers to it.
+The earlier frame275 creation refusal is resolved; its failed receipt is retained.
+These are source actors and CPU assets, not an ordinary input/rendered session.
+
+The longer ordinary-idle probe now identifies the first controller blocker:
+cycles1..236 complete, then cycle237 requires the random idle continuation.
+The prefix and replay quarantine are retained. The successful walk does not
+establish continuous waiting/release or ordinary menu availability.
 
 The earlier source checkpoint connects actual installed footprint texture, Bevy
 mesh/material assets and static terrain projection to the existing owner. The
@@ -171,14 +179,14 @@ evidence only: the current-frame diagnostic batch does not establish the native
 retained queue, fading, device output or ordinary controls. The failed initial
 600-cycle attempt remains private evidence of this boundary.
 
-**Next ordinary blocker:** connect the new impact actors to actual common world
-callbacks, animation, drawing and retirement, and connect the native retained
-footprint queue/submission consumer before dynamic rendering acceptance.
-Longer idle variations
-and nonempty target continuations still refuse at their actual boundaries.
-Camera/controls, continuous play, pause, return and re-entry need ordinary
-graphical/hardware validation. All four native initializer requirements remain
-pending. No new playable preview or fidelity is claimed.
+**Next ordinary blocker:** acquire and connect the actual random idle caller
+continuation reached at cycle237; preserve real RNG, source terrain inputs and
+sound/selection ordering rather than forcing a stable clip. Then complete impact
+drawing, retained footprint submission/fading and actual initializer/device
+consumers. Nonempty target continuations remain open. Camera/controls, continuous
+play, pause, return and re-entry need ordinary graphical/hardware validation.
+All four native initializer requirements remain pending. No new playable preview
+or fidelity is claimed.
 
 ## Kabuto ordinary entry ownership - 4 December 2026
 

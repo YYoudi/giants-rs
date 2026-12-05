@@ -211,6 +211,7 @@ impl State {
         actor: giants_game::animation_event_dispatch::Actor<'_>,
         kind: u32,
         gain: f32,
+        epoch: &mut giants_game::animation_epoch::Stamp,
     ) -> Result<(), String> {
         let draw = self
             .mounted
@@ -251,9 +252,13 @@ impl State {
             },
         )?;
         if let Some(impact) = impact {
+            // The common source world owns expiry and removes children before
+            // their center. Keep only live family handles in this draw owner.
+            draw.impact_families
+                .retain(|family| session.get(family.center).is_some());
             let family = draw
                 .impact_factory
-                .construct(session, impact.position, impact.amount)
+                .construct(session, impact.position, impact.amount, epoch)
                 .map_err(|e| {
                     format!(
                         "Kabuto impact birth failed after {:?}: {}",

@@ -453,6 +453,7 @@ type Contact<'a> = dyn FnMut(
         giants_game::animation_event_dispatch::Actor<'_>,
         u32,
         f32,
+        &mut giants_game::animation_epoch::Stamp,
     ) -> Result<(), String>
     + 'a;
 pub(crate) struct AnimationEvents<'a> {
@@ -499,6 +500,7 @@ impl giants_game::animation_event_dispatch::Services for AnimationEvents<'_> {
         session: &mut Session,
         actor: giants_game::animation_event_dispatch::Actor<'_>,
         request: giants_game::animation_event_dispatch::Request,
+        epoch: &mut giants_game::animation_epoch::Stamp,
     ) -> Result<(), String> {
         if actor.owner != self.owner
             || actor.fields.class != 1
@@ -509,7 +511,7 @@ impl giants_game::animation_event_dispatch::Services for AnimationEvents<'_> {
         }
         match request {
             giants_game::animation_event_dispatch::Request::ContactFinish { kind, scalar } => {
-                (self.contact)(session, actor, kind, scalar)
+                (self.contact)(session, actor, kind, scalar, epoch)
             }
             request => self.execute(actor, request),
         }

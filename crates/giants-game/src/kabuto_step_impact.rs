@@ -5,6 +5,9 @@
 use giants_formats::global_data::GlobalData;
 mod birth;
 pub use birth::{Factory, Failure, Family, Metadata};
+mod world;
+pub(crate) use world::Owned as WorldOwned;
+pub use world::{Frame as WorldFrame, Report as WorldReport};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Parameters {

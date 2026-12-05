@@ -18,6 +18,18 @@ change the .12.04.1 download or create a competing preview.
 
 ## Kabuto source continuation - 5 December 2026
 
+Latest source follow-up connects actual impact callbacks, ANM/shared epoch and
+children-first retirement to the menu-owned driver. A supplied 900-cycle walk
+keeps body/camera current and retires378 impact actors. Fifty original-PC frames
+agree on the acquired state/marking with supplied host traversal/history and a
+no-area frame clock. A longer idle probe refuses cycle237 at the missing random
+idle continuation and preserves replay quarantine. That caller is the next
+ordinary-control blocker. Impact drawing, retained footprint rendering and
+initializer/device consumers still prevent ordinary play. This is source/CPU
+progress, with no new downloadable preview or live graphical acceptance.
+
+The preceding checkpoint below retains its historical validation scope.
+
 Current source follow-up resolves the former cycle275 impact-creation refusal.
 ANM now exposes its actual owning Session for synchronous births, preserving the
 other event backends. The registered center/six-child family agrees with a full

@@ -105,8 +105,11 @@ impl Pipeline<'_> {
                 &mut self.contexts,
                 &mut self.random,
                 events,
-                sample.affine,
-                Some(sample.model),
+                mecc_animation_events::EventFrame {
+                    affine: sample.affine,
+                    model: Some(sample.model),
+                    epoch: Some(&mut *self.stamp),
+                },
             )?;
             references = Some(matrices.to_vec());
         }

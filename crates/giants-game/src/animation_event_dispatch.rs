@@ -85,6 +85,15 @@ pub struct Actor<'a> {
 /// at their exact boundary and previously completed effects remain retained.
 pub trait Services {
     fn execute(&mut self, actor: Actor<'_>, request: Request) -> Result<(), String>;
+    /// The ANM owner lends its actual shared allocator to nested animation.
+    fn execute_with_epoch(
+        &mut self,
+        actor: Actor<'_>,
+        request: Request,
+        _epoch: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.execute(actor, request)
+    }
     /// An owning phase can expose its actual session for synchronous births.
     /// The default preserves existing backends; it supplies no new effect.
     fn execute_in_session(
@@ -92,6 +101,7 @@ pub trait Services {
         _session: &mut crate::resident_states::Session,
         actor: Actor<'_>,
         request: Request,
+        _epoch: &mut crate::animation_epoch::Stamp,
     ) -> Result<(), String> {
         self.execute(actor, request)
     }

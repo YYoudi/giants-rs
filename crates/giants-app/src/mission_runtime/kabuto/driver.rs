@@ -26,6 +26,8 @@ pub(super) struct Driver {
     extra: ExtraFactory,
     pub widgets: kabuto_widgets::State,
     ranges: CameraRanges,
+    impact_report: Option<giants_game::kabuto_step_impact::WorldReport>,
+    impact_retired: usize,
 }
 pub(super) struct Frame<'a> {
     pub commands: [u8; 8],
@@ -47,6 +49,8 @@ impl Driver {
             extra: ExtraFactory::load(plan.resources())?,
             widgets: kabuto_widgets::State::read(executable)?,
             ranges: CameraRanges::read(executable)?,
+            impact_report: None,
+            impact_retired: 0,
         })
     }
     #[allow(clippy::too_many_arguments)] // Explicit mission-owned providers, no global replacements.
@@ -268,6 +272,26 @@ impl Driver {
                 ranges: &self.ranges,
             },
         )?;
+        // Consume actual ANM births with this mission's clock, area owners and
+        // shared epoch. List0 appends births behind this controlling actor;
+        // the acquired subset therefore runs after its primary, in list order.
+        // This does not acknowledge unrelated auxiliary or rendering services.
+        let impacts = session.advance_kabuto_step_impact_world(
+            factory.contact_impact_parameters()?,
+            giants_game::kabuto_step_impact::WorldFrame {
+                number,
+                global_seconds: frame.seconds,
+                areas: frame.slow_areas,
+                controlled: owner,
+            },
+            stamp,
+        )?;
+        let retired = session.cleanup_kabuto_step_impacts(&impacts)?;
+        self.impact_retired = self
+            .impact_retired
+            .checked_add(retired.len())
+            .ok_or("Kabuto impact retirement counter exhausted")?;
+        self.impact_report = Some(impacts);
         camera.advance(session, terrain, services.world, number + 1, frame.seconds)?;
         self.number = number;
         Ok(body)
@@ -280,19 +304,24 @@ mod tests {
     #[test]
     #[ignore = "Requires supplied installation/metadata; real ordered source cycles, no device playback, ordinary input or gameplay claim."]
     fn source_kabuto_driver_retains_frames_and_quarantines_missing_event() {
-        check_source_driver(true, false);
+        check_source_driver(true, false, false);
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real bounded initial no-input cycles, no ordinary input or gameplay claim."]
     fn source_kabuto_driver_initial_idle_retains_completed_frames() {
-        check_source_driver(false, false);
+        check_source_driver(false, false, false);
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real foot texture/mesh assets and current scalar, no GPU/pixel or ordinary input acceptance"]
     fn source_kabuto_driver_walks_and_constructs_owned_contact_impacts() {
-        check_source_driver(true, true);
+        check_source_driver(true, true, false);
     }
-    fn check_source_driver(forward: bool, rendered_assets: bool) {
+    #[test]
+    #[ignore = "Requires installation/metadata; retains the actual unsupported idle boundary and quarantine, no gameplay availability"]
+    fn source_kabuto_driver_idle_refuses_unconnected_variation() {
+        check_source_driver(false, false, true);
+    }
+    fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool) {
         use bevy::prelude::{App, AssetApp, AssetPlugin, AudioSource, MinimalPlugins};
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
         let executable =
@@ -401,8 +430,8 @@ mod tests {
             assert!(image.dimensions().into_iter().all(|n| n>0));
             let projection=std::cell::RefCell::new(&mut projection);
             let meshes=std::cell::RefCell::new(&mut *meshes);
-            let mut contact=|session:&mut Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar| {
-                projection.borrow_mut().as_mut().ok_or("source contact receiver not mounted")?.contact(session,actor,kind,scalar)
+            let mut contact=|session:&mut Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar,epoch:&mut Stamp| {
+                projection.borrow_mut().as_mut().ok_or("source contact receiver not mounted")?.contact(session,actor,kind,scalar,epoch)
             };
             let draw_calls = std::cell::Cell::new(0);
             let mut draw = |packet: giants_game::kabuto_step_draw::Packet| {
@@ -426,9 +455,9 @@ mod tests {
                 seen:Vec<(Option<[f32;4]>,f32)>,
             }
             impl giants_game::animation_event_dispatch::Services for Capture<'_> {
-                fn execute_in_session(&mut self,session:&mut Session,actor:giants_game::animation_event_dispatch::Actor<'_>,request:giants_game::animation_event_dispatch::Request)->Result<(),String> {
+                fn execute_in_session(&mut self,session:&mut Session,actor:giants_game::animation_event_dispatch::Actor<'_>,request:giants_game::animation_event_dispatch::Request,epoch:&mut Stamp)->Result<(),String> {
                     if let giants_game::animation_event_dispatch::Request::ContactFinish {scalar,..}=&request {self.seen.push((actor.model,*scalar));}
-                    self.inner.execute_in_session(session,actor,request)
+                    self.inner.execute_in_session(session,actor,request,epoch)
                 }
                 fn execute(&mut self,actor:giants_game::animation_event_dispatch::Actor<'_>,request:giants_game::animation_event_dispatch::Request)->Result<(),String> {
                     if let giants_game::animation_event_dispatch::Request::ContactFinish {scalar,..}=&request {self.seen.push((actor.model,*scalar));}
@@ -438,7 +467,7 @@ mod tests {
             }
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            let steps=if rendered_assets {600} else if forward {21} else {20};
+            let steps=if rendered_assets {900} else if forward {21} else if long_idle {237} else {20};
             for step in 1..=steps {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
                 let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
@@ -465,9 +494,14 @@ mod tests {
                         &mut sound,
                         &mut monitored,
                     );
-                if forward && !rendered_assets && step == 21 {
+                let expected_failure = if forward && !rendered_assets && step==21 {
+                    Some(("Kabuto foot projection renderer not connected",20))
+                } else if long_idle && step==237 {
+                    Some(("Kabuto random idle variation continuation not connected",236))
+                } else {None};
+                if let Some((expected,last)) = expected_failure {
                     let error = result.err().expect("required event must refuse");
-                    assert!(error.contains("Kabuto foot projection renderer not connected"), "{error}");
+                    assert!(error.contains(expected), "{error}");
                     assert!(factory.captured_completed_frame(&session,owner,step).is_err());
                     let before_retry = (random.0, stamp.0, camera.output.view, driver.number);
                     let replay = driver.advance(&factory,&mut session,owner,&plan,&asset.terrain,&mut world,&mut camera,
@@ -475,8 +509,8 @@ mod tests {
                         &mut random,&mut stamp,&mut sound,&mut monitored).err().expect("quarantined frame must refuse");
                     assert!(replay.starts_with("Kabuto source driver quarantined:"));
                     assert_eq!((random.0,stamp.0,camera.output.view,driver.number),before_retry);
-                    assert_eq!(driver.number,20);
-                    assert_eq!(audio.borrow().queued_owner_requests(owner,1056),1);
+                    assert_eq!(driver.number,last);
+                    if forward {assert_eq!(audio.borrow().queued_owner_requests(owner,1056),1);}
                     break;
                 }
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
@@ -498,20 +532,27 @@ mod tests {
             }
             if rendered_assets {
                 assert!(draw_calls.get()>2,"continuous source walk must submit both feet across animation cycles");
-                assert_eq!(driver.number,600);
+                assert_eq!(driver.number,900);
+                assert!(driver.impact_retired >= 7,"continuous walking must outlive a real impact family");
+                assert_eq!(driver.impact_retired % 7,0);
+                assert_eq!(driver.impact_report.as_ref().unwrap().number,driver.number);
                 let projection=projection.borrow();
                 let families=projection.as_ref().unwrap().impact_families();
                 assert!(!families.is_empty(),"walk must reach real impact births");
                 for family in families {
+                    if session.get(family.center).is_none() {
+                        assert!(family.children.iter().all(|id| session.get(*id).is_none()));
+                        continue;
+                    }
                     assert_eq!(session.get(family.center).unwrap().class,672);
                     assert_eq!(session.incoming_actor_references(family.center).unwrap(),family.children);
                     for child in family.children {assert_eq!(session.get(child).unwrap().class,671);}
                 }
-                eprintln!("Source walk: frames={} projection_submissions={} impact_families={}; CPU assets/actors only, impact world callbacks/rendering/retirement and native retained queue unverified",driver.number,draw_calls.get(),families.len());
+                eprintln!("Source walk: frames={} projection_submissions={} tracked_impact_families={} retired_impact_actors={}; CPU assets/world callbacks/ANM/retirement only, rendering and native retained queue unverified",driver.number,draw_calls.get(),families.len(),driver.impact_retired);
             } else {assert_eq!(draw_calls.get(),usize::from(forward));}
             let position = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
             if forward { assert_ne!(initial.map(f32::to_bits),position.map(f32::to_bits)); }
-            eprintln!("Source-only actor: forward={forward} initial={initial:?} after20={position:?}; no gameplay/device claim");
+            eprintln!("Source-only actor: forward={forward} initial={initial:?} completed_frames={} current={position:?}; no gameplay/device claim",driver.number);
             Ok(())
         })).unwrap();
         if let Some(projection) = projection {

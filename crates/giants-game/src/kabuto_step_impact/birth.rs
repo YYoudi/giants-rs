@@ -1,6 +1,6 @@
 //! Actual source resources and shared Session allocation for the bounded impact
-//! birth. World/event dispatch, callback scheduling, drawing and retirement
-//! remain required. Prototype PS2 correspondence is unknown.
+//! birth. The source world subset owns callback/ANM/retirement; drawing and
+//! ordinary gameplay admission remain required. Prototype PS2 correspondence is unknown.
 use super::{Center, Parameters, child_angles};
 use crate::{
     actor_fields::Fields,
@@ -127,12 +127,13 @@ impl Factory {
         self.parameters
     }
     /// Ordered source birth, without supplying a callback, device or readiness.
-    /// References use the acquired single-channel frame, not a fabricated epoch.
+    /// Initial ANM consumes the actual shared world epoch, including force flags.
     pub fn construct(
         &mut self,
         session: &mut Session,
         position: [f32; 3],
         amount: f32,
+        epoch: &mut crate::animation_epoch::Stamp,
     ) -> Result<Family, Failure> {
         let mut created = Vec::new();
         let result = (|| -> Result<Family, String> {
@@ -148,7 +149,7 @@ impl Factory {
             // The common class671/672 constructor clears header transparency.
             let state = self.parameters.birth(amount, 0.)?;
             session.bind_kabuto_step_impact(center, Metadata::Center(state))?;
-            session.update_current_references(center)?;
+            session.advance_kabuto_step_impact_animation(center, 0., epoch)?;
             session.prepare_actor_affine(center)?;
             let mut children = Vec::with_capacity(6);
             for index in 0..6 {
@@ -213,7 +214,8 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         let input = words(lines.next().unwrap());
-        assert_eq!(input.len(), 4);
+        assert_eq!(input.len(), 6);
+        let mut epoch = crate::animation_epoch::Stamp(input[4]);
         let mut session = Session::new(1998);
         let empty = session.counts();
         let family = factory
@@ -221,6 +223,7 @@ mod tests {
                 &mut session,
                 std::array::from_fn(|i| f32::from_bits(input[i + 1])),
                 f32::from_bits(input[0]),
+                &mut epoch,
             )
             .unwrap();
         assert_eq!(
@@ -232,7 +235,7 @@ mod tests {
             .enumerate()
         {
             let expected = words(lines.next().unwrap());
-            assert_eq!(expected.len(), 14);
+            assert_eq!(expected.len(), 51);
             let actor = session.get(id).unwrap();
             let fields = actor.construction_fields.as_ref().unwrap();
             assert!(actor.seed.storage.data().is_none());
@@ -269,10 +272,13 @@ mod tests {
                         .chain(coeff)
                         .map(f32::to_bits),
                 )
+                .chain(fields.channels.into_iter().flatten())
+                .chain([actor.mecc_animation_stamp])
                 .collect::<Vec<_>>();
             assert_eq!(actual, expected, "birth actor {index}");
         }
         assert!(lines.next().is_none());
+        assert_eq!(epoch.0, input[5]);
         session.clear();
         assert_eq!(session.counts(), empty);
         assert_eq!(session.actor_field_counts(), (0, 0, 0));

@@ -1,18 +1,25 @@
 # Owned cold Kabuto construction
 
-Current intermediate dependency: foot-contact events now create their actual
-center and six child actors synchronously in the owning Session. Source placement,
-angles, scale, transparency, coefficients and typed relationships agree with a
-bounded complete original resource-backed birth. Sixty-four original growth-fit
-and 96 callback controls additionally pass; clock and marking are external
-providers in those callback controls.
+Current intermediate dependency: the menu-owned source driver now consumes actual
+contact-impact births through the shared world walk, ANM epoch, source callbacks
+and guarded children-first retirement. Birth consumes the actual shared animation
+epoch and initialization flags. A private original-PC control agrees over fifty
+world frames, including marking at expiry; its host traversal/history and no-area
+clock are supplied. Source teardown additionally rejects outside references and
+replay. This is subset integration, not a complete native world or GPU result.
 
-The installed driver now completes 600 supplied forward-input cycles with current
-body/camera and actual births. World callback/animation/draw/retirement consumers
-for those impacts are still missing. Projection assets and actors are CPU proof;
-the native retained footprint queue, graphical/input acceptance and all four
-native initializer consumers remain open. No ordinary controls or preview are
-enabled by this checkpoint.
+The installed driver completes 900 supplied forward-input cycles with current
+body/camera, 437 projected-foot submissions and 378 expired impact actors removed.
+The last draw-owner check retains 154 live family handles. Impact drawing, the
+retained footprint queue, material device routing and initializer consumers remain
+required. No ordinary controls or new preview are enabled by this checkpoint.
+
+The longer idle probe identifies a concrete earlier everyday blocker: cycle237
+requires the random idle continuation. Cycles1..236 complete; the reached missing
+consumer retains its prefix and quarantines replay. Do not mask this with a
+forced clip, altered RNG or a readiness flag. Acquire and connect that exact
+following-caller route next, then its required visible effects before ordinary
+menu/input acceptance. Keep the 900-cycle walking result separate from idle.
 
 Earlier intermediate dependency: the menu-owned source driver reaches its
 first foot contacts using the installed texture and real Bevy mesh/material assets.
