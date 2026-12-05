@@ -245,12 +245,21 @@ impl Session {
         self.controlled_mecc_motion(target, step)?;
         let recipient = self.get(target).ok_or("melee target absent")?;
         let recipient_fields = recipient.construction_fields.as_ref().unwrap();
-        if recipient.attachment.is_some()
-            || recipient.presentation_parent.is_some()
+        if !self.controlled_parent_is_owned(target)
             || recipient_fields.class != 2
             || recipient_fields.configuration[20] != 2
         {
-            return Err("kind3 Mecc adapter requires its actual unparented controller".into());
+            return Err(
+                "kind3 Mecc adapter requires its actual controller and acquired parent ownership"
+                    .into(),
+            );
+        }
+        if recipient.presentation_parent.is_some() {
+            // Before the grab owner advances, the ordinary controller retains
+            // its preceding lock pose. Use that acquired packet, not an arbitrary
+            // parent, identity affine or forced release. The real receiver still
+            // owns health, recoil and any required death continuation.
+            self.ripper_held_contact_affine(target)?;
         }
         let actor = self.ordinary_frame_actor(source)?;
         let fields = actor.construction_fields.as_ref().unwrap();
