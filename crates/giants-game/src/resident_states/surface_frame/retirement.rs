@@ -32,10 +32,12 @@ impl Session {
             || frame.view.next_frame == 0
             || (frame.history.is_some() && !frame.lethal_owner_mark)
             || actor.world_tick_running
-            || actor
-                .world_tick
-                .as_ref()
-                .is_none_or(|tick| tick.phase() != crate::actor_world_tick::Phase::Finished)
+            || actor.world_tick.as_ref().is_none_or(|tick| {
+                tick.phase() != crate::actor_world_tick::Phase::Finished
+                    && !(frame.lethal_owner_mark
+                        && tick.phase() == crate::actor_world_tick::Phase::Fresh
+                        && frame.history == Some(frame.view.next_frame))
+            })
             || fields.object_flags & 0x8000 == 0
             || actor.seed.storage.data().is_some()
             || self.declarations.values().any(|&declared| declared == id)

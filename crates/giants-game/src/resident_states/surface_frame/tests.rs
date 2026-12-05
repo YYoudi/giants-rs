@@ -298,6 +298,13 @@ fn source_surface_world_keeps_current_pose_and_latches_late_failure() {
                         .is_err()
                 );
                 let relation = session.surface_link(marker);
+                assert!(!matches!(
+                    relation,
+                    Some(SurfaceLink::Marker { mode: 2, .. })
+                ));
+                // Ordinary history may already have been acquired for the next
+                // common frame when its owner's pistol callback marks it.
+                session.begin_surface_marker_history(marker, 2).unwrap();
                 struct LethalServices;
                 impl State23Services for LethalServices {
                     fn execute(
