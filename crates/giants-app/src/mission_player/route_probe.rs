@@ -291,7 +291,7 @@ impl Route {
         Ok(Self { points, cursor: 0 })
     }
     pub fn next(&mut self, position: [f32; 3]) -> Option<[f32; 3]> {
-        while self.cursor + 1 < self.points.len()
+        while self.cursor < self.points.len()
             && (self.points[self.cursor][0] - position[0])
                 .hypot(self.points[self.cursor][1] - position[1])
                 < 6.
@@ -355,6 +355,18 @@ mod tests {
         assert_eq!(crossing.points.first(), Some(&start));
         assert_eq!(crossing.points.last(), Some(&goal));
         assert!(crossing.points.iter().all(|p| p[2] == 8.));
+    }
+
+    #[test]
+    fn supplied_route_consumes_its_destination_for_live_target_replanning() {
+        let mut route = super::Route {
+            points: vec![[0., 0., 8.], [40., 0., 8.], [80., 0., 8.]],
+            cursor: 0,
+        };
+        assert_eq!(route.next([0., 0., 8.]), Some([40., 0., 8.]));
+        assert_eq!(route.next([40., 0., 8.]), Some([80., 0., 8.]));
+        assert_eq!(route.next([80., 0., 8.]), None);
+        assert_eq!(route.next([0., 0., 8.]), None);
     }
 
     #[test]
