@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Growth is not playable. The ordinary mission owns source Kabuto, geometry registration, shared-random CPU texture, current physical/ANM driver and following camera over actual world terrain/static collision. Source movement is graphically verified with supplied commands; the menu-owned source controller also passes two graphical key/mouse-resource sessions and fresh entry, with supplied offscreen focus rather than Windows events. Native initialization/campaign admission and all four Pending requirements remain separate. Jump, combat, feeding, growth and native fidelity remain open. No new downloadable preview."
+      "detail": "Growth is not playable. Combined source b21a505 connects normal menu-owned Kabuto movement, mouse camera and configured jump (default Left Alt) over installed terrain/static collision. Two exact-build rendered key/mouse-resource sessions pass standing/running jump, natural landing/recovery, release and intervening menu cleanup/re-entry. Windows events remain unverified after the automation helper failed before input. Native initialization/campaign admission, combat, feeding, growth and fidelity remain open. No new downloadable preview."
     },
     {
       "id": "kabuto-feeding",

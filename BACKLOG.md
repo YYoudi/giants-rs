@@ -302,20 +302,22 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
-Current local source connects the saved `InpKbJump` binding (default Left Alt)
-to the actual owned reaction route. Standing and running requests use their
-acquired terrain/camera destinations, retained animation-clock launch guards,
-physical velocity/gravity conversion, airborne clips and landing recovery.
-Two installed 360-frame source controls pass, each observing natural ground
-return, a real landing impact family and recovery to ordinary locomotion.
-These are CPU runtime controls: graphical menu/input-resource and Windows-device
-acceptance of this new change remain pending. No new download is claimed.
+Current combined runtime `b21a505` connects configured movement (default WASD),
+mouse camera and `InpKbJump` (default Left Alt) through the normal partial-opening
+menu path. Two exact-build rendered sessions pass standing then running jump,
+physical airborne motion, natural ground return, landing impact creation,
+recovery and released movement. Intervening menu cleanup leaves zero entities,
+zero audio assets and no pending audio; the second ticket re-enters successfully.
+OWNED_KABUTO.md pins the build and scope. The diagnostic supplies key/mouse
+resources and offscreen focus. Windows input remains unverified after the fresh
+automation helper again failed twice before input; do not promote that boundary.
+No new downloadable preview is implied by the source milestone.
 
-The shared movement and camera controller remains in the normal partial-opening
-menu path. Next validate standing and running jumps on two real menu-owned
-entries, release, cancellation and re-entry in the common renderer, then check
-ordinary device interaction. Preserve native/campaign admission refusals.
-Attack, capture, feeding, growth, complete initialization and fidelity remain open.
+Next ordinary acceptance: real Windows movement/camera/jump, release, menu and
+re-entry on the identified build, followed by attack/capture/feeding/growth in
+player-visible order. Preserve actual terrain/collision and shared providers,
+native/campaign admission refusals and the remaining initialization/fidelity work.
+Keep the rendered source controller available independently of those open tasks.
 
 The request reuses the actual common terrain owner and preceding camera;
 selection and frame receipts preserve the real directed route without inventing
@@ -351,13 +353,10 @@ impact family. Positive renderer-family checks use an explicit CPU birth fixture
 through the same actual mission factory, then real callbacks and retirement.
 Earlier counts are retained only as a diagnosed failure, not live cadence proof.
 
-Next deliver the menu's bounded Kabuto movement/camera controller with real
-saved-map keyboard/mouse input, release, cancellation and re-entry. Source
-`c4c7d8f` connects this capability separately from native/campaign admission; its
-exact build and Windows interaction acceptance are in progress. Preserve all
-four native Pending requirements, real source providers and explicit unsupported
-actions. Native initialization, jump/attacks/feeding/growth and full fidelity
-remain open. No new main/Pages delivery or Windows preview is implied.
+Historical source `c4c7d8f` first connected the menu's saved-map movement and
+camera separately from native/campaign admission. The current validated combined
+jump delivery above supersedes its pending integration status. All four native
+Pending requirements remain, with attack/feeding/growth and full fidelity open.
 
 An earlier combined checkpoint used main `50e6af0` on its own branch, preserving the current
 Ripper/building work and the pinned .12.04.1 preview. The bounded Kabuto controls
