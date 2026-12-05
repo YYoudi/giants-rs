@@ -574,12 +574,25 @@ pub(super) fn input(
             if navigation.route_actor != snapshot.target_actor
                 || navigation.route_departing != departure_goal.is_some()
             {
-                navigation.route = Some(super::route_probe::Route::prepare(
+                navigation.route = match super::route_probe::Route::prepare(
                     terrain,
                     position,
                     departure_goal.unwrap_or(snapshot.target_position.unwrap_or(target)),
                     0.35,
-                )?);
+                ) {
+                    Ok(route) => Some(route),
+                    // This is a supplied-input pilot, not a gameplay pathfinder.
+                    // An absent sampled route can use the existing direct jet
+                    // commands, still subject to ordinary fuel and collisions.
+                    // Never move an actor or acknowledge navigation success.
+                    Err(reason) if departure_goal.is_none() => {
+                        println!(
+                            "mission_ripper_input_route_unavailable ticket={ticket} step={step} reason={reason} direct_player_commands=true forced_pose=false navigation_acknowledged=false"
+                        );
+                        None
+                    }
+                    Err(reason) => return Err(reason),
+                };
                 navigation.route_actor = snapshot.target_actor;
                 navigation.route_departing = departure_goal.is_some();
             }

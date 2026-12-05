@@ -1,6 +1,13 @@
 //! Acquired input/orientation and force-to-position prefix. Force production,
 //! common contacts, history dispatch and complete primary/world ticking are separate.
+//! Prototype PS2 `kabuto_move` is an unknown navigation route, not a confirmed
+//! identity or an ABI/layout source for this PC prefix.
 use crate::{actor_common_motion, actor_fields::Fields, arithmetic::Precision, mecc_motion};
+
+fn heading_forward(heading: f32) -> [f32; 3] {
+    let (sin, cos) = crate::object_transform::sincos(heading);
+    [sin as f32, -(cos as f32), 0.]
+}
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct State {
@@ -13,6 +20,9 @@ pub struct State {
     pub velocity: [f32; 3],
     pub previous_velocity: [f32; 3],
     pub target_heading: f32,
+    /// Actual planar direction produced immediately after the heading phase;
+    /// later idle terrain probes consume this retained caller vector.
+    pub forward: Option<[f32; 3]>,
 }
 pub struct Frame<'a> {
     pub global_seconds: f32,
@@ -119,6 +129,7 @@ pub fn prepare(
     state.model = rotation.rates;
     state.previous_model = rotation.previous_rates;
     state.look = rotation.look_pitch;
+    state.forward = Some(heading_forward(rotation.heading));
     let integrated = mecc_motion::integrate_with_time(
         mecc_motion::Motion {
             position: fields.position,
@@ -163,6 +174,32 @@ pub fn prepare(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "Requires private original-PC post-orientation prefix control; supplied yaw/header/PC math setup, no process initialization or gameplay proof"]
+    fn source_kabuto_idle_forward_matches_original_post_orientation_prefix() {
+        let text = std::fs::read_to_string(std::env::var_os("GIANTS_KABUTO_IDLE_PREFIX").unwrap())
+            .unwrap();
+        let mut lines = text.lines();
+        assert_eq!(
+            lines.next().unwrap(),
+            "690bad39847b0f578163e547e6a6de10ffe9213635a069bd1ce96a75dfd39ead"
+        );
+        let mut count = 0;
+        for line in lines {
+            let w: Vec<_> = line
+                .split_whitespace()
+                .map(|w| u32::from_str_radix(w, 16).unwrap())
+                .collect();
+            assert_eq!(w.len(), 4);
+            assert_eq!(
+                heading_forward(f32::from_bits(w[0])).map(f32::to_bits),
+                w[1..],
+                "heading case {count}"
+            );
+            count += 1;
+        }
+        assert_eq!(count, 5);
+    }
     fn fields() -> Fields {
         Fields {
             class: 1,

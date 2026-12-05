@@ -403,6 +403,7 @@ fn run_motion(with_classification: bool) {
                 velocity: std::array::from_fn(|i| f(0x128 + i * 4)),
                 previous_velocity: std::array::from_fn(|i| f(0x134 + i * 4)),
                 target_heading: f(0x158),
+                forward: None,
             };
             let commands: [u8; 8] = [h[0x208 / 4].to_le_bytes(), h[0x20c / 4].to_le_bytes()]
                 .concat()

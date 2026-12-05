@@ -9,6 +9,65 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Story1 combat and real objective owners, 5 December 2026
+
+Runtime `136ce6947d701c6716d6c5c149e6c5d430c01cfa`, GNU executable SHA256
+`8cfc716c028668ce821aaf035120f567f099bcb7dd6f5d93db45f757a87e7e83`,
+passes two bounded rendered Story1 / A Boy Called Timmy encounters in 349.703
+seconds. Both source-action3 actors move on both sessions; the scene emits26
+enemy projectiles. Actual pistol kills occur on owner7/placement3 at step8761
+and owner6/placement2 at step7663 after re-entry. Each actual death consumes its
+own mark and credits the fresh source counter to1/4. Both corpse cores retire;
+both menu returns leave zero entities/audio assets with no pending audio.
+The final mission-selection image is inspected. No pistol callback or mission
+collection is refused on this receipt.
+
+This is **bounded encounter acceptance**, not whole-map combat: the source
+action2 classic and action1 large actor remain quarantined on each entry, and19
+enemy radial-blast attempts retain their missing active-hit/Vimp-alert consumer.
+No injury from those refused blasts is acknowledged. The complete mission,
+all four credits, native scheduling and full death FX/items remain unverified.
+The diagnostic's full acceptance remains false separately from its successful
+bounded encounter result. No actor is moved or assigned a different action.
+
+The same binary passes a105.140-second The Wife hold/throw/release control.
+Actual class230 owner160 holds Mecc at step8383, throws/releases at8646 and
+inflicts25 damage through the ordinary controller, leaving health75. Its
+inspected encounter image shows free Mecc and the large Ripper, with imperfect
+pose/camera presentation. No Ripper actor is quarantined. This is a separate
+player-injury control, not another death/menu cycle or a claim
+that the earlier35-point melee injury also occurred on this receipt.
+
+The changes connect current canonical Ripper death and callbackless proximity
+owners under [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md). Maps without a
+Vimp collection component now advance their actual objective program with the
+shared current clock and their real localized notice catalog. A credited owner
+survives only matching witnessed retirement. Pistol retaliation publishes to
+the constructor's existing cold slot before a peer's first primary; it does not
+fabricate that peer's complete combat state or waive its unported action.
+
+Earlier intermediate receipts remain distinct: the first pilot failed terrain
+route sampling; the next exposed missing cold-peer retaliation publication and
+was stopped after its callback failure; the following completed two encounters
+but never advanced objectives without Vimps. None establishes this final credit.
+The corrected supplied-input pilot can use normal direct jet commands when no
+sampled route exists, retaining actual fuel, terrain and building collisions.
+
+To test normally: launch with `--data-root <installation> --mecc-menu`, then
+**Preview tools > Browse all missions > Mecc Story1 > A Boy Called Timmy**, or
+**Mecc Story2 > The Wife** for the large Ripper. Use configured movement/look,
+right mouse jet, Space boost, left mouse pistol and Escape to return. No script
+or environment variable activates these NPCs. The rendered controls supply
+player/menu commands; genuine Windows-input combat remains unverified.
+This source/local-build milestone does not publish a competing preview download.
+The .12.04.1 download remains a separate older receipt.
+
+Fresh prototype PS2 lookups retain the existing probable death/proximity
+attributions and unknown `ripper_shot` relationship. No new correspondence is
+confirmed, no former alias is removed and no prototype ABI/layout is imported.
+Installed owner controls and1,137 portable tests pass, with strict workspace
+Clippy. Raw inputs, controls and full receipts remain private.
+
 ### Authored actions and wider Mecc encounters, 5 December 2026
 
 Revision `823aed7` preserves the declared action3 through the acquired PC

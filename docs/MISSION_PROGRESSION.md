@@ -1,5 +1,24 @@
 # Source-owned mission progression
 
+## Canonical Ripper and callbackless proximity owners
+
+The objective program admits death marks on constructed class73/230 state23
+owners. The predicate reads their current damage and configured limit through
+Session, preserving the existing one-shot mark and notice rules. Only a credit
+actually consumed by that predicate survives a matching witnessed core retirement;
+an absent body never creates a credit. The older barracks route is unchanged.
+
+An admitted eventless state0 proximity target reads its canonical current pose,
+existing valid affine and registered current-model bounds. It does not use a
+placement snapshot or acknowledge animation, physics, world callbacks or native
+bounding-box readiness. Missing/stale caches, foreign owners and resource marks
+are refused. This derived query representation is not native cache fidelity.
+Story1's four declared producers are three Ripper deaths and one such proximity
+owner. Other unsupported objective families still prevent program admission.
+This contract does not implement the distinct Ripper actions1/2 or complete a
+mission by itself. Follow the central reconstruction method below and the
+exact rendered receipts in [OWNED_NPCS.md](OWNED_NPCS.md).
+
 This is the central description of the mission reconstruction work begun for
 Starving. Follow [RECONSTRUCTION_METHOD.md](RECONSTRUCTION_METHOD.md) before
 extending native services. Availability is established by the exact public

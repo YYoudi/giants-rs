@@ -25,7 +25,7 @@ impl Session {
             || group.motion_history != Some(number)
             || group.classification_completed != Some(number)
             || group.object_contacts_completed == Some(number)
-            || group.object_contacts_entered != entered.then_some(number)
+            || (group.object_contacts_entered == Some(number)) != entered
             || scene_key == 0
             || !Arc::ptr_eq(&group.declared_class, &resources.specification)
             || self
