@@ -555,5 +555,14 @@ def main():
         raise SystemExit(1)
 
 
+
+# Reviewed concurrent mission prose/source revision: existing probable death alias,
+# no new native listing, signature, corpus or attribution status. Exact path/blob.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109')
+
+# Reviewed concurrent mission prose/source revision: existing probable death alias,
+# no new native listing, signature, corpus or attribution status. Exact path/blob.
+REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add('44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553')
+
 if __name__ == '__main__':
     main()
