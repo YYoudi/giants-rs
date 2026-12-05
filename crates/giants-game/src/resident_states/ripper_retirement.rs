@@ -69,7 +69,9 @@ impl Session {
             || actor.surface_link.is_some()
             || combat.parent.is_some()
             || combat.owner.is_some()
-            || combat.group.is_some()
+            || combat
+                .group
+                .is_some_and(|root| !self.ripper_borrowed_path_root(id, root))
             || combat.effect.is_some()
             || self.specification(id).is_none()
             || self.state_resources(id).is_none()

@@ -71,16 +71,17 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Development prerequisite: action1 now has an acquired static class1052 curve
-kernel and declaration-owned source points in Session. Exact-PC private controls
-match two routes; the installed Story1 owner control passes on nine actual
-route9 points, missing-point refusal and ticket cleanup. This is **not wired to
-the ordinary driver** and does not change action1 gameplay availability. Next:
-connect the actual path primary/ground/secondary/ANM/affine sequence and combat
-transitions, then render movement beyond initial alignment, attack, death and
-menu/re-entry on an identified combined build. Preserve the existing working
-NPCs and mission rules; do not detour into unrelated services. OWNED_NPCS.md
-records the ownership, aliases, unconfirmed prototype PS2 candidates and limits.
+Action1 runtime connection is **implemented, unverified in rendering**. The
+ordinary driver consumes actual class1052 source curves, modes0/20..22,
+ground/secondary/ANM/affine ordering, distinct pursuit/house-attack transitions
+and borrowed-root cleanup. Exact-PC private controls match two curves and192
+full mode0/21/22 primary cases; the installed source owner control checks nine
+route9 points, missing-point refusal and ticket cleanup. Next: build and render
+sustained movement beyond initial alignment, attack, reciprocal injury, death
+and menu/re-entry on the identified combined executable. Keep gameplay status
+partial until that actual encounter passes. Preserve working NPCs and mission
+rules; do not detour into unrelated services. OWNED_NPCS.md records evidence,
+aliases, unconfirmed prototype PS2 candidates and limits.
 
 Runtime `78c69d7`, 5 December: the free large Ripper in The Wife now dies through
 its ordinary pistol callback, including its real class219 marker mark and common

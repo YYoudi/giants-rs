@@ -57,6 +57,18 @@ impl Owned {
     pub fn awaiting_motion(&self) -> bool {
         self.awaiting_motion
     }
+    /// Action1 computes its own pose in the primary. Consuming this lease does
+    /// not run the common movement kernel or change native model-rate history.
+    pub(crate) fn consume_source_path_pose(&mut self) -> Result<(), String> {
+        if !self.awaiting_motion {
+            return Err("source path motion was not pending".into());
+        }
+        self.awaiting_motion = false;
+        Ok(())
+    }
+    pub(crate) fn publish_path_forward_speed(&mut self, speed: f32) {
+        self.rates[1] = speed;
+    }
     pub(crate) fn publish_finalized_vertical_speed(&mut self, speed: f32) {
         self.rates[0] = speed;
     }

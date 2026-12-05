@@ -9,7 +9,7 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
-### Authored action1 path ownership, development prerequisite
+### Authored action1 path, runtime connection under validation
 
 `ripper_path_curve` reconstructs the acquired static class1052 curve builder and
 the position-only Ripper sampler. Private controls execute the exact PC builder
@@ -28,14 +28,26 @@ cleanup. The points retain common registration; their zero specialized-list mask
 does not mean absence from common list0. No successful live marker callback is
 supplied by cold construction.
 
-This remains a **development prerequisite**, not action1 gameplay admission.
-The ordinary Ripper driver still refuses that action. The next runtime change
-must consume the source curve through the actual action1 primary, ground query,
-secondary, ANM and affine ordering; retain body24/group and body2c/index aliases,
-the distinct path-to-combat transitions and borrowed-root cleanup. Do not rewrite
-action1 to ordinary pursuit, move the actor from a diagnostic, acknowledge an
-unexecuted environment phase or count initial path alignment as sustained AI.
-Then build and render the ordinary encounter before updating gameplay status.
+The ordinary Ripper driver now connects this source curve through action1's
+mode0/20..22 primary, ground query, secondary, ANM and affine ordering. This
+connection is **implemented, runtime unverified** until its identified rendered
+encounter passes. Body24/group borrows the actual root; body2c/index retains the
+path parameter bits. Path motion bypasses common physical/environment
+finalization without acknowledging either. Normal perception selects the
+class-specific pursuit transition; the separate ranged lookup uses the actual
+declared house recipients, current owned header health and real list order.
+Missing recipients remain a refusal. A private mode0 witness permits corpse
+cleanup to release its borrowed root reference without destroying that root.
+
+An independent exact-PC control checks 192 full action1 mode0/21/22 primary
+cases, including actual aiming-to-volley entries, clip selection, counters,
+steering, retained timer and shared RNG results. Fixtures supply current actor,
+player, target/list, clock, globals and outer CRT TLS; this does not establish
+actor construction, ANM, affine, world/physics or graphical acceptance. The
+control caught the action1 early returns before the ordinary steering reset
+and the positive-timer return-to-path discriminator. The initial failed
+implementations remain failed private evidence. Do not count initial alignment
+as sustained movement or claim gameplay availability from these CPU results.
 
 Fresh prototype PS2 searches include raw `marker_create_path` and
 `ripper_spline_move` candidates. Their correspondences remain **unknown**.

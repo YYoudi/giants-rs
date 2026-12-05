@@ -18,16 +18,42 @@ impl Session {
         state: &crate::state23_animation::State,
         target: [f32; 3],
     ) -> Result<(), String> {
+        self.begin_ripper_secondary_shot(id, state, target, false)
+    }
+    pub(crate) fn begin_path_secondary_shot(
+        &mut self,
+        id: Id,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+    ) -> Result<(), String> {
+        self.begin_ripper_secondary_shot(id, state, target, true)
+    }
+    fn begin_ripper_secondary_shot(
+        &mut self,
+        id: Id,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+        path: bool,
+    ) -> Result<(), String> {
         let actor = self.ordinary_frame_actor(id)?;
         let fields = actor.construction_fields.as_ref().unwrap();
         let combat = actor
             .state23_combat
             .as_ref()
             .ok_or("guard secondary combat absent")?;
-        if actor.class != 73
-            || fields.action != 2
-            || state.class != 73
-            || state.mode != 86
+        let route = if path {
+            matches!(actor.class, 73 | 230)
+                && fields.action == 1
+                && state.mode == 21
+                && actor
+                    .ripper_path
+                    .as_ref()
+                    .is_some_and(|p| combat.group == Some(p.root))
+        } else {
+            actor.class == 73 && fields.action == 2 && state.mode == 86
+        };
+        if !route
+            || state.class != actor.class
             || combat.mode != state.mode
             || !actor.world_tick_running
             // Secondary reads the channels completed by the preceding ANM

@@ -3497,7 +3497,18 @@ impl Session {
             return Err("ordinary motion outside acquired unattached state23".into());
         }
         let mode = actor.state23_combat.as_ref().map_or(0, |s| s.mode);
-        if matches!(mode, 20 | 103 | 104 | 108) {
+        let path_return = mode == 20
+            && actor
+                .construction_fields
+                .as_ref()
+                .is_some_and(|f| f.action == 1 && f.object_flags & 0x40 == 0)
+            && actor.ripper_path.as_ref().is_some_and(|p| {
+                actor
+                    .state23_combat
+                    .as_ref()
+                    .is_some_and(|c| c.group == Some(p.root))
+            });
+        if matches!(mode, 20 | 103 | 104 | 108) && !path_return {
             return Err(
                 "state23 mode bypasses common motion; its primary continuation is required".into(),
             );
@@ -3564,20 +3575,19 @@ impl Session {
             .ok_or("animation fields absent")?;
         context.leap_reference_speed =
             (f64::from(f32::from_bits(fields.configuration[9])) * f64::from(fields.scale)) as f32;
-        if combat.mode == 20 && channels[0][0] != 2 && !matches!(context.parent_state, Some(1 | 76))
-        {
-            return Err(
-                "state23 mode20 requires owned movement and typed leap resource services".into(),
-            );
+        if combat.mode == 20 {
+            context.leap_model_speed = self.ripper_path_secondary_speed(id)?;
         }
-        // Forward speed is unused by all admitted Session modes; mode20's writer
-        // remains an explicit refusal until the common movement consumer owns it.
         let state = crate::state23_animation::State {
             class: actor.class,
             mode: combat.mode,
             timer: combat.timer,
             counter: actor.state23_animation_counter,
-            forward_speed: 0.,
+            forward_speed: if combat.mode == 20 {
+                self.actor_motion(id)?.rates()[1]
+            } else {
+                0.
+            },
             channels,
         };
         self.residents
@@ -3616,6 +3626,13 @@ impl Session {
         combat.mode = next.mode;
         combat.timer = next.timer;
         actor.state23_animation_counter = next.counter;
+        if next.mode == 20 && channels[0][0] != 2 {
+            actor
+                .ordinary_motion
+                .as_mut()
+                .unwrap()
+                .publish_path_forward_speed(next.forward_speed);
+        }
         actor.channels = Some(next.channels);
         actor.state23_combat = Some(combat);
         Ok(())
@@ -11084,11 +11101,39 @@ impl Session {
         id: Id,
         index: i32,
     ) -> Result<[f32; 3], String> {
+        self.current_ripper_secondary_reference_point(id, index, false)
+    }
+    pub fn current_path_secondary_reference_point(
+        &self,
+        id: Id,
+        index: i32,
+    ) -> Result<[f32; 3], String> {
+        self.current_ripper_secondary_reference_point(id, index, true)
+    }
+    fn current_ripper_secondary_reference_point(
+        &self,
+        id: Id,
+        index: i32,
+        path: bool,
+    ) -> Result<[f32; 3], String> {
         let actor = self.ordinary_frame_actor(id)?;
         let fields = actor.construction_fields.as_ref().unwrap();
-        if actor.class != 73
-            || fields.action != 2
-            || actor.state23_combat.as_ref().is_none_or(|c| c.mode != 86)
+        let route = if path {
+            matches!(actor.class, 73 | 230)
+                && fields.action == 1
+                && actor.state23_combat.as_ref().is_some_and(|c| {
+                    c.mode == 21
+                        && actor
+                            .ripper_path
+                            .as_ref()
+                            .is_some_and(|p| c.group == Some(p.root))
+                })
+        } else {
+            actor.class == 73
+                && fields.action == 2
+                && actor.state23_combat.as_ref().is_some_and(|c| c.mode == 86)
+        };
+        if !route
             || !actor.world_tick_running
             || actor.ripper_animation_consumed
             || actor.ripper_animation_failed
