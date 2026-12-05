@@ -40,7 +40,7 @@ if ($receipt.source_commit -notmatch '^[a-f0-9]{40}$' -or
 }
 Write-Host "Common source build: $($receipt.source_commit)"
 Write-Host 'Preview tools -> Browse all missions -> Kabuto first world -> Attack of the Evil Smarties.'
-Write-Host 'Skip the partial opening. Default WASD: move; mouse: turn/look; Left Alt: jump; Escape: menu.'
+Write-Host 'Skip the partial opening. Physical WASD (ZQSD on AZERTY): move; mouse: turn/look; Left Alt: jump; Escape: menu.'
 Write-Host 'Uses the saved Kabuto bindings. Combat, feeding, growth and complete campaign initialization remain incomplete.'
 if ($CheckOnly) {
     Write-Output ([pscustomobject]@{

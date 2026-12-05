@@ -390,7 +390,7 @@ environment on exit. `-CheckOnly` verifies inputs without opening a window.
 
 Choose **Preview tools -> Browse all missions -> Kabuto first world -> Attack
 of the Evil Smarties**, then skip the partial opening. The source controller
-uses the saved Kabuto bindings: default **WASD**, **mouse** for turn/look,
+uses the saved Kabuto bindings: default physical **WASD** (**ZQSD** on AZERTY), **mouse** for turn/look,
 **Left Alt** for jump and **Escape** for the menu. F7 is unnecessary.
 This connected movement/camera/jump path has rendered supplied-input evidence;
 Windows device interaction remains unverified. Complete native initialization,
