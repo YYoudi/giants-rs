@@ -17,6 +17,15 @@ full native world persistence retain their own prerequisites in BACKLOG.md.
 The constructor, health geometry, hit, audio and effect services below remain
 separate owners.
 
+The same-build .12.05.1 preview reaches all five High Village death credits,
+its drawn source notice and following ordinary Grandpa Borjoyzee. This is a
+mission-producer integration in addition to the earlier building hit/stage/FX
+owners, not complete building AI. Its platform dependency uses the same acquired
+Bounds1/Pair2-versus-Raster3 cohort as preparation: damaged non-raster solids
+retain their current collision geometry without being invented platform surfaces.
+Actual pubs retain their separate canonical Session current-body provider.
+Other changed raster candidates and unresolved footprints still refuse service.
+
 ## Guard barracks in preview .12.04.1
 
 The declared Story4 mission2 class686 shares the canonical constructor, first

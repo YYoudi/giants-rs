@@ -1,5 +1,42 @@
 # Preview releases and milestone integration
 
+## High Village and modular Mecc progression — preview .12.05.1
+
+Receipt source `dfda8d9f26f8404bdf18d3eb72a5e70545a79486`, Windows GNU
+executable SHA256
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+The source-backed shared death predicate now connects the five marked High Village
+barracks to actual pistol damage/retirement, unique objective credits, a drawn
+notice and the following ordinary Grandpa Borjoyzee record. The no-film transition
+binds the actual outgoing Mecc pose to the exact next request; fresh no-marker
+entry requires the explicit authored world start. No synthetic film, death,
+counter, health or readiness is supplied.
+
+The same executable passes rendered Starving twenty-meat return, The Wife rescue /
+six-director completion / next carried wife, and RoadHome return / natural film /
+High Village entry. It also checks incomplete1/5, two live-effect cancellations
+with fresh target/counter on re-entry, and fresh Borjoyzee entry. Campaign-changing
+controls check actual profile writes. Old mission/draw/audio/message owners are
+released. These are supplied ordinary commands, not sustained Windows-input or
+complete native-fidelity acceptance.
+
+The runtime includes the reviewed main NPC/Kabuto services through `7ff0dca`;
+newer main-only Ripper action2 work is a separate source receipt and is not claimed
+as tested in this download. Current pub projections reuse the canonical Session
+provider. The non-raster house health-geometry correction shares the acquired
+candidate criterion with preparation and preserves real solids and unknown raster
+barriers. Workspace synthetic checks and strict GNU all-target Clippy pass;
+installed house/current-platform/one-shot re-entry controls pass separately.
+
+Twenty unsupported enemy radial/Vimp-alert requests are retained, unacknowledged,
+in Starving; zero occur in the High Village control. Target eligibility/damage,
+complete combat/FX, native health/inventory/world persistence, checkpoint/save
+continuity and remaining missions stay open. No new prototype PS2 attribution is
+confirmed: death-predicate naming remains probable; start/continuity/platform
+routes remain unknown. PREVIEW_NOTES.md, public-preview.json and the receipt-bound
+package give the exact downloadable scope. Main may contain later source work.
+
+
 ## Kabuto menu movement/camera integration - 5 December 2026
 
 Source `2763ed5`, GNU executable

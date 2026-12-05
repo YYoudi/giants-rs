@@ -717,5 +717,16 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3f2cef0bb5e3aa3473
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('7cc30150054c7b0aaf6099b285ca28f13129ccf000032191e722663a01283606')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18')
 
+
+# Reviewed receipt-bound Mecc mission summary: same minimal probable alias,
+# no new corpus, ABI/layout or confirmed-attribution claim. Exact bytes only.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('3d2883f7ea1ca6d15f3600be677d317c2d7032a0a0732f74fbbe74cf90b0ba6e')
+# Three visually inspected same-build Bevy display copies; VP8-only, no metadata.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp': 'a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942',
+    'docs/gallery/media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp': 'a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b',
+    'docs/gallery/media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp': 'd3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb',
+})
+
 if __name__ == '__main__':
     main()

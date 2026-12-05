@@ -31,6 +31,10 @@ docs/MISSION_PROGRESSION.md for the central method and the active BACKLOG.md
 acceptance. Start with the next declared mission after the delivered chain;
 inspect authored targets and their real producers before deciding what credits
 completion. Preserve the building services documented in docs/BUILDINGS.md.
+The .12.05.1 milestone extends that chain through High Village and ordinary
+Grandpa Borjoyzee entry. Its objective completion remains the next acquisition;
+entry alone is not mission completion. Keep newer source-only character services
+distinct from the exact published preview receipt.
 CPU decisions, inspected declarations and static meshes are dependencies only.
 
 Starving's twenty-meat return shipped in .12.1. Preview .12.2 extends The Wife

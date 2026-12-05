@@ -7,42 +7,45 @@ automatically wired into the main menu-to-mission build.
 ## Active main objective - modular Mecc mission progression, 5 December 2026
 
 Continue the ordinary Mecc campaign after Starving, The Wife and The Road Home.
-The next selected record is High Village. Its five marked placements are
+The selected delivered-rule milestone is High Village. Its five marked placements are
 class1226/selector4 barracks, not five directly declared Ripper actors. The
 acquired barracks hit callback excludes selectors4/5 from its stock-credit loop.
 Do not count mesh removal, an arbitrary actor death or an initial placement as
-the missing producer. The local candidate connects the separate common death
+the missing producer. The runtime connects the separate common death
 predicate to live selector4/5 owners and retains command8 marks on constructed
 actors. The real-owner CPU control checks five credits, suppression, one-shot
-consumption, foreign tickets and fresh entry. The harmonized local rendered
-candidate reaches five unique credits, drawn source notice, the next ordinary
+consumption, foreign tickets and fresh entry. The same-executable rendered
+control reaches five unique credits, drawn source notice, the next ordinary
 Grandpa Borjoyzee record and a real profile write. Its actual outgoing Mecc pose
 is bound to the exact next request; no marker is fabricated. Ordinary player
 queries and Ripper effects now share the canonical Session current-pub platform
 producer from main. The combined installed platform control passes.
 
-Delivery remains pending the same-executable regression suite and publication.
-New ordinary NPC combat exposed deficiencies in the supplied test pilot: previous
-runs died while ignoring enemies, oscillated jet input until the audio queue
-refused admission, or stalled on terrain during a Vimp pursuit. Those runs remain
-failed evidence. The pilot now supplies aimed defensive fire, hysteretic thrust
-and the existing terrain escape controls without changing health, poses, damage,
-mission counts or ordinary gameplay. Recheck Starving, The Wife, RoadHome,
-High Village, incomplete objectives, cancellation/re-entry and fresh Borjoyzee
-entry on the executable including the latest reviewed main NPC changes before
-publishing. Main and the downloadable preview do not yet contain this delivery.
-Later candidate `18cd6a2` completes rendered High Village with five unique credits,
-source notice, exact outgoing pose, profile write and zero old mission/audio
-owners. Its Starving regression remains failed: player shots changed a real
-class1002 house's health geometry and the NPC effect guard compared that
-non-raster solid as a cached platform. The candidate now shares the existing
-Bounds1/Pair2-versus-Raster3 criterion with platform preparation; the installed
-actual house damage/solid-geometry/new-raster-rejection control passes. Rebuild
-and repeat the full campaign on that executable before publication. Fresh
-prototype PS2 collgrid lookup remains unknown; this dependency correction adds
-no new confirmed native attribution.
-Full native world/player continuity, post-film no-marker starts and persistent
-inventory/health/checkpoints remain open.
+Preview .12.05.1 is bound to source `dfda8d9` / executable
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+Starving, The Wife, RoadHome and High Village pass rendered supplied-command
+controls on this executable. Separate 1/5 incomplete, two live-effect cancellation /
+fresh-target re-entry and cold Borjoyzee entry controls also pass. No process exit
+alone grants acceptance. The tested download snapshot stays distinct from newer
+main-only
+services, including later Ripper action2 work, until separately exercised.
+
+Failed earlier runs remain private failed evidence. The final pilot changes only
+supplied movement/look/fire/jet commands, with real positions, velocity and
+collision queries; it does not change health, actor poses, damage or mission state.
+The real Starving house-health geometry failure is fixed by sharing the acquired
+Bounds1/Pair2-versus-Raster3 dependency criterion between platform preparation
+and the cache guard. Actual solid collision still consumes current health
+geometry. Installed controls reject newly raster-capable cohorts and preserve
+unknown footprint barriers. Fresh prototype PS2 collgrid lookup remains unknown;
+this correction establishes no new confirmed native attribution.
+
+Next mission acquisition: Grandpa Borjoyzee's objective completion remains open.
+Inspect its actual scenario count, marked owners and live producers before
+implementing a rule; begin native work with the prototype PS2 lookup, then the
+exact PC contract. Do not equate its now-working player entry with mission
+completion. Moving/child/equipment owners and the other Mecc missions retain
+the complete campaign scope below.
 
 Use the central method in docs/MISSION_PROGRESSION.md. Separate authored rules,
 live producers, one-shot credit/notices and completion transport. Acquire each

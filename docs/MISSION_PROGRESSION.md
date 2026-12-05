@@ -1,5 +1,15 @@
 # Source-owned mission progression
 
+## Current bounded mission milestone
+
+Preview .12.05.1 completes High Village's five authored barracks objectives,
+draws its real source notice, saves the reached record and enters ordinary Grandpa
+Borjoyzee. There is no authored completion film for this transition. The reusable
+declaration, producer, one-shot counter/notice and transport services are described
+below; remaining missions and full native continuity stay open. Exact build and
+regression scope are in PREVIEW_NOTES.md. Earlier preview sections are historical
+receipts, not assertions about the current downloadable snapshot.
+
 ## Canonical Ripper and callbackless proximity owners
 
 The objective program admits death marks on constructed class73/230 state23
@@ -178,12 +188,13 @@ Keep its graphical acceptance and exact executable separately pinned in
    Publish the same validated executable with its evidence boundaries. Carry
    the next missing producer and PS2 lookup requirement into every handoff.
 
-High Village is the next acquisition target after the delivered RoadHome path.
+High Village is the selected milestone after the delivered RoadHome path.
 Its five marked owners are selector4 class1226 barracks. The acquired barracks
 shot service deliberately excludes selectors4/5 from its mission-credit loop;
 do not generalize the other selectors' stock credits to these buildings. Their
-local candidate now binds the separate common post-actor death predicate to
-these actual live owners. Runtime acceptance and publication remain pending.
+runtime binds the separate common post-actor death predicate to these actual
+live owners. The current same-build acceptance is recorded below; publication
+is tracked by the immutable snapshot in public-preview.json.
 The read-only examples
 `mission_rules_inspect` (formats) and `mission_objectives_inspect` (game) inspect
 declarations and prepared owners; neither executes or validates a mission.
@@ -195,8 +206,8 @@ ID and slot index distinct. A command8 mark ORs its low nibble into the current
 actor's response flags; preserve source order and placement/child identity.
 
 `mission_objectives::Program` admits stationary class1017/state94
-destinations with proximity marks1/4, an explicit collection quota and, in the
-local candidate, live class1226/state98 selector4/5 death targets with mark2. It
+destinations with proximity marks1/4, an explicit collection quota and live
+class1226/state98 selector4/5 death targets with mark2. It
 requires producer coverage to match the world's required count. The canonical
 class73/230 state23 death and eventless state0 proximity owners described above
 are also admitted from main's shared services. Their source/CPU controls do not
@@ -292,29 +303,36 @@ the canonical Session provider above. An installed house-health control checks
 the changed solid geometry and rejects a newly raster-capable cohort. It supplies
 hits and is separate from GPU or complete world scheduling acceptance.
 
-Harmonized local runtime `7d7d82e5dd62f19c1c2458f65483b13841e70753`, GNU executable
-`c8445b4efc5eb368b290d20b0edb7eb8dfc53091bc13b368eb243c483483561f`,
-passes the rendered five-target path and the actual next ordinary Borjoyzee
+Receipt-bound preview .12.05.1 uses runtime
+`dfda8d9f26f8404bdf18d3eb72a5e70545a79486`, GNU executable SHA256
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+It passes the rendered five-target path and the actual next ordinary Borjoyzee
 entry. Credits are unique and ordered one through five; the outgoing position
 is consumed exactly, the actual profile write succeeds, and the old Session,
 audio and message labels are released. The source notice reaches a drawn label;
 native font raster and timing remain separate. High Village declares no completion
-film, so this path invents none. Same-build regressions and publication remain
-the delivery prerequisites recorded in BACKLOG.md.
+film, so this path invents none. The same executable also passes Starving, The Wife and RoadHome, a single-target
+1/5 non-completion control, two live-effect cancellation/re-entry cycles and
+fresh authored-world Borjoyzee entry. Publication is separately identified by
+public-preview.json; older failures below retain their original scope.
 
-Retain the failed intermediate runs. One lost the Mecc because the supplied
-building pilot ignored live enemies; its replacement supplies normal look,
-pistol and retreat commands against actual live nearby Rippers, with no damage,
-pose or mission-state writes. Another reached the next player but lacked a real
-profile and failed the progression write. The accepted reprise first launched
-the ordinary menu on the same executable and user directory to create the real
-profile; it did not fabricate a saved profile or waive the failure. No manual
-Windows input or complete native campaign continuity is established.
+Retain failed intermediate runs. The supplied diagnostic pilot previously
+ignored enemies, oscillated thrust, chased an obstructed route or drifted while
+defending. Its current input planner reads actual player/enemy positions, velocity
+and collision queries and supplies ordinary movement, look, pistol and jet input.
+It writes no actor pose, health, damage, objective count or cinematic end. The
+ordinary player receives no automatic defense. A separate composed source test
+checks signed navigation-to-look axes through the actual Mecc input conversion;
+it is not a new original-PC/native control. Profile acceptance first launches
+the ordinary menu on the same executable and user directory; it does not fabricate
+saved progression. Windows held-input and complete native continuity remain open.
 
-This harmonized run retains one unsupported enemy radial-blast consumer with
-no success acknowledgement. Its presence does not invalidate the independently
-completed five building objectives or implement that missing combat producer. Active radial/peer-hit/Vimp-alert services,
-complete NPC effects and full native world/player persistence remain open.
+This High Village run retains no unsupported radial requests. Its same-build
+Starving regression retains twenty enemy projectile requests whose blast damage /
+eligibility and Vimp-alert consumers remain unbound. None is acknowledged as
+successful damage. This does not establish that every retained request would have
+damaged a target. Direct impacts, melee and pistol hits are distinct services.
+Complete NPC effects and full native world/player persistence remain open.
 
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated
