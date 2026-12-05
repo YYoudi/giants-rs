@@ -180,9 +180,14 @@ impl Effects {
                 )?;
                 self.children.remove(0);
                 self.particles.push(id);
+                let fields = active
+                    .resident_states
+                    .get(id)
+                    .and_then(|a| a.construction_fields.as_ref())
+                    .ok_or("born slide particle fields absent")?;
                 println!(
-                    "mission_delphi_slide_particle_born ticket={} frame={number} actor={id:?}",
-                    active.ticket
+                    "mission_delphi_slide_particle_born ticket={} frame={number} actor={id:?} class={} position={:?}",
+                    active.ticket, fields.class, fields.position
                 );
             }
             if let Some(context) = self.slide

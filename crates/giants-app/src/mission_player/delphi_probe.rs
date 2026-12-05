@@ -92,9 +92,35 @@ pub(crate) struct State {
     ground_visible: u32,
     ground_settled: u32,
     ground_look_steps: u32,
+    reported_draws: Vec<giants_game::resident_states::Id>,
     pub done: bool,
 }
 impl State {
+    pub fn report_slide_draw(
+        &mut self,
+        id: giants_game::resident_states::Id,
+        class: i32,
+        position: [f32; 3],
+        matrix: [f32; 16],
+        vertices: &[[f32; 3]],
+        eye: Option<[f32; 3]>,
+    ) {
+        if self.reported_draws.contains(&id) {
+            return;
+        }
+        self.reported_draws.push(id);
+        let mut bounds = [[f32::INFINITY; 3], [f32::NEG_INFINITY; 3]];
+        for vertex in vertices {
+            for axis in 0..3 {
+                bounds[0][axis] = bounds[0][axis].min(vertex[axis]);
+                bounds[1][axis] = bounds[1][axis].max(vertex[axis]);
+            }
+        }
+        println!(
+            "delphi_slide_draw_observed actor={id:?} class={class} position={position:?} translation={:?} local_bounds={bounds:?} eye={eye:?} submitted_geometry_only=true",
+            [matrix[3], matrix[7], matrix[11]]
+        );
+    }
     pub fn commands(&mut self, ticket: u64) -> Result<Option<Commands>, String> {
         if self.ticket != Some(ticket) {
             *self = Self {

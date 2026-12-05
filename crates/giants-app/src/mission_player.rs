@@ -383,6 +383,20 @@ fn delphi_motion(
                     .as_ref()
                     .ok_or("Delphi landing probe camera absent")?;
                 let visible = runtime.smoke_draws(camera.view)?.is_some_and(|(_, draws)| {
+                    if delphi_probe::slide_capture() {
+                        for draw in &draws {
+                            if runtime.delphi_slide_contains(ticket, draw.id) {
+                                probe.report_slide_draw(
+                                    draw.id,
+                                    draw.geometry.class,
+                                    draw.frame.position,
+                                    draw.frame.matrix,
+                                    &draw.frame.positions,
+                                    scene.camera_origin,
+                                );
+                            }
+                        }
+                    }
                     draws.iter().any(|draw| {
                         (if delphi_probe::slide_capture() {
                             runtime.delphi_slide_contains(ticket, draw.id)
