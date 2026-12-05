@@ -2073,9 +2073,14 @@ expiry, live-effect cancellation and fresh entry. Shared smoke regressions pass.
 These lifecycle checks are source/asset controls. Exact build `6dc2a59` now also
 passes two receipt-bound rendered command probes: visible canonical splash and
 real muted owner-voice start/follow, then 215 wet frames, splash retirement and
-first dry contact. OWNED_DELPHI.md pins the build and images. Next verify actual
-Windows controls and rendered live-effect menu cleanup/re-entry on that exact
-build. Then prioritize the common water-jump action before deeper turbo/combat
+first dry contact. The later exact `7d26fa5` rendered build also passes two
+live-splash/actual-voice menu cancellation and fresh-entry cycles: no remaining
+mission entities, particle objects or active actor voices, six then twelve actual
+owned asset removals without missing handles. OWNED_DELPHI.md pins both builds
+and their evidence boundaries. Windows input remains unverified after the actual
+`6dc2a59` menu was observed but the tool failed to activate its window twice.
+Do not repeat identical activation attempts without changed desktop/provider
+state. Next prioritize the common water-jump action before deeper turbo/combat
 work. Host phase cadence and the explicit portable finalization policy do not
 prove native world scheduling.
 Water jump, turbo/energy, combat, materials and the full primary/target/post/held

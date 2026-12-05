@@ -1421,8 +1421,16 @@ receives canonical SKN/ANM positions and vertical alpha; no GPU or OS input is
 proved. The rendered command probe also accepts
 `GIANTS_DELPHI_WATER_CAPTURE=splash` (jump and ten source-visible splash samples)
 or `splash-shore` (same jump through the first physical dry return), with
-`GIANTS_DELPHI_WATER_PROBE=1`. Keep supplied commands separate from manual input
-and complete mission/fidelity claims.
+`GIANTS_DELPHI_WATER_PROBE=1`. For two rendered live-effect menu cancellation/
+fresh-entry cycles use `splash`, `GIANTS_DELPHI_SPLASH_CYCLES=2`,
+`GIANTS_MISSION_REPLAY=showcase-delphi-body`, the actual Rstory1 mission0 request,
+opening skip probe and `--offscreen --silent-capture --muted-transport` with
+`GIANTS_AUDIO_MUTE=1`. This diagnostic requires a real live particle draw owner
+and started actor voice before each cancellation, then actual common cleanup and
+fresh entry. It checks asset-store removal receipts and returns to the real menu;
+it supplies no pose, contact, mission completion or successful readiness event.
+Keep supplied commands/menu requests separate from manual input, general GPU
+memory reclamation and complete mission/fidelity claims.
 
 For the owned ordinary Delphi physical/jump/ANM/history composition, with the same
 `GIANTS_DELPHI_ROOT` and isolated target, run:

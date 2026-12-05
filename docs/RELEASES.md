@@ -27,8 +27,13 @@ splash with vertical alpha. Its actual muted owner voice starts and follows
 Delphi; the second probe reaches 215 wet frames, effect retirement and the first
 dry contact. Reviewed display copies are pinned in the dashboard gallery.
 OWNED_DELPHI.md records the ordinary menu/controls and exact evidence boundaries.
-Live-effect cancellation/cleanup/fresh entry are checked separately at source
-level. Windows input and rendered live-effect menu cycles still need validation.
+A later exact `7d26fa5633b4d08585ad9b2cb17cc80e050e7416` local build, executable
+SHA256 `4cea6fb6be793c8af858a7e4fd153ce027b38cb867090d18f0e827e000fc76b3`,
+passes two rendered live-splash/actual-voice menu cancellation and fresh-entry
+cycles. Each leaves zero mission entities, particle objects and active actor
+voices, with six actual particle asset removals and no missing handles. Windows
+input remains unverified after the earlier menu is observed but tool activation
+fails. The gallery still pins its own earlier splash/shore build.
 Water jump, turbo/energy, combat, materials and complete native world/campaign
 fidelity remain unfinished. The host world phase and explicit portable progress
 policy do not establish native scheduling. This branch/build milestone is outside

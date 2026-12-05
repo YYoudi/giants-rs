@@ -1,5 +1,26 @@
 # Owned Delphi construction, physical state and animation
 
+## Rendered live-splash menu cycles
+
+The latest lifecycle build is source
+`7d26fa5633b4d08585ad9b2cb17cc80e050e7416`, MinGW executable SHA256
+`4cea6fb6be793c8af858a7e4fd153ce027b38cb867090d18f0e827e000fc76b3`.
+A receipt-bound rendered control uses actual mission entry/opening skip and the
+same supplied movement/jump route, then requests normal menu cancellation while
+both the particle draw owner and actual muted actor voice are still active.
+Two distinct tickets complete this path. Each return leaves zero mission
+entities, particle objects and active actor voices; actual asset-store removals
+advance from six to twelve with no missing owned handle. The final image shows
+the ordinary mission-selection menu. This verifies the rendered lifecycle under
+supplied commands/menu requests, not Windows input or general VRAM reclamation.
+The earlier splash/shore gallery images retain their exact `6dc2a59` identity.
+
+A separate real-window attempt on that earlier `6dc2a59` executable observes the
+menu, but Computer Use cannot activate the selected window, including after a
+fresh selection. No successful keyboard/mouse interaction is established.
+Ordinary Windows input remains unverified; the next common missing action is
+jumping from the water, before deeper turbo/energy/combat work.
+
 ## Rendered water-entry splash source candidate
 
 Launch a build from source `6dc2a59531a7be0a5dded4dcdebf82acaf2425fb` with
@@ -31,8 +52,9 @@ policy remain distinct from native whole-world scheduling. Source lifecycle
 controls cover 42 drawable effect frames, gradient/expiry, cancellation with the
 effect still live, resource cleanup and fresh entry. These cleanup controls do
 not establish rendered menu-cycle reclamation or Windows keyboard/mouse input.
-Those exact-build checks are next, followed by ordinary water jump before deeper
-turbo/combat work. This source candidate is outside the .12.04.1 download.
+The later lifecycle build above checks rendered menu cancellation/re-entry;
+Windows input remains unverified. Ordinary water jump precedes deeper turbo/combat
+work. This source candidate is outside the .12.04.1 download.
 
 ## Acquired request and constructor ordering
 
