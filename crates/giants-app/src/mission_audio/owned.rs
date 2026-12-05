@@ -28,6 +28,24 @@ pub(super) fn reserve_damage(world: &mut World, mounted: &mut Mounted) -> Result
     }
     reserve_local(world, mounted, &available, 0x20)
 }
+pub(super) fn reserve_retained(
+    world: &mut World,
+    mounted: &mut Mounted,
+    cues: &[u32],
+) -> Result<(), String> {
+    if cues.len() > 32 {
+        return Err("retained cue reservation exceeds bounded budget".into());
+    }
+    for &cue in cues {
+        ensure_actor_source(world, mounted, cue)?;
+    }
+    let available = cues
+        .iter()
+        .copied()
+        .filter(|cue| !mounted.unavailable.contains(cue))
+        .collect::<Vec<_>>();
+    reserve_local(world, mounted, &available, 0x21)
+}
 fn reserve_local(
     world: &mut World,
     mounted: &mut Mounted,
@@ -109,6 +127,20 @@ pub(crate) struct OwnedAudio<'w, 's> {
     positional_assets: Option<ResMut<'w, Assets<crate::positional_pcm::Pcm>>>,
 }
 impl OwnedAudio<'_, '_> {
+    pub(crate) fn retained_ready(&self, ticket: u64, cues: &[u32]) -> bool {
+        self.engine.mounted.as_ref().is_some_and(|m| {
+            m.ticket == ticket
+                && cues.iter().all(|cue| {
+                    m.unavailable.contains(cue)
+                        || m.voices.values().any(|v| {
+                            v.sound == *cue
+                                && v.owned_reservation
+                                && v.spatial.is_none()
+                                && self.sinks.contains(v.entity)
+                        })
+                })
+        })
+    }
     #[allow(dead_code)] // Admission remains explicit until mission gates are bound.
     pub(crate) fn damage_ready(&self, ticket: u64) -> bool {
         self.engine.mounted.as_ref().is_some_and(|m| {

@@ -117,6 +117,8 @@ pub fn capture_allowed(world: &World) -> bool {
                     scene.camera_source,
                     "declared_start_debug_camera"
                         | "kabuto_profile_inspection"
+                        | "delphi_source_entry_inspection"
+                        | "delphi_source_live"
                         | "kabuto_entry_world"
                 ) && scene.cinematic_capture_ready
             })

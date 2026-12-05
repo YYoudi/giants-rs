@@ -1,5 +1,292 @@
 # Preview releases and milestone integration
 
+## Delphi owned Ripper scalar - 5 December 2026
+
+The pending-world default now reads the actual Ripper primary's retained scalar
+alongside the completed environment box. An installed near case runs the real
+primary, motion, terrain finalization and geometry producers before typed pending
+publication; a far case rejects before its unfinished box. Missing/failed primary
+and unfinished accepted geometry retain failure/no replay. Two full original-PC
+primary controls and two 23-actor selectors agree on the compared outputs and
+service order. Camera/perception/clock, absent contacts and caller window remain
+controlled. Other target-family owners and App consumers still block ordinary
+dash; no secondary/ANM, world scheduling, new render or Windows-input acceptance
+is implied. Prototype PS2 attribution remains unknown. No public package changes.
+
+## Delphi retained resident bounds - 5 December 2026
+
+Pending selection now reads the completed resident environment's retained box
+by default, refusing stale/missing owners without query-time refresh. Five
+installed caller cases pass; the three valid outputs agree bit for bit with
+the complete original PC writer and cached transform dependency. Other target
+families, selection/scalar ownership and linked consumers remain prerequisites
+for ordinary dash. This source dependency adds no public download or new
+rendered/Windows-input acceptance. Prototype PS2 attribution remains unknown.
+
+Combined source `f35b5e0739ccc8b27c9f7a1622c509088b80d128`, GNU executable
+SHA256 `e0c671a277b6c591d787bb8805c0a8eede8b8733de17b3d215696d97bb8d350a`,
+passes the existing Delphi rendered full-slide and two live-descendant
+cancellation/re-entry routes, plus Kabuto's two common-menu movement/camera/
+jump sessions and intervening clean return. Commands/time/focus are supplied;
+Windows events and new target/dust rendering remain unverified. Combined
+portable tests (1,175), fourteen Delphi and three App controls, three Kabuto
+controls, strict Clippy and 45 Python checks pass. The private ten-member draft
+passes integrity verification with distribution assessment pending; no public
+package changes. OWNED_DELPHI.md retains the exact visual and gameplay limits.
+
+## Delphi owned pending selection - 5 December 2026
+
+The component now binds the actual common population, owner pose/facing and
+lazy eligibility without requiring unused candidate fields. The live held
+state0 object's damage owner is retained at its acquired constructor, validated
+independently by eight poisoned-storage PC cases. A 25-actor owned search agrees
+with the complete original selector on target, selected reads and scalar/bounds
+order. Required-service failures retain the caller prefix and refuse replay.
+Thirteen installed target/movement and three App entry/water/re-entry controls,
+1,172 portable Rust tests and strict Clippy pass. Scalar/bounds/world producers,
+linked/proxy and remaining notification/audio/display consumers still prevent
+ordinary dash. This source milestone creates no new Windows download; rendered
+and device receipts retain their own exact build identities below.
+
+Runtime `3fcfa3e`, GNU executable SHA256
+`3572bd197c4435dc284174fe1a4d2d00f9dd35c20e2fa557e7883be93d3ec15d`, passes
+the existing rendered full-slide route and two live-descendant cancellation/
+fresh-entry cycles, with actual muted voices, old draw/audio retirement and no
+missing assets. This is a regression of the partial common controller, not
+rendered targeting/dash or Windows input. OWNED_DELPHI.md retains image limits.
+
+## Delphi shared-source harmonization - 5 December 2026
+
+The Delphi branch incorporates main `9ea3384` with the shared NPC/pub-health,
+mission and Kabuto contributions. Common player drawing retains completed-frame
+refresh, model remounts and topology checks; audio preserves each actor's own
+view and lifetime. Twelve installed target/movement controls and fourteen App
+Delphi/Kabuto/NPC/pub controls pass on the combined source, plus three further
+Mecc/Ripper/platform regressions. The draw fixture uses actual mounted topology.
+Runtime `57fea9c`, GNU executable SHA256
+`324254c0ea2794af04f033eee9ee5b9cd5cdce73df7536d05bf18c5df46efcf9`, passes the
+supplied-command rendered Delphi full slide, two live-descendant cancellation/
+re-entry cycles and the two-entry Kabuto standing/running jump control. Old
+draw/audio owners release without missing assets. Windows activation fails
+twice before input; native admission and visual fidelity remain separate.
+OWNED_DELPHI.md records the image limitations and exact scope. This is not
+ordinary dash admission or a new downloadable preview. Existing published
+receipts and historical comparisons retain their exact identities.
+
+## Delphi owned candidate readers - 5 December 2026
+
+Actual header/health/context/facing readers and physics/busy guards now replace
+scripted booleans in the installed viewport component. Twelve admitted decisions
+agree with the original PC on 24 return/selected-read values over controlled
+context/combat writes and supplied selection. Missing health retains the caller
+prefix and prevents replay. Twelve installed target/movement controls pass.
+These are field/decision controls, not hits, AI or App targeting. Pending/linked,
+scalar/bounds/global producers and notification/audio/display consumers remain
+required before ordinary dash. No new Windows download or rendered receipt is
+established. Earlier executable receipts remain separately pinned below.
+
+## Delphi normal-view target dependencies - 5 December 2026
+
+Pre-physical camera terrain and viewport collision now retain their distinct
+rays and preceding owner cache without requiring a held-child cache. An installed
+three-step owned control consumes real terrain, actor meshes and effect-free
+item eligibility/availability, with explicit camera/override and other supplied
+boundaries. Original-PC/Rust item controls agree on 858 cases / 1,716 selected
+return/read-count values for the admitted complete bodies. Special item world
+queries remain refused. These dependencies still need the actual App targeting,
+notification/audio and post-world display consumers before ordinary dash. No new
+rendered receipt or public download is established here. See OWNED_DELPHI.md.
+
+## Delphi common-runtime pre-world display - 5 December 2026
+
+The common mission driver now prepares the acquired display state from its actual
+preceding camera owner and mode before physical/copy work. Its water/landing entry
+borrows that state for copy-history decisions. Three installed App entry/water/
+cancellation/re-entry controls pass; the actual inactive entry view remains intact.
+Native startup and post-world display animation/placement/rendering are separate.
+Target/readiness, notification and sequence transport still block ordinary dash.
+This source follow-up publishes no new Windows download or OS-input claim.
+
+Runtime `07e935a`, executable SHA256
+`dcc77f37ca29d638d40467a43de97088e3f32b8e387e859d13a5e9bc16f6c6a6`, passes the
+receipt-bound full slide route and two cancellation/fresh-entry cycles with live
+descendants/render owners. Muted voices and old draw/audio owners release with
+no missing assets. This checks regression of the partial common runtime, not
+alternate-display rendering, ordinary dash or complete native scheduling.
+
+## Delphi pre-world display dependency - 5 December 2026
+
+The source display producer now reuses the actual owned alternate specification,
+retains preceding animation channels and feeds the installed movement controls.
+Four original-PC/source steps agree on 172 selected values. The new installed
+display control and three movement controls pass. Camera lifecycle, post-world
+display, target queries, notification and sequence transport still need runtime
+ownership before ordinary terrestrial dash can be enabled. This source dependency
+publishes no new Windows download or rendered gameplay claim. See OWNED_DELPHI.md.
+
+## Delphi retained slide and voice ownership - 5 December 2026
+
+Source `9611552`, GNU executable SHA256
+`e3f1918789fb3c2a352981a164f8807e88e8f0af4003b7188258d28cd33b9e90`, retains the slide
+emitter, two descendant channels and actual muted local loop transport. It fixes
+the effect reference binding and premature generic voice retirement at birth.
+The receipt-bound supplied-command route passes natural slide/voice/particle
+retirement, two active-emitter cancellation/fresh-entry cycles, two additional
+cycles with live descendants/render owners, and water-jump/re-entry. All old
+mission/draw/audio owners release without missing assets. Earlier sink-start
+logs alone did not establish sustained voice ownership.
+
+The same executable passes both silent development lifecycle endpoints. A
+private ten-file asset-free draft passes receipt, notice and package verification
+with no technical blockers. ZIP SHA256:
+`3cbfa6f9c4eb156c6d3bd7979905f04ea9c8f30d76c6409c15b0d57c7e728323`.
+It remains a private draft; these checks do not certify Delphi interaction or
+native fidelity.
+
+The earlier side capture shows a small rubble fragment; clear dust feedback
+remains visually unverified. Its older build is not continuous-audio evidence.
+See OWNED_DELPHI.md for comparison/test scope and remaining consumers. Geometry
+submission is not pixel proof or ordinary Windows input. This source milestone
+publishes no new Windows download and does not complete dash, fall damage,
+combat or Delphi's campaign.
+
+## Delphi landing dependency — 5 December 2026
+
+Source `044f69f` connects explicit landing selection and actual owned
+positional-impact world consumers. The isolated native comparison agrees on
+160 cases / 196,000 words, including 20 prefixes stopped before the required
+damage body. Six installed App entry/water/cancellation/re-entry controls pass.
+Rendered build `ba26d30` reaches the higher opposite shore and downhill jump,
+then refuses the missing retained slide-effect producer. Landing draw/audio/
+retirement acceptance and actual fall-damage producers remain open.
+Existing published builds retain their immutable receipts; this dependency
+does not publish a new Windows download or establish ordinary dash availability.
+
+## Delphi owned terrestrial movement component — 5 December 2026
+
+The explicit source component now connects typed target/sequence ownership to
+active physical/history/copies, common post/reserve, item activation and sword
+animation. It retains prefix effects on refusal and interrupts the actual shared
+sequence on retirement. External recovery definitions and current command bytes
+replace an incorrect ordinary-idle assumption. Native comparisons cover three
+owner frames / 2,781 selected words and 80 isolated recovery cases / 97,800 words.
+These are component boundaries with supplied query/display/notification/audio
+services, not an ordinary dash or complete trajectory. The App driver still
+needs actual producers and landing/world/HUD consumers. No new rendered build,
+public download or native-fidelity acceptance accompanies this source milestone.
+
+## Delphi terrestrial movement metadata dependency — 5 December 2026
+
+The source movement service can now read its immutable constants directly from
+the supplied debug-reference executable as bounded read-only metadata. It
+refuses unacquired layouts and invalid sections/scalars instead of supplying
+defaults. Fresh complete original-PC/Rust movement controls agree on 512 cases /
+623,104 words without supplied immutable constants. Active dash admission and
+target/sequence/landing consumers remain open; this dependency ships no new
+rendered build or public download.
+
+## Delphi terrestrial target-selector dependency — 5 December 2026
+
+The Rust target-movement sword selector now matches 96 isolated original-PC
+cases / 117,218 complete header/payload/request words, with unchanged RNG. It
+preserves mapped-clip mode retention and completed-strike bookkeeping. External
+sword definitions are read without a bundled clip table or fallback entry.
+Portable Rust tests (1,139; 314 ignored), strict all-target Clippy and formatting
+pass. This is a selector dependency, not an active dash, strike/hit body or a
+new rendered-build/download delivery. Real target/sequence, active physical/
+reserve/copy and landing/HUD consumers remain open.
+
+## Delphi owned copy-tail integration — 5 December 2026
+
+Source `9f4aa317cfaee4400222e007327c4e7f09beec5d`, MinGW executable SHA256
+`c45ab707c0f279fa0bbdab17de5b49cb0c04f2d363b5ec1ad4a423893399731e`, connects the
+owned copy sampler to the physical followup before post/secondary phases. The
+actual list/held lookup replaces the final blanket hide and preserves completed
+prefixes. A two-owner constructed CPU control covers supplied active sampling,
+inactive display short-circuiting, skipped retiring held objects, late refusal
+and cleanup. The same executable passes rendered shore, swimming-jump/re-entry
+and two active-boost cancellation/fresh-entry regressions with actual muted audio
+owners cleaned. Four independent owned trajectories retain native agreement.
+Portable Rust tests (1,137; 314 ignored), two installed owned controls, strict
+all-target Clippy and formatting pass. The ordinary physical entry still rejects
+active terrestrial dash: target/sequence, active physical/secondary/reserve/copy
+and landing/HUD consumers remain open. No new public preview or active-copy/input/
+fidelity claim is made; prior gallery images retain their own receipts.
+
+## Delphi terrestrial copy-history dependency — 5 December 2026
+
+The Rust physical-tail sampler now implements delayed copy pose/heading/channel
+interpolation and the acquired copy/held visibility behavior. Two isolated
+native/source controls agree on 1,280 and 1,920 samples, including heading wrap,
+clip transitions, display suppression and exhausted history. Native-produced
+history is a supplied sampler boundary; this is not a full owned trajectory or
+ordinary dash/copy rendering. Active physical/secondary/reserve and target/item
+scheduling remain required. No new Windows download or rendered-build claim is
+made; the existing held-boost shore build retains its receipt.
+Portable Rust tests (1,137), Python checks (45), strict all-target Clippy,
+formatting and dashboard export pass. These checks do not admit an active dash.
+
+## Delphi terrestrial-dash dependency control — 5 December 2026
+
+All 576 native/source activation calls agree, including 48 complete pending
+sequence constructions through the shared Rust pool and duplicate retirement;
+701,946 header/payload/queue words are compared. The earlier acquisition stopped
+those 48 cases at constructor entry. Target positions and offline/null-device
+boundaries remain supplied. This is CPU dependency evidence, with no runtime
+behavior change, sequence playback, terrestrial dash or energy gauge delivery.
+The held-boost shore source build and public download retain their own receipts.
+Ordinary target readiness/ownership and physical/reserve scheduling remain open.
+
+## Delphi held-boost shore source follow-up — 5 December 2026
+
+Source `cac290bc381e2bf3943ab4e83559c996be0ab688`, MinGW executable SHA256
+`f692cec67e4d1333f9c6e68733bcd33469d1e0bab9f856839718521bbc5317c7`, continues ordinary ground
+movement after swimming boost without rejecting the acquired post-reset request
+bookkeeping. A rendered source-start route reaches 54 boost frames and 32
+consecutive physical dry frames while the request remains supplied, restores the
+held visibility flag and stops the actual looping owner voice. The new gallery
+image pins this build. A 128-frame sloping-grid native/source owned control and
+three earlier 256-frame controls agree on compared cohorts/RNG/stops. The same
+executable passes active boost, water-jump/re-entry and two live-boost/voice menu
+cancellation and fresh-entry regressions. Portable Rust tests (1,135), Python
+checks (45), strict Clippy and formatting pass. OWNED_DELPHI.md records launch,
+controls and scope. Windows input, held attachment pose, terrestrial dash/reserve/
+HUD, broader variants, materials, combat and complete scheduling/campaign/fidelity
+remain open. The .12.04.1 download is unchanged.
+
+## Delphi swimming-boost source follow-up — 5 December 2026
+
+Source `5f2f40878e61229747ca4dd6fbb9d5d8147ac87d`, MinGW executable SHA256
+`6a0a76d2306c258e4ea32bb3d98af4e5e84b6f5c230cf93e6aa4ee809c8b09a9`, connects ordinary swimming
+boost to the common player/body/camera and actual looping owner sound. Rendered
+supplied-command controls show 48 boost frames, first release/stop, ordinary
+swimming-jump regression and two active-boost/voice menu cancellation and fresh
+entries with zero remaining mission/audio owners. Dashboard captures pin this
+build; the release image retains the first animation blend. Three independent
+256-frame native/source owned controls agree on compared cohorts, RNG and
+sound/stop order, including a boost jump and supplied positive timer parameters.
+Portable Rust tests (1,134), Python tests (45), strict Clippy and formatting pass.
+OWNED_DELPHI.md records the launch path, controls and evidence boundaries.
+Boost-to-shore while still held, terrestrial dash/reserve/HUD, Windows input,
+broader variants, materials, combat, full scheduling/campaign and native fidelity
+remain open. The wet timer is not an energy gauge. This source/local build
+milestone leaves the .12.04.1 download unchanged.
+
+## Delphi ordinary swimming-jump source follow-up — 5 December 2026
+
+Source `781014cf2b06abb61b997aea3202261881e7a2d8`, MinGW executable SHA256
+`295793da7c7e55de250897257d519c78da8cb2eb30971af8e3f3c6533c7b0b4c`, passes
+the rendered common-application swimming jump: one supplied jump after 32 actual
+wet frames, 60 dry frames, 12 wet re-entry frames and a second canonical splash
+with actual muted owner voice. The same body and normal camera follow; the first
+splash retires. The dashboard image pins this source. Two independent 256-frame
+idle/forward native/source controls agree on compared cohorts, requests and RNG.
+Portable Rust tests (1,133), Python tests (45), strict Clippy and formatting pass.
+OWNED_DELPHI.md records the launch path, controls and evidence boundaries.
+Windows input, specialized jump variants, turbo/energy, combat, materials, full
+scheduling/campaign and native fidelity remain unfinished. This source/local
+build milestone leaves the .12.04.1 download unchanged.
+
 ## Authored Ripper path in the common runtime - 5 December 2026
 
 Runtime source `9fbc24becf68019105a7842cd58eccdc42a9d081`, GNU executable SHA256
@@ -438,6 +725,28 @@ is claimed. Failure/retry, unsupported death/impact branches and full native
 fidelity remain open. No new prototype PS2 identity is confirmed. This is a
 source/local-build milestone; the .12.04.1 download and receipts are unchanged.
 
+## Delphi rendered water-entry splash candidate - 5 December 2026
+
+Exact source `6dc2a59531a7be0a5dded4dcdebf82acaf2425fb`, executable SHA256
+`ee49e77e57980e244da6bde7f0826e7ed9fbe670efbe2405820a21b2de6736ee`,
+passes two rendered common-application probes from the real mission start and
+opening skip. Supplied movement/jump commands create the canonical animated
+splash with vertical alpha. Its actual muted owner voice starts and follows
+Delphi; the second probe reaches 215 wet frames, effect retirement and the first
+dry contact. Reviewed display copies are pinned in the dashboard gallery.
+OWNED_DELPHI.md records the ordinary menu/controls and exact evidence boundaries.
+A later exact `7d26fa5633b4d08585ad9b2cb17cc80e050e7416` local build, executable
+SHA256 `4cea6fb6be793c8af858a7e4fd153ce027b38cb867090d18f0e827e000fc76b3`,
+passes two rendered live-splash/actual-voice menu cancellation and fresh-entry
+cycles. Each leaves zero mission entities, particle objects and active actor
+voices, with six actual particle asset removals and no missing handles. Windows
+input remains unverified after the earlier menu is observed but tool activation
+fails. The gallery still pins its own earlier splash/shore build.
+Water jump, turbo/energy, combat, materials and complete native world/campaign
+fidelity remain unfinished. The host world phase and explicit portable progress
+policy do not establish native scheduling. This branch/build milestone is outside
+the published .12.04.1 download; no new preview is published here.
+
 ## Published preview .12.04.1 — guard barracks
 
 [Windows preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1) adds the
@@ -457,6 +766,60 @@ Runtime source `012bd7ebeead04050822d0e0debe7f696543aff0`.
 Executable SHA256 `f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4`.
 ZIP SHA256 `1664a868d605358b61d58dfb77f9589f6008b10c433172f1a647d4a8080db269`.
 See PREVIEW_NOTES.md for the bounded acceptance and remaining prerequisites.
+
+## Current Delphi combined candidate - no new download
+
+Testable source `6bc36c2b1b513a0d85a3a913e7fa99146697121d`, executable SHA256
+`1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911` combines current main's guard-barracks work
+with the Delphi driver. All 1,129 portable Rust and 45 Python tests, strict Clippy,
+formatting and the installed source shoreline/cleanup/re-entry control pass.
+Two muted rendered controls repeat 32 wet frames and first dry contact after
+235 wet frames on this exact build, with inspected manifest-bound display copies.
+The earlier `95bbbb1` Windows menu/activation-failure receipt remains separate;
+no new OS-input acceptance, audible proof or complete mission readiness follows.
+Use the ordinary menu and controls described below with user-supplied data.
+The public .12.04.1 download is unchanged; splash, water jump, turbo and combat
+remain required. The native swimming kernels are unchanged by this main merge.
+
+## Delphi ordinary swimming candidate - no new download
+
+Testable local source: `95bbbb10921cb6d2f4cc2afdef2ad785edde2951`; MinGW executable SHA256
+`9d35d43ba7dbab086ea71cf590c2234372d3fc1faefeae81fb75a93d7bd5b1e1`. Ordinary entry is Preview tools -> Browse all
+missions -> Delphi first world -> Yan, the Samurai Smartie, Escape to skip the
+opening. Physical WASD (ZQSD on AZERTY), Alt jump, mouse look, Escape return.
+Muted rendered supplied-command checks pass water entry/32 wet frames and a
+separate 235-wet-frame route to first dry contact, using the retained live camera
+and actual body meshes. Both inspected display copies are pinned in the gallery.
+The common audio engine processes the exact owned stops with no matching active
+voices in these runs; this is not audible playback evidence. Windows menu
+rendering is observed, but two activation attempts fail with
+`failed to activate captured window`; no new OS-input acceptance is claimed.
+The separate .12.04.1 guard-barracks download remains unchanged.
+
+Local source now connects ordinary sword swimming and dry held reset to the
+common mission driver. The installed actual-terrain shoreline control passes
+235 wet frames, return to land, owner-bound stop submission and clean re-entry.
+Independent native/Rust controls agree on persistent swimming and sloping-shore
+cohorts with explicit supplied commands, world grid, clock and resource providers.
+Required splash, water jump, turbo and full primary/combat remain open. Real input and a downloadable receipt-bound package remain separate acceptance
+steps; this source change does not replace the published preview.
+
+## Delphi combined source candidate - no new download
+
+Runtime `62581bd3884ba8702a0ee7503b072d70f9b3c639` combines the recent main
+Mecc/pub, NPC, Kabuto and gallery work with the Delphi motion/water prerequisites.
+Local executable SHA256:
+`540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583`.
+Its muted scripted source-body capture exits successfully and has a matching
+gallery display copy. Windows menu rendering was observed, but repeated window
+activation failure prevented new input acceptance. This is separate from the
+earlier two Windows input cycles on `5a2e158` below.
+
+The combined source passes 1,127 portable Rust tests, 45 Python tests, strict
+Clippy/formatting, both original-PC water/floor decision controls and the source
+shoreline/quarantine/fresh-entry control. It does not acknowledge swimming or
+complete mission readiness. The public download remains the separate .21.1
+receipt; this candidate is not a new preview package or main-publication claim.
 
 ## Ripper source integrated into main - 4 December 2026
 
@@ -763,6 +1126,33 @@ Validation: 1,117 portable Rust tests pass (258 ignored), format and strict
 workspace Clippy pass, and the existing Mecc/Delphi installed menu controls pass.
 All 45 Python tests and site/JavaScript checks pass. These are dependency and
 regression checks; this milestone has no new real-input or GPU acceptance.
+
+## Delphi source candidate - local ground-motion interaction
+
+Runtime source `5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc` connects the common
+mission preview's Reaper input profile, physical owner, evaluated body and
+retained normal camera. The local GNU Windows executable SHA256 is
+`072d6e9214acd98da56cf29306e249d607730499add97b96a53c785d176dcce0`.
+Actual Windows checks cover two menu/entry/skip/return cycles, brief forward/right
+inputs, Alt jump/ground return, mouse camera response and F6 free/resume.
+Use Preview tools -> Browse all missions -> Delphi's Story 1 -> Yan, the Samurai
+Smartie. Default physical WASD is ZQSD on AZERTY; bindings remain configurable.
+
+This is a local source milestone, with a matching gallery display copy, not a
+new download. Sustained held input, aimed collision, water, turbo, combat,
+effect/audio transport, complete primary/target/post/held scheduling and native
+fidelity remain unverified or unavailable. Full mission readiness stays withheld.
+The earlier failed short-key attempt is retained privately; the candidate keeps
+short press edges. Portable Rust tests, installed source-driver/geometry controls,
+45 Python tests, formatting and strict Clippy pass within their declared scopes.
+
+Subsequent source-only work checks the PC water-request/force decision and the
+normal camera's living/dead floor distinction. The latter is connected to actual
+owned health fields; a source shoreline route now continues beyond the earlier
+camera refusal and reaches the physical immersion barrier after frame 246.
+Quarantine prevents further advances and a fresh ticket passes. These are native
+decision and supplied-command integration checks, outside the local executable
+receipt above. They add no water gameplay or new download.
 
 ## Published preview .14.2 - additional palms and checked wife-return chains
 

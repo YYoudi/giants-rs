@@ -2,17 +2,44 @@
 //! `object_render` is an unknown search route; body creation is not draw readiness.
 use super::*;
 impl Session {
+    pub(crate) fn is_vertical_particle(&self, id: Id) -> bool {
+        self.get(id)
+            .and_then(|a| a.timed_effect.as_ref())
+            .is_some_and(|m| {
+                m.runtime.vertical_particle()
+                    && m.cinematic_scope.is_none()
+                    && matches!(m.placement, Placement::Position(_))
+            })
+    }
     pub fn mixed_particle_draw_state(
         &self,
         id: Id,
+    ) -> Result<Option<crate::smoke_particle_draw::State>, String> {
+        self.detached_particle_draw_state(id, false)
+    }
+    /// Completed ordinary detached vertical callback, using the same actual
+    /// header, route gates and preparation guards as the mixed draw consumer.
+    pub fn vertical_particle_draw_state(
+        &self,
+        id: Id,
+    ) -> Result<Option<crate::smoke_particle_draw::State>, String> {
+        self.detached_particle_draw_state(id, true)
+    }
+    fn detached_particle_draw_state(
+        &self,
+        id: Id,
+        vertical: bool,
     ) -> Result<Option<crate::smoke_particle_draw::State>, String> {
         let actor = self.get(id).ok_or("mixed draw actor absent or foreign")?;
         let m = actor
             .timed_effect
             .as_ref()
             .ok_or("mixed draw owner absent")?;
-        if !m.runtime.mixed_draw()
-            || m.cinematic_scope.is_some()
+        if !(if vertical {
+            m.runtime.vertical_particle()
+        } else {
+            m.runtime.mixed_draw()
+        }) || m.cinematic_scope.is_some()
             || !matches!(m.placement, Placement::Position(_))
         {
             return Err("mixed draw outside acquired ordinary canonical profile".into());

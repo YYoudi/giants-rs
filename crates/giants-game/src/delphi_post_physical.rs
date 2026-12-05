@@ -45,7 +45,7 @@ pub struct Context<'a> {
 
 /// The caller owns phase scheduling and quarantine. On a service refusal this
 /// retains completed prefix writes; it must not be retried as a fresh callback.
-pub fn advance(state: &mut State, input: Input<'_>, world: &mut World) -> Result<(), &'static str> {
+fn prefix(state: &mut State, input: &Input<'_>, world: &mut World) -> Result<bool, &'static str> {
     if !state.timed_word.is_finite()
         || !input.global_seconds.is_finite()
         || input.global_seconds < 0.
@@ -75,8 +75,54 @@ pub fn advance(state: &mut State, input: Input<'_>, world: &mut World) -> Result
         state.internal &= !1;
         state.buttons &= !0x2000000;
         if input.paused {
-            return Ok(());
+            return Ok(true);
         }
+    }
+    Ok(false)
+}
+/// Common timing/cleanup prefix followed by acquired wet boost controls or the
+/// existing dry sword branch. Sound consumers must execute or refuse.
+pub fn advance_with_swimming(
+    state: &mut State,
+    input: Input<'_>,
+    world: &mut World,
+    marker: &mut u32,
+    movement: [f32; 2],
+    parameters: crate::delphi_swim_turbo::Parameters,
+    sound: impl FnMut(crate::delphi_swim_turbo::Sound) -> Result<(), String>,
+) -> Result<(), String> {
+    if input.physics_flags & 0x40 == 0 {
+        return advance(state, input, world).map_err(str::to_owned);
+    }
+    if prefix(state, &input, world)? {
+        return Ok(());
+    }
+    let mut wet = crate::delphi_swim_turbo::State {
+        controls: state.controls,
+        internal: state.internal,
+        remaining: state.timed_word,
+        marker: *marker,
+    };
+    let result = crate::delphi_swim_turbo::advance(
+        &mut wet,
+        crate::delphi_swim_turbo::Input {
+            physics_flags: input.physics_flags,
+            buttons: state.buttons,
+            movement,
+        },
+        parameters,
+        sound,
+    );
+    state.controls = wet.controls;
+    state.internal = wet.internal;
+    state.timed_word = wet.remaining;
+    *marker = wet.marker;
+    result
+}
+
+pub fn advance(state: &mut State, input: Input<'_>, world: &mut World) -> Result<(), &'static str> {
+    if prefix(state, &input, world)? {
+        return Ok(());
     }
     if input.physics_flags & 0x40 != 0 {
         return Err("Delphi post-physical water profile pending");

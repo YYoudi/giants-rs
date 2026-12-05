@@ -301,6 +301,7 @@ mod tests {
             .position(Option::is_some)
             .unwrap();
         let mut draw = crate::mission_runtime::NpcDraw {
+            vertex_alpha: None,
             rigid: Some(crate::mission_runtime::NpcRigidProfile {
                 asset: asset.clone(),
                 matrix,

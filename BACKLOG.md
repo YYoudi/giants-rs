@@ -2130,7 +2130,7 @@ See docs/PREVIEW_NOTES.md for controls, identities and bounded evidence.
 | --- | --- |
 | Normal Mecc / NPC children | All three special children now execute their acquired state0 history/common callback, ANM references and shared vertex-buffer producer. The renderer has no second channel clock. Full owned primary still needs actual impact, voice, damage-display, fire and collection consumers; the partial normal controller remains separate. |
 | Mecc projectile impact | Ordered executor and immediate context/zero-pose constructor prefix are integrated. `effect_burst::execution::Services` still has no canonical live constructor/command/finish backend. Immediate parent/reference placement, contact children and audio must execute in source order; projected spawns or a recorder cannot replace them. Canonical terrain-landing FX remain connected. |
-| Delphi | Ordered projection, shared look, evaluated body caches and generic class0/state7 shell are retained. F7 now focuses that initial body through the normal browser, with two actual OS entries and R reset verified. App still constructs a collapsed inspection owner. Reuse the shell identity through character retyping and persistent camera/lens update before projection/special initialization, then bind local-target/physical/held-copy scheduling, scene keys and water. A second player or late reset cannot satisfy entry. |
+| Delphi | Ordered projection, shared look, evaluated body caches and generic class0/state7 shell are retained. F7 now focuses that initial body through the normal browser, with two actual OS entries and R reset verified. App still constructs a collapsed inspection owner. Cold same-Id retyping now retains common nodes/context through ordered projection and special activation. Connect successful persistent camera/lens startup and that shell path, then bind local-target/physical/held-copy scheduling, scene keys and water. A second player or late reset cannot satisfy entry. |
 | Kabuto | The shared inspection camera reads the actual owner's look/size. F7 in free inspection now calls this service using compatible external coefficients; two actual OS entries and R reset pass on .11.1. Actual startup/warm ordering remains absent; `ProjectionReset`, `AnimationCache`, `ProceduralMaterial` and `GeometryRegistration` remain pending. Inspection acknowledges none of them or live input/primary admission. |
 | NPC population | All 134 supported Story2 neutral declarations have acquired callbacks, including references/eventless animation; Mecc children now feed the normal renderer. Class230 awakening constructs its actual marker. Live herd/Vimp admission still needs control factor, time/slow-area/noise population and shared RNG ordering. The App has no producer for the supplied installed-test contexts. Class230 later mode62 is not acquired. Do not acknowledge unsupported actors by updating only convenient ones. |
 | Flick timed effects | Virtual supports, canonical payloads, scoped expiry children and cancellation are retained alongside normal film ownership/transport. The menu renderer still uses preview timed playback. Migration requires source clock/RNG interleaving and detached-child ordinary preparation, including its acquired `physical_argument_word` and populated environment/footprint services. App has no producer for these native caller contracts. A Rust ID, zero or delta is no substitute; never run two simulations. Per-director seed1 remains an explicit preview policy. |
@@ -2545,6 +2545,414 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned Ripper scalar: pending selection now reads the actual primary's
+independent retained field by default, with no speed/opacity/zero fallback. An
+installed near case runs the primary and real motion/terrain-finalization/bounds
+producers before typed pending publication; the far primary rejects without
+asking for unfinished geometry. Missing/failed primary and unfinished accepted
+geometry retain failure/no replay. Two complete PC primary controls and two
+23-actor selectors agree on compared outputs and lazy order. Camera/perception,
+clock, absent contacts and caller window remain supplied; secondary/ANM and App
+admission remain separate. Other target families, mission selection/viewport and
+linked/proxy/downstream consumers still prevent ordinary dash. Preserve that
+boundary rather than treating this owned component as a completed player action.
+
+5 December retained resident bounds: pending selection now defaults to the
+completed resident environment's cached box. Five installed caller cases check
+initial/moving/primary geometry, stale/missing refusal and cleanup; three valid
+outputs agree bit for bit with the full original PC writer and cached transform.
+Only six bound words change in those native controls. Descriptor/affine inputs
+remain supplied from the installed source control; this does not prove native
+world scheduling or ordinary dash. Other target families, mission selection,
+scalar, linked/proxy and downstream consumers remain required. Do not refresh
+geometry during selection or substitute a fresh mesh computation for its cache.
+
+Combined source `f35b5e07` / GNU executable SHA256
+`e0c671a277b6c591d787bb8805c0a8eede8b8733de17b3d215696d97bb8d350a`
+retains main `0429264` and passes Delphi full-slide/live-descendant re-entry and
+Kabuto standing/running-jump menu regressions on that same binary. Combined
+portable, installed Delphi/App/Kabuto, Clippy and Python controls pass; the
+private draft passes integrity verification. These regress existing runtime
+paths, not App pending-target admission, Windows events or native fidelity.
+Continue live selection/scalar/other-family bounds and linked/proxy consumers;
+do not close ordinary dash or the full Delphi objective on this dependency.
+
+5 December owned pending selection: the running local caller now consumes the
+actual common list, owner pose/preceding facing and lazy owned eligibility. The
+whole-list control exposed an absent held state0 damage owner; cold class669
+construction now retains the independently verified common allocation store
+once before publication. Eight poisoned-storage PC constructor cases pass.
+One 25-actor Source/PC search agrees on chosen identity, five selected-player
+reads and scalar/bounds order, with unchanged original headers. Viewport,
+scalar/cached bounds and caller kind/window remain supplied; this is not their
+live production or App targeting. The installed caller checks first ties,
+threshold rejection, actual typed pending publication, missing required services,
+retained failure/no replay and cleanup. Thirteen target/movement and three App
+entry/water/re-entry regressions pass. Next bind actual mission selection and
+live scalar/bounds owners, then linked/proxy/override/authority, notification,
+sequence transport and post-world display. Do not infer a current cached box
+from mesh geometry or constructor storage. Ordinary dash remains unavailable.
+
+Runtime `3fcfa3e`, executable SHA256
+`3572bd197c4435dc284174fe1a4d2d00f9dd35c20e2fa557e7883be93d3ec15d`, regresses
+the existing rendered full-slide route and two live-descendant cancellation/
+re-entry cycles with real muted voices and clean old draw/audio ownership.
+This does not validate pending-target rendering, live boxes or ordinary dash;
+the new pending path still requires its explicit world providers.
+
+5 December common-source harmonization: the Delphi branch now incorporates
+main `9ea3384`, retaining the shared NPC/pub-health owners, mission progression
+and Kabuto controller. Common body refresh preserves current completed poses,
+model-change remounting and topology checks for both characters; audio resolves
+their distinct views and canonical actor owners. The Delphi installed draw
+fixture now starts with the real mounted vertex topology rather than empty
+meshes. Twelve installed target/movement controls and fourteen combined App
+entry/water/Kabuto/NPC/pub controls and three further Mecc/Ripper/platform
+regressions pass. Runtime `57fea9c`, executable SHA256
+`324254c0ea2794af04f033eee9ee5b9cd5cdce73df7536d05bf18c5df46efcf9`, passes the
+rendered supplied-command full slide, two live-descendant cancellation/re-entry
+cycles and Kabuto standing/running jump menu re-entry on the same build. Its
+Windows attempt fails activation twice before input; ordinary-device acceptance
+remains open. OWNED_DELPHI.md retains the exact scope and visual limitations.
+The public .12.05.1 download and all gallery comparison receipts stay pinned.
+
+5 December owned candidate readers: the pre-physical filter now binds actual
+header/class/exclusion/position fields, acquired health owners and lazily required
+selected-player context/facing. Physics/busy guards consume the owner's real
+fields. The viewport control uses these instead of three scripted booleans.
+Twelve admitted owned decisions agree with the original PC on 24 return/selector
+read values; controlled context/combat writes and supplied selection stay explicit.
+Unknown health stops a required query with retained candidate/failed phase and no
+replay. Twelve installed target/movement controls pass. Before App targeting,
+bind actual mission
+selection, pending/linked, target scalar/bounds, override and remaining item/
+authority services, notification, sequence transport and post-world display.
+Do not invent cold/live health, scalar or bounds for an unacquired owner, or close
+this gameplay objective on these field controls. Ordinary dash remains refused.
+
+5 December target providers: the running local caller now has separate normal
+camera terrain and viewport candidate routes, using the preceding owner facing
+cache without reading held-child caches. An installed three-step terrain/mesh
+control retains cold/previous ownership, nearest selection, separate points,
+independent selector reads and cleanup. Actual item eligibility/default/context
+availability replace that control's scripted rejection; original-PC/source
+agreement covers 858 cases / 1,716 selected values. Special item world bodies
+remain refused. Camera/override, pending/linked readiness and physical floor are
+still supplied there. Wire actual mission camera/geometry, pending/eligibility,
+override, remaining item and authority services, notification and sequence
+transport, plus post-world display consumers before enabling ordinary dash.
+No new App targeting admission, native world proof or Windows download is claimed.
+
+5 December common-runtime display: the mission driver now prepares the acquired
+display state before physical/copy work from the actual preceding camera owner
+and mode, and supplies it to the water/landing copy-history entry. Three installed
+App entry/water/cancellation/re-entry controls pass with frame and fresh-lifecycle
+checks. Normal entry may correctly leave the display inactive. Lifecycle channel
+initialization remains explicit preview policy; post-world display animation,
+placement and rendering remain unconnected. Next connect actual target/readiness,
+notification and sequence transport plus those display consumers before enabling
+ordinary terrestrial dash. This is runtime plumbing, not new OS-input acceptance.
+Runtime `07e935a` also passes receipt-bound rendered full-slide retirement and
+two cancellation/re-entry cycles with both particle/render descendants live.
+Old draw/audio owners release with no missing assets; normal mode0/view0 keeps
+the display inactive. The exact executable receipt is in OWNED_DELPHI.md.
+
+5 December pre-world display dependency: `delphi_display` borrows the actual
+owned alternate model, retains preceding animation channels and publishes the
+camera-owner/activity gate without mutating the source actor. Four independent
+PC/source steps agree on 172 selected values, including explicitly supplied
+inter-frame channels. The three installed movement controls now use the actual
+producer rather than a supplied successful boolean; the new display control
+also passes. Native startup, actual camera lifecycle/post-world display, target
+queries, notifications and audio sequence ownership remain unfinished. Wire those
+consumers into the common App before admitting ordinary terrestrial dash. This
+bounded dependency does not establish ordinary input, rendering or fidelity.
+
+5 December retained slide follow-up: the common App owns the real context,
+two-channel emitter, local loop sink and dust/rubble descendants. Its binding
+uses the effect's own sampled reference after ANM, with the actual parent affine
+and scale. A live-owner control found premature generic voice retirement;
+transport now recognizes the actual canonical emitter independently of a
+presentation mirror. Build `9611552` passes natural slide/voice/particle retirement,
+two active-emitter menu cancellation/fresh-entry cycles, two further cycles with
+both source particles/render owners live, and water-jump/re-entry. All old
+mission, particle draw and audio owners release with no missing assets. These
+are supplied-command runtime controls, not Windows input or native global order.
+A side capture from the earlier `6798db5` shows a small rubble fragment; clear dust
+feedback remains unverified, and that image is not sustained-audio evidence.
+Three installed slide controls, 1,143 portable Rust tests and 45 Python tests pass
+in their stated scopes. Constructor/selector comparisons are in OWNED_DELPHI.md;
+earlier landing selection retains 160 cases / 196,000 words and required damage gates.
+Next finish clear dust and earned hard-landing feedback, fall-damage authority/
+body/owner sound, actual target/display producers, ordinary dash, HUD, combat
+and spells. Do not close this gameplay objective on these bounded controls.
+
+5 December owned terrestrial component: the explicit targeted entry now binds
+actual typed pending/active targets and shared sequence handles to physical,
+copy, post/reserve, item activation and secondary/zero-ANM phases. Native/source
+owner prefix: three frames / 2,781 selected words agree, including the first
+active physical step. Recovery animation/command selection: 80 isolated cases /
+97,800 words agree. Source controls cover linked reserve movement, foreign-pool
+refusal, retirement, retained late failure and cleanup. These use supplied
+query/display/notification/audio boundaries and do not deliver ordinary dash.
+Next connect actual landing effects/damage and display/target/authority producers
+to the common App driver, then combined water/HUD/real input/render/audio/cleanup.
+Do not replace missing providers with successful requests or close the gameplay
+objective on these component controls. Existing Windows/gallery receipts remain.
+
+5 December movement metadata dependency: immutable terrestrial movement constants
+now come from the supplied debug-reference executable's checked read-only data
+section, with no supplied probe constants or bundled fallback. Fresh native/Rust
+movement comparison: 512 cases / 623,104 words agree. Other layouts refuse until
+acquired. This reader does not open the active physical profile; bind actual
+target/sequence lifetime and active physics/reserve/copies/landing next.
+
+5 December target-selector dependency: `delphi_target_selection` and external
+sword-row metadata now cover the active movement/strike animation decision and
+completed-strike serial/control bookkeeping, including an already-matching clip.
+96 isolated native/Rust cases agree on 117,218 words and unchanged RNG. This
+component does not execute a strike body or open the active physical profile.
+Next connect actual target/sequence ownership and active physics/reserve/copies,
+with the real landing branch and its required effect/damage consumers. The
+existing common Windows build and public download retain their receipts.
+
+5 December owned copy-tail integration: source `9f4aa31` now applies the actual
+Session copy/held sampler before common post and secondary processing. It replaces
+the final constructor-array hide, retains ordered prefix effects and skips a held
+object rejected by the acquired lookup. A constructed two-owner control validates
+inactive short-circuiting, supplied active sampling, late failure and cleanup.
+The exact Windows build passes shore, water-jump and two boost cancellation/
+fresh-entry rendered regressions; four independent owned trajectories retain
+native cohort/RNG/request/stop agreement. OWNED_DELPHI.md pins the receipt.
+Ordinary active dash still refuses: next bind actual readiness/typed targets and
+sequence ownership, active force/secondary/reserve and copy callback scheduling,
+including the real landing branch, then HUD/combat. No active copies or energy
+gauge is delivered by this source follow-up; the public download is unchanged.
+
+5 December copy-history dependency: `delphi_copy_history` now implements the
+required terrestrial physical tail's pose/channel sampling and copy/held
+visibility stores. Two isolated native/Rust controls agree on 1,280 and 1,920
+samples, including heading wrap, clip/blend branches, display suppression and
+history exhaustion. Native-produced history is the supplied boundary of this
+sampler control, not an owned full-frame trajectory. Next bind the actual typed
+copies to active physical/secondary/reserve scheduling and the real target/item
+producer. The common physical driver still refuses terrestrial active movement;
+no dash, rendered copies or energy gauge is delivered by this CPU dependency.
+
+5 December terrestrial-dash dependency: all 576 native/source activation calls
+now agree, including 48 complete new-sequence constructions through the real
+shared Rust sequence pool and duplicate retirement (701,946 compared words).
+The older control stopped those 48 cases at constructor entry. Supplied target
+positions and offline/null-device boundaries remain explicit; pending queue
+creation is not playback. Ordinary target readiness and typed active targets,
+then physical/reserve/HUD scheduling, remain the first runtime blockers. The
+current playable source build and public download are unchanged.
+
+5 December held-boost shore follow-up: exact `cac290b` source build passes the
+common source-start route, 54 boost frames and 32 consecutive physical dry frames
+with the request still held, ordinary ground selection, actual owner sound stop
+and restored held visibility flag. No bit is cleared to bypass the selector;
+only the prepared boost profile admits the acquired post-reset bookkeeping state.
+The new dashboard image and exact receipt are in OWNED_DELPHI.md. A 128-frame
+independent sloping-grid native/source comparison agrees on all compared cohort
+words/RNG/stops; the three prior boost/parameter/jump sequences are rechecked.
+Same-executable active boost, ordinary water-jump and two boost cancellation/
+fresh-entry rendered regressions pass. Supplied commands; Windows input and held
+attachment pose remain unverified. Next connect terrestrial dash/reserve/HUD,
+then combat while retaining the complete target/post/held/world/campaign scope.
+This is a source candidate; the .12.04.1 download remains unchanged.
+
+
+5 December swimming-boost source follow-up: exact `5f2f408` common build now
+passes active boost and actual looping owner sound, first release/stop, ordinary
+water-jump regression and two active-boost/voice cancellation/fresh-entry cycles.
+The normal player/body/camera remain; every menu return releases mission/audio
+owners. OWNED_DELPHI.md pins the build and three dashboard captures. Three
+independent 256-frame native/source owned sequences agree on compared cohorts,
+RNG and sound/stop order, including a boost jump and supplied positive timer cycle.
+This wet timer is distinct from terrestrial energy; no energy gauge is delivered.
+Next acquire the ordinary boost-to-shore transition while still held, preserving
+its real bookkeeping/held reset, before terrestrial dash/reserve/HUD work. Keep
+Windows input, broader variants, materials, combat, complete target/post/held/world
+schedule and campaign acceptance open. Source candidate only; .12.04.1 unchanged.
+
+
+5 December ordinary swimming-jump follow-up: source `781014c` now passes
+one supplied jump after 32 actual wet frames in the common rendered application,
+60 dry frames, return to swimming and a second real splash/actual muted owner
+voice. The first effect retires and the same player/body/normal camera remain.
+The receipt and dashboard image are pinned in OWNED_DELPHI.md. Two independent
+256-frame idle/forward native/source controls agree on the compared cohorts and
+RNG. Windows input remains unverified. Next prioritize ordinary water-movement
+turbo/energy and its visible feedback; retain specialized jump variants, combat,
+materials and complete primary/target/post/held/world scheduling. The full goal
+stays active. Earlier milestones below retain their own build identities; the
+.12.04.1 download is unchanged.
+
+
+Fast-water source follow-up: the ordinary driver registers the real named
+context, selects/submits its owner sound, then activates the canonical class966
+actor in a later host world phase. Prior bodies use real shared world services,
+SKN/ANM positions, vertical fade and the common particle renderer. Native/source
+constructor comparisons agree on RNG order, 46 numeric header words and 65
+payload words, retaining typed pointer ownership. Source start plus supplied
+movement/jump reaches 215 wet frames and 42 splash draw packets, actual gradient,
+expiry, live-effect cancellation and fresh entry. Shared smoke regressions pass.
+These lifecycle checks are source/asset controls. Exact build `6dc2a59` now also
+passes two receipt-bound rendered command probes: visible canonical splash and
+real muted owner-voice start/follow, then 215 wet frames, splash retirement and
+first dry contact. The later exact `7d26fa5` rendered build also passes two
+live-splash/actual-voice menu cancellation and fresh-entry cycles: no remaining
+mission entities, particle objects or active actor voices, six then twelve actual
+owned asset removals without missing handles. OWNED_DELPHI.md pins both builds
+and their evidence boundaries. Windows input remains unverified after the actual
+`6dc2a59` menu was observed but the tool failed to activate its window twice.
+Do not repeat identical activation attempts without changed desktop/provider
+state. Next prioritize the common water-jump action before deeper turbo/combat
+work. Host phase cadence and the explicit portable finalization policy do not
+prove native world scheduling.
+Water jump, turbo/energy, combat, materials and the full primary/target/post/held
+schedule remain part of the full goal.
+
+4 December swimming source candidate: the same mission driver now applies
+ordinary wet forces, actual sword swimming animations and ordered held visibility.
+Its source Rstory1 route passes slow entry, 235 wet frames and return to land,
+owner-bound sound-stop submission, cleanup and fresh entry. Independent native
+controls compare complete owned cohorts on 128 swimming and 128 sloping-shore
+frames, including stop ordering. Commands/grid/time are supplied in those native
+controls; the installed route uses actual authored terrain and static meshes.
+Neither establishes new OS input or full fidelity. The common audio queue owns
+the stop consumer; a submission is not backend completion. Required splash still
+refuses. Rendered entry/swim/first dry contact now pass on source95bbbb1 with
+receipt-bound gallery copies and common stop processing. New Windows input
+remains unverified after activation recovery fails. Next acquire actual splash
+transport, water jump and turbo/energy while retaining real-input acceptance. Full primary, combat
+and campaign remain open; no new download or complete mission readiness.
+The older physical refusal at frame 246 below is historical and is superseded
+for this slow entry by the connected ordinary swimming path.
+
+The common App now connects the REAPER keyboard/mouse profile to the same
+mission-owned physical component, evaluated body meshes and retained normal
+camera. Local build `5a2e158` checks actual Windows menu entry, cinematic skip,
+brief forward/right inputs, Alt jump/ground return, mouse camera response,
+F6 free/resume and two clean mission entries/exits. Sustained held input and
+aimed collision remain separate acceptance. Default physical WASD corresponds
+to ZQSD on AZERTY; bindings remain configurable in the Reaper options.
+The installed entry control exercises this actual driver for 32 steps on each
+of two tickets. Physical scene preparation now tests source eligibility before
+decoding cold geometry, avoiding refusals from eleven ineligible Rstory1 actors;
+eligible missing geometry still refuses. Prepared animation effect contexts are
+retained and reported, without scene/audio transport. Water, turbo, combat and
+the complete target/post/held schedule remain required. This is a local source
+candidate, not a new downloadable preview or complete mission admission.
+
+The next water dependency now has a checked decision component: original-PC
+controls compare the immersion splash threshold/position and ordinary/alternate
+force arguments. The real physical component consumes that decision but still
+refuses the wet frame. Bind actual splash/audio, held-equipment transitions and
+water animation consumers before admitting swimming; do not turn a parameter
+plan or a required request into a successful callback. See OWNED_DELPHI.md for
+the control boundaries. Existing dry local-build interaction evidence is unchanged.
+The installed shoreline route exposed the camera's blanket below-zero refusal
+at physical frame 200. A 512-case original PC branch control now checks the
+living/dead floor distinction, consumed by the shared normal camera with actual
+personality and physical damage fields. Low-level interfaces without those
+owners still refuse. Further direct calls after a camera failure are quarantined
+before another physical advance. Continue with the physical splash/audio and
+swimming animation consumers; these components do not admit wet gameplay.
+The checked source route now reaches that physical refusal after completed
+frame 246, with no splash required for its slow entry. It preserves the last
+snapshot without publishing it as current and checks quarantine/cleanup/fresh entry.
+Combined local source `62581bd` includes current main's Mecc/pub, NPC and Kabuto
+contributions. Its scripted body render passes with a manifest-bound display
+copy. New Windows input acceptance remains unverified after window activation
+failure; the earlier `5a2e158` manual evidence keeps its separate receipt.
+
+The shared body renderer now refreshes its existing mesh vertices and lit camera
+parameters when it receives a newly completed Delphi physical-frame snapshot.
+The installed source-entry control exercises this consumer across 32 steps on
+each of two tickets. The complete required primary/target/post/held schedule
+remains separate from this mesh control and the bounded Windows checks above.
+
+The common App now defers the ordered Delphi entry until the matching world
+scene and real source-view upload buffers exist. It constructs the generic
+shell before declarations, applies the source world pose, copies the live start
+marker and retypes that same owner through projection and initial body creation.
+The normal-profile inspection camera consumes actual source terrain and twenty
+eligible initial rigid meshes in Rstory1. Its camera cohort excludes declarations
+the acquired camera walk cannot visit; unresolved eligible geometry still refuses.
+Installed controls verify both matrix uploads, retained failure, no replay,
+cleanup and fresh entry. The entry component's initial inspection and the later
+partial motion preview do not establish complete native startup/global-reset provenance.
+The next delivery is the shared primary/target/physical/held/evaluated-body loop
+with actual input, water/contact/effect producers and visible movement. Full
+gameplay admission remains unavailable. No new downloadable preview is implied.
+
+The world reader now retains ordered command39 pose words and indexes. The
+generic shell can consume the last explicit index-zero declaration before its
+required camera update; missing/inherited and non-finite poses refuse without
+camera side effects. Nine installed declarations agree with the original PC's
+36 copied words, offsets and indexes. An installed owned-shell control retains
+the real camera-provider boundary and failed-entry ownership. A fifth normal-
+camera component profile also consumes this source pose through retained same-Id
+activation and following view updates, with supplied clock, flat world and sinks.
+This is declared
+source preparation and an entry component, not complete world loading or camera
+startup. Upstream global state and inherited/default producers remain separate;
+do not replace them with the older supplied control inputs.
+
+The cold entry now has an ordered live-marker consumer after generic camera
+startup. It selects the first eligible actual source marker, copies position,
+angles and all seventeen stored cache words, and preserves shell history and
+common-list identity. Retyping retains the copied raw cache on the same player;
+auxiliary children do not inherit it. Stored marker caches may be stale: this
+copy neither recomputes them nor certifies a current evaluated affine. Installed
+controls cover ordering, stale storage, missing cache, no match, replay and
+cleanup. One PC/Rust component sequence agrees on 335 root field/cache words and
+all fifteen list orders at three checkpoints, with supplied marker caches,
+camera transport and matching disabled blending. Cache production and complete
+loader/camera startup are not compared by that sequence. Its continuation now
+compares all six first-ray words with the PC's actual held lookup, matrix dispatch
+and normalization. The owned target caller consumes the copied owner cache while
+held/reference storage stays constructor-zero; it records this provenance
+separately from evaluated affines. An installed sequence connects actual marker,
+shell replacement, first targeting, physical/held placement and following-frame
+targeting. It retains required local-context and stale-cache refusals; clock,
+camera transport and flat world remain supplied. App still needs the real ordered entry/scheduler and source scene/water/
+input providers. This is a CPU dependency, not newly available Delphi gameplay.
+
+The acquired fresh generic shell can now be replaced by Delphi with its same
+Id and retained common registration nodes. Context one survives into copies and
+held bindings; projection still precedes history/special/animation and the root's
+class registration follows completion. Two PC/Rust component observations agree
+on 9,502 field/payload words plus contexts and all fifteen list orders across
+three checkpoints; installed controls retain failure/replay/cleanup boundaries.
+This is an intermediate dependency only. App still needs the actual successful
+persistent camera/lens startup before this replacement, then the existing full
+primary/target/physical/held-copy and source scene/water/input producers below.
+The observations deliberately stop the generic entry at a required provider and
+run type activation separately; they do not acknowledge complete startup or
+ordinary Delphi controls. No new playable preview is claimed.
+
+The required generic camera and type-projection callbacks now have a bounded
+normal binding in `player_camera::Normal`. It borrows the same mode/owner/chase
+state across retyping and queries live viewport/depth parameters for every
+projection. One PC/Rust sequence agrees on five projections, three views, root
+fields and retained chase values. Its normal context, fresh chase boundary,
+pose/clock/input, flat/empty world and device sinks are supplied; installed
+controls preserve failures and cleanup. App must still produce real startup/
+reset provenance, direct normal context and world/renderer consumers and schedule
+this path before the full player loop. This does not deliver ordinary Delphi.
+
+Held placement and the following target ray now admit the actual inherited
+local context after a completed controlled parent frame, retaining same-Id
+allocation and parent/header/binding context agreement. A 64-step PC/Rust
+component sequence agrees on 510,528 normalized header/reference/payload/list/
+ray words and RNG, including return to its supplied flat floor. The extended
+eight-owner installed control protects mismatched/unknown/stale contexts and
+retains prior frame/reference/cleanup refusals. Source-world admission, full
+primary/world/child-ANM scheduling and real menu/input/render remain separate.
+
 Current observable delivery: enter a Reaper mission through the common menu,
 retain the actual declared Delphi owner/held/copy group, then connect supported
 keyboard/mouse movement, jump and camera. **Construction is now connected:**
@@ -2555,9 +2963,9 @@ snapshot; a source-bound offscreen Rstory1 image confirms it is visible with the
 declared-start inspection camera. This does not mutate world ANM/affine caches.
 A completed-phase body consumer now uses the actual shared ANM/model-buffer epoch,
 refuses stale/failed/future phases and invalidates after another actor replaces
-the shared model buffer. App still supplies only the initial inspection snapshot;
-its actual Delphi scheduler must call the evaluated consumer. This is an
-intermediate source dependency, not ordinary movement or graphical verification.
+the shared model buffer. The partial motion preview now calls this evaluated
+consumer on the shared owner; the complete Delphi scheduler remains required.
+These component controls are distinct from the bounded graphical/input checks above.
 The next runtime gap is actual projection reset and the complete first primary/
 physical/camera/input driver, held/copy placement and live animation consuming this
 same owner. An ordered pre-special projection checkpoint is now available through

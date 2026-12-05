@@ -59,6 +59,7 @@ pub struct Configured<K> {
     pub(crate) forward_only: bool,
     pub(crate) particle_contact: bool,
     pub(crate) mixed_draw: bool,
+    pub(crate) vertical_particle: bool,
 }
 fn object_values<const N: usize>(
     object: &[giants_formats::effect_program::Record],
@@ -225,6 +226,7 @@ impl<K> Initial<K> {
             forward_only: false,
             particle_contact: false,
             mixed_draw: false,
+            vertical_particle: false,
         })
     }
     /// A view of the actual owned payload, never a second physical allocation.
@@ -353,6 +355,7 @@ impl Template {
             &mut configured.initial.fields,
             &mut configured.initial.seed,
         )?;
+        configured.vertical_particle = true;
         Ok(configured)
     }
     pub fn curved_cinematic(
@@ -658,6 +661,75 @@ impl Template {
         *random = staged;
         Ok(configured)
     }
+    /// Two acquired detached slide descendants, with their actual active
+    /// ranges. The shared timed/physical owners perform later callbacks.
+    pub(crate) fn slide_positioned<K: Copy>(
+        &self,
+        origin: Id,
+        context: &Context<K>,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<Configured<K>, String> {
+        let p = context.program.as_ref().map_err(Clone::clone)?;
+        let ops = p.records.iter().map(|r| r.opcode).collect::<Vec<_>>();
+        let curved = ops == [3, 6, 0x35, 4, 0x0f, 7, 2];
+        if !curved && ops != [3, 6, 0x1c, 4, 0x0e, 0x19, 7, 2] {
+            return Err("slide particle outside acquired complete frame".into());
+        }
+        let mut initial = self.positioned(origin, context)?;
+        let mut staged = *random;
+        let sizes = if curved {
+            let r = object_values::<4>(&p.records, 2)?;
+            [
+                crate::timed_effect::sample(&mut staged.0, [r[0], r[1]]),
+                crate::timed_effect::sample(&mut staged.0, [r[2], r[3]]),
+            ]
+        } else {
+            let r = object_values::<2>(&p.records, 2)?;
+            [crate::timed_effect::sample(&mut staged.0, r); 2]
+        };
+        initial.size(sizes, false)?;
+        let mass = if curved {
+            crate::timed_effect::sample(&mut staged.0, object_values::<2>(&p.records, 4)?)
+        } else {
+            object_values::<1>(&p.records, 4)?[0]
+        };
+        initial.fields.object_flags &= !0x10;
+        initial.fields.control_flags |= 0x80;
+        initial.seed.storage.data_mut().unwrap()[0xa4..0xa8].copy_from_slice(&mass.to_le_bytes());
+        if curved {
+            if sizes[1] < sizes[0] {
+                return Err("slide accelerated size has decreasing endpoints".into());
+            }
+            let root = (f64::from(sizes[1]) - f64::from(sizes[0])).sqrt() as f32;
+            initial.seed.storage.data_mut().unwrap()[0x18..0x1c]
+                .copy_from_slice(&root.to_le_bytes());
+            initial.fields.control_flags |= 0x80000;
+        } else {
+            let restitution = object_values::<1>(&p.records, 5)?[0];
+            initial.seed.storage.data_mut().unwrap()[0xac..0xb0]
+                .copy_from_slice(&restitution.to_le_bytes());
+            initial.fields.control_flags |= 0x100;
+        }
+        let life = object_values::<3>(&p.records, 3)?;
+        let configuration = crate::effect_visual::Configuration {
+            lifetime: life[0],
+            fade_in: life[1],
+            fade_out_start: life[2],
+            start_size: sizes[0],
+            end_size: sizes[1],
+        };
+        let mut configured = initial.timed(configuration, context.source_image())?;
+        if curved {
+            configured.visual = crate::effect_visual::Visual::with_size_curve(
+                configuration,
+                crate::effect_visual::SizeCurve::EaseIn,
+            )?;
+        }
+        configured.particle_contact = !curved;
+        configured.mixed_draw = true;
+        *random = staged;
+        Ok(configured)
+    }
     /// Verify a block against its exact original program, not a caller slice.
     fn checked_positioned_object<K: Copy>(
         &self,
@@ -832,6 +904,7 @@ impl Template {
                 forward_only: false,
                 particle_contact: false,
                 mixed_draw: true,
+                vertical_particle: false,
             });
         }
         let fixed = ops == [3, 6, 0x17, 8, 4, 7];

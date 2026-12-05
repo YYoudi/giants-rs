@@ -7,6 +7,7 @@ use crate::{
 use bevy::{asset::RenderAssetUsages, prelude::*};
 use std::collections::BTreeMap;
 mod controller;
+pub(crate) mod delphi_probe;
 pub(crate) mod jet;
 pub(crate) mod kabuto;
 pub(crate) mod kabuto_steps;
@@ -28,6 +29,7 @@ impl bevy::app::Plugin for Plugin {
         app.add_message::<crate::mission_buildings::Update>()
             .add_message::<crate::mission_buildings::ordinary::Pose>()
             .init_resource::<State>()
+            .init_resource::<delphi_probe::State>()
             .init_resource::<kabuto::Input>()
             .init_resource::<kabuto::probe::State>()
             .init_resource::<kabuto::probe::InputProbe>()
@@ -38,6 +40,8 @@ impl bevy::app::Plugin for Plugin {
                     kabuto::probe::inject_input,
                     kabuto_steps::update,
                     kabuto::update,
+                    delphi_entry,
+                    delphi_motion,
                     sync,
                     controller::update,
                 )
@@ -118,6 +122,7 @@ fn opening_visibility(
 }
 struct Mounted {
     ticket: u64,
+    body_frame: Option<u64>,
     snapshot_model: Option<String>,
     entities: Vec<Entity>,
     meshes: Vec<Handle<Mesh>>,
@@ -130,40 +135,39 @@ struct Mounted {
 struct State {
     mounted: Option<Mounted>,
 }
-fn refresh_snapshot_meshes(
-    mounted: &Mounted,
+pub(crate) fn refresh_body_meshes(
     body: &giants_game::player_body::Prepared,
+    handles: &[Handle<Mesh>],
     meshes: &mut Assets<Mesh>,
-) -> Result<(), String> {
-    if mounted.meshes.len() != body.model.mesh.subobjects.len() {
-        return Err("player snapshot part topology changed before remount".into());
+) -> Result<(), &'static str> {
+    if handles.len() != body.model.mesh.subobjects.len()
+        || handles.iter().any(|handle| !meshes.contains(handle.id()))
+    {
+        return Err("evaluated body mesh consumers absent or changed");
     }
-    for (part_index, handle) in mounted.meshes.iter().enumerate() {
-        let part = &body.model.mesh.subobjects[part_index];
-        let ids: Vec<_> = part
+    for (part_index, handle) in handles.iter().enumerate() {
+        let mut mesh = meshes.get_mut(handle).unwrap();
+        let ids: Vec<_> = body.model.mesh.subobjects[part_index]
             .triangles
             .iter()
             .flatten()
-            .map(|i| usize::from(*i))
+            .map(|id| usize::from(*id))
             .collect();
-        let mut mesh = meshes
-            .get_mut(handle)
-            .ok_or("player snapshot mesh retired")?;
-        let positions: Vec<_> = if body.normals.is_some() {
+        let positions = if body.normals.is_some() {
             ids.iter()
-                .map(|i| body.positions[usize::from(body.model.mesh.indices[*i])])
-                .collect()
+                .map(|id| body.positions[usize::from(body.model.mesh.indices[*id])])
+                .collect::<Vec<_>>()
         } else {
             body.vertices(part_index)
         };
         if positions.len() != mesh.count_vertices() {
-            return Err("player snapshot vertex topology changed before remount".into());
+            return Err("player snapshot vertex topology changed before remount");
         }
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
         if let Some(normals) = &body.normals {
             mesh.insert_attribute(
                 Mesh::ATTRIBUTE_NORMAL,
-                ids.iter().map(|i| normals[*i]).collect::<Vec<_>>(),
+                ids.iter().map(|id| normals[*id]).collect::<Vec<_>>(),
             );
         }
     }
@@ -188,6 +192,256 @@ pub(crate) fn resident(world: &mut World, ticket: u64) -> bool {
         .query::<(&PlayerInitial, &Controller)>()
         .iter(world)
         .any(|(p, c)| p.ticket == ticket && c.prepared(ticket))
+}
+
+fn delphi_entry(
+    mut runtime: ResMut<Runtime>,
+    scene: Option<ResMut<crate::world_scene::Scene>>,
+    view: Res<crate::source_view::SourceView>,
+    mut materials: crate::world_scene::SceneMaterials,
+) {
+    // Avoid marking the scene/upload assets changed on every unrelated frame.
+    if !runtime.delphi_entry_pending() {
+        return;
+    }
+    let Some(mut scene) = scene else { return };
+    match runtime.enter_delphi_scene(&mut scene, &view, &mut materials.buffers) {
+        Ok(true) => crate::world_scene::apply_camera(&scene, &mut materials),
+        Ok(false) => {}
+        Err(error) => error!("mission_delphi_scene_entry_refused error={error} ready=false"),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn delphi_motion(
+    mut runtime: ResMut<Runtime>,
+    frontend: Res<crate::frontend_scene::Scene>,
+    mut showcase: ResMut<crate::mission_showcase::State>,
+    mut environment: ResMut<crate::mission_environment::State>,
+    mut audio: controller::AudioRequests,
+    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    delta: Res<bevy::input::mouse::AccumulatedMouseMotion>,
+    time: Res<Time>,
+    mut windows: Query<(&Window, &mut bevy::window::CursorOptions)>,
+    scene: Option<ResMut<crate::world_scene::Scene>>,
+    view: Res<crate::source_view::SourceView>,
+    mut materials: crate::world_scene::SceneMaterials,
+    mut input: Local<(Option<u64>, giants_game::player_input_channels::State)>,
+    mut cursor_owner: Local<Option<u64>>,
+    mut probe: ResMut<delphi_probe::State>,
+) {
+    if !showcase.is_delphi_preview() || time.delta_secs() <= 0. {
+        if cursor_owner.take().is_some() {
+            input.1 = Default::default();
+            for (_, mut cursor) in &mut windows {
+                cursor.visible = true;
+                cursor.grab_mode = bevy::window::CursorGrabMode::None;
+            }
+        }
+        return;
+    }
+    let mut focused = false;
+    for (window, mut cursor) in &mut windows {
+        focused |= window.focused;
+        cursor.visible = !window.focused;
+        cursor.grab_mode = if window.focused {
+            bevy::window::CursorGrabMode::Locked
+        } else {
+            bevy::window::CursorGrabMode::None
+        };
+    }
+    *cursor_owner = runtime.active_ticket();
+    if !focused && !delphi_probe::enabled() {
+        input.1 = Default::default();
+        return;
+    }
+    let Some(mut scene) = scene else { return };
+    if input.0 != runtime.active_ticket() {
+        *input = (runtime.active_ticket(), Default::default());
+    }
+    let options = frontend.mecc_controls();
+    let held = |name| {
+        let Some((row, (_, initial, _))) = giants_game::control_layout::REAPER
+            .iter()
+            .enumerate()
+            .find(|(_, action)| action.0 == name)
+        else {
+            return false;
+        };
+        let binding = options.0[1]
+            .get(&(row as u8))
+            .map_or(*initial, String::as_str);
+        crate::mecc_input::physical_pressed(binding, &keys, &mouse, false)
+            || crate::mecc_input::physical_pressed(binding, &keys, &mouse, true)
+    };
+    let result = (|| -> Result<(), String> {
+        let probe_commands = if delphi_probe::enabled() {
+            let Some(commands) = probe.commands(
+                runtime
+                    .active_ticket()
+                    .ok_or("Delphi probe ticket absent")?,
+            )?
+            else {
+                return Ok(());
+            };
+            Some(commands)
+        } else {
+            None
+        };
+        let mut commands = crate::mecc_input::owned_commands(
+            Some(options),
+            &mut input.1,
+            delta.delta,
+            true,
+            Vec2::new(0., 0.),
+            false,
+            false,
+        )?;
+        let [forward, side] = giants_game::player_input_channels::movement_commands([
+            held("InpRunFwd"),
+            held("InpRunBkwd"),
+            held("InpSideRight"),
+            held("InpSideLeft"),
+        ]);
+        commands.axes[2] = forward;
+        commands.axes[3] = side;
+        commands.buttons = if held("InpJump") { 0x200 } else { 0 };
+        if runtime.delphi_in_water()? && held("InpTurbo") {
+            commands.buttons |= 0x2000000;
+        }
+        if let Some(supplied) = probe_commands {
+            commands = supplied;
+        }
+        runtime.advance_delphi_motion(
+            commands,
+            if probe_commands.is_some() {
+                1. / 60.
+            } else {
+                time.delta_secs()
+            },
+            1.,
+            &mut scene,
+            &view,
+            &mut materials.buffers,
+        )?;
+        if let Some(ticket) = runtime
+            .active_ticket()
+            .filter(|ticket| runtime.delphi_landing_has_work(*ticket))
+        {
+            let owner = runtime
+                .delphi_landing_owner(ticket)
+                .ok_or("Delphi landing owner absent")?;
+            let cues = runtime.owned_impact_cues(ticket)?;
+            if !audio.owned.impact_ready(ticket, &cues) {
+                return Err("Delphi landing requires actual reserved impact sinks".into());
+            }
+            let retained_cues = runtime.owned_slide_cues(ticket)?;
+            if !audio.owned.retained_ready(ticket, &retained_cues) {
+                return Err("Delphi slide requires actual reserved local sinks".into());
+            }
+            let listener = scene
+                .validation_camera
+                .as_ref()
+                .ok_or("Delphi landing camera absent")?
+                .view;
+            audio.owned.with_impact(
+                ticket,
+                frontend.feedback_volume(),
+                listener,
+                owner,
+                |device| {
+                    runtime.advance_delphi_landing_world(
+                        ticket,
+                        if probe_commands.is_some() {
+                            1. / 60.
+                        } else {
+                            time.delta_secs()
+                        },
+                        device,
+                    )
+                },
+            )?;
+        }
+        crate::world_scene::apply_camera(&scene, &mut materials);
+        if let Some(eye) = scene.camera_origin {
+            environment.follow(runtime.active_ticket().ok_or("Delphi ticket absent")?, eye);
+        }
+        if probe_commands.is_some() {
+            let splash = if delphi_probe::fast_water() {
+                let camera = scene
+                    .validation_camera
+                    .as_ref()
+                    .ok_or("Delphi probe camera absent")?;
+                runtime.smoke_draws(camera.view)?.is_some_and(|(_, draws)| {
+                    draws.iter().any(|d| {
+                        d.geometry.class == 966
+                            && d.frame.vertex_alpha
+                            && d.frame.colors.iter().any(|c| c[3] > 0.)
+                    })
+                })
+            } else {
+                false
+            };
+            let (boost, mode) = runtime.delphi_swim_boost_state()?;
+            let held_visible =
+                delphi_probe::shore_capture() && runtime.delphi_shore_held_visible()?;
+            probe.observe(
+                runtime.delphi_in_water()?,
+                splash,
+                boost,
+                mode,
+                held_visible,
+            );
+            if delphi_probe::landing_capture() {
+                let ticket = runtime
+                    .active_ticket()
+                    .ok_or("Delphi landing probe ticket absent")?;
+                let camera = scene
+                    .validation_camera
+                    .as_ref()
+                    .ok_or("Delphi landing probe camera absent")?;
+                let visible = runtime.smoke_draws(camera.view)?.is_some_and(|(_, draws)| {
+                    if delphi_probe::slide_capture() {
+                        for draw in &draws {
+                            if runtime.delphi_slide_contains(ticket, draw.id) {
+                                probe.report_slide_draw(
+                                    draw.id,
+                                    draw.geometry.class,
+                                    &draw.frame,
+                                    scene.camera_origin,
+                                );
+                            }
+                        }
+                    }
+                    draws.iter().any(|draw| {
+                        (if delphi_probe::slide_capture() {
+                            runtime.delphi_slide_contains(ticket, draw.id)
+                        } else {
+                            runtime.delphi_landing_contains(ticket, draw.id)
+                        }) && draw.frame.colors.iter().any(|c| c[3] > 0.)
+                            && draw.frame.profiles.iter().any(|p| p.alpha > 0.)
+                    })
+                });
+                probe.observe_landing(visible, runtime.delphi_landing_has_work(ticket));
+            }
+        }
+        Ok(())
+    })();
+    // Preserve completed transport submissions even if a later camera or
+    // secondary service refuses. Ticket/owner routing uses the common engine.
+    if let Some(ticket) = runtime.active_ticket() {
+        for event in runtime.take_delphi_sounds(ticket) {
+            audio
+                .local
+                .write(crate::mission_audio::Request { ticket, event });
+        }
+    }
+    if let Err(error) = result {
+        error!("mission_delphi_motion_refused error={error}");
+        runtime.retain_delphi_motion_failure(&error);
+        showcase.playback_failed(&error);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -248,14 +502,17 @@ fn sync(
             old.buffers.len()
         );
     }
-    if let (Some((_, body)), Some(mounted)) = (snapshot, state.mounted.as_ref())
-        && let Err(error) = refresh_snapshot_meshes(mounted, body, &mut meshes)
+    if let (Some((_, body)), Some(mounted)) = (snapshot, state.mounted.as_mut())
+        && (body.completed_frame().is_none() || body.completed_frame() != mounted.body_frame)
     {
-        error!(
-            "mission_player_snapshot_refresh_refused ticket={} error={error}",
-            mounted.ticket
-        );
-        return;
+        if let Err(error) = refresh_body_meshes(body, &mounted.meshes, &mut meshes) {
+            error!(
+                "mission_player_body_refresh_refused ticket={} error={error}",
+                mounted.ticket
+            );
+            return;
+        }
+        mounted.body_frame = body.completed_frame();
     }
     let current_snapshot_camera = scene
         .as_ref()
@@ -295,6 +552,8 @@ fn sync(
             | "mission_player_inspection"
             | "declared_start_debug_camera"
             | "kabuto_profile_inspection"
+            | "delphi_source_entry_inspection"
+            | "delphi_source_live"
             | "kabuto_entry_world"
     ) || scene.camera_source == "showcase_free" && snapshot.is_some())
     {
@@ -317,6 +576,7 @@ fn sync(
     let p = selected.map(|player| &player.prepared);
     let mut mounted = Mounted {
         ticket,
+        body_frame: snapshot.and_then(|(_, body)| body.completed_frame()),
         snapshot_model: snapshot.map(|(_, body)| body.model.name.clone()),
         entities: Vec::new(),
         meshes: Vec::new(),
@@ -737,4 +997,67 @@ fn sync(
         p.requested_companions
     );
     state.mounted = Some(mounted);
+}
+
+#[cfg(test)]
+mod delphi_entry_tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+
+    fn world() -> World {
+        let mut world = World::new();
+        world.init_resource::<Runtime>();
+        world.init_resource::<Assets<bevy::render::storage::ShaderBuffer>>();
+        world.init_resource::<crate::source_view::SourceView>();
+        world.init_resource::<Assets<crate::world_scene::WorldColorMaterial>>();
+        world.init_resource::<Assets<crate::sky_scene::SkyMaterial>>();
+        world.init_resource::<Assets<crate::underside_scene::UndersideMaterial>>();
+        world.init_resource::<Assets<crate::world_composition::Presentation>>();
+        world.init_resource::<Assets<crate::water_scene::Material>>();
+        world.init_resource::<Assets<crate::water_texture::Material>>();
+        world
+    }
+
+    #[test]
+    fn delphi_entry_system_borrows_shared_buffers_once() {
+        let mut world = world();
+        world.run_system_once(delphi_entry).unwrap();
+    }
+
+    #[test]
+    #[ignore = "Requires GIANTS_DELPHI_ROOT; inactive shared scene change detection, no graphics/input"]
+    fn source_delphi_entry_leaves_unrelated_scene_and_uploads_unchanged() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_DELPHI_ROOT").unwrap());
+        let mut world = world();
+        world.insert_resource(crate::world_scene::Scene {
+            asset: std::sync::Arc::new(giants_game::load_world(&root, "Rstory1").unwrap()),
+            oblique: false,
+            validation_camera: None,
+            camera_source: "test_unrelated_scene",
+            camera_origin: None,
+            cinematic_capture_ready: false,
+            no_fog: false,
+            render_terrain: true,
+            render_sky: true,
+            render_underside: false,
+            reflection_profile: false,
+            water: None,
+            render_water: false,
+        });
+        world.clear_trackers();
+        world.run_system_once(delphi_entry).unwrap();
+        assert!(
+            !world
+                .get_resource_ref::<crate::world_scene::Scene>()
+                .unwrap()
+                .is_changed()
+        );
+        assert!(
+            !world
+                .get_resource_ref::<Assets<bevy::render::storage::ShaderBuffer>>()
+                .unwrap()
+                .is_changed()
+        );
+        assert!(!world.get_resource_ref::<Runtime>().unwrap().is_changed());
+    }
 }

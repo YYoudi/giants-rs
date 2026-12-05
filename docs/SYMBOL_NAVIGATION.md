@@ -1,5 +1,62 @@
 # Original symbol navigation
 
+The normal-view pre-physical routes in
+[`delphi_target_scan`](../crates/giants-game/src/delphi_target_scan.rs) and
+[`delphi_target_owned`](../crates/giants-game/src/delphi_target_owned.rs), and
+item eligibility/effect-free availability in
+[`delphi_item_query`](../crates/giants-game/src/delphi_item_query.rs), retain
+**unknown** prototype PS2 attribution. The required lookup selected no raw symbol
+or demangled name. Private records retain earlier PC aliases and both binary
+identities. These bounded services do not establish App targeting, item execution,
+native world scheduling or ordinary dash availability.
+Actual header/health/context readers are in
+[`resident_states::delphi_readiness`](../crates/giants-game/src/resident_states/delphi_readiness.rs),
+using the lazy service boundaries in
+[`delphi_target_readiness`](../crates/giants-game/src/delphi_target_readiness.rs).
+Their prototype attribution remains **unknown**, separately from the original-PC
+decision checks. No recovered routine name is assigned by these adapters.
+The actual common-list pending component is in
+[`resident_states::delphi_pending`](../crates/giants-game/src/resident_states/delphi_pending.rs),
+using the lazy eligibility boundary in
+[`delphi_pending_target`](../crates/giants-game/src/delphi_pending_target.rs).
+Its App consumers remain separate. The default scalar reader now uses the
+independent retained field in
+[`ripper_primary_turn`](../crates/giants-game/src/ripper_primary_turn.rs), with
+missing/failed-owner refusals. The existing `ripper_move` prototype search route
+retains **unknown** attribution; other target families need their own producers.
+The default box
+reader now uses the completed resident environment, retaining the shared
+[`collision_bounds`](../crates/giants-game/src/collision_bounds.rs) output without
+query-time refresh. The bounds writer and cached point-transform dependency
+also retain **unknown** prototype PS2 attribution after fresh lookups;
+the fresh lookup assigns no prototype routine identity or ABI. The held state0
+constructor's retained health store is likewise PC evidence, not a recovered name.
+
+Delphi pre-world display preparation is implemented in
+[`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the
+camera-owner/activity predicate in
+[`first_person`](../crates/giants-game/src/first_person.rs).
+The required prototype PS2 lookup leaves this attribution **unknown**: no raw
+symbol or demangled interpretation was selected. The private records retain the
+PC aliases and both binary identities. This bounded producer does not establish
+post-world rendering, startup or ordinary dash availability.
+The common mission driver now binds that producer in
+[`delphi_motion`](../crates/giants-app/src/mission_runtime/delphi_motion.rs)
+using the preceding camera owner; the same unknown attribution and display
+consumer limitations apply.
+
+The literal prototype PS2 name `sound_setup_sequence` is an **unknown**
+navigation route to the required sound constructor in
+[`delphi_movement_activation`](../crates/giants-game/src/delphi_movement_activation.rs)
+and the shared pending-sequence owner in
+[`mecc_jet_owned`](../crates/giants-game/src/mecc_jet_owned.rs).
+The explicit owned target/reserve consumer is in
+[`resident_states::delphi_movement`](../crates/giants-game/src/resident_states/delphi_movement.rs).
+Its typed identities and component-frame controls assign no additional routine
+identity or ordinary mission admission.
+CPU composition controls cover new pending sequences and duplicate retirement;
+they do not establish ordinary dash availability, playback or prototype ABI.
+
 The literal prototype PS2 `kabuto_attack_or_eat__FRC10CntrlInputif` is an
 **unknown** navigation route to the acquired PC predicate in
 [`kabuto_target_status`](../crates/giants-game/src/kabuto_target_status.rs).
@@ -72,6 +129,44 @@ PS2 names and find the related Rust code. It is a small navigation aid, not an
 export of the private symbol corpus or a complete PC-to-PS2 attribution table.
 The central [reconstruction method](RECONSTRUCTION_METHOD.md) defines binary
 identities, attribution evidence and the required name lookup.
+
+## Delphi water navigation
+
+The raw prototype PS2 symbol `reaper_walkrun_go__FP6OBJECT` is an **unknown**
+navigation route to [`delphi_water::plan`](../crates/giants-game/src/delphi_water.rs)
+and the acquired wet decision in `delphi_physical`, plus
+[`delphi_swimming::select`](../crates/giants-game/src/delphi_swimming.rs).
+The containing physical callback's bounded copy-history tail is implemented in
+[`delphi_copy_history`](../crates/giants-game/src/delphi_copy_history.rs); its
+isolated CPU controls do not establish active dash scheduling or copy rendering.
+The common physical followup binds its owned actors through
+[`resident_states::delphi_copies`](../crates/giants-game/src/resident_states/delphi_copies.rs).
+Its acquired inactive consumer and supplied active binding controls assign no
+additional routine identity or display-global producer.
+The related active sword animation branch is in
+[`delphi_target_selection`](../crates/giants-game/src/delphi_target_selection.rs).
+Its isolated selector controls do not establish the containing physical/strike
+body or an additional prototype identity; the same unknown search route applies.
+The interpretation of the
+encoded signature and its exact PC counterpart remain unassigned. Original PC
+request/argument and bounded owned swimming/shore controls establish their PC
+contracts; the name does not confirm splash/audio execution, the full primary
+or playable fidelity.
+
+The literal prototype PS2 base name `reaper_swim_turbo` is an **unknown**
+search route to [`delphi_swim_turbo`](../crates/giants-game/src/delphi_swim_turbo.rs),
+the wet branch of `delphi_post_physical`, and the boost selection in
+`delphi_swimming`. The acquired PC common callback is larger than this wet
+branch; no exact prototype counterpart or encoded signature is assigned.
+The dry continuation after the owned held reset is in
+[`delphi_locomotion::select_after_swim_reset`](../crates/giants-game/src/delphi_locomotion.rs).
+It preserves request bookkeeping without assigning an additional routine identity.
+Terrestrial reserve consumption remains separate from the wet timer cycle.
+
+The separately confirmed `SetupCameraDataNormal` route also leads to
+[`delphi_camera_floor`](../crates/giants-game/src/delphi_camera_floor.rs).
+Its acquired PC floor decision and required health owner do not confirm a new
+prototype helper identity or complete PC/prototype camera equivalence.
 
 ## Reviewed identities
 
@@ -421,6 +516,18 @@ Its shader-name lookup in the prototype PS2 returned no match; the relationship
 remains **unknown**. The acquired PC gradient descriptor differs from a plain
 material fade. Native state controls supply explicit capabilities and a recording
 device, and do not establish live renderer selection or GPU pixel fidelity.
+The common mission adapter in
+[`mission_npc_scene::unlit`](../crates/giants-app/src/mission_npc_scene/unlit.rs)
+consumes completed vertex-reference alpha with those existing bounded material
+programs. It owns no fade clock or native callback acknowledgement. The same
+unknown search routes apply; this adapter confirms no additional identity.
+`Pool::activate_vertical_positioned` in
+[`attached_effect_context`](../crates/giants-game/src/attached_effect_context.rs)
+connects the registered detached context to the canonical Session constructor
+in a later world phase. Literal `fx_logic` / `fx_processOpCodes` remain unknown
+search routes. The ordinary driver shares the existing SKN/ANM, fade and particle
+draw owners; neither the constructor comparison nor the host phase policy
+confirms native whole-world timing or an additional prototype identity.
 
 The literal prototype PS2 name `object_lock_logic` is an **unknown** search
 route to the acquired PC debug-1.1 helper at0x00473b30 and the canonical
@@ -635,6 +742,29 @@ The declared Story4 mission2 class686 admission also uses the existing
 Its acquired PC first-state and damage services do not confirm a prototype
 identity, later spawning/AI or full native scheduling. See [BUILDINGS.md](BUILDINGS.md)
 for the separately scoped rendered delivery.
+
+The literal prototype PS2 name `object_lock_logic` also
+provides an **unknown** search route to
+[`Session::advance_delphi_held_pose`](../crates/giants-game/src/resident_states/delphi_held.rs).
+This is related placement work; the name does not establish an exact PC
+counterpart, prototype ABI/layout or a whole child/world scheduling contract.
+Independent PC controls and scoped context ownership remain separate evidence.
+
+The literal prototype PS2 `mission_start_at_marker__Fi` provides an **unknown**
+search route to the ordered cold marker consumer in
+[`player_shell`](../crates/giants-game/src/resident_states/player_shell.rs)
+and the existing [`player_start`](../crates/giants-game/src/player_start.rs)
+selection kernel. The name alone does not establish a PC identity. The actual
+PC copy contract, cached storage, enclosing startup and first targeting turn
+remain separate evidence; no prototype ABI or memory layout is imported.
+
+The literal prototype PS2 `read_worlds_bin` provides an **unknown** search route
+to [`world::parse_world`](../crates/giants-formats/src/world.rs) and its ordered
+entry-pose declarations, consumed by
+[`player_shell::Entry`](../crates/giants-game/src/player_shell.rs). This related
+resource-reading route does not establish an exact PC identity or prototype
+layout. Declared pose copying, inherited world state, actual camera providers
+and successful ordinary entry remain separate evidence.
 
 The pub's shared movement research starts with the literal prototype names
 `playerobj_normal_logic`, `playerobj_turn`, `playerobj_walkrun` and

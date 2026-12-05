@@ -72,6 +72,13 @@ impl View {
         }
         Ok(())
     }
+    pub(super) fn check_movement_physical(&self, number: u64) -> Result<(), String> {
+        let mut link_free = self.clone();
+        // The acquired movement consumer resolves this exact typed pending link.
+        // Other target/proxy consumers remain outside this component profile.
+        link_free.state.pending = None;
+        link_free.check_physical(number)
+    }
 }
 
 fn indexed(body: &[u8], base: i64, index: i32, stride: i64) -> Result<u32, String> {
@@ -84,6 +91,44 @@ fn indexed(body: &[u8], base: i64, index: i32, stride: i64) -> Result<u32, Strin
 }
 
 impl Session {
+    /// Eligibility over this running caller's actual inventory/physics fields.
+    /// The enclosing world owns the shared override word and its lifecycle.
+    pub fn delphi_prephysical_item_eligible(
+        &self,
+        owner: Id,
+        number: u64,
+        selected: i32,
+        read_override: impl FnOnce() -> Result<u32, String>,
+    ) -> Result<bool, String> {
+        let actor = self.check_delphi_prephysical_owner(owner, number)?;
+        let payload = actor
+            .seed
+            .storage
+            .data()
+            .ok_or("Delphi item payload absent")?;
+        crate::delphi_item_query::eligible(
+            payload,
+            crate::delphi_physical::word(payload, 0xd00),
+            selected,
+            read_override,
+        )
+    }
+    pub fn delphi_prephysical_item_availability(
+        &self,
+        owner: Id,
+        number: u64,
+        selected: i32,
+    ) -> Result<u32, String> {
+        let actor = self.check_delphi_prephysical_owner(owner, number)?;
+        crate::delphi_item_query::availability(
+            actor
+                .seed
+                .storage
+                .data()
+                .ok_or("Delphi item payload absent")?,
+            selected,
+        )
+    }
     /// Acquired visibility store on an actual constructed proxy. This neither
     /// prepares its matrix nor admits its target relationship or renderer route.
     pub fn hide_delphi_target_proxy(&mut self, proxy: Id) -> Result<(), String> {

@@ -1,5 +1,147 @@
 # Build on Windows with MinGW
 
+For the owned common-list pending-selection control, use the compatible Delphi
+root/executable setup below and run:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_pending_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It uses actual constructor/health/list owners with supplied viewport, caller
+kind/window and scalar/cached bounds. It checks pending publication, lazy reads,
+required-service failures/no replay and cleanup. It does not produce live cached
+bounds, grant linked physical admission or validate App dash/GPU/Windows input.
+The separate `source_delphi_pending_reads_owned_cached_bounds_` control uses
+actual initialized resident environments and explicit geometry refresh. It checks
+initial/moving/primary bounds and missing/stale refusals without query-time
+refresh. Viewport, scalar, eligibility and caller window remain supplied; other
+target families and App admission remain separate.
+The separate `source_delphi_pending_reads_primary_scalar_` control runs an owned
+class73 primary, then the actual near-case motion/terrain-finalization/geometry
+producers before searching with both default readers. Its far case rejects before
+unfinished bounds; missing/failed owners and unfinished accepted geometry remain
+errors. Camera/perception/clock, absent contacts and caller window are controlled.
+Secondary/ANM, App admission, native world scheduling and Windows input stay separate.
+
+For the owned candidate reader control, use the compatible Delphi root/executable
+setup below and run:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_owned_readiness_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It reads actual owned headers/health/caches with controlled context/combat writes
+and explicitly supplied selected-player identity. It checks early rejection,
+unknown-health refusal, retained caller failure and cleanup. It is not damage
+production, NPC AI, App target admission or GPU/OS-input acceptance.
+
+The pre-physical normal-camera target component uses the compatible
+`GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` setup below:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_local_phase_viewport_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It queries actual terrain/owned actor meshes and item eligibility/default/context
+availability across cold and preceding-frame caches. Camera, override, wider
+readiness and physical floor remain supplied. This is separate from App targeting,
+native world scheduling, item execution, ordinary dash or GPU/OS-input acceptance.
+
+The common Delphi pre-world binding is covered by the installed App controls:
+
+```powershell
+cargo test --locked -p giants-app mission_runtime::delphi::tests --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+Use the compatible Delphi root/executable setup below. These exercise actual
+entry camera/scene/buffer owners and supplied movement/water commands, then
+cancellation and fresh entry. They check the prepared gate's frame and actual
+camera mode; normal entry need not activate the alternate display. They do not
+exercise a GPU, Windows input or post-world display animation/rendering.
+
+The Delphi pre-world display control uses the same compatible
+`GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` setup as the installed movement
+controls below:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_display_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It constructs and initializes actual owned actors, reuses their alternate
+specification and checks active/inactive preparation, retained supplied channels,
+source invariance, the display gate and late refusal. Lifecycle/camera inputs
+remain supplied. No post-world, render, ordinary dash or OS input proof is implied.
+
+The explicit Delphi swimming probe also admits `ground-landing-visible` and
+`ground-landing` capture endpoints using the same setup below. It earns a dry
+shore approach and downhill jump through supplied controller commands. The
+visible endpoint requires actual associated impact draws; the full endpoint
+also requires canonical retirement and settled ground animation. No pose,
+contact, effect or threshold is injected. These endpoints are development
+controls awaiting rendered acceptance, not Windows input evidence.
+
+For the explicit Delphi target-movement component controls, set the compatible
+`GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` as for the other installed
+controls, then run:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_owned_movement_connects --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-game source_delphi_owned_movement_late_stop --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These construct owned actors, run real source target/physical/post/reserve/item/
+secondary components and check typed links, shared sequence processing, ordered
+copy display, late refusal and cleanup. Geometry/query, notification and audio
+boundaries remain supplied. The separate `source_delphi_owned_movement_matches_native_owner_prefix`
+control requires `GIANTS_DELPHI_ACTIVE_CONTROL` as an absolute path to the private
+three-frame original-PC semantic observation file. Its observations are expected
+outputs only. These controls do not establish native perception/global scheduling,
+an ordinary dash, complete landing, OS input or rendered fidelity.
+
+The Delphi swimming probe additionally accepts
+`GIANTS_DELPHI_WATER_CAPTURE=swim-boost-shore`. It keeps the supplied boost request
+held after the real water-entry route and requires 32 consecutive observed dry
+frames, ordinary ground selection, inactive boost and the actual canonical held
+visibility flag restored. The same camera/body/audio consumers run. This does
+not set pose/contact/readiness results or certify the held attachment pose,
+Windows input or native fidelity. Use the same explicit setup below; the separate
+boost-cycle flag still requires its active `swim-boost` capture.
+
+The Delphi swimming command probe also accepts
+`GIANTS_DELPHI_WATER_CAPTURE=swim-boost` (48 actual boost frames and sustained
+mode) or `swim-boost-release` (first released command and ordinary swim selection).
+Use the same explicit Rstory1/mission0, opening-skip, water-probe and muted
+transport setup below. `GIANTS_DELPHI_BOOST_CYCLES=2` additionally requires the
+exclusive `swim-boost` capture and real muted transport. It cancels with the
+actual boost and actor voices live, waits for the real mission/particle/audio
+owners to disappear, then enters a new ticket and repeats. It does not force
+cleanup or establish OS input/native fidelity. The splash has already expired
+before these boost cancellations. OWNED_DELPHI.md pins the exact checked build.
+
+For the explicit Delphi rendered swimming-jump control, launch the common build
+with a compatible supplied installation and external metadata executable:
+
+```powershell
+$env:GIANTS_MISSION_REPLAY = 'showcase-delphi-body'
+$env:GIANTS_SHOWCASE_WORLD = 'Rstory1'
+$env:GIANTS_SHOWCASE_MISSION = '0'
+$env:GIANTS_CINEMATIC_SKIP_PROBE = '1'
+$env:GIANTS_DELPHI_WATER_PROBE = '1'
+$env:GIANTS_DELPHI_WATER_CAPTURE = 'water-jump'
+$env:GIANTS_AUDIO_MUTE = '1'
+# Set GIANTS_DELPHI_EXECUTABLE to the compatible supplied metadata executable.
+# Wait for the process and record its exit and output as for other GPU probes.
+# Run giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER --offscreen
+#     --silent-capture --muted-transport --capture YOUR_CAPTURE.png
+```
+
+This opt-in control supplies commands/time after actual entry/opening skip. It
+requests one jump after 32 observed wet frames and requires actual dry frames,
+12 wet re-entry frames and a positive-alpha splash draw before completion.
+The same normal player/body/camera/world-effect/audio consumers run. It is not
+Windows input, full primary scheduling or a native fidelity claim. Use a fresh
+process/environment for ordinary launch; OWNED_DELPHI.md pins the checked build.
+
 The actual menu-owned target-roster/navigation controls use
 `GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:
 
@@ -347,6 +489,32 @@ with a fresh output directory; preserve its source/executable receipt.
 
 ## Validate the delivered interaction
 
+For the optional splash refusal/lifecycle control, configure `GIANTS_DELPHI_ROOT`
+and the acquired `GIANTS_DELPHI_EXECUTABLE`, then run `cargo test --locked
+-p giants-game source_delphi_splash_failure --target x86_64-pc-windows-gnu --
+--ignored`. It uses source resources with supplied falling pose, flat terrain,
+clock and request sinks. Actual source context registration, effect/sound refusal,
+retained RNG and quarantine/replay/cleanup are checked. It does not activate or
+render the splash, bind an audio device or enable the ordinary fast-water path.
+
+The explicit Delphi slide observer uses `GIANTS_DELPHI_WATER_PROBE=1`,
+`GIANTS_DELPHI_WATER_CAPTURE=ground-slide` and the existing Delphi showcase replay,
+with the supplied read-only data/executable configuration. The earned Rstory1
+route uses `GIANTS_DELPHI_LANDING_TURN_STEPS=20` and
+`GIANTS_DELPHI_LANDING_HOLD_STEPS=4`. It requires actual context/emitter/descendant
+birth, source slide selection and full retirement. `ground-slide-visible` instead
+requests a live-particle capture after supplied look commands; its capture-ready
+marker and positive material alpha are not GPU pixel or Windows-input proof.
+`GIANTS_DELPHI_SLIDE_CYCLES=2` instead requests two common menu cancellation/
+fresh-entry cycles. `GIANTS_DELPHI_SLIDE_CANCEL_PHASE=emitter` waits for the exact
+live emitter/sink owner; `particles` waits for both canonical descendants and
+matching render objects after natural emitter release. Both require real muted
+transport and the exclusive ground-slide command probe. Release checks cover
+old mission entities, particle draw/assets and audio ownership. These controls
+do not establish Windows input or native cancellation order.
+Keep the required real-sink and fresh-entry acceptance separate. These are
+explicit inspection controls, not changes to ordinary gameplay thresholds.
+
 Run the synthetic commands below, then exercise the requested interaction in
 the rendered common application, including its effects/audio, mission transition
 or cancellation and fresh entry. Keep supplied-command evidence separate from
@@ -368,6 +536,122 @@ a native crash nor a passing run. Preserve completed cases and resume only the
 unfinished scopes; do not discard failed or interrupted evidence.
 
 ## Optional installed reconstruction controls
+
+With `GIANTS_DELPHI_CAMERA_FLOOR_CONTROL` pointing to the private original PC
+branch observations, run `cargo test --locked -p giants-game
+original_pc_camera_floor_decisions --target x86_64-pc-windows-gnu -- --ignored`.
+The 512 supplied header/eye cases execute the real personality predicate and stop
+before terrain or distance work. They compare the terrain decision and retained/
+clamped eye, without claiming a complete camera, projection, walls or rendering.
+
+With a private original-PC decision observation file selected through
+`GIANTS_DELPHI_WATER_CONTROL`, run `cargo test --locked -p giants-game
+original_pc_water_decisions --target x86_64-pc-windows-gnu -- --ignored`.
+The 256 supplied actor/global-field cases compare splash decisions/positions and
+wet force arguments. They stop before callbacks, with the force continuation
+sampled separately after the sound boundary; no splash/audio execution, force
+application, complete frame or playable swimming follows from this control.
+
+With `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE`, run `cargo test --locked
+-p giants-app source_delphi_scene_entry --target x86_64-pc-windows-gnu -- --ignored`.
+The actual menu request, environment candidate, source terrain and eligible rigid
+meshes feed deferred generic entry, same-owner Delphi replacement and both Bevy
+camera upload buffers. Missing scene inputs wait; invalid projection retains a
+failed attempt without replay. Two entry/cleanup cycles pass. Each now continues
+through 32 controlled physical steps on the same actor, real source terrain,
+prepared collision materials and mission effect resources, preparing an evaluated
+body after every step and checking horizontal displacement. The same control
+feeds every evaluated pose to the shared draw-mesh updater, checks its vertex
+positions and verifies a stable mesh count across the 32 steps. Commands, time and
+the initial random state are supplied. Unresolved physical declarations stay
+reported, and the complete target/post/held schedule remains outside this control.
+This verifies resource and physical-component integration. GPU rendering,
+complete startup and real input acceptance require separate checks.
+
+The second ticket also follows actual source terrain toward the shoreline with
+backward commands. This route exposed the earlier overbroad underwater camera
+refusal; the normal camera now consumes the checked living/dead floor decision
+with the actual owned damage fields. A failed ticket cannot advance again, and
+cleanup/fresh entry remain checked. These checks do not establish swimming.
+After the camera correction, this route reaches the physical immersion refusal
+after completed frame 246. It requires no splash at that slow entry, retains
+the last snapshot without advertising it as current, refuses repeated advances
+and verifies a fresh successful ticket after quarantine.
+
+The current source driver extends that slow shoreline route through ordinary
+swimming and return to land: 235 wet frames, held reveal, exact owner-bound stop
+submission, cleanup and fresh entry. The previous frame-246 refusal above is
+historical. Required splash still refuses. For a rendered supplied-command check,
+use `GIANTS_MISSION_REPLAY=showcase-delphi-body`,
+`GIANTS_DELPHI_WATER_PROBE=1`, `GIANTS_DELPHI_WATER_CAPTURE=water` or `shore`,
+`GIANTS_SHOWCASE_WORLD=Rstory1`, `GIANTS_SHOWCASE_MISSION=0`, the acquired
+`GIANTS_DELPHI_EXECUTABLE`, `GIANTS_CINEMATIC_SKIP_PROBE=1` for the supplied
+opening skip, and a muted fresh offscreen capture. The probe supplies
+only fixed-time commands to the ordinary driver and waits for actual wet contact
+or the following dry contact; no pose, contact, animation or readiness is injected.
+Record the exact build, output and inspected image separately from real input.
+
+The local Delphi source candidate additionally connects the stored REAPER
+keyboard/mouse bindings to that mission-owned physical component and camera.
+Local build `5a2e158` checks actual Windows menu entry, cinematic skip, brief
+forward/right inputs, Alt jump/ground return, mouse camera response, F6 free/resume
+and two clean entries/exits. Enter Preview tools -> Browse all missions ->
+Delphi's Story 1 -> Yan, the Samurai Smartie; skip the opening with Escape.
+Default physical WASD maps to ZQSD on AZERTY; Alt jumps and mouse movement looks.
+Sustained held input and aimed collision remain unverified. Prepared animation effect
+contexts are retained, without scene/audio transport. Water, turbo, combat and
+the complete target/post/held schedule remain unavailable. This source candidate
+does not change the published download or acknowledge complete mission readiness.
+
+With `GIANTS_DELPHI_ROOT`, the ignored game test
+`source_delphi_world_declaration_reaches_shell_before_required_camera_boundary`
+feeds the decoded world entry pose into the real generic shell. It checks view/
+pose/history order and retained camera failure, missing/non-finite source data,
+replay and cleanup. The required world/device camera provider deliberately
+remains unbound; this is neither complete startup nor ordinary movement.
+
+With `GIANTS_DELPHI_ROOT`, the ignored game test
+`source_delphi_live_start_copies_stored_cache_and_keeps_player_identity` checks
+the live marker list, raw cached transform transfer, retained same-Id replacement
+and projection/history ordering. It also retains no-match, missing-cache,
+foreign-session, replay and cleanup boundaries. Camera transport remains supplied;
+complete startup and ordinary input remain unverified.
+
+With both `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE`, the ignored game
+test `source_delphi_marker_copy_feeds_first_target_then_completed_held_frame`
+connects that real marker/shell/type sequence to first targeting, a physical frame,
+held placement and the next target turn. The first ray records copied-start
+provenance; later targeting consumes the completed frame. Camera transport,
+clock/commands and flat world remain supplied. Unproven local context, evaluated
+child caches and stale frames remain refused; no ordinary controls are admitted.
+
+With `GIANTS_DELPHI_ROOT`, run `cargo test --locked -p giants-game
+source_delphi_shell_retype --target x86_64-pc-windows-gnu -- --ignored` for the
+fresh generic-shell replacement component. It checks the unchanged player Id,
+common registration nodes, inherited context, projection ordering, failure,
+replay and cleanup. `source_delphi_retained_player_attempt` additionally checks
+a late missing-child resource on that same identity. Pose and projection sink
+remain supplied; neither control runs complete startup or ordinary input.
+
+With both `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE`, the ignored
+`source_delphi_camera_keeps_generic_owner_history_and_live_projection_caches`
+game test connects the same owned generic actor, mode/owner/chase state and
+required projection/view sinks through cold Delphi replacement. It checks live
+depth-cache feedback and retained terrain/transport failures. Normal context,
+initial pose cache, pose/clock/input and a flat/empty world remain supplied;
+neither a complete source-world startup nor ordinary rendered input is verified.
+Its additional source-pose profile now reads the world index-zero declaration
+through the same shell entry, retained camera state and type activation. The
+initial reset/chase boundary, clock, flat/empty world and device sinks remain
+supplied; the original supplied-pose and failure profiles remain covered.
+
+`source_delphi_physical_owns_motion_shares_events_and_quarantines_failure` now
+also checks a generic-shell/context-one replacement beside the seven existing
+physical profiles. It publishes held placement/rays after completed frames and
+rejects mismatched, unknown and stale contexts without consuming the held cache.
+Use `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` with the ignored game test.
+Its pose/clock/commands, flat terrain and selected services remain supplied;
+this does not verify ordinary gameplay or the complete primary/child schedule.
 
 The NPC lethal composition control is
 `source_lethal_partial_pistol_keeps_context_domain_and_failed_prefix`, run with
@@ -1520,6 +1804,40 @@ guards, rejected invalid frames and registry clearing. It executes no original p
 window or audio and does not admit a live Delphi controller. See OWNED_DELPHI.md.
 
 ## Optional owned Delphi physical composition check
+
+With `GIANTS_DELPHI_ROOT` set to the compatible installation, the bounded common
+mission alpha consumer has an installed resource check:
+
+```powershell
+cargo test --locked -p giants-app source_delphi_splash_vertex_alpha_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+This uses the actual splash model and checks vertex-reference alpha order,
+additive material admission, replacement of owned mesh attributes and removal.
+It supplies completed alpha and does not exercise a GPU, ordinary splash birth,
+world callback timing or sound transport. With compatible external metadata in
+`GIANTS_DELPHI_EXECUTABLE`, run the connected source-start jump/splash/gradient/
+expiry and live-effect cancellation/fresh-entry controls with:
+
+```powershell
+cargo test --locked -p giants-app source_delphi_fast_water_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These supply only commands/time after actual source entry. The common renderer
+receives canonical SKN/ANM positions and vertical alpha; no GPU or OS input is
+proved. The rendered command probe also accepts
+`GIANTS_DELPHI_WATER_CAPTURE=splash` (jump and ten source-visible splash samples)
+or `splash-shore` (same jump through the first physical dry return), with
+`GIANTS_DELPHI_WATER_PROBE=1`. For two rendered live-effect menu cancellation/
+fresh-entry cycles use `splash`, `GIANTS_DELPHI_SPLASH_CYCLES=2`,
+`GIANTS_MISSION_REPLAY=showcase-delphi-body`, the actual Rstory1 mission0 request,
+opening skip probe and `--offscreen --silent-capture --muted-transport` with
+`GIANTS_AUDIO_MUTE=1`. This diagnostic requires a real live particle draw owner
+and started actor voice before each cancellation, then actual common cleanup and
+fresh entry. It checks asset-store removal receipts and returns to the real menu;
+it supplies no pose, contact, mission completion or successful readiness event.
+Keep supplied commands/menu requests separate from manual input, general GPU
+memory reclamation and complete mission/fidelity claims.
 
 For the owned ordinary Delphi physical/jump/ANM/history composition, with the same
 `GIANTS_DELPHI_ROOT` and isolated target, run:

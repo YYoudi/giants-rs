@@ -504,9 +504,9 @@ pub(super) struct HostTime<'w> {
 pub(super) struct AudioRequests<'w, 's> {
     building_pose: MessageWriter<'w, crate::mission_buildings::ordinary::Pose>,
     building: MessageWriter<'w, crate::mission_buildings::Update>,
-    local: MessageWriter<'w, crate::mission_audio::Request>,
+    pub(super) local: MessageWriter<'w, crate::mission_audio::Request>,
     flight: MessageWriter<'w, crate::mission_flight_audio::Born>,
-    owned: crate::mission_audio::OwnedAudio<'w, 's>,
+    pub(super) owned: crate::mission_audio::OwnedAudio<'w, 's>,
 }
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(

@@ -95,6 +95,23 @@ pub fn prepare_with_vertical_alpha(
         texture_alpha: false,
     })
 }
+/// Existing additive texture-alpha particle path or the acquired diffuse-alpha
+/// override. This does not admit straight-alpha textures or another RGB program.
+pub fn prepare_with_particle_alpha(
+    m: &giants_formats::gbs::Material,
+    texture_alpha: bool,
+    transparency: f32,
+) -> Result<Profile, &'static str> {
+    if texture_alpha {
+        let p = prepare_with_object_transparency(m, true, transparency)?;
+        if p.blend != 1 || !p.texture_alpha {
+            return Err("vertical alpha requires the source additive texture-alpha program");
+        }
+        Ok(p)
+    } else {
+        prepare_with_vertical_alpha(m, false, transparency)
+    }
+}
 fn descriptor(
     m: &giants_formats::gbs::Material,
     texture_alpha: bool,

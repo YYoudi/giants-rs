@@ -21,6 +21,7 @@ enum Mode {
     Loading,
     Opening,
     Mecc,
+    Delphi,
     Kabuto,
     Free,
     Unavailable,
@@ -54,6 +55,9 @@ impl Default for State {
     }
 }
 impl State {
+    pub(crate) fn is_delphi_preview(&self) -> bool {
+        self.enabled && self.mode == Mode::Delphi
+    }
     pub(crate) fn is_kabuto_preview(&self) -> bool {
         self.enabled && self.mode == Mode::Kabuto
     }
@@ -239,6 +243,27 @@ fn finish_preview(world: &mut World, ticket: u64, reason: &str) {
         println!(
             "showcase_mecc_control ticket={ticket} reason={reason:?} resident_controller=true campaign_ready=false mission_rules_complete=false"
         );
+    } else if world
+        .resource::<crate::mission_runtime::Runtime>()
+        .delphi_body()
+        .is_some()
+    {
+        match world
+            .resource_mut::<crate::mission_runtime::Runtime>()
+            .prepare_delphi_motion()
+        {
+            Ok(true) => {
+                world.resource_mut::<State>().mode = Mode::Delphi;
+                crate::mission_opening::stop_preview(world);
+                if let Some(eye) = world.resource::<crate::world_scene::Scene>().camera_origin {
+                    world
+                        .resource_mut::<crate::mission_environment::State>()
+                        .inspect(ticket, eye);
+                }
+            }
+            Ok(false) => enter_free(world, ticket, reason),
+            Err(error) => enter_free(world, ticket, &error),
+        }
     } else {
         enter_free(world, ticket, reason);
     }
@@ -281,6 +306,7 @@ pub(crate) fn update(world: &mut World) {
     } else if phase == Phase::AwaitingRuntime
         && !free(world)
         && !mecc_preview(world)
+        && !world.resource::<State>().is_delphi_preview()
         && !kabuto_preview(world)
     {
         let runtime = world.resource::<crate::mission_runtime::Runtime>();
@@ -538,6 +564,9 @@ fn overlay(world: &mut World) {
             Mode::Free => "FREE CAMERA - scene preview",
             Mode::Opening => "CINEMATIC PREVIEW - mission admission incomplete",
             Mode::Mecc => "MECC PREVIEW - mission rules incomplete",
+            Mode::Delphi => {
+                "DELPHI PREVIEW - movement / jump / swim / splash; right mouse: swim boost; ground dash and combat pending"
+            }
             Mode::Kabuto => {
                 "KABUTO - movement / mouse camera; actions and mission rules incomplete"
             }

@@ -90,12 +90,14 @@ pub(crate) struct Runtime {
     pub source: Arc<Image>,
     durations: Vec<Option<f32>>,
     immutable_words: [u32; 3],
+    immutable_root: Option<u32>,
     size_flag: u32,
     side_speed: Option<u32>,
     pub(crate) render: crate::effect_render_parameters::Parameters,
     pub(crate) hidden: bool,
     pub(crate) particle_contact: bool,
     mixed_draw: bool,
+    vertical_particle: bool,
     immediate_kind: bool,
     forward_speed: Option<u32>,
 
@@ -171,6 +173,26 @@ impl<K> Timed<K> {
     }
 }
 impl<K: Copy> Timed<K> {
+    pub fn slide_positioned(
+        resources: &crate::scene_resources::SceneResources,
+        origin: crate::attached_effect_context::Id,
+        context: &crate::attached_effect_context::Context<K>,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<Self, String> {
+        source_scope(resources, context)?;
+        let p = context.program.as_ref().map_err(Clone::clone)?;
+        let class = p
+            .records
+            .first()
+            .and_then(|r| r.bytes.get(1..5))
+            .ok_or("slide particle class absent")?;
+        let template = Template::load(resources, i32::from_le_bytes(class.try_into().unwrap()))?;
+        let mut staged = *random;
+        let configured = template.slide_positioned(origin, context, &mut staged)?;
+        let owned = Self::new(template, configured)?;
+        *random = staged;
+        Ok(owned)
+    }
     /// One immediate source particle with an owned temporary parent binding.
     /// First-frame placement and real later contact remain required consumers.
     pub fn immediate_particle_object(
@@ -471,8 +493,9 @@ impl<K: Copy> Timed<K> {
         let size_flag = match configured.visual.size_curve() {
             crate::effect_visual::SizeCurve::Linear => 8,
             crate::effect_visual::SizeCurve::EaseOut => 0x100000,
-            _ => return Err("timed callback size curve outside acquired profile".into()),
+            crate::effect_visual::SizeCurve::EaseIn => 0x80000,
         };
+        let immutable_root = (size_flag == 0x80000).then(|| word(data, 0x18));
         if configured.immediate.is_some()
             && !matches!(
                 initial.placement,
@@ -484,8 +507,7 @@ impl<K: Copy> Timed<K> {
         let side_speed = (initial.render_flags & 0x8000 != 0).then(|| word(data, 0xf4));
         let forward_speed = configured.forward_only.then(|| word(data, 0x1c));
         if configured.forward_only != configured.immediate.is_some()
-            || (configured.particle_contact
-                && (configured.ground.is_some() || !configured.forward_only))
+            || (configured.particle_contact && configured.ground.is_some())
         {
             return Err("timed launch/contact ownership outside acquired profile".into());
         }
@@ -526,6 +548,7 @@ impl<K: Copy> Timed<K> {
                 source: configured.source,
                 durations,
                 immutable_words,
+                immutable_root,
                 size_flag,
                 side_speed,
                 render: configured.render,
@@ -533,6 +556,7 @@ impl<K: Copy> Timed<K> {
                 immediate_kind: configured.immediate.is_some(),
                 particle_contact: configured.particle_contact,
                 mixed_draw: configured.mixed_draw,
+                vertical_particle: configured.vertical_particle,
                 forward_speed,
                 epoch: 0,
                 failure: None,
@@ -667,6 +691,17 @@ impl Runtime {
     }
     pub(crate) fn mixed_draw(&self) -> bool {
         self.mixed_draw
+    }
+
+    pub(crate) fn vertical_particle(&self) -> bool {
+        self.vertical_particle
+    }
+    pub(crate) fn expired_vertical(&self) -> bool {
+        self.vertical_particle
+            && self.retirement.is_none()
+            && self.visual.expired()
+            && self.idle()
+            && self.failure.is_none()
     }
 
     pub(crate) fn smoke_particle(&self) -> bool {
@@ -817,7 +852,7 @@ impl Runtime {
             || (b.fields.control_flags & 2 != 0) != self.visual.lifetime_enabled()
             || (b.fields.control_flags & 0x80 != 0) != physical
             || (physical && !matches!(b.placement, crate::effect_actor::Placement::Position(_)))
-            || (b.fields.control_flags & (8 | 0x100000))
+            || (b.fields.control_flags & (8 | 0x80000 | 0x100000))
                 != if self.immutable_words[1] != self.immutable_words[2] {
                     self.size_flag
                 } else {
@@ -838,6 +873,9 @@ impl Runtime {
             || (self.immediate_kind
                 && (b.fields.response_flags & 0x1000 != 0) != b.immediate_pending)
             || [4, 0x10, 0x14].map(|at| word(data, at)) != self.immutable_words
+            || self
+                .immutable_root
+                .is_some_and(|root| word(data, 0x18) != root)
             || word(data, 8) != self.visual.age.to_bits()
             || data[0xf8..0x10c].iter().any(|&b| b != 0)
         {

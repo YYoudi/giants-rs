@@ -17,6 +17,19 @@ pub(crate) fn objective_interaction_probe() -> bool {
 fn ripper_cancellation_cycles() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_CYCLES").as_deref() == Ok("2")
 }
+fn delphi_splash_cycles() -> bool {
+    std::env::var("GIANTS_DELPHI_SPLASH_CYCLES").as_deref() == Ok("2")
+}
+fn delphi_boost_cycles() -> bool {
+    std::env::var("GIANTS_DELPHI_BOOST_CYCLES").as_deref() == Ok("2")
+}
+fn delphi_slide_cycles() -> bool {
+    std::env::var("GIANTS_DELPHI_SLIDE_CYCLES").as_deref() == Ok("2")
+}
+fn delphi_slide_particle_cycles() -> bool {
+    delphi_slide_cycles()
+        && std::env::var("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").as_deref() == Ok("particles")
+}
 pub(crate) fn kabuto_motion_probe() -> bool {
     std::env::var("GIANTS_MISSION_KABUTO_MOTION").as_deref() == Ok("1")
 }
@@ -30,6 +43,7 @@ pub(crate) fn kabuto_body_inspection_replay() -> bool {
 pub(crate) fn initial_body_inspection_replay() -> bool {
     kabuto_body_inspection_replay()
         || std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("showcase-delphi-body")
+            && !crate::mission_player::delphi_probe::enabled()
 }
 pub(crate) fn initial_body_inspection_present(runtime: &crate::mission_runtime::Runtime) -> bool {
     if kabuto_body_inspection_replay() {
@@ -61,10 +75,34 @@ pub(crate) struct Replay {
     done: bool,
     showcase: bool,
     film_finished: bool,
+    last_particle_release: usize,
     failure_menus: u32,
     failure_frames: u32,
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    if crate::mission_player::delphi_probe::enabled()
+        && (std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-delphi-body")
+            || !matches!(
+                std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
+                Ok("water"
+                    | "shore"
+                    | "splash"
+                    | "splash-shore"
+                    | "water-jump"
+                    | "swim-boost"
+                    | "swim-boost-release"
+                    | "swim-boost-shore"
+                    | "ground-landing"
+                    | "ground-landing-visible"
+                    | "ground-slide"
+                    | "ground-slide-visible")
+            ))
+    {
+        return Err(
+            "Delphi water probe requires showcase-delphi-body and a supported water, shoreline or ground-landing capture selection"
+                .into(),
+        );
+    }
     if crate::mission_player::kabuto::probe::input_requested()
         && (std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
             || std::env::var("GIANTS_SHOWCASE_WORLD").as_deref() != Ok("Kstory1")
@@ -300,6 +338,59 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         cycles = 2;
     }
     install_skip_probe(app);
+    if let Ok(value) = std::env::var("GIANTS_DELPHI_SPLASH_CYCLES") {
+        if value != "2"
+            || !crate::mission_player::delphi_probe::enabled()
+            || std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() != Ok("splash")
+            || building_interaction_probe()
+            || ripper_cancellation_cycles()
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>()
+        {
+            return Err("Delphi splash cycles require the exclusive splash command probe, value2 and real muted transport".into());
+        }
+        cycles = 2;
+    }
+    if let Ok(value) = std::env::var("GIANTS_DELPHI_BOOST_CYCLES") {
+        if value != "2"
+            || !crate::mission_player::delphi_probe::enabled()
+            || std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() != Ok("swim-boost")
+            || std::env::var_os("GIANTS_DELPHI_SPLASH_CYCLES").is_some()
+            || building_interaction_probe()
+            || ripper_cancellation_cycles()
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>()
+        {
+            return Err("Delphi boost cycles require exclusive active-boost command probe, value2 and real muted transport".into());
+        }
+        cycles = 2;
+    }
+    if let Ok(value) = std::env::var("GIANTS_DELPHI_SLIDE_CYCLES") {
+        if value != "2"
+            || !crate::mission_player::delphi_probe::enabled()
+            || std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() != Ok("ground-slide")
+            || std::env::var_os("GIANTS_DELPHI_SPLASH_CYCLES").is_some()
+            || std::env::var_os("GIANTS_DELPHI_BOOST_CYCLES").is_some()
+            || building_interaction_probe()
+            || ripper_cancellation_cycles()
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>()
+        {
+            return Err("Delphi slide cycles require exclusive ground-slide commands, value2 and real muted transport".into());
+        }
+        if std::env::var_os("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").is_some()
+            && !matches!(
+                std::env::var("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").as_deref(),
+                Ok("emitter" | "particles")
+            )
+        {
+            return Err("Delphi slide cancellation phase must be emitter or particles".into());
+        }
+        cycles = 2;
+    }
     if let Ok(value) = std::env::var("GIANTS_MISSION_RIPPER_CYCLES") {
         if value != "2"
             || !crate::mission_player::ripper_probe::enabled()
@@ -369,6 +460,7 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         done: false,
         showcase,
         film_finished: false,
+        last_particle_release: 0,
         failure_menus: 0,
         failure_frames: 0,
     })
@@ -452,6 +544,8 @@ fn inject_skip_probe(
 #[allow(clippy::too_many_arguments)]
 #[derive(bevy::ecs::system::SystemParam)]
 struct Presentation<'w> {
+    delphi_probe: Res<'w, crate::mission_player::delphi_probe::State>,
+    particles: Option<Res<'w, crate::mission_smoke_scene::State>>,
     effects: Option<Res<'w, crate::mission_effects::State>>,
     time: Res<'w, Time>,
     pipelines: Res<'w, crate::PipelinesReady>,
@@ -482,6 +576,8 @@ fn drive(
     presentation: Presentation,
 ) {
     let Presentation {
+        delphi_probe,
+        particles,
         effects,
         time,
         pipelines,
@@ -638,6 +734,49 @@ fn drive(
                     && players.is_empty()
                     && cinematic.is_none()
                 {
+                    if delphi_splash_cycles() || delphi_boost_cycles() || delphi_slide_cycles() {
+                        let particles = particles
+                            .as_deref()
+                            .expect("Delphi cycles require the common particle consumer");
+                        let (ticket, objects, removed, missing) = particles.lifecycle();
+                        if ticket.is_some()
+                            || objects != 0
+                            || audio.ticket.is_some()
+                            || audio.actor_active != 0
+                            || !audio.actor_owners.is_empty()
+                        {
+                            return;
+                        }
+                        assert!(
+                            (if delphi_slide_cycles() && !delphi_slide_particle_cycles() {
+                                // Early cancellation can precede both births.
+                                removed >= replay.last_particle_release
+                            } else {
+                                removed > replay.last_particle_release
+                            }) && missing == 0,
+                            "Delphi particle owned assets did not release cleanly"
+                        );
+                        replay.last_particle_release = removed;
+                        replay.completed += 1;
+                        replay.since = 0.;
+                        let kind = if delphi_slide_particle_cycles() {
+                            "slide_particle"
+                        } else if delphi_slide_cycles() {
+                            "slide"
+                        } else if delphi_boost_cycles() {
+                            "boost"
+                        } else {
+                            "splash"
+                        };
+                        println!(
+                            "delphi_{kind}_cycle_released cycles={} remaining_entities=0 particle_objects=0 removed_particle_assets={removed} missing_release_assets={missing} audio_owner_active=0 supplied_menu_requests=true os_input=false",
+                            replay.completed
+                        );
+                        if replay.completed < replay.cycles {
+                            replay.stage = 0;
+                            return;
+                        }
+                    }
                     if crate::mission_player::kabuto::probe::input_requested() {
                         replay.completed += 1;
                         assert_eq!(replay.completed, 1);
@@ -701,11 +840,101 @@ fn drive(
             }
             let playing = showcase.controls(frontend.flow.phase);
             let opened = cinematic.as_ref().is_some_and(|c| c.clock_steps() > 180);
+            if delphi_slide_cycles()
+                && let Some(emitter) = runtime.delphi_slide_emitter(frontend.flow.ticket)
+            {
+                println!(
+                    "delphi_slide_cycle_gate ticket={} emitter={emitter:?} body={} player={} environment={} pipelines={} audio_ticket={:?} actor_started={} actor_active={} exact_voice_owner={}",
+                    frontend.flow.ticket,
+                    initial_body_inspection_present(&runtime),
+                    players.iter().any(|p| p.ticket == frontend.flow.ticket),
+                    environment.presentation_ready(),
+                    pipelines.0,
+                    audio.ticket,
+                    audio.actor_started,
+                    audio.actor_active,
+                    audio.actor_owners.contains(&emitter)
+                );
+            }
             if initial_body_inspection_present(&runtime)
                 && players.iter().any(|p| p.ticket == frontend.flow.ticket)
                 && environment.presentation_ready()
                 && pipelines.0
             {
+                if crate::mission_player::delphi_probe::enabled()
+                    && !delphi_probe.done
+                    && !delphi_slide_cycles()
+                {
+                    return;
+                }
+                if delphi_splash_cycles() || delphi_boost_cycles() || delphi_slide_cycles() {
+                    let particles = particles
+                        .as_deref()
+                        .expect("Delphi cycles require the common particle consumer");
+                    let (ticket, objects, _, _) = particles.lifecycle();
+                    let boost = delphi_boost_cycles();
+                    let slide = delphi_slide_cycles();
+                    let slide_particles = delphi_slide_particle_cycles();
+                    if slide_particles {
+                        let Some(owners) = runtime.delphi_slide_particles(frontend.flow.ticket)
+                        else {
+                            return;
+                        };
+                        let drawn = owners
+                            .iter()
+                            .filter(|&&id| particles.contains(frontend.flow.ticket, id))
+                            .count();
+                        if drawn == 0
+                            || runtime.delphi_slide_emitter(frontend.flow.ticket).is_some()
+                            || audio.ticket != Some(frontend.flow.ticket)
+                            || audio.actor_active != 0
+                        {
+                            return;
+                        }
+                        println!(
+                            "delphi_slide_particle_cycle_owners_observed ticket={} source_particles={} draw_owners={drawn} no_live_emitter=true supplied_commands=true os_input=false",
+                            frontend.flow.ticket,
+                            owners.len()
+                        );
+                    } else if slide {
+                        let Some(emitter) = runtime.delphi_slide_emitter(frontend.flow.ticket)
+                        else {
+                            return;
+                        };
+                        if audio.ticket != Some(frontend.flow.ticket)
+                            || !audio.actor_owners.contains(&emitter)
+                        {
+                            return;
+                        }
+                        println!(
+                            "delphi_slide_cycle_emitter_observed ticket={} actor={emitter:?} actual_sink_owner=true supplied_commands=true os_input=false",
+                            frontend.flow.ticket
+                        );
+                    }
+                    if (!slide && !boost && (ticket != Some(frontend.flow.ticket) || objects == 0))
+                        || boost && runtime.delphi_swim_boost_state().ok() != Some((true, 40))
+                        || (!slide_particles
+                            && (audio.actor_started == 0 || audio.actor_active == 0))
+                    {
+                        return;
+                    }
+                    let kind = if slide_particles {
+                        "slide_particle"
+                    } else if slide {
+                        "slide"
+                    } else if boost {
+                        "boost"
+                    } else {
+                        "splash"
+                    };
+                    println!(
+                        "delphi_{kind}_cycle_cancel_requested ticket={} particle_objects={objects} actor_voices={} actual_boost={boost} supplied_menu_request=true os_input=false",
+                        frontend.flow.ticket, audio.actor_active
+                    );
+                    cancel_mission(&mut frontend, &mut cancelled);
+                    replay.stage = 2;
+                    return;
+                }
                 if kabuto_motion_probe() && !kabuto_motion.complete() {
                     if let Ok(Some(candidate)) = runtime.environment_candidate() {
                         environment.inspect(frontend.flow.ticket, candidate.eye);

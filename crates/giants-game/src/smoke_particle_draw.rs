@@ -77,13 +77,16 @@ impl Geometry {
             || model.mesh.positions != source.prepared.mesh.positions
             || model.mesh.indices != source.prepared.mesh.indices
             || model.mesh.normal_count != 0
-            || source.prepared.skin.is_some()
+            // The acquired random-vertical actor uses its actual canonical
+            // SKN/ANM position producer, already shared with detached films.
+            // Other particle profiles retain their static-only admission.
+            || (source.prepared.skin.is_some() && !session.is_vertical_particle(id))
         {
             return Err("smoke draw requires identical owned unlit static model".into());
         }
         for part in &model.mesh.subobjects {
             let prepare = if session.timed_effect_vertical_fade(id).is_some() {
-                crate::unlit_material::prepare_with_vertical_alpha
+                crate::unlit_material::prepare_with_particle_alpha
             } else {
                 crate::unlit_material::prepare_with_object_transparency
             };
@@ -214,7 +217,7 @@ impl Geometry {
             .iter()
             .map(|part| {
                 let prepare = if vertical.is_some() {
-                    crate::unlit_material::prepare_with_vertical_alpha
+                    crate::unlit_material::prepare_with_particle_alpha
                 } else {
                     crate::unlit_material::prepare_with_object_transparency
                 };
