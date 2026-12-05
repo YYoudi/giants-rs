@@ -158,11 +158,12 @@ impl giants_game::kabuto_held_reference::World for Offline<'_> {
 impl giants_game::kabuto_query_feedback::Services for Offline<'_> {
     fn target_transform(
         &mut self,
-        _: &Session,
-        _: Id,
-        _: f32,
+        session: &Session,
+        target: Id,
+        factor: f32,
     ) -> Result<giants_game::actor_affine::Cache, String> {
-        Err("Kabuto target feedback transform service not connected".into())
+        self.check(session, self.owner)?;
+        session.kabuto_target_feedback_transform(target, factor)
     }
 }
 impl giants_game::kabuto_query_geometry::Services for Offline<'_> {
@@ -382,11 +383,13 @@ impl query::Services for Offline<'_> {
     fn clock(&mut self, session: &Session, owner: Id) -> Result<query::Clock, String> {
         Offline::clock(self, session, owner)
     }
-    fn announce(&mut self, _: &mut Session, _: Id) -> Result<(), String> {
-        Err("Kabuto retained-target publication owner not connected".into())
+    fn announce(&mut self, session: &mut Session, owner: Id) -> Result<(), String> {
+        self.check(session, owner)?;
+        session.announce_kabuto_target_selection(owner)
     }
-    fn reset_marker(&mut self, _: &mut Session, _: Id) -> Result<(), String> {
-        Err("Kabuto retained-target marker owner not connected".into())
+    fn reset_marker(&mut self, session: &mut Session, owner: Id) -> Result<(), String> {
+        self.check(session, owner)?;
+        session.restart_kabuto_target_feedback(owner)
     }
     fn parent(&mut self, session: &Session, target: Id) -> Result<Option<Id>, String> {
         Ok(session

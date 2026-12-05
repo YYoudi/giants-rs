@@ -1,7 +1,73 @@
 use super::*;
+use crate::actor_affine::Cache;
 use crate::kabuto_query_feedback as feedback;
 
 impl Session {
+    /// Last acquired selection-indication store in this owning scope. Native
+    /// reset scheduling and widget rendering are separate, unacknowledged work.
+    pub fn kabuto_selection_indication(&self) -> Option<Id> {
+        self.kabuto_selection_indication
+    }
+
+    fn check_kabuto_selection_publication(&self, owner: Id) -> Result<(), String> {
+        let target = self.kabuto_query_target_state(owner)?;
+        let phase = &self.kabuto_group(owner).unwrap().reference_query;
+        if target.accepted.is_none() || !phase.running {
+            return Err("Kabuto selection publication requires its running accepted query".into());
+        }
+        Ok(())
+    }
+
+    /// Publish the actual selected indication before the conditional effect
+    /// scalar restart. This is a source store, not a displayed widget receipt.
+    pub fn announce_kabuto_target_selection(&mut self, owner: Id) -> Result<(), String> {
+        self.check_kabuto_selection_publication(owner)?;
+        self.kabuto_selection_indication = Some(owner);
+        Ok(())
+    }
+
+    /// Restart the real constructor-owned final effect's scalar. The acquired
+    /// marker is this effect, not the independent generated geometry's weight.
+    pub fn restart_kabuto_target_feedback(&mut self, owner: Id) -> Result<(), String> {
+        self.check_kabuto_selection_publication(owner)?;
+        if self.kabuto_selection_indication != Some(owner) {
+            return Err("Kabuto feedback restart requires preceding selection publication".into());
+        }
+        let (effect, _) = self.kabuto_query_effect_state(owner)?;
+        self.residents
+            .get_mut(&effect.serial)
+            .unwrap()
+            .kabuto_effect_scalar = Some(1.);
+        Ok(())
+    }
+
+    /// Current source header and initialized common radius. Physical targets
+    /// require their real physical-block flags; affine flags cannot supply them.
+    pub fn kabuto_target_feedback_transform(
+        &self,
+        target: Id,
+        factor: f32,
+    ) -> Result<Cache, String> {
+        let geometry = self.actor_environment(target)?.geometry_fields();
+        if geometry.physical {
+            return Err("Kabuto feedback target physical-block flags not connected".into());
+        }
+        let fields = self
+            .get(target)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Kabuto feedback target header absent or foreign")?;
+        feedback::target_transform(
+            feedback::Target {
+                position: fields.position,
+                height: f32::from_bits(fields.configuration[23]),
+                scale: fields.scale,
+                radius: geometry.radius,
+                physical_flags: None,
+            },
+            factor,
+        )
+    }
+
     fn kabuto_query_effect_state(&self, owner: Id) -> Result<(Id, feedback::State), String> {
         let g = self
             .kabuto_group(owner)

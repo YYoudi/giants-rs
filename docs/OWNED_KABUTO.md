@@ -1,5 +1,17 @@
 # Owned cold Kabuto construction
 
+## Actual-target navigation dependency - 5 December 2026
+
+The Kabuto branch corrects the actual state/category adapter and connects the
+raw-target translation/scale producer, source selection indication and final
+effect scalar restart. Eighteen complete original-PC transform controls agree.
+Two fresh menu-owned CPU/ECS entries each complete 3,600 navigation frames,
+including genuine raw and accepted targets, with current body/camera and clean
+resource retirement. Commands guide movement; no target, pose or hit is supplied.
+BACKLOG.md records scope and remaining consumers. This is separate from the
+exact rendered build below: no new graphical, Windows-device, combat, native
+initialization, widget-rendering or downloadable-preview result is implied.
+
 ## Menu-owned Kabuto movement, camera and jump - 5 December 2026
 
 Runtime source `b21a505500de0b76e62d4f36289d608ed033f3de`, Windows GNU executable SHA256

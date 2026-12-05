@@ -44,11 +44,11 @@ impl World<Id> for Current<'_> {
         // The acquired actor relationship is distinct from presentation-only metadata.
         Ok(self.actor(id)?.attachment.map(|binding| binding.parent))
     }
-    fn class(&self, id: Id) -> Result<i32, String> {
-        Ok(self.fields(id)?.class)
+    fn state(&self, id: Id) -> Result<u32, String> {
+        Ok(u32::from(self.actor(id)?.seed.storage.state()))
     }
-    fn usage(&self, id: Id) -> Result<u32, String> {
-        Ok(self.fields(id)?.configuration[0])
+    fn category_mask(&self, id: Id) -> Result<u32, String> {
+        Ok(self.fields(id)?.configuration[16])
     }
     fn mask(&self, id: Id, index: usize) -> Result<u32, String> {
         if index >= 3 {

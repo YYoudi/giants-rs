@@ -3,7 +3,8 @@
 The literal prototype PS2 `kabuto_attack_or_eat__FRC10CntrlInputif` is an
 **unknown** navigation route to the acquired PC predicate in
 [`kabuto_target_status`](../crates/giants-game/src/kabuto_target_status.rs).
-It checks current target flags, acquired parent links and owner usage masks.
+It checks current target flags, acquired parent links, actual state/category
+fields and owner masks through the shared eligibility predicate.
 Its common Session adapter and unmatched flagged continuation are connected;
 positive target/action selection and impacts remain required. This assigns no
 prototype function identity, signature or ABI and enables no ordinary attack.
@@ -31,6 +32,8 @@ The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 and [`kabuto_reference_target`](../crates/giants-game/src/kabuto_reference_target.rs),
 with owned query feedback in
 [`kabuto_query_feedback`](../crates/giants-game/src/kabuto_query_feedback.rs)
+including the acquired current-target translation/scale transform and the
+Session-owned selection-indication/final-effect scalar stores,
 and the mode/geometry continuation in
 [`kabuto_query_geometry`](../crates/giants-game/src/kabuto_query_geometry.rs),
 then the bounded common reaction caller in

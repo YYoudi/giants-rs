@@ -5,8 +5,8 @@
 pub trait World<K> {
     fn flags(&self, actor: K) -> Result<u32, String>;
     fn parent(&self, actor: K) -> Result<Option<K>, String>;
-    fn class(&self, actor: K) -> Result<i32, String>;
-    fn usage(&self, actor: K) -> Result<u32, String>;
+    fn state(&self, actor: K) -> Result<u32, String>;
+    fn category_mask(&self, actor: K) -> Result<u32, String>;
     fn mask(&self, owner: K, index: usize) -> Result<u32, String>;
 }
 
@@ -21,31 +21,58 @@ pub fn eligible<K: Copy + Eq>(
     let Some(target) = target.filter(|&target| target != owner) else {
         return Ok(false);
     };
-    if world.flags(target)? & 0x4000c000 != 0 {
+    let flags = world.flags(target)?;
+    if flags & 0x4000c000 != 0 {
         return Ok(false);
     }
-    let parent = world.parent(target)?;
-    if let Some(parent) = parent
-        && matches!(world.class(parent)?, 1 | 76)
-    {
+    let parent = world
+        .parent(target)?
+        .map(|parent| world.state(parent).map(|state| (parent, state)))
+        .transpose()?;
+    if parent.is_some_and(|(_, state)| matches!(state, 1 | 76)) {
         return Ok(false);
     }
-    if world.parent(owner)? == Some(target) {
+    let owner_parent = world.parent(owner)?;
+    if owner_parent == Some(target) {
         return Ok(false);
     }
     let kind = kind as u8;
-    let mut result = false;
-    if kind & 1 != 0 {
-        result = world.mask(owner, 0)? & world.usage(target)? != 0
-            && (parent.is_none() || world.class(target)? == 51);
+    let mut masks = [0; 3];
+    for (index, mask) in masks.iter_mut().enumerate() {
+        if kind & (1 << index) != 0 {
+            *mask = world.mask(owner, index)?;
+        }
     }
-    if kind & 2 != 0 {
-        result |= world.mask(owner, 1)? & world.usage(target)? != 0;
-    }
-    if kind & 4 != 0 {
-        result |= world.mask(owner, 2)? & world.usage(target)? != 0;
-    }
-    Ok(result)
+    let category_mask = if kind & 7 != 0 {
+        world.category_mask(target)?
+    } else {
+        0
+    };
+    let state = if kind & 1 != 0 && parent.is_some() && masks[0] & category_mask != 0 {
+        world.state(target)?
+    } else {
+        0
+    }; // Unconsumed by the shared predicate on these other paths.
+    let source = crate::kabuto_reference_query::Source {
+        identity: owner,
+        parent: owner_parent,
+        masks,
+    };
+    let candidate = crate::kabuto_reference_query::Candidate {
+        identity: target,
+        state,
+        flags,
+        category_mask,
+        parent,
+        // Eligibility does not sample bounds. Only the separate real query may do so.
+        lower: [0.; 3],
+        upper: [0.; 3],
+    };
+    Ok(crate::kabuto_reference_query::eligible(
+        &source,
+        Some(&candidate),
+        kind,
+    ))
 }
 
 #[cfg(test)]
@@ -59,11 +86,11 @@ mod tests {
         fn parent(&self, _: u32) -> Result<Option<u32>, String> {
             Err("missing parent".into())
         }
-        fn class(&self, _: u32) -> Result<i32, String> {
-            Err("missing class".into())
+        fn state(&self, _: u32) -> Result<u32, String> {
+            Err("missing state".into())
         }
-        fn usage(&self, _: u32) -> Result<u32, String> {
-            Err("missing usage".into())
+        fn category_mask(&self, _: u32) -> Result<u32, String> {
+            Err("missing category mask".into())
         }
         fn mask(&self, _: u32, _: usize) -> Result<u32, String> {
             Err("missing mask".into())
@@ -78,10 +105,10 @@ mod tests {
     struct Sample {
         target: u32,
         flags: u32,
-        parent_class: Option<i32>,
+        parent_state: Option<u32>,
         owner_parent: bool,
-        usage: u32,
-        class: i32,
+        category_mask: u32,
+        state: u32,
         masks: [u32; 3],
     }
     impl World<u32> for Sample {
@@ -92,18 +119,18 @@ mod tests {
             Ok(if id == 1 {
                 self.owner_parent.then_some(2)
             } else {
-                self.parent_class.map(|_| 3)
+                self.parent_state.map(|_| 3)
             })
         }
-        fn class(&self, id: u32) -> Result<i32, String> {
+        fn state(&self, id: u32) -> Result<u32, String> {
             Ok(if id == 3 {
-                self.parent_class.unwrap()
+                self.parent_state.unwrap()
             } else {
-                self.class
+                self.state
             })
         }
-        fn usage(&self, _: u32) -> Result<u32, String> {
-            Ok(self.usage)
+        fn category_mask(&self, _: u32) -> Result<u32, String> {
+            Ok(self.category_mask)
         }
         fn mask(&self, _: u32, index: usize) -> Result<u32, String> {
             Ok(self.masks[index])
@@ -114,16 +141,16 @@ mod tests {
         let w = Sample {
             target: 2,
             flags: 0,
-            parent_class: Some(2),
+            parent_state: Some(2),
             owner_parent: false,
-            usage: 3,
-            class: 2,
+            category_mask: 3,
+            state: 2,
             masks: [1, 2, 4],
         };
         assert!(!eligible(1, Some(w.target), 1, &w).unwrap());
         assert!(eligible(1, Some(w.target), 3, &w).unwrap());
         let w = Sample {
-            parent_class: Some(76),
+            parent_state: Some(76),
             ..w
         };
         assert!(!eligible(1, Some(w.target), 7, &w).unwrap());
@@ -145,10 +172,10 @@ mod tests {
             let w = Sample {
                 target: v[0],
                 flags: v[1],
-                parent_class: (v[2] != u32::MAX).then_some(v[2] as i32),
+                parent_state: (v[2] != u32::MAX).then_some(v[2]),
                 owner_parent: v[3] != 0,
-                usage: v[4],
-                class: v[6] as i32,
+                category_mask: v[4],
+                state: v[6],
                 masks: v[7..10].try_into().unwrap(),
             };
             assert_eq!(

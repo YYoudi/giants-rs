@@ -318,12 +318,30 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Current movement dependency: actual menu-owned Rippers exposed an incorrect
+target adapter (actor class/personality were used in place of state/category).
+The adapter now shares the existing acquired predicate and consumes the actual
+state and category fields. Two fresh entries each check 268 roster decisions;
+twelve eligible actors distinguish the corrected mapping. The raw-target
+feedback transform uses the shared matrix product and agrees with eighteen
+complete original-PC calls. The actual selection-indication store and the
+constructor-owned final-effect scalar restart are connected in source order.
+
+Two installed menu-owned controls now complete 3,600 source-command navigation
+frames each, including 2,779 raw-target frames and 1,746 accepted-target frames,
+with current body/camera, clean resource release and fresh re-entry. No target,
+pose, hit or action is supplied. This is CPU/ECS integration, not a rendered
+encounter, Windows-device or combat result. Physical target flags and target
+families without acquired common environment geometry remain explicit barriers;
+native indication-reset/widget rendering is separate from the acquired store.
+
 Current intermediate attack dependency: the Kabuto branch now consumes the
 actual read-only target-eligibility predicate and the unmatched flagged path.
 Twenty-six complete original-PC predicate calls agree with Rust; eight original
 caller paths reach the common animation policy through the actual null-target
 callee. These controls supply headers/relationships/metadata and establish no
-live targeting, hit or native initialization. Attribution remains unknown.
+live hit or native initialization. Attribution remains unknown. The later
+menu-owned navigation control above separately exercises actual query targets.
 
 The installed source driver now completes 360 held/released/repeated attack
 request frames without inventing a target. The former frame21 Flag8 refusal is
