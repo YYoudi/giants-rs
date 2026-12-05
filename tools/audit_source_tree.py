@@ -929,5 +929,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('722fd1271aa1b64400
 # Inspected combined Kabuto/main camera display copy; exact source-build receipt.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp'] = 'afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0'
 
+# Reviewed exact combined-main local NPC receipt; no new native attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('19d680d14705b4ba06806b77db2177e985ff30ae1aab3bd217af58dfe8265b3f')
+
 if __name__ == '__main__':
     main()

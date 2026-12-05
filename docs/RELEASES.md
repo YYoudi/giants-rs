@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Local combined-main Ripper regression - 6 December 2026
+
+Combined source `a668fd21db532c6f2ea0426f54e40375420eb273`, GNU executable
+`dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`, is rebuilt
+and installed behind the common local main launcher. Two rendered The Wife
+entries pass large/classic movement, enemy shots, an actual classic projectile
+hit with Mecc damage/recoil, two pistol deaths, effect/core retirement and empty
+entity/audio-asset scopes on both menu returns. OWNED_NPCS.md retains the exact
+supplied-command, pending-audio and fidelity boundaries. This is NPC validation
+on combined main, not a new preview download or a Kabuto gameplay regression.
+The .12.05.1 download remains older and health pickup remains unavailable.
+
 ## Kabuto with common main death services - source build, 6 December 2026
 
 Source `40aca0f06e80785c9be81e65bb672ef9750cf8ae` includes main `3c8d51ec`.
