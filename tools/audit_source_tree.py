@@ -903,5 +903,9 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22
 # explicit CPU-only scope and required marked-objective owners; parent diff reviewed.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c525dca67999c8fd5bd08e4ea8461d8292866f23de2f01695bbe81ef213506c5')
 
+# Exact concurrent dialog navigation: three ELF literals checked, PC routes
+# explicitly unknown, no ABI/layout or ordinary gameplay claim.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('89ce91801742514524130f12512f8c45e5eecfaa9ee6a00f7ac51fe3c2948d14')
+
 if __name__ == '__main__':
     main()
