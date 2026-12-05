@@ -896,25 +896,67 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("614f926f7de130c8c5
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
 
 
+def reachable_paths(root, approved):
+    # A subtree reused at the same prefix has exactly the same historical paths.
+    # Keep the prefix in the key: a reviewed image/alias at a different path must
+    # still be inspected. Submodules stay leaves, as with recursive ls-tree.
+    rows = subprocess.check_output([
+        'git', '-C', str(root), 'log', '--all', '--no-show-signature',
+        '--no-notes', '--format=%H %T',
+    ]).decode().splitlines()
+    commits = [row.split()[0] for row in rows]
+    pending = [('', row.split()[1]) for row in rows]
+    seen = set()
+    blobs, restricted = {}, set()
+    with subprocess.Popen(['git', '-C', str(root), 'cat-file', '--batch'],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+        while pending:
+            prefix, identity = pending.pop()
+            if (prefix, identity) in seen:
+                continue
+            seen.add((prefix, identity))
+            reader.stdin.write((identity+'\n').encode())
+            reader.stdin.flush()
+            header = reader.stdout.readline().decode().split()
+            if len(header) != 3 or header[:2] != [identity, 'tree']:
+                raise ValueError('Git tree response differs from requested object')
+            size = int(header[2])
+            data = reader.stdout.read(size)
+            if len(data) != size or reader.stdout.read(1) != b'\n':
+                raise ValueError('Truncated Git tree response')
+            hash_size = len(identity) // 2
+            if hash_size not in (20, 32):
+                raise ValueError('Unsupported Git object identity length')
+            at = 0
+            while at < size:
+                space = data.index(b' ', at)
+                end = data.index(b'\0', space)
+                mode = int(data[at:space], 8)
+                path = prefix + data[space+1:end].decode('utf8')
+                child_end = end + 1 + hash_size
+                if child_end > size:
+                    raise ValueError('Truncated Git tree entry')
+                child = data[end+1:child_end].hex()
+                at = child_end
+                if mode == 0o40000:
+                    pending.append((path+'/', child))
+                    continue
+                if (Path(path).suffix.lower() in RESTRICTED and path not in approved) or mode in (0o120000, 0o160000):
+                    restricted.add(path)
+                if mode != 0o160000:
+                    blobs.setdefault(child, set()).add(path)
+        reader.stdin.close()
+        if reader.wait() != 0:
+            raise ValueError('Git tree reader failed')
+    return commits, blobs, restricted
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
         return subprocess.check_output(['git', '-C', str(root), *args])
 
-    commits = git('rev-list', '--all').decode().splitlines()
-    blobs, restricted = {}, set()
-    # Inspect every pathname in every reachable commit, including historical aliases.
-    for commit in commits:
-        for row in git('ls-tree', '-rz', commit).split(b'\0'):
-            if not row:
-                continue
-            fields, raw_path = row.split(b'\t', 1)
-            mode, kind, identity = fields.decode().split()
-            path = raw_path.decode('utf8')
-            if (Path(path).suffix.lower() in RESTRICTED and path not in approved) or mode in ('120000', '160000'):
-                restricted.add(path)
-            if kind == 'blob':
-                blobs.setdefault(identity, set()).add(path)
+    commits, blobs, restricted = reachable_paths(root, approved)
     findings = [dict(path=p, flags=['restricted_path_or_link']) for p in sorted(restricted)]
     with subprocess.Popen(['git', '-C', str(root), 'cat-file', '--batch'],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
@@ -1140,6 +1182,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c525dca67999c8fd5b
 # Reviewed concurrent Kabuto contact/shop navigation diffs: qualified unknown
 # source routes only, no corpus/ABI/attribution expansion; exact path and blobs.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({'2a50f87937909339320be261eb47c03215d73a8cee9fd141ccb441fa5fe264da', '74b658c2db5a9f28f7a0f57fb1c90e1b9813ea9bf238394d0284e8eafc1ceeea'})
+
+# Reviewed concurrent held-melee scope: explicit unverified/failed acceptance,
+# retained minimal PC aliases only; exact blob and sole public path.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5db69db9f69b7872c7a6526f7b706704c199575a74b734bad9a581fa7f0aa7ef')
 
 if __name__ == '__main__':
     main()

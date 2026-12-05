@@ -1164,6 +1164,12 @@ cargo clippy --locked --workspace --all-targets --target x86_64-pc-windows-gnu -
 ./tools/build_preview.ps1 -OutputDirectory .local/build
 ```
 
+The history audit visits unique directory-prefix/tree pairs through Git batch
+reads while preserving every reachable commit and historical pathname. Its
+regressions compare the inventory with recursive Git listings in SHA1/SHA256
+repositories, including branch-only files, renamed subtrees, image aliases,
+symlinks and submodules. Review/pattern rules are unchanged.
+
 The release executable uses the Windows GUI subsystem. For scripted CLI checks,
 explicitly wait for it, for example with Python's `subprocess.run(..., check=True)`.
 A bare PowerShell command can finish before the child and close its redirected

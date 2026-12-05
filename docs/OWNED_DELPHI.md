@@ -26,7 +26,7 @@ This source follow-up does not replace the earlier rendered executable or downlo
 
 
 Validation: 1,187 portable Rust tests and all three installed Delphi App controls
-pass. The separate original command/item control covers 576 supplied cases; 45
+pass. The separate original command/item control covers 576 supplied cases; 48
 Python checks and dashboard export/syntax pass. The App checks retain the same
 process owner through entry, movement/water and menu cleanup; controlled command
 calls and an unbound-writer sentinel are explicit test inputs. No ordinary command
