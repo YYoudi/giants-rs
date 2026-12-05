@@ -817,6 +817,12 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault("docs/OWNED_NPCS.md", set()).add(
     "d353047179e6cffb595a256de0bf18942f02e6cb83e4c867906a5bba89268e23"
 )
 
+# Reviewed concurrent Kabuto navigation refinement: existing unknown routes,
+# state/category and scalar source links only. Exact sole-path blob.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add(
+    "f6d93b77aa5a901b486d8b184c60cab8fb2766a080e3cf8f2d998f0185b7fda6"
+)
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
