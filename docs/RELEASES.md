@@ -1,5 +1,50 @@
 # Preview releases and milestone integration
 
+## Kabuto with current main state0 contacts retained - 5 December 2026
+
+Source `697fd8bc5c71b053bc0f765e70c807b153061295` includes main `7784017c`.
+GNU executable SHA256:
+`c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4`.
+Two rendered supplied-input Kabuto movement/camera/jump/recovery/release entries,
+clean intervening retirement and fresh entry pass on this exact build. Its
+inspected post-recovery capture is pinned in the gallery. OWNED_KABUTO.md records
+the latest portable/installed checks and separate earlier seventeen-control
+receipt. Sustained Windows controls, native initialization, combat/feed/growth
+and fidelity remain open. This source milestone creates no preview download.
+
+## Combined-source Kabuto menu regression - 5 December 2026
+
+Source `0035ccd93128565592b98b89b34300f646174570`, including main `81f8040c`,
+GNU executable SHA256
+`b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a`,
+passes two common-menu movement/camera/jump/recovery/release sessions with clean
+intervening retirement and fresh entry. The final gallery image is after
+recovery. Key/mouse resources and offscreen focus are supplied; sustained Windows
+walking/jump and native fidelity remain unverified. Combined synthetic, strict
+Clippy, installed Kabuto and shared Mecc/Delphi/NPC checks pass; OWNED_KABUTO.md
+records their exact scope. Positive attacks remain gated before the missing hit
+consumer. This source receipt creates no new preview download.
+
+## Kabuto normal-menu input follow-up - 5 December 2026
+
+Source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable SHA256
+`2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d`,
+passes two common-menu graphical movement/mouse-camera/jump/recovery/release
+sessions. Standing jump is followed by clean menu retirement and a fresh running-
+jump entry. The final image is after recovery and is pinned in the gallery.
+Key/mouse resources and offscreen focus are supplied, not Windows events.
+The normal source adapter now retains a brief configured jump press across
+zero-step updates and cancels it on focus/menu loss. A real Windows menu/entry/
+opening-skip/mouse-camera/return/re-entry check succeeds on the earlier movement
+build; sustained Windows walking and jump/landing remain unverified.
+
+The same source retains the in-progress attack sampler behind explicit missing
+hit/wrapped-caller refusals; ordinary attack input remains disabled. Validation
+passes 1,161 portable Rust tests, strict workspace/all-target Clippy and 45 Python
+checks; seventeen installed Kabuto controls pass on the same runtime before the
+host-only input-latch change. Native initialization, full campaign, combat,
+feeding, growth, visible scenery omissions and body framing remain open. This
+branch/source-build receipt neither updates main nor creates a preview download.
 ## Actual held-player parent in Ripper projectile scenes - 5 December 2026
 
 Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256

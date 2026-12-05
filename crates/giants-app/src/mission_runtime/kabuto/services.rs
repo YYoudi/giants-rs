@@ -26,8 +26,27 @@ pub(super) struct Policy<'a, 'b> {
     pub parameters: giants_game::kabuto_step_impact::Parameters,
     pub resources: &'a giants_game::scene_resources::SceneResources,
     pub epoch: &'a mut giants_game::animation_epoch::Stamp,
+    pub random: &'a mut giants_game::audio_parameters::Random,
 }
 impl giants_game::kabuto_action_policy::Services for Policy<'_, '_> {
+    fn attack_local_bounds(&mut self, session: &Session, target: Id) -> Result<[f32; 6], String> {
+        self.services.check(session, self.services.owner)?;
+        self.services.world.local_resource_bounds(session, target)
+    }
+    fn attack_random(&mut self, session: &Session, owner: Id) -> Result<u32, String> {
+        self.services.check(session, owner)?;
+        // Same main-executable source stream already passed to ANM and the
+        // following selector. Audio-backend random state stays separate.
+        Ok((self.random.next_15() * 100) >> 15)
+    }
+    fn attack_bounds(
+        &mut self,
+        session: &Session,
+        target: Id,
+    ) -> Result<giants_game::kabuto_reference_target::Bounds, String> {
+        self.services.check(session, self.services.owner)?;
+        self.services.world.bounds(session, target)
+    }
     fn recovery_impact(
         &mut self,
         session: &mut Session,
@@ -110,6 +129,17 @@ pub(super) fn idle(
                 giants_game::arithmetic::Precision::Double53,
             )?;
             Ok(Response::Height(query.sample([point[0], point[1]])?.height))
+        }
+        Request::TargetBounds(target) => {
+            let bounds = services.world.bounds(session, target)?;
+            Ok(Response::Bounds([
+                bounds.lower[0],
+                bounds.lower[1],
+                bounds.lower[2],
+                bounds.upper[0],
+                bounds.upper[1],
+                bounds.upper[2],
+            ]))
         }
         _ => Err("Kabuto idle request outside acquired service profile".into()),
     }

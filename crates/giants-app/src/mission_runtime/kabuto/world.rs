@@ -334,6 +334,52 @@ impl World {
         )
     }
 
+    /// Dimensions selected from the current animation wrapper, or the actual
+    /// primary model when that wrapper is absent. No actor transform/scale.
+    pub fn local_resource_bounds(&self, session: &Session, target: Id) -> Result<[f32; 6], String> {
+        if target.ticket() != self.ticket {
+            return Err("Kabuto local bounds belong to another geometry world".into());
+        }
+        let actor = session
+            .get(target)
+            .ok_or("Kabuto local bounds target retired")?;
+        let f = actor
+            .construction_fields
+            .as_ref()
+            .ok_or("Kabuto local bounds header absent")?;
+        if f.object_flags & 0x4000c000 != 0 || actor.channels != Some(f.channels) {
+            return Err("Kabuto local bounds target marked or channels differ".into());
+        }
+        let spec = session
+            .specification(target)
+            .ok_or("Kabuto local bounds specification absent")?;
+        let binding = self
+            .source
+            .classes
+            .models
+            .first_selection(f.class)
+            .ok_or("Kabuto local bounds class absent")?
+            .as_ref()
+            .map_err(Clone::clone)?;
+        if spec.class != f.class
+            || spec.class_catalog != binding.class_catalog
+            || spec.specification_catalog != binding.spec_catalog
+            || spec.specification != binding.spec_id
+        {
+            return Err("Kabuto local bounds resource owner differs".into());
+        }
+        let slot = u8::try_from(f.channels[0][0])
+            .map_err(|_| "Kabuto local bounds animation slot invalid")?;
+        let resource = self
+            .source
+            .collision_resource_bounds(f.class, Some(slot))
+            .map_err(|e| e.to_string())?;
+        Ok(if slot == 254 {
+            resource.primary
+        } else {
+            resource.animation.unwrap_or(resource.primary)
+        })
+    }
     pub fn bounds(
         &mut self,
         session: &Session,

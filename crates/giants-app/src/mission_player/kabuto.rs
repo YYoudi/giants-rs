@@ -15,6 +15,7 @@ pub(super) struct Input {
     profile: Option<Result<giants_game::kabuto_step_draw::Profile, String>>,
     failure: Option<String>,
     cursor_owned: bool,
+    jump_press: crate::mecc_input::ActionPress,
 }
 fn release_cursor(world: &mut World, input: &mut Input) {
     if input.cursor_owned {
@@ -34,6 +35,15 @@ fn held(
     keys: &ButtonInput<KeyCode>,
     mouse: &ButtonInput<MouseButton>,
 ) -> bool {
+    binding_pressed(options, name, keys, mouse, false)
+}
+fn binding_pressed(
+    options: &ControlOptions,
+    name: &str,
+    keys: &ButtonInput<KeyCode>,
+    mouse: &ButtonInput<MouseButton>,
+    edge: bool,
+) -> bool {
     let (row, (_, initial, _)) = control_layout::KABUTO
         .iter()
         .enumerate()
@@ -42,7 +52,7 @@ fn held(
     let physical = options.0[2]
         .get(&(row as u8))
         .map_or(*initial, String::as_str);
-    crate::mecc_input::physical_pressed(physical, keys, mouse, false)
+    crate::mecc_input::physical_pressed(physical, keys, mouse, edge)
 }
 pub(crate) mod probe;
 pub(crate) fn failure(world: &World) -> Option<String> {
@@ -187,6 +197,7 @@ pub(super) fn update(world: &mut World) {
             input.mouse=Vec2::ZERO;
             input.channels=channels::State::default();
             input.remainder=0.;
+            input.jump_press.clear();
             return;
         }
         let mut focused=false;
@@ -202,6 +213,7 @@ pub(super) fn update(world: &mut World) {
             ["InpRunFwd","InpRunBkwd","InpSideRight","InpSideLeft"].map(|name|held(&controls,name,keys,buttons))
         } else { [false;4] };
         let jump=focused && held(&controls,"InpKbJump",keys,buttons);
+        input.jump_press.sample_edge(binding_pressed(&controls,"InpKbJump",keys,buttons,true),focused);
         if focused {
             input.mouse+=world.resource::<AccumulatedMouseMotion>().delta;
         } else {
@@ -212,6 +224,7 @@ pub(super) fn update(world: &mut World) {
         input.remainder+=world.resource::<Time>().delta_secs_f64().min(0.1);
         let step=1./120.;
         while input.remainder+f64::EPSILON>=step {
+            let jump=input.jump_press.take(jump);
             let result=(||->Result<(),String> {
                 let mut counters=[0;3];
                 for (out,value) in counters[..2].iter_mut().zip(input.mouse.to_array()) {
@@ -246,6 +259,35 @@ pub(super) fn update(world: &mut World) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn brief_configured_jump_survives_release_and_zero_steps_but_not_focus_loss() {
+        let mut options = ControlOptions::default();
+        let row = control_layout::KABUTO
+            .iter()
+            .position(|v| v.0 == "InpKbJump")
+            .unwrap();
+        options.bind(2, row, "KeyJ");
+        let mut keys = ButtonInput::default();
+        let mouse = ButtonInput::default();
+        let mut press = crate::mecc_input::ActionPress::default();
+        keys.press(KeyCode::KeyJ);
+        keys.release(KeyCode::KeyJ);
+        assert!(!held(&options, "InpKbJump", &keys, &mouse));
+        press.sample_edge(
+            binding_pressed(&options, "InpKbJump", &keys, &mouse, true),
+            true,
+        );
+        keys.clear();
+        press.sample_edge(false, true); // Host update with no source step.
+        assert!(press.take(false));
+        assert!(!press.take(false)); // Several source steps must not repeat the edge.
+        press.sample_edge(true, true);
+        press.sample_edge(false, false);
+        assert!(!press.take(false));
+        press.sample_edge(true, true);
+        press.clear(); // Menu/mission cancellation.
+        assert!(!press.take(false));
+    }
     #[test]
     fn movement_uses_kabuto_profile_without_mecc_binding_aliases() {
         let mut options = ControlOptions::default();

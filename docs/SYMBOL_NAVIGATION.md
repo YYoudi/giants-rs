@@ -8,6 +8,23 @@ fields and owner masks through the shared eligibility predicate.
 Its common Session adapter and unmatched flagged continuation are connected;
 positive target/action selection and impacts remain required. This assigns no
 prototype function identity, signature or ABI and enables no ordinary attack.
+The same unknown route leads to the acquired CPU range dependencies in
+[`kabuto_attack_range`](../crates/giants-game/src/kabuto_attack_range.rs) and
+[`kabuto_attack_sample`](../crates/giants-game/src/kabuto_attack_sample.rs).
+Complete PC kernel controls use supplied retained nodes and field inputs.
+The source-owner binding in
+[`resident_states/kabuto_attack_range`](../crates/giants-game/src/resident_states/kabuto_attack_range.rs)
+now consumes the shared ANM cache/epoch and current actor fields through the
+actual flagged prefix. Its side-mask prefix has a separate original-PC control.
+The acquired local-resource decision now connects the canonical typed target and
+first declared animation selection. Its parent comparison supplies resource,
+selector and caller inputs; the ordinary-source pilot supplies movement/buttons
+only. The retained animation-window sampler in
+[`kabuto_attack_pending`](../crates/giants-game/src/kabuto_attack_pending.rs)
+now consumes the real ANM clocks and target owners. Complete PC controls supply
+retained cache-hit nodes and current fields. The following hit and unsupported
+wrapped-caller consumers remain required; no damage is fabricated.
+This unknown route enables no ordinary attack or native-fidelity claim.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
 navigation route to the acquired PC request and animation continuations in

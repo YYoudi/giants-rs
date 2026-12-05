@@ -69,6 +69,56 @@ impl Owned {
     pub fn matrices(&self) -> &[Matrix] {
         &self.matrices
     }
+    /// Sample a serialized node through this actor's existing ANM caches.
+    /// The tick is already in ANM coordinates, not seconds. Reusing an epoch
+    /// deliberately retains its matrix even when the requested tick changes.
+    /// This returns the raw hierarchy matrix before reference corrections and
+    /// does not publish new current reference storage or animation channels.
+    /// Prototype PS2 `kabuto_attack_or_eat` is an unknown navigation route for
+    /// the attack consumer; no prototype ABI or layout is imported here.
+    pub fn retained_node_matrix(
+        &mut self,
+        specification: &Arc<Prepared>,
+        slot: u8,
+        node: usize,
+        tick: i32,
+        epoch: u32,
+    ) -> Result<Matrix, String> {
+        if epoch == 0 || !Arc::ptr_eq(&self.specification, specification) {
+            return Err(
+                "retained node requires its actual resource owner and nonzero epoch".into(),
+            );
+        }
+        let descriptor = self
+            .specification
+            .animations
+            .get(&slot)
+            .ok_or("retained node animation descriptor absent")?;
+        descriptor.animation.node(node).map_err(|e| e.to_string())?;
+        let name = descriptor.name.to_ascii_lowercase();
+        let mut memos = [self.mixed.get(&name).cloned().unwrap_or_default()];
+        let mut poses = [self.mixed_poses.get(&name).cloned().unwrap_or_default()];
+        let matrix = crate::animation_mixing::matrix_with_flags(
+            &[crate::animation_mixing::Frame {
+                animation: 0,
+                node: Some(node),
+                tick,
+                backup: false,
+                transition: Some(0.),
+            }],
+            &[&descriptor.animation],
+            epoch,
+            &mut memos,
+            &mut poses,
+        )
+        .map_err(|e| e.to_string())?
+        .ok_or("retained node hierarchy returned no matrix")?;
+        let [memo] = memos;
+        let [pose] = poses;
+        self.mixed.insert(name.clone(), memo);
+        self.mixed_poses.insert(name, pose);
+        Ok(matrix)
+    }
     /// Evaluate this specification into another actor's shared matrix storage.
     /// Resource/node caches stay separate, while undeclared matrix slots retain
     /// the latest shared values. Both publications remain unchanged on failure.
@@ -368,6 +418,115 @@ impl Owned {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_ROOT and compatible metadata; shared retained ANM epoch, not gameplay"]
+    fn source_kabuto_retained_node_shares_reference_epoch_cache() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
+        let source = crate::world_source::resolve(&root, "Kstory1").unwrap();
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin").join(source.catalog)).unwrap(),
+            u32::MAX,
+            true,
+        )
+        .unwrap();
+        let packet =
+            crate::mission_loading::prepare(&root, menu.request("Kstory1", 0).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let specification = Arc::new(Prepared::load_registered(plan.resources(), 1).unwrap());
+        let path = std::env::var_os("GIANTS_KABUTO_EXECUTABLE")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| root.join("Giants.exe"));
+        let cache = crate::kabuto_animation_cache::Definitions::read(&path)
+            .unwrap()
+            .prepare(specification.clone())
+            .unwrap();
+        let foreign = Arc::new(Prepared::load_registered(plan.resources(), 1).unwrap());
+        let mut changed = 0;
+        let mut checked = 0;
+        for row in cache
+            .entries()
+            .iter()
+            .filter(|row| row.node.is_some() && row.definition.reference >= 0)
+        {
+            let slot = row.definition.animation;
+            let node = row.node.unwrap();
+            let mut owner = Owned::new(specification.clone()).unwrap();
+            let mut channels = crate::actor_context::initial_channels(None, false);
+            channels[0][0] = u32::from(slot);
+            owner.update_current(&channels, 41).unwrap();
+            let name = specification.animations[&slot].name.to_ascii_lowercase();
+            let expected = owner.mixed[&name][&node].1;
+            let published = owner.matrices.clone();
+            let retained = owner
+                .retained_node_matrix(&specification, slot, node, row.definition.upper, 41)
+                .unwrap();
+            assert_eq!(retained.flags, expected.flags);
+            assert_eq!(
+                retained.values.map(f32::to_bits),
+                expected.values.map(f32::to_bits)
+            );
+            assert!(
+                owner
+                    .retained_node_matrix(&foreign, slot, node, 0, 41)
+                    .is_err()
+            );
+            assert!(
+                owner
+                    .retained_node_matrix(&specification, slot, node, 0, 0)
+                    .is_err()
+            );
+            assert!(
+                owner
+                    .retained_node_matrix(&specification, slot, usize::MAX, 0, 41)
+                    .is_err()
+            );
+            let next = owner
+                .retained_node_matrix(&specification, slot, node, row.definition.upper, 42)
+                .unwrap();
+            changed +=
+                usize::from(next.values.map(f32::to_bits) != expected.values.map(f32::to_bits));
+            let fresh = crate::animation_mixing::matrix_with_flags(
+                &[crate::animation_mixing::Frame {
+                    animation: 0,
+                    node: Some(node),
+                    tick: row.definition.upper,
+                    backup: false,
+                    transition: Some(0.),
+                }],
+                &[&specification.animations[&slot].animation],
+                42,
+                &mut [Default::default()],
+                &mut [Default::default()],
+            )
+            .unwrap()
+            .unwrap();
+            assert_eq!(next.flags, fresh.flags);
+            assert_eq!(
+                next.values.map(f32::to_bits),
+                fresh.values.map(f32::to_bits)
+            );
+            assert_eq!(owner.current_sample, Some(channels));
+            assert_eq!(
+                owner
+                    .matrices
+                    .iter()
+                    .map(|m| m.values.map(f32::to_bits))
+                    .collect::<Vec<_>>(),
+                published
+                    .iter()
+                    .map(|m| m.values.map(f32::to_bits))
+                    .collect::<Vec<_>>()
+            );
+            checked += 1;
+        }
+        assert!(
+            checked > 0 && changed > 0,
+            "installed ANM control must discriminate changed epochs"
+        );
+        println!(
+            "retained_kabuto_nodes checked={checked} changed_epochs={changed} same_epoch_reused=true current_reference_storage_unchanged=true"
+        );
+    }
     #[test]
     #[ignore = "Requires GIANTS_NPC_ROOT; actual state0 reference resources, declared retained cache, absent primary guard; no current-pose readiness"]
     fn source_absent_primary_reference_guard_keeps_retained_storage_unsampled() {

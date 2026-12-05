@@ -41,6 +41,8 @@ mod animation_commit;
 mod animation_commit_tests;
 #[path = "kabuto_animation_gravity.rs"]
 mod animation_gravity;
+#[path = "kabuto_attack_range.rs"]
+mod attack_range;
 #[path = "kabuto_classification.rs"]
 mod classification;
 #[path = "kabuto_control_force.rs"]
