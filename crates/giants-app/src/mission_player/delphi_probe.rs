@@ -91,6 +91,7 @@ pub(crate) struct State {
     ground_animation: u32,
     ground_visible: u32,
     ground_settled: u32,
+    ground_look_steps: u32,
     pub done: bool,
 }
 impl State {
@@ -108,6 +109,20 @@ impl State {
             return Err("Delphi supplied shoreline route did not finish".into());
         }
         if landing_capture() && self.shore_dry_frames >= 32 {
+            if std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("ground-slide-visible")
+                && self.ground_animation > 0
+            {
+                if self.ground_look_steps == 0 {
+                    println!(
+                        "delphi_slide_look_requested ticket={ticket} supplied_rotation=true camera_pose_injected=false"
+                    );
+                }
+                self.ground_look_steps += 1;
+                return Ok(Some(Commands {
+                    axes: [if self.ground_look_steps <= 10 { 127 } else { 0 }, 0, 0, 0],
+                    buttons: 0,
+                }));
+            }
             // Earn the higher shore and subsequent downhill jump through the
             // normal controller; never change pose, terrain or impact limits.
             if self.ground_approach < 32 {
@@ -304,7 +319,15 @@ impl State {
         if !self.ground_jump {
             return;
         }
-        self.ground_visible += u32::from(visible);
+        // The visible slide inspection turns using the real control channel,
+        // then waits for deceleration before counting its submitted draws.
+        self.ground_visible += u32::from(
+            visible
+                && (!slide_capture()
+                    || std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref()
+                        != Ok("ground-slide-visible")
+                    || self.ground_look_steps >= 22),
+        );
         let phase = if slide_capture() { "slide" } else { "landing" };
         if matches!(
             std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
