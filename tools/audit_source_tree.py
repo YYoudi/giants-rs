@@ -850,5 +850,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     '68298901d6517495024846f7db7531d8b4108370c701e5204f6e4f498f089252',
 })
 
+# Reviewed ammunition-depletion navigation delta: one literal unknown route;
+# existing aliases and bounded runtime limitations retained, exact blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('984d1a7cdca9c3fffc789366c97ba85096d1b1df81f814dcef0a2e3d23700290')
+
 if __name__ == '__main__':
     main()

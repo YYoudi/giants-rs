@@ -1,6 +1,6 @@
 //! Native inventory readers over explicit state/payload. Availability is not
-//! a shot admission decision. Pickup, depletion of other weapons and mission
-//! scheduling remain separate services.
+//! a shot admission decision. Bounded grant/depletion stores remain separate
+//! from complete pickup transactions, weapon execution and mission scheduling.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Slot {
@@ -84,6 +84,53 @@ pub fn consume_base_pistol(icon: i32) -> Result<(), &'static str> {
     } else {
         Err("other weapon depletion requires its actual producer")
     }
+}
+
+/// Acquired debug-PC weapon depletion stores, separate from shot admission.
+/// Prototype PS2 `item_use_ammo` is an unknown attribution route.
+/// `seconds` must be the current object's actual local delta (including admitted
+/// slow areas), not a guessed render frame duration. The machinegun subtracts
+/// a timed reserve and compares the wide result before narrowing; it is not
+/// one bullet per emitted projectile. Throwables' slot removal is separate.
+pub fn consume_weapon(
+    state: u8,
+    payload: &mut [u8],
+    icon: i32,
+    seconds: f64,
+) -> Result<(), &'static str> {
+    if state != 2 {
+        return Ok(());
+    }
+    if icon == 1 {
+        return Ok(());
+    }
+    let offset = match icon {
+        3 => 0x14c,
+        5 => 0x15c,
+        6 => 0x160,
+        7 => 0x170,
+        14 => 0x164,
+        15 => 0x168,
+        16 => 0x16c,
+        _ => return Err("depletion outside acquired weapon-only family"),
+    };
+    let previous = word(payload, offset)?;
+    let next = if icon == 5 {
+        let previous = f32::from_bits(previous);
+        if !previous.is_finite() || !seconds.is_finite() || seconds < 0. {
+            return Err("timed ammunition outside acquired finite local-time profile");
+        }
+        let next = f64::from(previous) - seconds * 100.;
+        if next < 1. {
+            0
+        } else {
+            (next as f32).to_bits()
+        }
+    } else {
+        (previous as i32).wrapping_sub(1).max(0) as u32
+    };
+    payload[offset..offset + 4].copy_from_slice(&next.to_le_bytes());
+    Ok(())
 }
 
 /// Acquired ammunition-only stores from the debug PC item-grant helper.

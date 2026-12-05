@@ -7,9 +7,9 @@ The literal prototype PS2 `minishop_icon_is_available` and
 PC stock predicates/stores in [`minishop`](../crates/giants-game/src/minishop.rs).
 The current-customer shop choices remain separate from player item admission.
 `WeaponIdGetSlot__FP6OBJECT`, `WeaponIdCheck__FP6OBJECT` and
-`item_get_ammo` are **unknown** routes for
+`item_get_ammo` / `item_use_ammo` are **unknown** routes for
 [`mecc_weapon_inventory`](../crates/giants-game/src/mecc_weapon_inventory.rs)
-and the ammunition-only stores in
+and the bounded ammunition grant/depletion stores in
 [`mecc_ammunition`](../crates/giants-game/src/mecc_ammunition.rs).
 Literal IconDef* names also guide the explicit catalog metadata projection in
 [`weapons`](../crates/giants-formats/src/weapons.rs). These are search routes,

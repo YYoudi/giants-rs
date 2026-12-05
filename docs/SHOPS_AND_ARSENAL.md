@@ -88,6 +88,16 @@ grant cases across the seven ammunition-backed weapon profiles, including full
 slots, explicit destinations, existing ownership and source-default quantities.
 The separate ammunition-only component passes 448 comparisons, retaining the
 machinegun's floating reserve and integer overflow/capping behavior elsewhere.
+
+Weapon-only depletion now has a separate acquired component. Ordinary discrete
+weapons decrement their reserve by one and clamp after the signed operation;
+the machinegun subtracts a rate times its actual object-local delta, then tests
+the wide result before narrowing its stored reserve. The shot owner must supply
+the acquired invocation cadence and local time; emission count cannot stand in
+for that producer. Original depletion and the real native local-time helper
+match 1,344 supplied finite empty-slow-area cases. Throwable slot removal remains
+outside this weapon-only component.
+
 These are intermediate components, not rendered gameplay acceptance. No new
 prototype PS2 attribution is confirmed. The next integration must bind actual
 shop entry/exit and the complete transaction, then the same player inventory to
