@@ -87,11 +87,18 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
     target_class()?;
     target_action()?;
     if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
-        && (!matches!(mode.as_str(), "1" | "hold" | "held-combat") || target_class()? != Some(230))
+        && (!matches!(mode.as_str(), "1" | "hold" | "held-combat" | "held-hit")
+            || target_class()? != Some(230))
     {
         return Err(
-            "grab capture requires actual class230 and hold, completed-throw or held-combat endpoint".into(),
+            "grab capture requires actual class230 and hold, completed-throw, held-combat or held-hit endpoint".into(),
         );
+    }
+    if std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").as_deref() == Ok("held-hit")
+        && (std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").is_some()
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some())
+    {
+        return Err("held-hit capture requires its exclusive observed-hit endpoint, without death or cycles".into());
     }
     if std::env::var_os("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").is_some()
         && (!wait_failed_shot()
@@ -330,7 +337,11 @@ pub(super) fn input(
         std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() == Ok("1");
     let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
     let held_combat = grab_mode.as_deref() == Some("held-combat");
-    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold" | "held-combat"));
+    let held_hit = grab_mode.as_deref() == Some("held-hit");
+    let grab = matches!(
+        grab_mode.as_deref(),
+        Some("1" | "hold" | "held-combat" | "held-hit")
+    );
     navigation.grab_seen |= snapshot.player_held;
     if let Some(source) = snapshot.held_source {
         navigation.held_source = Some(source);
@@ -451,6 +462,18 @@ pub(super) fn input(
                             Some(id) == navigation.held_source && marked && retired && !failed
                         })
                     && state.remaining_health() > 0.
+            } else if held_hit {
+                // Observation is written only after the real controller accepts
+                // its canonical response while a real grab parent still exists.
+                // It survives a later ordinary release; it creates no damage.
+                state
+                    .held_melee_observation()
+                    .is_some_and(|(source, parent, at)| {
+                        source.ticket() == ticket
+                            && parent.ticket() == ticket
+                            && u64::from(step) >= at
+                    })
+                    && matching_injury
             } else if grab_mode.as_deref() == Some("hold") {
                 snapshot.player_held
             } else {

@@ -169,7 +169,7 @@ impl<D: giants_game::resident_states::MeccImpactVoice> MeccEnemyHitServices for 
         self.receiver
             .accept_enemy_hit_response(session, self.owner, response)?;
         println!(
-            "mission_mecc_enemy_hit_response source={:?} source_class={:?} target={:?} step={} before_damage={} after_damage={} remaining={} velocity_before={:?} velocity_after={:?} controller_copied=true",
+            "mission_mecc_enemy_hit_response source={:?} source_class={:?} target={:?} step={} before_damage={} after_damage={} remaining={} velocity_before={:?} velocity_after={:?} controller_copied=true held_parent={:?}",
             response.source(),
             session.get(response.source()).map(|a| a.class),
             self.owner,
@@ -178,7 +178,8 @@ impl<D: giants_game::resident_states::MeccImpactVoice> MeccEnemyHitServices for 
             response.after().health.damage,
             response.after().health.remaining(),
             response.before().velocity,
-            response.after().velocity
+            response.after().velocity,
+            session.ripper_held_player(self.owner)
         );
         Ok(())
     }
