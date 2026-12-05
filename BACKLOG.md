@@ -2062,6 +2062,15 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December target-selector dependency: `delphi_target_selection` and external
+sword-row metadata now cover the active movement/strike animation decision and
+completed-strike serial/control bookkeeping, including an already-matching clip.
+96 isolated native/Rust cases agree on 117,218 words and unchanged RNG. This
+component does not execute a strike body or open the active physical profile.
+Next connect actual target/sequence ownership and active physics/reserve/copies,
+with the real landing branch and its required effect/damage consumers. The
+existing common Windows build and public download retain their receipts.
+
 5 December owned copy-tail integration: source `9f4aa31` now applies the actual
 Session copy/held sampler before common post and secondary processing. It replaces
 the final constructor-array hide, retains ordered prefix effects and skips a held

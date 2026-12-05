@@ -74,6 +74,17 @@ impl Definitions {
             backward: slot(46)?,
         })
     }
+    /// Read both target-movement rows without admitting attack/strike consumers.
+    pub fn sword_target_movement(&self) -> Result<crate::delphi_target_selection::Clips, String> {
+        let clips = crate::delphi_target_selection::Clips {
+            movement: self.entries[6][0],
+            strike: self.entries[7][0],
+        };
+        if clips.slots().any(|slot| slot >= 254) {
+            return Err("required Delphi target-movement definition is inactive".into());
+        }
+        Ok(clips)
+    }
     pub fn sword_swimming(&self) -> Result<crate::delphi_swimming::Clips, String> {
         let slot = |mode: usize| -> Result<u8, String> {
             let value = self.entries[mode][0];
@@ -119,6 +130,33 @@ mod tests {
             let clips = definitions.sword_locomotion().unwrap();
             assert_eq!(clips.forward, [17, 77]);
             assert_eq!(clips.jump, [49, 57]);
+        }
+    }
+    #[test]
+    fn target_rows_require_the_sword_column_without_a_fallback_clip() {
+        for layout in [Layout::DebugReference, Layout::Retail] {
+            let mut bytes = fixture(layout);
+            let at = 4096
+                + match layout {
+                    Layout::DebugReference => 0x167bd8 - 1_413_120,
+                    Layout::Retail => 0x160c50 - 1_392_640,
+                    Layout::Original => unreachable!(),
+                };
+            // An inactive bow entry does not remove a valid sword entry.
+            bytes[at + 6 * 8 + 4..at + 6 * 8 + 8].copy_from_slice(&254u32.to_le_bytes());
+            assert!(
+                Definitions::decode(&bytes)
+                    .unwrap()
+                    .sword_target_movement()
+                    .is_ok()
+            );
+            bytes[at + 7 * 8..at + 7 * 8 + 4].copy_from_slice(&254u32.to_le_bytes());
+            assert!(
+                Definitions::decode(&bytes)
+                    .unwrap()
+                    .sword_target_movement()
+                    .is_err()
+            );
         }
     }
     #[test]

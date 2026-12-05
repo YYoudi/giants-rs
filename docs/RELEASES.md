@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Delphi terrestrial target-selector dependency — 5 December 2026
+
+The Rust target-movement sword selector now matches 96 isolated original-PC
+cases / 117,218 complete header/payload/request words, with unchanged RNG. It
+preserves mapped-clip mode retention and completed-strike bookkeeping. External
+sword definitions are read without a bundled clip table or fallback entry.
+Portable Rust tests (1,139; 314 ignored), strict all-target Clippy and formatting
+pass. This is a selector dependency, not an active dash, strike/hit body or a
+new rendered-build/download delivery. Real target/sequence, active physical/
+reserve/copy and landing/HUD consumers remain open.
+
 ## Delphi owned copy-tail integration — 5 December 2026
 
 Source `9f4aa317cfaee4400222e007327c4e7f09beec5d`, MinGW executable SHA256

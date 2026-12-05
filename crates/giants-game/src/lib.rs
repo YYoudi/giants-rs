@@ -750,6 +750,7 @@ pub mod delphi_target_ray;
 pub mod delphi_target_readiness;
 pub mod delphi_target_scalar;
 pub mod delphi_target_scan;
+pub mod delphi_target_selection;
 pub mod gameplay_sound_bank;
 pub mod mecc_aim;
 pub mod mecc_ammunition;

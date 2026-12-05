@@ -54,6 +54,10 @@ The common physical followup binds its owned actors through
 [`resident_states::delphi_copies`](../crates/giants-game/src/resident_states/delphi_copies.rs).
 Its acquired inactive consumer and supplied active binding controls assign no
 additional routine identity or display-global producer.
+The related active sword animation branch is in
+[`delphi_target_selection`](../crates/giants-game/src/delphi_target_selection.rs).
+Its isolated selector controls do not establish the containing physical/strike
+body or an additional prototype identity; the same unknown search route applies.
 The interpretation of the
 encoded signature and its exact PC counterpart remain unassigned. Original PC
 request/argument and bounded owned swimming/shore controls establish their PC

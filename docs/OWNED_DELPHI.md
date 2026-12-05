@@ -1,5 +1,27 @@
 # Owned Delphi construction, physical state and animation
 
+## Terrestrial target animation selector — 5 December 2026
+
+`delphi_target_selection::select` implements the acquired living dry sword
+target-movement branch. It selects movement/strike animations, clears completed
+strike bookkeeping and preserves the old mode when the mapped animation already
+matches. The serial reset remains a separate required store even without a new
+animation request. `sword_target_movement` reads the two sword-column definitions
+from the supplied executable and refuses inactive entries; no clip table is
+embedded. Selection does not execute the attack notification, strike/hit body,
+physical motion or sequence/reserve services.
+
+Three isolated original-PC/Rust matrices agree on 96 complete selector cases and
+117,218 header/payload/request words, with no RNG draw. They include retained
+animations, wrapped strike completion with and without a new animation, and an
+object flag ignored by this branch. Original cold actor state is restored before
+each supplied controls/mode/wrap/current-clip case. These are selector boundaries,
+not an owned full-frame trajectory or ordinary dash availability. The physical
+entry remains closed to active terrestrial movement, and the checked common
+Windows build below retains its own receipt. Landing effects/damage, real target/
+sequence ownership and active physical/secondary/reserve/copy/HUD scheduling
+remain required.
+
 ## Owned copy tail in the common frame — 5 December 2026
 
 The checked MinGW source is `9f4aa317cfaee4400222e007327c4e7f09beec5d`, executable
