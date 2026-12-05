@@ -9,6 +9,48 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Authored Story2 encounter coverage, 5 December 2026
+
+The ordinary component already follows each selected scenario's declarations;
+its diagnostic was restricted to The Wife. Revision
+`6b4aba5de5eb75aa172e4282bc5b00be4840cc2a` admits the existing five Story2 scenario
+indices to that guarded supplied-player diagnostic, without changing ordinary
+NPC admission or AI. The installed declaration/binding control passes for all
+five scenarios with their separate populations. This is not live encounter proof
+for all five, nor evidence about other worlds.
+
+Its GNU executable SHA256
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two rendered Starving! NPC-death/menu/re-entry cycles in 182.875 seconds.
+Each session admits its actual seven class73 and four class230 owners. Class73
+actor 161 moves horizontally more than five units in both sessions; two actual
+enemy projectiles launch across the control. Pistol shot 12 kills actor 161 at
+step 6476 on ticket 1; fresh ticket 3 kills its actor 161 with shot 11 at step
+6437. Both corpse cores retire one resident, 88 payload bytes and three
+registrations. Both returns leave zero entities/audio assets with no pending
+audio; no Ripper actor is quarantined. The final mission-selection image is
+inspected.
+
+A separate actual Starving! encounter image on this same binary exits 0 in
+78.860 seconds after pistol shot 3 causes 12 damage and 24 blood particles.
+The inspected image shows the living Ripper facing the free Mecc on the beach,
+with impact blood and player health 100. This separates the actual encounter
+view from the two-cycle final-menu capture. All controls supply ordinary player
+and menu commands, not NPC poses/states, health, RNG, clocks or Windows input.
+They do not establish all actors' full behavior or mission completion.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> Starving!;
+use configured movement, right mouse thrust, Space boost and left mouse pistol.
+No NPC activation flag is required. RoadHome's first navigation control stalls
+at an actual collision owner; it is a failed supplied-player route, not a passed
+encounter or a demonstrated Ripper AI failure. A separate local collision-bound
+route experiment also stalls before the encounter and remains outside this
+delivery. Both failed receipts are retained; RoadHome still requires a traversed
+ordinary approach and encounter. Preserve the actual carried-wife load, collision
+and control owners while diagnosing this limit; do not remove a collider or
+force a player/NPC pose to reach the target.
+No native-function acquisition or new prototype PS2 attribution is made here.
+
 ### Rendered pistol kill while held, 5 December 2026
 
 Observation/probe revision `d4761ce9f613a472d2cf37eacceab8a2cad165ea` uses the

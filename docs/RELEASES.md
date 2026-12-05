@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Starving! Ripper encounter coverage - 5 December 2026
+
+Revision `6b4aba5` extends only the guarded supplied-player diagnostic to the
+five already admitted Story2 scenarios. Its exact GNU executable
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two Starving! movement/enemy-launch/pistol-death/corpse-retirement/menu-
+re-entry sessions, with zero quarantined Rippers and zero remaining entities,
+audio assets or pending audio at both returns. A separate inspected encounter
+image shows the living Ripper and actual pistol injury/blood. OWNED_NPCS.md pins
+the source/build, ordinary menu, separate populations and supplied-input limits.
+RoadHome navigation remains unverified after two failed local pilot approaches;
+its experimental collision-bound route is outside this delivery. No native
+acquisition, new attribution, mission completion or preview package is claimed.
+
 ## Ripper held-combat observation follow-up - 5 December 2026
 
 Revision `d4761ce` observes the already integrated ordinary consumers, with no

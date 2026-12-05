@@ -34,8 +34,20 @@ while actually held, before either throw, and re-enters successfully. Both
 returns release all entities/assets; both audio snapshots retain a pending
 request. This does not claim Windows-input gameplay or a new preview download.
 
-**Next ordinary acceptance:** extend rendered encounters to other authored maps
-rather than rare fragments.
+Story2 coverage: revision `6b4aba5` verifies two actual Starving! NPC-death/
+retirement/menu-re-entry cycles, moving class73 owners and enemy projectile
+launches, with zero quarantined Rippers and zero remaining entities/audio assets
+or pending audio on both returns. A separate inspected encounter image shows
+the living Ripper, real pistol injury/blood and Mecc health100. All five Story2
+scenario declaration/binding controls pass; this is not all-world live coverage.
+OWNED_NPCS.md pins the exact build and supplied-command boundaries.
+
+**Next ordinary acceptance:** traverse the RoadHome starting collision scene
+with the actual carried-wife/control owners, then verify its Ripper encounter
+and the remaining declared maps rather than rare fragments. Both terrain-only
+and separate local collision-bound pilots stall before the encounter. Retain
+these as failed navigation controls, not AI passes; the route experiment is
+outside this delivery. Do not remove collision owners or force player/NPC poses.
 Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.

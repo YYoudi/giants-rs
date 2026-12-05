@@ -434,6 +434,11 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('
 # Reviewed merge of the same minimal mission-death navigation prose.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b950e4f5955f11349c3dab304117716ca766230e9af71db53114884f88701a17')
 
+# Reviewed exact concurrent navigation/method prose; no new listing allowance.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('6c9e7ea26cb2735e1d3f273576e25293fd59c87b17bf55fc3626b1ea97782793')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c97c0a11b8a46d397caf1e3a452bc9659086e82e419160ba398ad3ab717bfc37')
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('451d56ef6c767dea3e2f7c6be8f6bb73b80a8130d60b5b627359a21a8fa7f5e4')
+
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
