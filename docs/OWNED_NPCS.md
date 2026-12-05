@@ -89,6 +89,25 @@ refusal, cancellation and fresh ticket identity. It supplies hit, clock/RNG and
 camera inputs: no GPU, playback or native actor/frame acceptance is claimed.
 Rendered path/attack/death/menu acceptance remains required on a new build.
 
+Source `52f108b`, GNU executable SHA256
+`dbea1e350a404a66d6684d68afab4f7b7291ca626dfe8eb68a9ee525c632ecf1`,
+reaches path modes20/21/22 and normal combat, launches real class232 shots and
+completes the actual partial-pistol lethal callback for class230 actor117 at
+step8288. No living actor is quarantined. Its246.468-second control still
+**fails**: sixteen shots stopped at unported declared contacts retain incoming
+source references, so core corpse retirement, menu/re-entry and a saved image
+are not reached. Observed player injuries in this run come from class90 shots;
+reciprocal class230/232 injury is not proved. This is not encounter acceptance.
+
+Component shot quarantine now records its real error in the canonical Rust
+failure latch. It preserves native payload, pending contact, launch history
+and external receipts, and does not mark a native death, impact or retirement.
+That permits the already acquired common reference pass to clear a genuinely
+marked source, while the failed reaction stays failed and the shot stays owned
+until scope retirement. The two-class control checks these boundaries and
+retains the original failure. Actual declared-impact consumers remain required;
+this bookkeeping change cannot establish them.
+
 The path parameter now has its own typed body2c field. Four original mode20
 scalar-flow controls preserve a separately poisoned body40 group index while
 advancing body2c and calling ground, secondary, ANM and affine in that order.

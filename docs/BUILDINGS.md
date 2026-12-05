@@ -17,6 +17,12 @@ full native world persistence retain their own prerequisites in BACKLOG.md.
 The constructor, health geometry, hit, audio and effect services below remain
 separate owners.
 
+Ordinary state61 houses also publish current read-only NPC target receipts from
+their existing `mission_buildings::World` owner. Health authority stays there;
+these target identities add no Resident construction, native list registration,
+world tick, collision or damage consumer. [OWNED_NPCS.md](OWNED_NPCS.md) defines
+the step/stale/identity contract, tests and currently failed rendered encounter.
+
 The same-build .12.05.1 preview reaches all five High Village death credits,
 its drawn source notice and following ordinary Grandpa Borjoyzee. This is a
 mission-producer integration in addition to the earlier building hit/stage/FX

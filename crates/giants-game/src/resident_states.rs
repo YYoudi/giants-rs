@@ -8956,6 +8956,44 @@ impl Session {
         }
         result
     }
+    /// Retain the component's real failure in the canonical shot owner. Native
+    /// payload, pending contact, launch and external receipts remain intact.
+    /// This is a Rust failure latch, not a native death/impact/retirement state.
+    pub fn retain_enemy_projectile_failure(&mut self, id: Id, reason: &str) -> Result<(), String> {
+        use crate::enemy_projectile::Phase;
+        let actor = self.get(id).ok_or("failed shot owner absent or foreign")?;
+        let meta = actor
+            .enemy_projectile
+            .as_ref()
+            .ok_or("failed shot metadata absent")?;
+        if reason.is_empty()
+            || !actor.acquired_construction
+            || !matches!(actor.class, 90 | 232)
+            || actor.seed.storage.profile() != Profile::Debug
+            || actor.seed.storage.state() != 6
+            || actor.seed.storage.data().is_none_or(|d| d.len() != 36)
+            || meta.launch.is_none()
+            || !matches!(
+                meta.phase,
+                Phase::Launched | Phase::Failed | Phase::Retiring
+            )
+        {
+            return Err(
+                "shot quarantine requires its actual inactive service boundary and retained launch"
+                    .into(),
+            );
+        }
+        let meta = self
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .enemy_projectile
+            .as_mut()
+            .unwrap();
+        meta.phase = Phase::Failed;
+        meta.failure.get_or_insert_with(|| reason.to_owned());
+        Ok(())
+    }
     /// Bounded common reference pass for retained failed class90/232 shots.
     /// Native state6 has no reference callback; its header owner link is cleared
     /// by the common pass before core removal. Keep failed impact receipts and

@@ -85,6 +85,14 @@ read-only target receipts with stable ticket identities, retaining its sole
 damage authority and supplying no invented Resident/list/world readiness. The
 installed real-house hit/publication/stale/cancellation control passes. This
 connection still needs rendered acceptance; missing receipts remain refusals.
+Build `52f108b` now reaches authored path salves, normal combat and the real
+large-Ripper pistol lethal callback with no living-actor quarantine. Its full
+control still fails: retained declared-contact shots keep incoming source links,
+blocking corpse cleanup/menu/re-entry; no class230/232 player injury or saved
+image is proved. Canonical component failure latching now preserves those
+reactions as failed while enabling the acquired marked-source reference pass.
+Keep actual declared-impact consumers open; do not label them completed by
+reference cleanup. Repeat the encounter and remaining reciprocal-injury check.
 Do not invent an empty population or start unrelated building research. Keep
 body2c path progress distinct from body40 group index. Then render
 sustained movement, attack, reciprocal injury, death
