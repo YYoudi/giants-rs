@@ -20,6 +20,25 @@ activation. The existing normal camera kernels keep their separately reviewed
 identities; fresh prototype PS2 lookup assigns no additional identity to this
 reader or viewport-selector relationship.
 
+Combined source `be347370dc84494766547402510e3fd25f9f8fe2` includes main
+`3de136fe`; its GNU executable SHA256 is
+`6cd01232ee506539c33d930d4e670fa481220ca2fc6bdd007557727798f6cf8c`.
+The 1,182 portable Rust tests, eighteen installed Delphi controls, three Delphi
+App controls and two Kabuto navigation controls pass, together with strict Clippy
+and Python checks. The exact binary passes rendered slide/cleanup and two
+live-descendant cancellation/re-entry cycles under supplied commands. All twenty
+and thirty-six recorded camera samples respectively retain the preceding physical
+frame. Inspected endpoints show a partial water/back view and the mission menu;
+the dashboard display copy retains that limited receipt.
+
+A separate muted window test uses Windows events without a game replay driver.
+Menu navigation, opening skip and an Alt jump were observed. A subsequent external
+input notice ended the agent's interaction; later movement/rotation is unattributed.
+This establishes no sustained-control, complete Windows-input or native-fidelity
+acceptance. The camera-reader log snapshot has no motion refusal/panic, but is not
+a completed menu/re-entry verdict for that ongoing process. Ordinary terrestrial
+dash, combat and campaign remain open; the published preview keeps its own build.
+
 ## Composed swimming and targeted controller - 5 December 2026
 
 `advance_delphi_targeted_swimming` removes a component-profile incompatibility:

@@ -2602,6 +2602,17 @@ advance, quarantine and fresh entry. Override routing, actual pending/geometry
 providers, proxy drawing and linked consumers remain required before dash
 admission; do not treat this input reader as that ordinary action.
 
+Combined source `be347370dc84494766547402510e3fd25f9f8fe2` includes main
+`3de136fe`; GNU executable SHA256
+`6cd01232ee506539c33d930d4e670fa481220ca2fc6bdd007557727798f6cf8c`.
+The 1,182 portable Rust tests, eighteen installed Delphi, three App and two Kabuto
+navigation controls pass with strict Clippy/Python checks. Same-binary rendered
+slide and two live-descendant cancellation/re-entry regressions pass. Their
+twenty/thirty-six camera samples retain the preceding physical frame. Windows
+menu/skip/Alt-jump events were observed separately, but later input is unattributed
+and that ongoing process is not a completed interaction/re-entry verdict. Keep
+the new gallery image, older rendered receipts and public preview scopes separate.
+
 5 December composed targeted/water entry: the owner can now retain both prepared
 resource profiles in one component frame. The actual shared post world/stop sink
 is used once before reserve/items; the ordinary dry and water entries keep their

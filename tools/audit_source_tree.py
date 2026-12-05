@@ -891,6 +891,10 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/36aa118de720d21ee8fd027b844415097
 # Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("614f926f7de130c8c5ff338f64ee86d12efbc3e82515dd1e8e5d4596fde094bb")
 
+# Reviewed Delphi display copy: exact receipt-bound source render, metadata
+# stripped; no corpus or executable allowance. Manifest records its limits.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
+
 
 def scan(root):
     approved = approved_images(root)

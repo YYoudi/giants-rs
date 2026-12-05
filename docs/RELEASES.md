@@ -48,6 +48,17 @@ separation, stale refusal/no replay and re-entry. Target-query/override/proxy an
 linked consumers remain required; this reader does not enable ordinary dash or
 confirm a new prototype PS2 identity.
 
+Combined source `be347370dc84494766547402510e3fd25f9f8fe2`, including main
+`3de136fe`, produces executable SHA256
+`6cd01232ee506539c33d930d4e670fa481220ca2fc6bdd007557727798f6cf8c`.
+Portable Rust tests (1,182), eighteen installed Delphi, three App and two Kabuto
+navigation controls pass with strict Clippy and Python checks. Same-binary rendered
+slide/cleanup and two live-descendant cancellation/re-entry regressions pass under
+supplied commands. Inspected partial water/back and menu images grant no new
+target/dust or fidelity acceptance. Separate Windows menu/skip/Alt-jump events were
+observed; later input is unattributed and sustained controls remain unverified.
+The gallery pins a source-render display copy. No new public preview is published.
+
 ## Delphi composed targeted/water entry - 5 December 2026
 
 The component controller now combines swimming/turbo with targeted movement in a
