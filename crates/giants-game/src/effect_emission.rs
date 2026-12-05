@@ -12,10 +12,36 @@ pub struct Step {
     pub state: Periodic,
     pub positions: Vec<[f32; 3]>,
 }
+/// A failed consumer retains the native clock prefix. No subsequent request,
+/// final position cache or phase update is acknowledged after that failure.
+#[derive(Debug, PartialEq)]
+pub enum Error<E> {
+    Clock(&'static str),
+    Consumer(E),
+}
 impl Periodic {
-    /// Accept a supplied state rather than inventing the surrounding creation
-    /// clock. Initial phase and cached position affect even the first emission.
     pub fn advance(self, dt: f32, position: [f32; 3]) -> Result<Step, &'static str> {
+        let mut state = self;
+        let mut positions = Vec::new();
+        let result = state.emit_with(dt, position, |point| {
+            positions.push(point);
+            Ok::<_, std::convert::Infallible>(())
+        });
+        match result {
+            Ok(()) => Ok(Step { state, positions }),
+            Err(Error::Clock(error)) => Err(error),
+            Err(Error::Consumer(never)) => match never {},
+        }
+    }
+    /// Interleave each real context consumer with the source timer increment.
+    /// A failed consumer cannot replay its request through an unchanged clock.
+    /// The caller must quarantine the enclosing callback on any error.
+    pub fn emit_with<E>(
+        &mut self,
+        dt: f32,
+        position: [f32; 3],
+        mut emit: impl FnMut([f32; 3]) -> Result<(), E>,
+    ) -> Result<(), Error<E>> {
         if !dt.is_finite()
             || dt <= 0.
             || !self.interval.is_finite()
@@ -25,47 +51,96 @@ impl Periodic {
             || self.previous_position.iter().any(|v| !v.is_finite())
             || position.iter().any(|v| !v.is_finite())
         {
-            return Err("periodic emission outside finite positive-time profile");
+            return Err(Error::Clock(
+                "periodic emission outside finite positive-time profile",
+            ));
         }
-        let mut state = self;
-        state.remaining = (f64::from(self.remaining) - f64::from(dt)) as f32;
-        let mut positions = Vec::new();
+        self.remaining = (f64::from(self.remaining) - f64::from(dt)) as f32;
         let mut pass = 1_f64;
-        while state.remaining < 0. {
-            if positions.len() >= 4096 {
-                return Err("periodic emission catch-up budget");
+        let mut emitted_count = 0;
+        while self.remaining < 0. {
+            if emitted_count >= 4096 {
+                return Err(Error::Clock("periodic emission catch-up budget"));
             }
             let phase = pass * f64::from(self.interval) - f64::from(self.phase);
             let weight = phase / f64::from(dt);
-            // Do not clamp: the native kernel can extrapolate, including from
-            // the supplied cold cache. Each position is stored as binary32.
             let emitted = std::array::from_fn(|i| {
                 let previous = f64::from(self.previous_position[i]);
                 let delta = f64::from(position[i]) - previous;
                 (delta * weight + previous) as f32
             });
             if emitted.iter().any(|v| !v.is_finite()) {
-                return Err("periodic emission position overflow");
+                return Err(Error::Clock("periodic emission position overflow"));
             }
-            positions.push(emitted);
-            let next = (f64::from(self.interval) + f64::from(state.remaining)) as f32;
-            if next <= state.remaining {
-                return Err("periodic emission interval cannot advance clock");
+            emit(emitted).map_err(Error::Consumer)?;
+            emitted_count += 1;
+            let next = (f64::from(self.interval) + f64::from(self.remaining)) as f32;
+            if next <= self.remaining {
+                return Err(Error::Clock(
+                    "periodic emission interval cannot advance clock",
+                ));
             }
-            state.remaining = next;
+            self.remaining = next;
             pass += 1.;
         }
-        state.previous_position = position;
-        state.phase = (f64::from(self.interval) - f64::from(state.remaining)) as f32;
-        if !state.phase.is_finite() || !state.remaining.is_finite() {
-            return Err("periodic emission clock overflow");
+        self.previous_position = position;
+        self.phase = (f64::from(self.interval) - f64::from(self.remaining)) as f32;
+        if !self.phase.is_finite() || !self.remaining.is_finite() {
+            return Err(Error::Clock("periodic emission clock overflow"));
         }
-        Ok(Step { state, positions })
+        Ok(())
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "Requires private GIANTS_FIXED_EMISSION_PREFIX_CONTROLS; original kernel request/clock prefixes with intercepted factory, no constructed descendant or world proof"]
+    fn original_fixed_emission_consumer_stops_retain_exact_clock_prefixes() {
+        let text = std::fs::read_to_string(
+            std::env::var_os("GIANTS_FIXED_EMISSION_PREFIX_CONTROLS").unwrap(),
+        )
+        .unwrap();
+        let mut cases = 0;
+        for line in text.lines() {
+            let words = line
+                .split_whitespace()
+                .map(|s| u32::from_str_radix(s, 16).unwrap())
+                .collect::<Vec<_>>();
+            let abort = words[0] as usize;
+            let input = &words[1..11];
+            let mut clock = Periodic {
+                interval: f32::from_bits(input[0]),
+                remaining: f32::from_bits(input[1]),
+                phase: f32::from_bits(input[2]),
+                previous_position: input[3..6]
+                    .try_into()
+                    .map(|v: [u32; 3]| v.map(f32::from_bits))
+                    .unwrap(),
+            };
+            let mut points = Vec::new();
+            let result = clock.emit_with(
+                f32::from_bits(input[6]),
+                [input[7], input[8], input[9]].map(f32::from_bits),
+                |point| {
+                    points.push(point);
+                    if points.len() == abort {
+                        Err("supplied consumer stop")
+                    } else {
+                        Ok(())
+                    }
+                },
+            );
+            assert_eq!(result.is_err(), abort != 0);
+            let mut actual = vec![clock.remaining.to_bits(), clock.phase.to_bits()];
+            actual.extend(clock.previous_position.map(f32::to_bits));
+            actual.push(points.len() as u32);
+            actual.extend(points.into_iter().flatten().map(f32::to_bits));
+            assert_eq!(actual, words[11..], "original kernel row {cases}");
+            cases += 1;
+        }
+        assert_eq!(cases, 12);
+    }
     #[test]
     fn catch_up_strict_boundary_and_cold_cache_are_preserved() {
         let initial = Periodic {

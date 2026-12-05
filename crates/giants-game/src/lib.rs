@@ -915,3 +915,5 @@ pub mod world_noise;
 pub mod building_death_fx;
 mod effect_render_parameters;
 pub mod vimp_death_fx;
+
+pub mod ripper_death_piece;

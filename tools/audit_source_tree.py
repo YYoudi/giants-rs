@@ -919,5 +919,7 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp'] = 'db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0'
 
+# Preserve exact public-main review pins while integrating shared services.
+
 if __name__ == '__main__':
     main()

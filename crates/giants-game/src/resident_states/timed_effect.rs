@@ -28,6 +28,7 @@ pub(super) struct Metadata {
     gravity_done: bool,
     ground_started: bool,
     particle_contact_done: bool,
+    fixed_emission_done: bool,
     ordinary: OrdinaryHeader,
     cinematic_scope: Option<CinematicScope>,
     immediate: Option<crate::attached_effect_context::Immediate<Parent>>,
@@ -91,6 +92,9 @@ pub trait Services {
         _: &crate::effect_ground_emission::Source,
     ) -> Result<(), String> {
         Err("ground effect requires its real contact and child services".into())
+    }
+    fn fixed_emission(&mut self, _: &mut Session, _: Id, _: f32) -> Result<(), String> {
+        Err("fixed emission requires its actual owned channel/context consumer".into())
     }
     fn retire(
         &mut self,
@@ -311,6 +315,7 @@ impl Session {
             gravity_done: false,
             ground_started: false,
             particle_contact_done: false,
+            fixed_emission_done: false,
             ordinary: OrdinaryHeader::allocated(),
             cinematic_scope,
             immediate,
@@ -791,6 +796,61 @@ impl Session {
     /// Supplied object-local time and shared ANM stamp, not a world scheduler.
     /// The actor remains visible to the required real service and nested calls
     /// refuse while its callback is pending. No service is replayed after error.
+    /// Execute only the current callback's real position-only fixed channel.
+    /// A failed context consumer retains the source clock prefix and quarantines
+    /// this owner; neither a retry nor an acknowledgement-only service may pass.
+    pub fn emit_timed_fixed(
+        &mut self,
+        id: Id,
+        seconds: f32,
+        mut emit: impl FnMut(
+            &mut Session,
+            &crate::mecc_smoke_effect::Emission,
+            [f32; 3],
+        ) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let actor = self.get(id).ok_or("fixed emitter absent or foreign")?;
+        let position = actor
+            .construction_fields
+            .as_ref()
+            .ok_or("fixed emitter fields absent")?
+            .position;
+        let m = actor
+            .timed_effect
+            .as_ref()
+            .ok_or("fixed emitter owner absent")?;
+        if m.fixed_emission_done || !m.runtime.fixed_emission_pending() {
+            return Err("fixed channel is not pending or was already consumed".into());
+        }
+        let m = self
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .timed_effect
+            .as_mut()
+            .unwrap();
+        m.fixed_emission_done = true;
+        let mut fixed = m.runtime.fixed_emission.take().unwrap();
+        let result = fixed.clock.emit_with(seconds, position, |point| {
+            emit(self, &fixed.registration, point)
+        });
+        let result = result.map_err(|error| match error {
+            crate::effect_emission::Error::Clock(error) => error.to_owned(),
+            crate::effect_emission::Error::Consumer(error) => error,
+        });
+        let m = self
+            .residents
+            .get_mut(&id.serial)
+            .ok_or("fixed emitter removed during context consumer")?
+            .timed_effect
+            .as_mut()
+            .ok_or("fixed emitter ownership removed")?;
+        m.runtime.fixed_emission = Some(fixed);
+        if let Err(error) = &result {
+            m.runtime.failure = Some(error.clone());
+        }
+        result
+    }
     pub fn advance_timed_effect(
         &mut self,
         id: Id,
@@ -826,6 +886,7 @@ impl Session {
                 m.gravity_done = false;
                 m.ground_started = false;
                 m.particle_contact_done = false;
+                m.fixed_emission_done = false;
             }
             boundary
         };
@@ -882,6 +943,45 @@ impl Session {
                     result = services.ground_contact(self, id, &source, &ground);
                 }
             }
+        }
+        if result.is_ok()
+            && self
+                .get(id)
+                .unwrap()
+                .timed_effect
+                .as_ref()
+                .unwrap()
+                .runtime
+                .fixed_emission
+                .is_some()
+        {
+            let needed = {
+                let actor = self.residents.get_mut(&id.serial).unwrap();
+                let references = &mut self.specifications.get_mut(&id.serial).unwrap().0;
+                let (runtime, mut body) = borrow(actor, references)?;
+                runtime.prepare_shape(&mut body, seconds)
+            };
+            result = match needed {
+                Ok(true) => {
+                    self.refresh_timed_cache(id)?;
+                    let response = services.fixed_emission(self, id, seconds);
+                    if response.is_ok()
+                        && !self
+                            .get(id)
+                            .ok_or("emitter removed during service")?
+                            .timed_effect
+                            .as_ref()
+                            .unwrap()
+                            .fixed_emission_done
+                    {
+                        Err("fixed emission consumer did not execute its owned channel".into())
+                    } else {
+                        response
+                    }
+                }
+                Ok(false) => Ok(()),
+                Err(error) => Err(error),
+            };
         }
         self.get(id)
             .ok_or("timed actor removed during required service")?;

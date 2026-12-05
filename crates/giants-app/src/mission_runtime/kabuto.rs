@@ -714,12 +714,23 @@ impl Runtime {
             )?;
             rippers.advance_death_effects_world(
                 &mut active.resident_states,
-                ticket,
-                active.payload.plan.resources(),
-                seconds,
+                super::rippers::DeathWorldFrame {
+                    ticket,
+                    sample: entry.driver.as_ref().map_err(Clone::clone)?.number(),
+                    resources: active.payload.plan.resources(),
+                    world: active.payload.world.as_ref().map_err(Clone::clone)?,
+                    objects: None,
+                    seconds,
+                    areas: &areas,
+                },
                 &mut active.variant_random,
             )?;
         }
+        // Consume current source geometry before another fixed actor step, as
+        // the common Mecc schedule does. Rendering reuses these actual owners;
+        // expired effects cannot be acknowledged without their geometry phase.
+        let view = entry.camera.as_ref().map_err(Clone::clone)?.output.view;
+        self.prepare_ripper_impact_geometry(view)?;
         Ok(())
     }
 }

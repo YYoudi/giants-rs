@@ -2,15 +2,31 @@
 //! retain their own execution/failure; callback completion is not rendered FX.
 use super::*;
 use giants_game::{
-    attached_effect_context::{Creation, Pool, mixed::Execution},
+    attached_effect_context::{
+        Creation, Pool,
+        mixed::population::{self, Population},
+    },
     audio_parameters::Random,
     resident_states::{
         PartialPistolDeathServices, RipperDamageService, RipperDamageState, State23Services,
     },
     ripper_health_drop,
 };
+pub(in crate::mission_runtime) struct WorldFrame<'a> {
+    pub ticket: u64,
+    pub sample: u64,
+    pub seconds: f32,
+    pub resources: &'a giants_game::scene_resources::SceneResources,
+    pub world: &'a giants_game::WorldAsset,
+    /// None selects this population's retained declared-world collider owner,
+    /// also used by the Kabuto corpse callbacks; never an empty/default scene.
+    pub objects: Option<&'a [giants_game::actor_environment::Collider]>,
+    pub areas: &'a [giants_game::object_time::SlowArea],
+}
 pub(super) struct Effect {
-    execution: Execution,
+    population: Population,
+    awaiting_geometry: bool,
+    reported: bool,
     failure: Option<String>,
 }
 pub(super) struct Services<'a> {
@@ -171,8 +187,12 @@ impl State23Services for Services<'_> {
                     .contexts
                     .prepare_positional(name, position, selection, random)?;
                 if let Creation::Prepared(context) = creation {
+                    let mut population = Population::new(session.ticket());
+                    population.adopt_prepared(session, self.contexts, context)?;
                     self.effects.push(Effect {
-                        execution: Execution::new(context),
+                        population,
+                        awaiting_geometry: false,
+                        reported: false,
                         failure: None,
                     });
                 }
@@ -295,24 +315,26 @@ impl State {
     ) -> Result<(), String> {
         self.advance_death_effects_world(
             session,
-            frame.ticket,
-            frame.resources,
-            frame.seconds,
+            WorldFrame {
+                ticket: frame.ticket,
+                sample: frame.sample,
+                seconds: frame.seconds,
+                resources: frame.resources,
+                world: frame.world,
+                objects: Some(frame.objects),
+                areas: frame.areas,
+            },
             random,
         )
     }
-
-    /// Actual common-world inputs; this executor needs no controlled Mecc,
-    /// completed NPC primary or synthetic live-frame receipt.
+    /// Actual current world providers; no fabricated controlled-Mecc frame.
     pub(in crate::mission_runtime) fn advance_death_effects_world(
         &mut self,
         session: &mut Session,
-        ticket: u64,
-        resources: &giants_game::scene_resources::SceneResources,
-        seconds: f32,
+        frame: WorldFrame<'_>,
         random: &mut Random,
     ) -> Result<(), String> {
-        self.view(session, ticket)?;
+        self.view(session, frame.ticket)?;
         if self.death_effects.is_empty() {
             return Ok(());
         }
@@ -320,22 +342,133 @@ impl State {
             .contexts
             .as_mut()
             .ok_or("death execution context owner absent")?;
+        let shared = self
+            .effects
+            .as_mut()
+            .ok_or("death effect world owner absent")?;
         for effect in &mut self.death_effects {
-            if effect.failure.is_some() || effect.execution.complete() {
+            if effect.failure.is_some() || effect.population.settled() {
                 continue;
             }
-            if let Err(error) = effect
-                .execution
-                .advance(contexts, session, resources, seconds, random)
-            {
+            let result = (|| -> Result<(), String> {
+                let objects = frame.objects.unwrap_or(&shared.world.objects);
+                let pubs = shared.platforms.refresh_current_pubs(session, objects)?;
+                if !super::impacts::same_static_platform_projection(
+                    &shared.world.objects,
+                    objects,
+                    &pubs,
+                ) {
+                    return Err("death effect requires the current declared platform owner".into());
+                }
+                let mut world = giants_game::cinematic_timed::world::World::new(
+                    &frame.world.terrain,
+                    objects,
+                    &[],
+                    shared.platforms.inputs(),
+                    frame.seconds,
+                    frame.areas,
+                )?
+                .with_declared_platforms(&shared.platforms)?;
+                let prepared = effect.population.advance(
+                    session,
+                    population::Frame {
+                        number: frame.sample,
+                        global_seconds: frame.seconds,
+                        areas: frame.areas,
+                        progress:
+                            giants_game::actor_finalization::PhysicalProgress::PrototypePs2Zero,
+                        pc_argument: None,
+                    },
+                    population::Update {
+                        pool: contexts,
+                        resources: frame.resources,
+                        random,
+                        stamp: &mut self.driver.stamp,
+                        world: &mut world,
+                    },
+                )?;
+                effect.awaiting_geometry = true;
+                if !effect.reported && !prepared.born.is_empty() {
+                    effect.reported = true;
+                    println!(
+                        "mission_ripper_death_bodies ticket={} actual_bodies={} ordinary_callbacks={} geometry_pending=true full_effect_acknowledged=false",
+                        frame.ticket,
+                        effect.population.actors().count(),
+                        prepared.callbacks.len()
+                    );
+                }
+                Ok(())
+            })();
+            if let Err(error) = result {
                 eprintln!(
-                    "mission_ripper_death_effect_held ticket={} error={error} actual_bodies={} full_effect_acknowledged=false",
-                    ticket,
-                    effect.execution.actors().len()
+                    "mission_ripper_death_effect_held ticket={} error={error} actual_bodies={} full_effect_acknowledged=false independent_ai_continues=true",
+                    frame.ticket,
+                    effect.population.actors().count()
                 );
                 effect.failure = Some(error);
             }
         }
         Ok(())
+    }
+    /// Clean this family's real expired owners only after geometry consumed the
+    /// frame. A failure stays scoped to its effect, without a successful ack.
+    pub(super) fn finish_death_geometry(&mut self, session: &mut Session) {
+        let Some(contexts) = self.contexts.as_ref() else {
+            return;
+        };
+        for effect in &mut self.death_effects {
+            if !effect.awaiting_geometry || effect.failure.is_some() {
+                continue;
+            }
+            match effect.population.cleanup(session, contexts) {
+                Ok(retired) => {
+                    effect.awaiting_geometry = false;
+                    if !retired.is_empty() {
+                        println!(
+                            "mission_ripper_death_bodies_retired ticket={} count={} remaining={}",
+                            session.ticket(),
+                            retired.len(),
+                            effect.population.actors().count()
+                        );
+                    }
+                }
+                Err(error) => {
+                    eprintln!(
+                        "mission_ripper_death_cleanup_held ticket={} error={error} acknowledged=false independent_ai_continues=true",
+                        session.ticket()
+                    );
+                    effect.failure = Some(error);
+                }
+            }
+        }
+    }
+    pub(super) fn death_geometry_pending(&self) -> bool {
+        self.death_effects
+            .iter()
+            .any(|effect| effect.awaiting_geometry && effect.failure.is_none())
+    }
+    #[cfg(test)]
+    pub(in crate::mission_runtime) fn death_effect_owns(&self, id: Id) -> bool {
+        self.death_effects
+            .iter()
+            .any(|e| e.population.actors().any(|actor| actor == id))
+    }
+    #[cfg(test)]
+    pub(in crate::mission_runtime) fn death_effect_observation(
+        &self,
+    ) -> Result<(usize, usize, bool), String> {
+        for effect in &self.death_effects {
+            if let Some(error) = &effect.failure {
+                return Err(error.clone());
+            }
+        }
+        Ok((
+            self.death_effects.len(),
+            self.death_effects
+                .iter()
+                .map(|e| e.population.actors().count())
+                .sum(),
+            self.death_geometry_pending(),
+        ))
     }
 }

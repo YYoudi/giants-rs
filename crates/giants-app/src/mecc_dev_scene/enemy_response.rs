@@ -12,6 +12,7 @@ pub(crate) struct EnemyReceiver<'a> {
     velocity: &'a mut [f32; 3],
     position: &'a mut [f32; 3],
     held: &'a mut Option<giants_game::resident_states::HeldPlayer>,
+    held_melee_observation: &'a mut Option<(Id, Id, u64)>,
 }
 pub(crate) struct EnemyFrame<'a> {
     pub house_targets: Vec<giants_game::resident_states::HouseTargetPublication>,
@@ -61,6 +62,7 @@ impl State {
                 velocity: &mut self.motion.velocity,
                 position: &mut self.motion.position,
                 held: &mut self.ripper_held,
+                held_melee_observation: &mut self.held_melee_observation,
             },
         })
     }
@@ -181,6 +183,15 @@ impl EnemyReceiver<'_> {
             })?;
         *self.health = after.health;
         *self.velocity = after.velocity;
+        if after.health.damage > current.health.damage
+            && matches!(
+                session.get(response.source()).map(|a| a.class),
+                Some(73 | 230)
+            )
+            && let Some(parent) = session.ripper_held_player(expected_owner)
+        {
+            *self.held_melee_observation = Some((response.source(), parent, response.step()));
+        }
         Ok(())
     }
 }

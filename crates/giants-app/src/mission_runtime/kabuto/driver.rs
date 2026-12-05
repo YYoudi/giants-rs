@@ -43,6 +43,9 @@ pub(super) struct Frame<'a> {
     pub receiver: &'a mut giants_game::kabuto_hit::Receiver<'a>,
 }
 impl Driver {
+    pub(super) fn number(&self) -> u64 {
+        self.number
+    }
     pub(super) fn landing_effects_initialized(&self) -> bool {
         self.landing_impacts.is_some() && self.failure.is_none()
     }

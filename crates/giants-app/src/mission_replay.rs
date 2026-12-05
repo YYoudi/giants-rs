@@ -523,7 +523,14 @@ fn drive(
                 // no clock, readiness or source-terminal predicate is changed.
                 // A source building may require a long ordinary coastal route
                 // before contact, firing and real effect expiry can begin.
-                let per_entry = if building_interaction_probe() {
+                // This contact scenario includes the real source opening and
+                // a long approach. Bound the diagnostic without changing time,
+                // actor state or its actual observed-hit predicate.
+                let held_hit_probe = std::env::var("GIANTS_MISSION_RIPPER_PROBE").as_deref()
+                    == Ok("1")
+                    && std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").as_deref()
+                        == Ok("held-hit");
+                let per_entry = if building_interaction_probe() || held_hit_probe {
                     600.
                 } else {
                     300.

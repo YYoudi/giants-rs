@@ -27,6 +27,15 @@ pub trait Services<K> {
     ) -> Result<(), String> {
         Err("ground effect requires its real contact and child services".into())
     }
+    fn fixed_emission(
+        &mut self,
+        _: &mut Initial<K>,
+        _: &crate::mecc_smoke_effect::Emission,
+        _: &mut crate::effect_emission::Periodic,
+        _: f32,
+    ) -> Result<(), String> {
+        Err("fixed emission requires its actual context consumer".into())
+    }
     fn retire(
         &mut self,
         object: &Initial<K>,
@@ -98,6 +107,9 @@ pub(crate) struct Runtime {
     mixed_draw: bool,
     immediate_kind: bool,
     forward_speed: Option<u32>,
+    angular_velocity: Option<[f32; 3]>,
+    pub(crate) fixed_emission: Option<crate::ripper_death_piece::Fixed>,
+    shape_prepared: bool,
 
     pub epoch: u32,
     pub failure: Option<String>,
@@ -171,6 +183,26 @@ impl<K> Timed<K> {
     }
 }
 impl<K: Copy> Timed<K> {
+    /// Complete acquired construction with a canonical fixed-emission owner.
+    /// Callbacks still require real emission and physical/reference services.
+    pub fn immediate_death_piece(
+        resources: &crate::scene_resources::SceneResources,
+        origin: crate::attached_effect_context::Id,
+        context: &crate::attached_effect_context::Context<K>,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<Self, String> {
+        let staged =
+            crate::ripper_death_piece::Staged::immediate(resources, origin, context, random)?;
+        let mut configured = staged.configured;
+        let data = configured.initial.seed.storage.data().unwrap();
+        configured.angular_velocity =
+            Some([0x30, 0x34, 0x38].map(|at| f32::from_bits(word(data, at))));
+        configured.fixed_emission = Some(crate::ripper_death_piece::Fixed::new(
+            staged.emission,
+            configured.initial.fields.position,
+        ));
+        Self::new(staged.template, configured)
+    }
     /// One immediate source particle with an owned temporary parent binding.
     /// First-frame placement and real later contact remain required consumers.
     pub fn immediate_particle_object(
@@ -534,6 +566,9 @@ impl<K: Copy> Timed<K> {
                 particle_contact: configured.particle_contact,
                 mixed_draw: configured.mixed_draw,
                 forward_speed,
+                angular_velocity: configured.angular_velocity,
+                fixed_emission: configured.fixed_emission,
+                shape_prepared: false,
                 epoch: 0,
                 failure: None,
                 pending: None,
@@ -630,6 +665,25 @@ impl<K: Copy> Timed<K> {
             {
                 result = services.ground_contact(&mut self.initial, &self.runtime.source, ground);
             }
+        }
+        if result.is_ok() && self.runtime.fixed_emission.is_some() {
+            let needed = {
+                let (runtime, mut body) = self.borrow();
+                runtime.prepare_shape(&mut body, seconds)
+            };
+            result = match needed {
+                Ok(true) => {
+                    let fixed = self.runtime.fixed_emission.as_mut().unwrap();
+                    services.fixed_emission(
+                        &mut self.initial,
+                        &fixed.registration,
+                        &mut fixed.clock,
+                        seconds,
+                    )
+                }
+                Ok(false) => Ok(()),
+                Err(error) => Err(error),
+            };
         }
         let (runtime, mut body) = self.borrow();
         runtime.finish(&mut body, seconds, stamp, result)
@@ -801,6 +855,16 @@ impl Runtime {
                 0
             }
             | if self.particle_contact { 0x100 } else { 0 }
+            | if self.angular_velocity.is_some() {
+                0x40000
+            } else {
+                0
+            }
+            | if self.fixed_emission.is_some() {
+                0x2000
+            } else {
+                0
+            }
             | if self.ground.is_some() {
                 0x0200_0200
             } else {
@@ -814,6 +878,12 @@ impl Runtime {
             || b.fields.class != self.class
             || b.channels().iter().any(|c| c[4] != 0 || c[5] != 0)
             || b.fields.control_flags & !allowed != 0
+            || self.angular_velocity.is_some_and(|rates| {
+                rates.iter().any(|v| !v.is_finite())
+                    || [0x30, 0x34, 0x38].map(|at| word(data, at)) != rates.map(f32::to_bits)
+            })
+            || (b.fields.control_flags & 0x40000 != 0) != self.angular_velocity.is_some()
+            || (b.fields.control_flags & 0x2000 != 0) != self.fixed_emission.is_some()
             || (b.fields.control_flags & 2 != 0) != self.visual.lifetime_enabled()
             || (b.fields.control_flags & 0x80 != 0) != physical
             || (physical && !matches!(b.placement, crate::effect_actor::Placement::Position(_)))
@@ -877,6 +947,7 @@ impl Runtime {
             return Err("timed constructor gate and lifetime phase disagree".into());
         }
         self.matrix_written = false;
+        self.shape_prepared = false;
         self.pending = Some((next, first));
         crate::effect_actor::callback_entry(b.fields, b.render_flags);
         b.seed.storage.data_mut().unwrap()[8..12].copy_from_slice(&visual.age.to_le_bytes());
@@ -961,6 +1032,53 @@ impl Runtime {
         }
         result
     }
+    pub(crate) fn fixed_emission_pending(&self) -> bool {
+        self.failure.is_none()
+            && self.shape_prepared
+            && self
+                .pending
+                .is_some_and(|(next, _)| next == VisualStep::VisibleState)
+            && self.fixed_emission.is_some()
+    }
+    pub(crate) fn prepare_shape<K>(
+        &mut self,
+        b: &mut Body<'_, K>,
+        seconds: f32,
+    ) -> Result<bool, String> {
+        let (next, _) = self
+            .pending
+            .ok_or("timed shape requires its pending callback")?;
+        self.prepare_shape_for(b, seconds, next)?;
+        Ok(next == VisualStep::VisibleState && self.fixed_emission.is_some())
+    }
+    fn prepare_shape_for<K>(
+        &mut self,
+        b: &mut Body<'_, K>,
+        seconds: f32,
+        next: VisualStep,
+    ) -> Result<(), String> {
+        if self.shape_prepared {
+            return Ok(());
+        }
+        self.shape_prepared = true;
+        if next == VisualStep::VisibleState {
+            if let Some(rates) = self.angular_velocity {
+                b.fields.angles =
+                    crate::effect_orientation::advance(b.fields.angles, rates, seconds)?;
+            }
+            if self.angular_velocity.is_some() || b.fields.control_flags & self.size_flag != 0 {
+                let mut matrix = crate::effect_orientation::matrix(
+                    b.fields.position,
+                    b.fields.angles,
+                    b.fields.scale,
+                )?;
+                matrix.values[12..].copy_from_slice(&b.matrix.values[12..]);
+                *b.matrix = matrix;
+                self.matrix_written = true;
+            }
+        }
+        Ok(())
+    }
     pub(crate) fn finish<K>(
         &mut self,
         b: &mut Body<'_, K>,
@@ -981,16 +1099,7 @@ impl Runtime {
                 b.fields.object_flags |= 0x8000;
                 return Ok(Step::Marked);
             }
-            if next == VisualStep::VisibleState && b.fields.control_flags & self.size_flag != 0 {
-                let mut matrix = crate::effect_orientation::matrix(
-                    b.fields.position,
-                    b.fields.angles,
-                    b.fields.scale,
-                )?;
-                matrix.values[12..].copy_from_slice(&b.matrix.values[12..]);
-                *b.matrix = matrix;
-                self.matrix_written = true;
-            }
+            self.prepare_shape_for(b, seconds, next)?;
             if next == VisualStep::VisibleState {
                 self.render.advance(b.fields, b.seed, seconds)?;
             }

@@ -474,6 +474,43 @@ or rendering is certified. `native_ripper_death_root_preparation_preserves_rng_a
 also requires private `GIANTS_RIPPER_DEATH_NULL_CONTROLS`; it compares eight
 original-PC named-mode8/null-interpreter outcomes. Active FX remain separate.
 
+`installed_ripper_death_child_skip_matches_original_rng_states` additionally
+requires `GIANTS_NPC_ROOT` and private `GIANTS_RIPPER_DEATH_CHILD_SKIP_CONTROLS`.
+Run it with `cargo test -p giants-game installed_ripper_death_child_skip_matches_original_rng_states -- --ignored`.
+It checks twenty-four real source-program preparations against original-PC final
+RNG states, plus atomic refusal of an unknown late command. It does not compare
+sampled float results, active constructors, emitters, callbacks or graphics.
+Keep the control corpus outside Git.
+
+The ignored controls `installed_death_pieces_match_original_header_payload_emission_and_rng`
+and `installed_death_spray_constructor_matches_original_without_skipping_other_children`
+require `GIANTS_NPC_ROOT` plus private `GIANTS_RIPPER_PIECE_CONTROLS` and
+`GIANTS_RIPPER_SPRAY_CONTROLS`, respectively. With both corpora supplied, run
+`cargo test -p giants-game --target x86_64-pc-windows-gnu installed_death_ -- --ignored`.
+They compare twenty-eight piece and eight spray selected constructor snapshots
+and RNG states, using supplied parent/entry-state boundaries. They certify no
+live emission, relative-reference placement, full death graph, callbacks or GPU.
+The local runtime now connects those consumers through canonical mixed populations;
+rendered acceptance and native whole-world fidelity remain separate.
+
+`installed_death_population_uses_actual_emission_geometry_and_retirement` uses
+`GIANTS_NPC_ROOT` and real Wife terrain/resources over supplied clocks/RNG and the
+explicit existing physical-progress policy. It checks both graphs, real fixed
+trail requests, CPU geometry, expiry and cancellation. The untimed carrier has
+no invented expiry. `original_fixed_emission_consumer_stops_retain_exact_clock_prefixes`
+requires private `GIANTS_FIXED_EMISSION_PREFIX_CONTROLS`; its twelve native
+request-kernel controls intercept the factory and establish no child construction.
+`installed_death_trail_constructor_matches_original` requires `GIANTS_NPC_ROOT`
+and private `GIANTS_RIPPER_TRAIL_CONTROLS`, comparing eight native selected
+constructor/RNG outcomes. Keep all control inputs private.
+
+`GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX=1` is an exclusive internal capture
+endpoint for the normal Ripper input probe, without cycles or a grab endpoint.
+It waits for an actual pistol death callback and six real player steps, before
+corpse retirement. It writes no damage, pose, clock, RNG or FX availability.
+Inspect the saved frame; this endpoint alone is not proof of rendered pieces.
+Ordinary death effects do not require this selector or any activation variable.
+
 The NPC branch additionally provides the ignored game control
 `source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
 `GIANTS_NPC_ROOT` set to the compatible user installation. It constructs the

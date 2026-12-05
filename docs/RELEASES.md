@@ -10,6 +10,27 @@ landing/recovery/release with clean intervening retirement and actual terrain
 clip/UV upload checks. Sustained Windows input remains separate. Ordinary
 attacks, feeding, growth, full native initialization and fidelity remain open.
 The existing public preview download is unchanged.
+## Ordinary Ripper death FX and The Wife regression - 5 December 2026
+
+The same executable now also passes two The Wife classic-Ripper movement,
+pistol-death, effect/core-retirement and clean menu/reentry encounters. A separate
+inspected medium death frame observes that actor's actual projectile hit, Mecc
+damage/recoil and subsequent pistol death with visible pieces/blood. Large and
+classic actors move on both entries. These supplied-command controls extend
+the exact local/main receipt; they do not prove Windows input or change the
+older downloadable preview. See OWNED_NPCS.md for the two distinct endpoints.
+
+Runtime `9b6f020184f739f208b8ae55d2dd1dafb6c23fd3`, GNU executable SHA256
+`9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`,
+connects source pieces and blood trails to canonical world preparation, emission,
+geometry and retirement. The inspected death frame and two separate The Wife
+combat/death/core-FX-retirement/menu/reentry cycles pass with supplied commands.
+Both returns clear entity/audio owners, without pending audio. The pinned gallery
+image shows blood trails; piece/corpse overlap, shading/deformation and native
+fidelity remain incomplete. OWNED_NPCS.md records the exact bounds, CPU controls,
+unknown prototype PS2 attribution and remaining NPC/item/map/input work.
+No competing preview ZIP is published; the .12.05.1 download remains older.
+
 
 ## Kabuto with current main state0 contacts retained - 5 December 2026
 

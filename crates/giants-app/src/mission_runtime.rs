@@ -4904,6 +4904,7 @@ mod tests {
                             let mut corpse_channels=None;
                             let mut corpse_changed=false;
                             let mut corpse_frames=0;
+                            let mut death_geometry_frames=0;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -5014,6 +5015,16 @@ mod tests {
                                 assert_eq!(camera.camera_source,"kabuto_entry_world");
                                 assert!(camera.eye.into_iter().all(f32::is_finite));
                                 if hit_frame.is_some() {
+                                    let active=runtime.active.as_ref().unwrap();
+                                    let (effects,bodies,pending)=active.payload.rippers.as_ref().unwrap().as_ref().unwrap().death_effect_observation()?;
+                                    assert_eq!(effects,1,"one real earned death graph");
+                                    assert!(bodies>0,"actual shared death context must retain its owners");
+                                    if hit_frame==Some(step+1) { assert!(bodies>1,"the real death graph must construct children beyond its hidden carrier"); }
+                                    assert!(!pending,"each fixed source step must consume actual death geometry");
+                                    let view=runtime.kabuto_audio_view(ticket).expect("actual current Kabuto camera");
+                                    let (_,frames)=runtime.smoke_draws(view)?.expect("current effect geometry");
+                                    let rippers=runtime.active.as_ref().unwrap().payload.rippers.as_ref().unwrap().as_ref().unwrap();
+                                    death_geometry_frames+=frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).count();
                                     let draws=runtime.npc_draws(ticket)?;
                                     assert!(!draws.iter().any(|draw|draw.id==NpcDrawOwner::Actor(target)),
                                         "source death flag excludes the original body from ordinary drawing");
@@ -5034,6 +5045,8 @@ mod tests {
                                     let progress=&active.kabuto_resources.as_ref().unwrap().as_ref().unwrap().progress.as_ref().unwrap();
                                     assert_eq!((progress.hit_score(),progress.counter),(40,0),"released continuation must not replay hit credit");
                                     assert!(corpse_frames>1 && corpse_changed,"actual corpse world/ANM must advance without fabricated completed frames");
+                                    assert!(death_geometry_frames>0,"actual death children must reach the common geometry consumer");
+                                    eprintln!("Actual Kabuto death child geometry ticket={ticket} frames={death_geometry_frames} forced_visibility=false gpu=false");
                                     eprintln!("Actual Kabuto corpse world ticket={ticket} frames={corpse_frames} channels_changed={corpse_changed} ordinary_body_hidden_by_source=true supplied_commands=true gpu=false");
                                     break;
                                 }

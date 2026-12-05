@@ -71,6 +71,52 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Local death runtime now connects the canonical piece/emission/geometry/retirement
+owners. The installed 400-sample source-world composition passes for both death
+graphs, retaining only their source untimed carrier. Twelve original kernel
+request/clock-prefix controls pass; those native collectors do not construct
+children. Runtime `9b6f0201` / GNU executable `9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`
+now passes an inspected large-Ripper death frame and two The Wife death/effect-
+retirement/menu/reentry cycles. Blood trails are visible; pieces still overlap
+the corpse and shading/deformation remain incomplete. Each entry retires 125
+finite FX bodies and both menu returns have zero entities/audio assets with no
+pending audio. The untimed carrier is released by cancellation. OWNED_NPCS.md
+retains exact receipts and the supplied-command/Windows-input distinction.
+The same executable now passes a separate 254.000-second The Wife control with
+class73 as the selected actor: both entries observe real class73 and class230
+horizontal movement, class73 pistol death/core retirement, 94 finite FX-body
+retirements and clean entity/audio menu releases. Ten enemy shots launch; one
+large-Ripper projectile inflicts twenty damage and controller recoil. The final
+mission menu was inspected. This supplies the previously missing The Wife
+movement evidence, but is not a class73 attack-hit or visible medium death-frame
+witness. A separate 132.078-second inspected capture on the same executable
+observes the actual class73 projectile hit (12.319277 damage plus controller
+recoil), then its pistol death and visible scattered pieces/blood. That capture
+is not a second menu/reentry control and does not establish melee or full visual
+fidelity. See OWNED_NPCS.md for source/build and command/input boundaries.
+Keep health-item primary/rendering, held-melee evidence, other maps/recipients,
+medium-Ripper melee and full native fidelity open. No competing
+preview download is introduced; .12.05.1 remains a separately identified build.
+
+
+Earlier constructor acquisition `d90ccf64` compared twenty-eight selected
+head/arm field/channel/RNG snapshots and eight spray constructors. The preceding
+`ca54b3c5` null-pass milestone passed two Wife death/core-retirement/menu cycles
+but still stopped at the head's active constructor. Keep these older receipts
+separate from the local runtime connection above and its pending rendered build.
+
+Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected
+on `codex/npc-ripper-held-melee`, with twenty exact-PC controls and the combined
+1,168-test workspace passing. The new held-melee branch remains rendered-
+unverified. Preserve the failed/non-covering attempts and obtain a real positive
+controller response with its actual parent before claiming this path delivered.
+The ordinary-input held-hit endpoint is a measurement only; never supply damage,
+pose, actor mode, clock, RNG or availability to make it pass. Keep the existing
+main build/captures and full NPC/FX/item/map scope authoritative below.
+Candidate `779b9800` separately passes two The Wife death/core-retirement/menu
+cycles in rendered supplied-input testing; it observes no horizontal Ripper
+movement or held-melee injury. This regression does not close the pending case.
+
 Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
 world-lock pose in ordinary enemy projectile scenes. Eight supplied native
 candidate-branch controls and 1,163 synthetic checks pass; exact GNU and rendered
@@ -429,13 +475,15 @@ build and rendered acceptance are recorded in OWNED_KABUTO.md.
 The earned first Ripper hit now completes its bounded CPU/runtime path: actual
 strength50/limit40, death mode94, shared impact/death-context/audio requests,
 independent one-shot world score40 and unchanged objective counter0. Two fresh
-menu-owned entries pass the contact, 241 real corpse frames, released continuation and clean
+menu-owned entries pass the contact, 241 post-hit samples, real corpse callbacks until expiry, released continuation and clean
 retirement/re-entry. The callback reuses common Ripper services with the actual
 state1 source, not a Mecc projectile or supplied completed AI. Native controls
 retain their supplied effect/callback boundaries; see OWNED_KABUTO.md.
 Corpse perception, animation and world finalization now use the shared services;
-the native hidden-body flag remains intact. Actual fragment/spray initialization
-and individual expired-corpse retirement remain open.
+the native hidden-body flag remains intact. The branch now includes main 3c8d51ec
+shared pieces, spray, emission and geometry cleanup; the installed two-entry
+contact requires actual child geometry. GPU combat feedback, further ordinary
+attack profiles and individual corpse retirement remain open.
 Next connect and inspect the actual death-effect feedback and remaining
 ordinary attack profiles, then validate real controls before enabling combat.
 Marked mission completion, capture, feeding and growth remain open. The existing

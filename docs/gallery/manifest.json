@@ -4280,7 +4280,9 @@
     "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
     "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262",
     "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp": "fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c",
-    "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp": "4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77"
+    "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp": "4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77",
+    "media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp": "953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2",
+    "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp": "db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0"
   },
   "screenshots": [
     {
@@ -4294,6 +4296,18 @@
       "image": "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp",
       "commit": "697fd8bc5c71b053bc0f765e70c807b153061295",
       "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source combines main 7784017c with Kabuto; the first standing-jump entry returns with zero entities/audio owners and no pending audio. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump remain unverified. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4."
+    },
+    {
+      "title": "The Wife: ordinary Ripper death and blood trails",
+      "image": "media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp",
+      "commit": "9b6f020184f739f208b8ae55d2dd1dafb6c23fd3",
+      "caption": "Actual Bevy capture just after the large Ripper pistol-death callback. Six source effect bodies enter the common Session; blood trails are visible. Pieces overlap the retained corpse, and model shading/deformation, native timing and pixel fidelity remain incomplete. The same executable passes two deaths, effect/core retirement, menu return and fresh entry; all menu entities/audio assets reach zero. Supplied ordinary commands, not Windows input. Main/local source build only: this image is not from the older .12.05.1 download. Exact executable SHA256: 9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646."
+    },
+    {
+      "title": "The Wife: classic Ripper reciprocal hit and death",
+      "image": "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp",
+      "commit": "9b6f020184f739f208b8ae55d2dd1dafb6c23fd3",
+      "caption": "Actual Bevy frame after declared class73 actor164 shoots Mecc, applies 12.319277 damage and recoil, then dies from ordinary partial-pistol hits. Scattered pieces and blood are visible at the left; the nearby projectile effect and Mecc jet are separate. A distinct two-entry control observes classic/large horizontal movement, two classic deaths, core/FX retirement and clean entity/audio menu releases. Supplied ordinary commands, not Windows input. Camera proximity to terrain, shading/deformation and native fidelity remain incomplete. Exact tested local/main executable SHA256: 9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646. This capture is not from the older .12.05.1 download."
     },
     {
       "title": "Kabuto movement and camera on the combined main build",

@@ -1,5 +1,23 @@
 # Owned cold Kabuto construction
 
+## Common main death-effect integration - source dependency, 5 December 2026
+
+The Kabuto branch now includes main `3c8d51ec` and reuses its medium/large
+Ripper piece, spray and emission owners. The shared death population consumes
+Kabuto's real source step, terrain, retained declared colliders, current platform
+owners, slow areas and RNG without constructing a Mecc controller frame. Every
+fixed step consumes the actual common geometry before effect cleanup and the
+next step. Missing world/context owners and individual graph failures remain
+explicit. The state1 health-drop branch remains skipped through the acquired
+callback guard; no Mecc rates or health item are fabricated.
+
+The installed two-entry lethal-contact control requires real child owners beyond
+the hidden carrier, a failure-free graph and actual child geometry. This is a
+CPU/source-render-input result, not a new GPU death capture or ordinary attack
+availability. Further normally selected attack profiles, rendered combat and
+individual corpse retirement remain open. The local playable launcher retains
+the separately accepted `6f60783a` camera-repair build above.
+
 ## Keyboard direction and terrain camera repair - 5 December 2026
 
 The Kabuto host maps named left/right actions to their actual screen direction,
@@ -22,12 +40,15 @@ checks pass. Ordinary combat availability and full fidelity remain open.
 
 ## Corpse continuity - source dependency, 5 December 2026
 
-The earned lethal-contact control now advances 241 real corpse frames in each
-of two menu-owned entries, including current world geometry, perception,
-primary/motion/secondary, animation and finalization. The original dead body is
+The earned lethal-contact control now checks 241 post-hit samples in each
+of two menu-owned entries, including real corpse callbacks with world geometry,
+perception, primary/motion/secondary, animation and finalization until source
+expiry. The count is continuation samples, not 241 fresh callback receipts.
+The original dead body is
 hidden by its actual draw flags; it is not forced visible. The shared death
-effect executor retains its real fragment/spray initialization refusal. Visible
-death effects and individual expired-corpse retirement remain open.
+effect executor's earlier fragment/spray initialization refusal is superseded
+by the common main integration above. GPU death feedback and individual
+expired-corpse retirement remain open.
 
 The cold state1 player's actual constructor health header is owned separately
 from Mecc movement rates. Native controls show that corpse perception precedes
