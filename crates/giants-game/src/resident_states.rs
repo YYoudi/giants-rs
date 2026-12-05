@@ -8576,7 +8576,16 @@ impl Session {
                         || fields.object_flags != object.active
                         || fields.configuration[14] != object.personality
                     {
-                        return Err("projectile scene actor fields or parent changed".into());
+                        return Err(format!(
+                            "projectile scene actor fields or parent changed: actor={actor:?} class={} parent={parent}/{} active={:#x}/{:#x} personality={:#x}/{:#x} presentation_parent={:?}",
+                            resident.class,
+                            object.parent,
+                            fields.object_flags,
+                            object.active,
+                            fields.configuration[14],
+                            object.personality,
+                            resident.presentation_parent,
+                        ));
                     }
                 }
             }
