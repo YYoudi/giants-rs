@@ -26,14 +26,17 @@ fn check(
     flights: u64,
 ) -> Result<(), String> {
     if replay != "showcase-mecc"
-        || world != "Story2"
-        || !mission.is_some_and(|index| index < 5)
+        // Select the real Mecc controller family only. The ordinary source
+        // MissionMenu/loader owns scenario bounds and player admission; this
+        // diagnostic must not turn a missing start/backend into availability.
+        || !matches!(world, "Story1" | "Story2" | "Story3" | "Story4" | "Story5")
+        || mission.is_none()
         || !muted
         || owned
         || vimp
         || !(1..=120).contains(&flights)
     {
-        return Err("Ripper input probe requires muted showcase-mecc / an authored Story2 mission0..4, the normal controller, no competing NPC/objective probe and capture revision1..120".into());
+        return Err("Ripper input probe requires muted showcase-mecc / an explicit source Mecc mission, the normal controller, no competing NPC/objective probe and capture revision1..120; the ordinary loader must admit the actual scenario".into());
     }
     Ok(())
 }
@@ -657,9 +660,13 @@ mod tests {
             );
         }
         assert!(check("showcase-mecc", "Story2", Some(1), false, false, false, 80).is_err());
-        assert!(check("showcase-mecc", "Story2", Some(5), true, false, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", None, true, false, false, 80).is_err());
-        assert!(check("showcase-mecc", "Story1", Some(1), true, false, false, 80).is_err());
+        for world in ["Story1", "Story3", "Story4", "Story5"] {
+            assert!(check("showcase-mecc", world, Some(0), true, false, false, 80).is_ok());
+        }
+        for world in ["Rstory1", "Kstory1", "Unknown"] {
+            assert!(check("showcase-mecc", world, Some(0), true, false, false, 80).is_err());
+        }
         assert!(check("showcase-mecc", "Story2", Some(1), true, true, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, true, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 121).is_err());
