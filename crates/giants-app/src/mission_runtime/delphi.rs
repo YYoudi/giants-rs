@@ -231,6 +231,30 @@ impl Runtime {
         }
         state.audio_view
     }
+    pub(crate) fn delphi_swim_boost_state(&self) -> Result<(bool, i32), String> {
+        let active = self.active.as_ref().ok_or("Delphi mission absent")?;
+        let owner = active.player_owner()?;
+        let frame = active
+            .resident_states
+            .delphi_physical(owner)
+            .ok_or("Delphi physical frame absent")?;
+        if frame.number == 0 || frame.failure.is_some() {
+            return Err("Delphi boost observation requires a completed physical frame".into());
+        }
+        let actor = active
+            .resident_states
+            .get(owner)
+            .ok_or("Delphi owner absent")?;
+        let fields = actor
+            .construction_fields
+            .as_ref()
+            .ok_or("Delphi fields absent")?;
+        let payload = actor.seed.storage.data().ok_or("Delphi payload absent")?;
+        Ok((
+            fields.control_flags & 0x8000 != 0,
+            u32::from_le_bytes(payload[0x5c..0x60].try_into().unwrap()) as i32,
+        ))
+    }
     pub(crate) fn delphi_in_water(&self) -> Result<bool, String> {
         let active = self.active.as_ref().ok_or("Delphi mission absent")?;
         let actor = active

@@ -66,11 +66,17 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         && (std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-delphi-body")
             || !matches!(
                 std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-                Ok("water" | "shore" | "splash" | "splash-shore" | "water-jump")
+                Ok("water"
+                    | "shore"
+                    | "splash"
+                    | "splash-shore"
+                    | "water-jump"
+                    | "swim-boost"
+                    | "swim-boost-release")
             ))
     {
         return Err(
-            "Delphi water probe requires showcase-delphi-body and water/shore/splash/splash-shore/water-jump capture selection"
+            "Delphi water probe requires showcase-delphi-body and water/shore/splash/splash-shore/water-jump/swim-boost/swim-boost-release capture selection"
                 .into(),
         );
     }

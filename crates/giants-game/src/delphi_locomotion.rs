@@ -89,6 +89,26 @@ pub fn select(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, false)
+}
+/// The owned caller must establish the retained swimming boost marker. This
+/// preserves its concealed held state through the dry jump until actual reset;
+/// it does not activate terrestrial turbo or consume a reserve.
+pub fn select_after_swim_boost(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, true)
+}
+fn select_profile(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    retained_boost: bool,
+) -> Result<Selection, String> {
     // On the first ordinary jump out of swimming, the held child remains
     // concealed until the following physical dry reset. Preserve that bit
     // through this selection; other internal states still need their producers.
@@ -97,7 +117,9 @@ pub fn select(
     // The dry secondary also consumes the preceding ordinary swim mode on
     // contact with a shore. It must select a supported dry clip below; a mode
     // that remains aquatic still refuses at the final resource lookup.
-    if !matches!(s.mode, 37 | 38 | 41..=43) {
+    if !(matches!(s.mode, 37 | 38 | 41..=43)
+        || retained_boost && matches!(s.mode, 39 | 40 | 44..=46))
+    {
         clips.slot(s.mode)?;
     }
     if !s
@@ -123,9 +145,9 @@ pub fn select(
         || s.damage < 0.
         || s.damage >= s.maximum_damage
         || s.physics & 0x40 != 0
-        || (s.internal != 0 && !leaving_water)
+        || (s.internal != 0 && !leaving_water && !(retained_boost && s.internal == 10))
         || s.active & 0x800 != 0
-        || s.controls & !(0x4 | 0x800 | 0x4000000) != 0
+        || s.controls & !(0x4 | 0x800 | 0x4000000 | if retained_boost { 0x8000 } else { 0 }) != 0
         || clips.slots().any(|slot| slot >= 254)
     {
         return Err("Delphi secondary outside the acquired living dry sword profile".into());

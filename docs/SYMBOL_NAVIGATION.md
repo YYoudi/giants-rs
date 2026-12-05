@@ -44,6 +44,13 @@ request/argument and bounded owned swimming/shore controls establish their PC
 contracts; the name does not confirm splash/audio execution, the full primary
 or playable fidelity.
 
+The literal prototype PS2 base name `reaper_swim_turbo` is an **unknown**
+search route to [`delphi_swim_turbo`](../crates/giants-game/src/delphi_swim_turbo.rs),
+the wet branch of `delphi_post_physical`, and the boost selection in
+`delphi_swimming`. The acquired PC common callback is larger than this wet
+branch; no exact prototype counterpart or encoded signature is assigned.
+Terrestrial reserve consumption remains separate from the wet timer cycle.
+
 The separately confirmed `SetupCameraDataNormal` route also leads to
 [`delphi_camera_floor`](../crates/giants-game/src/delphi_camera_floor.rs).
 Its acquired PC floor decision and required health owner do not confirm a new

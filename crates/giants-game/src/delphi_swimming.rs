@@ -36,19 +36,68 @@ impl Clips {
         }
     }
 }
+#[derive(Clone, Copy, Debug)]
+pub struct BoostClips {
+    pub start: u8,
+    pub forward: u8,
+    pub side: [u8; 2],
+    pub backward: u8,
+}
+impl BoostClips {
+    pub(crate) fn slots(self) -> impl Iterator<Item = u8> {
+        [
+            self.start,
+            self.forward,
+            self.side[0],
+            self.side[1],
+            self.backward,
+        ]
+        .into_iter()
+    }
+    fn slot(self, mode: i32) -> u8 {
+        match mode {
+            39 => self.start,
+            40 => self.forward,
+            44 => self.side[0],
+            45 => self.side[1],
+            46 => self.backward,
+            _ => unreachable!("selected swimming boost mode"),
+        }
+    }
+}
 pub struct Output {
     pub selection: Selection,
     pub conceal_held: bool,
+    pub reset_boost: bool,
 }
 /// Held presence must come from the actual ordered parent/reference lookup,
 /// and is consumed only on first water admission. The caller owns the flag
 /// mutation on that exact held actor, not a replacement equipment entity.
 pub fn select(s: State, clips: Clips, held_present: bool) -> Result<Output, &'static str> {
+    select_profile(s, clips, None, held_present)
+}
+pub fn select_boosted(
+    s: State,
+    clips: Clips,
+    boost: BoostClips,
+    held_present: bool,
+) -> Result<Output, &'static str> {
+    select_profile(s, clips, Some(boost), held_present)
+}
+fn select_profile(
+    s: State,
+    clips: Clips,
+    boost: Option<BoostClips>,
+    held_present: bool,
+) -> Result<Output, &'static str> {
+    let boosted = boost.is_some();
     if s.physics & 0x40 == 0
         || s.active & (0x100 | 0x800) != 0
-        || s.internal & !2 != 0
-        || s.controls & !(0x4 | 0x800 | 0x4000000 | 0x2000000) != 0
-        || !matches!(s.mode, 0..=5 | 8 | 21 | 25 | 28 | 29 | 35 | 37 | 38 | 41..=43)
+        || s.internal & !(if boosted { 10 } else { 2 }) != 0
+        || s.controls & !(0x4 | 0x800 | 0x4000000 | 0x2000000 | if boosted { 0xc000 } else { 0 })
+            != 0
+        || !(matches!(s.mode, 0..=5 | 8 | 21 | 25 | 28 | 29 | 35 | 37 | 38 | 41..=43)
+            || boosted && matches!(s.mode, 39 | 40 | 44..=46))
         || !s
             .model
             .into_iter()
@@ -57,6 +106,7 @@ pub fn select(s: State, clips: Clips, held_present: bool) -> Result<Output, &'st
         || s.damage < 0.
         || s.damage >= s.maximum_damage
         || clips.slots().any(|slot| slot >= 254)
+        || boost.is_some_and(|b| b.slots().any(|slot| slot >= 254))
     {
         return Err("Delphi swimming outside acquired ordinary living sword profile");
     }
@@ -71,7 +121,7 @@ pub fn select(s: State, clips: Clips, held_present: bool) -> Result<Output, &'st
         }
         controls |= 0x2000000;
     }
-    let mode = if s.model[1] > 0. {
+    let ordinary_mode = if s.model[1] > 0. {
         37
     } else if s.model[1] < 0. {
         43
@@ -82,11 +132,43 @@ pub fn select(s: State, clips: Clips, held_present: bool) -> Result<Output, &'st
     } else {
         38
     };
+    let mut looping = true;
+    let mut reset_boost = false;
+    let mode = if boosted && controls & 0x4000 != 0 && s.model[1] > 0. {
+        controls &= !0x4000;
+        looping = false;
+        39
+    } else if boosted && controls & 0x8000 != 0 {
+        if s.mode == 39 && !s.wrapped {
+            looping = false;
+            39
+        } else if s.model[1] > 0. {
+            40
+        } else if s.model[1] < 0. {
+            46
+        } else if s.model[2] > 0. {
+            44
+        } else if s.model[2] < 0. {
+            45
+        } else {
+            controls &= !0xc000;
+            reset_boost = true;
+            38
+        }
+    } else {
+        ordinary_mode
+    };
     internal &= !0x110;
-    let slot = clips.slot(mode);
+    let slot = if matches!(mode, 39 | 40 | 44..=46) {
+        boost
+            .expect("boost selection requires prepared definitions")
+            .slot(mode)
+    } else {
+        clips.slot(mode)
+    };
     let request = (u32::from(slot) != s.clip).then_some(Request {
         slot,
-        flags: 0x21,
+        flags: if looping { 0x21 } else { 0x20 },
         speed_source: 0,
         reference_speed: 0.,
         blend_seconds: f32::from_bits(0x3e2aaaab),
@@ -99,5 +181,6 @@ pub fn select(s: State, clips: Clips, held_present: bool) -> Result<Output, &'st
             request,
         },
         conceal_held: entering && held_present,
+        reset_boost,
     })
 }

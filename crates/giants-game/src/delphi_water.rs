@@ -69,6 +69,7 @@ pub trait SplashWorld {
     fn sound(&mut self, owner: crate::resident_states::Id, cue: u32) -> Result<(), String>;
 }
 pub struct Context<'a> {
+    pub controls: Option<&'a mut crate::delphi_post_physical::World>,
     pub reset: crate::delphi_dry_reset::Context<'a>,
     pub splash: &'a mut dyn SplashWorld,
 }

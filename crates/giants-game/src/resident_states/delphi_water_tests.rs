@@ -122,6 +122,7 @@ fn source_delphi_splash_failure_keeps_context_random_prefix_and_refuses_replay()
                 },
                 None,
                 crate::delphi_water::Context {
+                    controls: None,
                     reset: crate::delphi_dry_reset::Context {
                         view_mode: None,
                         stop_sound: &mut |cue| {

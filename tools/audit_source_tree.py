@@ -417,6 +417,9 @@ def approved_images(root):
         and Path(name).stem == digest}
 
 
+# Reviewed minimal swim-turbo navigation; uncertain name and source links only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("d09f529b98909cc014ac10a840013a923e085a0fa833a90f9d526cab5b5dd886")
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

@@ -14,6 +14,7 @@ pub(super) struct Driver {
     last_commands: [u8; 8],
     sounds: Vec<crate::mission_audio::Event>,
     effects: splash::Effects,
+    swim_controls: giants_game::delphi_post_physical::World,
 }
 impl Driver {
     pub fn prepare(active: &mut Active, root: &std::path::Path) -> Result<Self, String> {
@@ -97,7 +98,11 @@ impl Driver {
             giants_game::delphi_animation_definitions::Definitions::read(&executable)?
                 .sword_swimming()?,
         )?
-        .with_water_requests()?;
+        .with_water_requests()?
+        .with_swim_boost(
+            giants_game::delphi_animation_definitions::Definitions::read(&executable)?
+                .sword_swim_boost()?,
+        )?;
         let contexts = giants_game::attached_effect_context::Pool::from_active_resources(
             active.ticket,
             source,
@@ -124,6 +129,7 @@ impl Driver {
             last_commands: [0; 8],
             sounds: Vec::new(),
             effects,
+            swim_controls: Default::default(),
         })
     }
     pub fn take_sounds(&mut self) -> Vec<crate::mission_audio::Event> {
@@ -188,6 +194,7 @@ impl Driver {
                 paused: false,
             }),
             giants_game::delphi_water::Context {
+                controls: Some(&mut self.swim_controls),
                 reset: giants_game::delphi_dry_reset::Context {
                     // Living owned health makes visibility independent of the
                     // unbound opaque shared mode. The service refuses otherwise.

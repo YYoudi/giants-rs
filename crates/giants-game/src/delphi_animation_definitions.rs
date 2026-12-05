@@ -58,6 +58,22 @@ impl Definitions {
             fall: [slot(28)?, slot(29)?],
         })
     }
+    pub fn sword_swim_boost(&self) -> Result<crate::delphi_swimming::BoostClips, String> {
+        let slot = |mode: usize| -> Result<u8, String> {
+            let value = self.entries[mode][0];
+            if value == 254 {
+                Err("required Delphi swim boost definition is inactive".into())
+            } else {
+                Ok(value)
+            }
+        };
+        Ok(crate::delphi_swimming::BoostClips {
+            start: slot(39)?,
+            forward: slot(40)?,
+            side: [slot(44)?, slot(45)?],
+            backward: slot(46)?,
+        })
+    }
     pub fn sword_swimming(&self) -> Result<crate::delphi_swimming::Clips, String> {
         let slot = |mode: usize| -> Result<u8, String> {
             let value = self.entries[mode][0];

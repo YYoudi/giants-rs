@@ -527,6 +527,7 @@ impl Session {
         if self.delphi_target_running {
             return Err("Delphi physical entry during local targeting is unprepared".into());
         }
+        let mut swim_controls = None;
         let (
             locomotion,
             manual,
@@ -542,16 +543,19 @@ impl Session {
             Entry::Swimming { manual, reset } => {
                 (true, manual, None, None, None, None, Some(reset), None)
             }
-            Entry::Water { manual, context } => (
-                true,
-                manual,
-                None,
-                None,
-                None,
-                None,
-                Some(context.reset),
-                Some(context.splash),
-            ),
+            Entry::Water { manual, context } => {
+                swim_controls = context.controls;
+                (
+                    true,
+                    manual,
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some(context.reset),
+                    Some(context.splash),
+                )
+            }
             Entry::Controlled {
                 manual,
                 camera,
@@ -589,6 +593,7 @@ impl Session {
             || cycle.resources.manual_rotation != manual.is_some()
             || cycle.resources.authored_camera != camera.is_some()
             || cycle.resources.post_physical != post.is_some()
+            || cycle.resources.swim_boost.is_some() != swim_controls.is_some()
             || cycle.resources.swimming.is_some() != reset.is_some()
             || cycle.resources.water_requests != splash.is_some()
             || cycle.resources.reserve != reserve.is_some()
@@ -773,6 +778,70 @@ impl Session {
             })
             .and_then(|mut out| {
                 let followup = (|| -> Result<(), String> {
+                    if let Some(world) = swim_controls.as_deref_mut() {
+                        let word = crate::delphi_physical::word;
+                        let mut state = crate::delphi_post_physical::State {
+                            timed_word: f32::from_bits(word(&out.payload, 0xf1c)),
+                            controls: out.fields.control_flags,
+                            response: out.fields.response_flags,
+                            buttons: u32::from_le_bytes(commands[4..8].try_into().unwrap()),
+                            internal: word(&out.payload, 0),
+                            attack_serial: word(&out.payload, 4),
+                            cleanup_context: word(&out.payload, 0xe38),
+                        };
+                        let mut marker = word(&out.payload, 0xf24);
+                        let result = crate::delphi_post_physical::advance_with_swimming(
+                            &mut state,
+                            crate::delphi_post_physical::Input {
+                                global_seconds,
+                                actor: crate::object_time::Sample {
+                                    owner: out.fields.dispatch_context,
+                                    position: out.fields.position,
+                                },
+                                areas,
+                                local_owner: manual.is_some_and(|m| m.local_owner),
+                                paused,
+                                inhibited: false,
+                                physics_flags: word(&out.payload, 0xd00),
+                                spell: word(&out.payload, 0xdb4) as i32,
+                                mode: word(&out.payload, 0x5c) as i32,
+                                busy_contexts: [
+                                    word(&out.payload, 0xf20),
+                                    marker,
+                                    word(&out.payload, 0xe2c),
+                                ],
+                            },
+                            world,
+                            &mut marker,
+                            [cycle.view.model[1], cycle.view.model[2]],
+                            crate::delphi_swim_turbo::Parameters::from_globals(globals)?,
+                            |event| match event {
+                                crate::delphi_swim_turbo::Sound::Play(cue) => splash
+                                    .as_mut()
+                                    .ok_or("Delphi swim boost sound consumer absent")?
+                                    .sound(id, cue),
+                                crate::delphi_swim_turbo::Sound::Stop(cue) => {
+                                    (reset
+                                        .as_mut()
+                                        .ok_or("Delphi swim boost stop consumer absent")?
+                                        .stop_sound)(cue)
+                                }
+                            },
+                        );
+                        out.fields.control_flags = state.controls;
+                        out.fields.response_flags = state.response;
+                        cycle.view.post_buttons = Some(state.buttons);
+                        for (at, value) in [
+                            (0, state.internal),
+                            (4, state.attack_serial),
+                            (0xe38, state.cleanup_context),
+                            (0xf1c, state.timed_word.to_bits()),
+                            (0xf24, marker),
+                        ] {
+                            out.payload[at..at + 4].copy_from_slice(&value.to_le_bytes());
+                        }
+                        result?;
+                    }
                     if let Some(context) = post.as_mut() {
                         let word = crate::delphi_physical::word;
                         let mut state = crate::delphi_post_physical::State {
@@ -960,9 +1029,12 @@ impl Session {
                     }
                     if let Some(clips) = cycle.resources.locomotion {
                         let word = crate::delphi_physical::word;
-                        if [0xdb4, 0xf20, 0xf24, 0xe2c, 0xfd0]
+                        if [0xdb4, 0xf20, 0xe2c, 0xfd0]
                             .into_iter()
                             .any(|at| word(&out.payload, at) != 0)
+                            || word(&out.payload, 0xf24) != 0
+                                && !(cycle.resources.swim_boost.is_some()
+                                    && word(&out.payload, 0xf24) == 1)
                         {
                             return Err(
                                 "Delphi secondary equipment/context/effect producer pending".into(),
@@ -1010,8 +1082,28 @@ impl Session {
                             } else {
                                 None
                             };
-                            let selected =
-                                crate::delphi_swimming::select(state, swimming, held.is_some())?;
+                            let selected = if let Some(boost) = cycle.resources.swim_boost {
+                                crate::delphi_swimming::select_boosted(
+                                    state,
+                                    swimming,
+                                    boost,
+                                    held.is_some(),
+                                )?
+                            } else {
+                                crate::delphi_swimming::select(state, swimming, held.is_some())?
+                            };
+                            if selected.reset_boost {
+                                let reset_value =
+                                    globals.scalar(0x828).map_err(|e| e.to_string())?;
+                                out.payload[0xf1c..0xf20]
+                                    .copy_from_slice(&reset_value.to_bits().to_le_bytes());
+                                out.fields.control_flags = selected.selection.controls;
+                                (reset
+                                    .as_mut()
+                                    .ok_or("Delphi idle boost stop consumer absent")?
+                                    .stop_sound)(0x34c)?;
+                                out.payload[0xf24..0xf28].copy_from_slice(&0u32.to_le_bytes());
+                            }
                             if selected.conceal_held {
                                 self.residents
                                     .get_mut(&held.ok_or("Delphi water held owner absent")?.serial)
@@ -1020,6 +1112,16 @@ impl Session {
                                     .object_flags |= 0x40000000;
                             }
                             selected.selection
+                        } else if cycle.resources.swim_boost.is_some()
+                            && word(&out.payload, 0xf24) == 1
+                            && state.controls & 0x8000 != 0
+                        {
+                            crate::delphi_locomotion::select_after_swim_boost(
+                                state,
+                                crate::delphi_locomotion::Parameters::from_globals(globals)?,
+                                clips,
+                                &mut pipeline.random,
+                            )?
                         } else {
                             crate::delphi_locomotion::select(
                                 state,

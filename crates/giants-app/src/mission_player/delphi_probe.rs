@@ -8,7 +8,13 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn fast_water() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-        Ok("splash" | "splash-shore" | "water-jump")
+        Ok("splash" | "splash-shore" | "water-jump" | "swim-boost" | "swim-boost-release")
+    )
+}
+fn boost_capture() -> bool {
+    matches!(
+        std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
+        Ok("swim-boost" | "swim-boost-release")
     )
 }
 #[derive(bevy::prelude::Resource, Default)]
@@ -17,6 +23,9 @@ pub(crate) struct State {
     steps: u32,
     wet_frames: u32,
     splash_frames: u32,
+    boost_started: bool,
+    boost_steps: u32,
+    boost_frames: u32,
     jump_requested: bool,
     jump_dry_frames: u32,
     reentry_frames: u32,
@@ -35,6 +44,13 @@ impl State {
         }
         if self.steps >= 992 {
             return Err("Delphi supplied shoreline route did not finish".into());
+        }
+        if boost_capture() && self.wet_frames >= 32 {
+            self.boost_started = true;
+            return Ok(Some(Commands {
+                axes: [0, 0, 32, 0],
+                buttons: if self.boost_steps < 48 { 0x2000000 } else { 0 },
+            }));
         }
         if std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("water-jump")
             && self.wet_frames >= 32
@@ -70,13 +86,38 @@ impl State {
             },
         }))
     }
-    pub fn observe(&mut self, wet: bool, splash: bool) {
+    pub fn observe(&mut self, wet: bool, splash: bool, boost: bool, mode: i32) {
         self.steps += 1;
         if wet {
             self.wet_frames += 1;
         }
         if splash {
             self.splash_frames += 1;
+        }
+        if self.boost_started {
+            self.boost_steps += 1;
+            if boost {
+                self.boost_frames += 1;
+            }
+            let release =
+                std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("swim-boost-release");
+            if !release && self.boost_steps >= 48 && boost && mode == 40
+                || release
+                    && self.boost_steps >= 80
+                    && !boost
+                    && mode == 37
+                    && self.boost_frames > 0
+            {
+                self.done = true;
+                println!(
+                    "delphi_swim_boost_finished ticket={} steps={} boost_steps={} actual_boost_frames={} active={boost} mode={mode} release={release} supplied_commands=true os_input=false",
+                    self.ticket.unwrap(),
+                    self.steps,
+                    self.boost_steps,
+                    self.boost_frames
+                );
+            }
+            return;
         }
         if self.jump_requested {
             if wet && self.jump_dry_frames > 0 {

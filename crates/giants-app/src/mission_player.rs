@@ -288,6 +288,9 @@ fn delphi_motion(
         commands.axes[2] = forward;
         commands.axes[3] = side;
         commands.buttons = if held("InpJump") { 0x200 } else { 0 };
+        if runtime.delphi_in_water()? && held("InpTurbo") {
+            commands.buttons |= 0x2000000;
+        }
         if let Some(supplied) = probe_commands {
             commands = supplied;
         }
@@ -323,7 +326,8 @@ fn delphi_motion(
             } else {
                 false
             };
-            probe.observe(runtime.delphi_in_water()?, splash);
+            let (boost, mode) = runtime.delphi_swim_boost_state()?;
+            probe.observe(runtime.delphi_in_water()?, splash, boost, mode);
         }
         Ok(())
     })();

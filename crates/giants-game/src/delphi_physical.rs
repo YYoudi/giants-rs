@@ -11,6 +11,7 @@ pub struct Resources {
     pub(crate) locomotion: Option<crate::delphi_locomotion::Clips>,
     pub(crate) swimming: Option<crate::delphi_swimming::Clips>,
     pub(crate) water_requests: bool,
+    pub(crate) swim_boost: Option<crate::delphi_swimming::BoostClips>,
     pub(crate) manual_rotation: bool,
     pub(crate) authored_camera: bool,
     pub(crate) post_physical: bool,
@@ -27,6 +28,7 @@ impl std::fmt::Debug for Resources {
             .field("locomotion", &self.locomotion)
             .field("swimming", &self.swimming)
             .field("water_requests", &self.water_requests)
+            .field("swim_boost", &self.swim_boost)
             .field("manual_rotation", &self.manual_rotation)
             .field("authored_camera", &self.authored_camera)
             .field("post_physical", &self.post_physical)
@@ -65,6 +67,7 @@ impl Resources {
             locomotion: None,
             swimming: None,
             water_requests: false,
+            swim_boost: None,
             manual_rotation: false,
             authored_camera: false,
             post_physical: false,
@@ -123,6 +126,21 @@ impl Resources {
             return Err("Delphi manual rotation requires its locomotion resources".into());
         }
         self.manual_rotation = true;
+        Ok(self)
+    }
+    pub fn with_swim_boost(
+        mut self,
+        clips: crate::delphi_swimming::BoostClips,
+    ) -> Result<Self, String> {
+        if self.swimming.is_none()
+            || !self.water_requests
+            || clips
+                .slots()
+                .any(|slot| slot >= 254 || !self.specification.animations.contains_key(&slot))
+        {
+            return Err("Delphi swim boost requires swimming/effect consumers and actual animation descriptors".into());
+        }
+        self.swim_boost = Some(clips);
         Ok(self)
     }
     /// Freeze the acquired pre-heading camera callback into the controlled
@@ -350,11 +368,13 @@ impl Owned {
             || !e.global_seconds.is_finite()
             || e.global_seconds < 0.
             || fields.object_flags & 0x1c000 != 0
-            || fields.control_flags & (0x100 | 0x8000) != 0
+            || fields.control_flags & 0x100 != 0
+            || self.resources.swim_boost.is_none() && fields.control_flags & 0x8000 != 0
             || self.resources.swimming.is_none() && fields.control_flags & 0x2000000 != 0
             || word(payload, 0xe2c) != 0
             || word(payload, 0xf20) != 0
-            || word(payload, 0xf24) != 0
+            || (word(payload, 0xf24) != 0
+                && !(self.resources.swim_boost.is_some() && word(payload, 0xf24) == 1))
         {
             return Err("Delphi physical cycle outside the acquired ordinary dry profile".into());
         }
