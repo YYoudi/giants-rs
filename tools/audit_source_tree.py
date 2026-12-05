@@ -899,5 +899,13 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/delphi_target_cam
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
 
+# Exact concurrent Kabuto/Ripper consumer prose: unchanged unknown route,
+# explicit CPU-only scope and required marked-objective owners; parent diff reviewed.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c9782a27cb570ea67681fd14d31e0a0107a30b9459103ddde9e41809ab9d7c34')
+
+# Exact concurrent dialog navigation: three ELF literals checked, PC routes
+# explicitly unknown, no ABI/layout or ordinary gameplay claim.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('89ce91801742514524130f12512f8c45e5eecfaa9ee6a00f7ac51fe3c2948d14')
+
 if __name__ == '__main__':
     main()
