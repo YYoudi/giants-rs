@@ -58,6 +58,14 @@ pub(super) struct View {
     pub class230: usize,
 }
 impl State {
+    pub(super) fn variant_attack_range_for_probe(&self) -> Result<f32, String> {
+        self.globals.scalar(0x118).map_err(|e| e.to_string())
+    }
+    pub(super) fn player_contact_for_probe(
+        &self,
+    ) -> Option<&giants_game::controlled_mecc_contacts::Snapshot> {
+        self.controlled_contact.as_ref()
+    }
     pub(in crate::mission_runtime) fn retain_sounds(
         &mut self,
         events: Vec<crate::mission_audio::Event>,

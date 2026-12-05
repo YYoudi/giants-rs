@@ -53,7 +53,11 @@ pub struct HitResponse {
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum HitOrigin {
     Projectile,
-    RipperMelee { epoch: u64 },
+    /// Historical kind3 response identifier. The source operation separately
+    /// proves mode42/68 melee or mode70 throw; a throw never pretends mode68.
+    RipperMelee {
+        epoch: u64,
+    },
     RipperHealth,
 }
 impl HitResponse {

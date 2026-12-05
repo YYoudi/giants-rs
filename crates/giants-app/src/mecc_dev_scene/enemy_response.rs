@@ -10,6 +10,8 @@ pub(crate) struct EnemyReceiver<'a> {
     pose: HitPose,
     health: &'a mut giants_game::mecc_damage::State,
     velocity: &'a mut [f32; 3],
+    position: &'a mut [f32; 3],
+    held: &'a mut Option<giants_game::resident_states::HeldPlayer>,
 }
 pub(crate) struct EnemyFrame<'a> {
     pub camera: [f32; 3],
@@ -52,11 +54,104 @@ impl State {
                 },
                 health: &mut self.health,
                 velocity: &mut self.motion.velocity,
+                position: &mut self.motion.position,
+                held: &mut self.ripper_held,
             },
         })
     }
 }
 impl EnemyReceiver<'_> {
+    pub(crate) fn release_held_player(
+        &mut self,
+        session: &Session,
+        owner: Id,
+        release: giants_game::resident_states::HoldRelease,
+    ) -> Result<(), String> {
+        let token = self
+            .held
+            .ok_or("actual held release controller token absent")?;
+        let after = release.validate_controller(
+            session,
+            owner,
+            token,
+            self.pose,
+            HitState {
+                health: *self.health,
+                velocity: *self.velocity,
+            },
+        )?;
+        *self.velocity = after.velocity;
+        *self.held = None;
+        Ok(())
+    }
+    pub(crate) fn preflight_held_player(
+        &self,
+        session: &Session,
+        owner: Id,
+        step: u64,
+    ) -> Result<(), String> {
+        let frame = &session.controlled_mecc_motion(owner, step)?.frame;
+        if self.held.is_some()
+            || !self.health.alive()
+            || self.pose.position.map(f32::to_bits) != frame.position.map(f32::to_bits)
+            || self.pose.angles.map(f32::to_bits) != frame.angles.map(f32::to_bits)
+            || self.pose.scale.to_bits() != frame.scale.to_bits()
+            || !(HitState {
+                health: *self.health,
+                velocity: *self.velocity,
+            })
+            .same_bits(HitState {
+                health: session.mecc_health(owner)?,
+                velocity: frame.velocity,
+            })
+        {
+            return Err("held-player consumer differs from the actual controller frame".into());
+        }
+        Ok(())
+    }
+    pub(crate) fn start_held_player(
+        &mut self,
+        session: &Session,
+        owner: Id,
+        start: giants_game::resident_states::HoldStart,
+    ) -> Result<(), String> {
+        if self.held.is_some() {
+            return Err("held start already consumed".into());
+        }
+        let token = start.validate_controller(
+            session,
+            owner,
+            self.pose,
+            HitState {
+                health: *self.health,
+                velocity: *self.velocity,
+            },
+        )?;
+        *self.held = Some(token);
+        Ok(())
+    }
+    pub(crate) fn apply_held_pose(
+        &mut self,
+        session: &Session,
+        owner: Id,
+        pose: giants_game::resident_states::HoldPose,
+    ) -> Result<(), String> {
+        let token = self.held.ok_or("actual controller hold token absent")?;
+        let next = pose.validate_controller(
+            session,
+            owner,
+            token,
+            self.pose,
+            HitState {
+                health: *self.health,
+                velocity: *self.velocity,
+            },
+        )?;
+        *self.position = pose.position();
+        self.pose.position = pose.position();
+        *self.held = Some(next);
+        Ok(())
+    }
     /// Health has already been changed by the canonical receiver. Applying
     /// damage again here would double it. Position/history, controls and forces
     /// stay with the real physics/input producer; this copies health/velocity.

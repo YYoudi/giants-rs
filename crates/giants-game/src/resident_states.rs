@@ -57,6 +57,9 @@ pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
 mod ripper_grab;
 pub use ripper_grab::GrabSelection;
+mod ripper_held;
+pub use ripper_held::Services as RipperHeldServices;
+pub use ripper_held::{HeldPlayer, HoldPose, HoldRelease, HoldStart, ThrowParameters};
 mod ripper_retreat;
 mod ripper_variant;
 mod surface_frame;
@@ -512,6 +515,7 @@ pub struct Resident {
     ripper_animation_failed: bool,
     ripper_animation_epoch: Option<u32>,
     controlled_motion: Option<crate::controlled_mecc::Owned>,
+    ripper_held: Option<ripper_held::Owned>,
     controlled_hit_clock_sample: Option<u64>,
     finalization: Option<crate::resident_finalization::Owned>,
     world_tick: Option<crate::actor_world_tick::Tick>,
@@ -786,6 +790,7 @@ impl Session {
                 ripper_animation_failed: false,
                 ripper_animation_epoch: None,
                 controlled_motion: None,
+                ripper_held: None,
                 controlled_hit_clock_sample: None,
                 finalization: None,
                 world_tick: None,
@@ -3597,8 +3602,11 @@ impl Session {
             || fields.class != 2
             || fields.configuration[20] != 2
             || fields.object_flags & 0x8000 != 0
-            || actor.attachment.is_some()
-            || actor.presentation_parent.is_some()
+            || !self.controlled_parent_is_owned(id)
+            || (self.ripper_held_player(id).is_some()
+                && (frame.position.map(f32::to_bits) != frame.before.map(f32::to_bits)
+                    || frame.contact_previous.map(f32::to_bits)
+                        != frame.position.map(f32::to_bits)))
             || self.specification(id).is_none()
             || self.state_resources(id).is_none()
             || fields.scale.to_bits() != frame.scale.to_bits()
@@ -3622,6 +3630,14 @@ impl Session {
         fields.current = frame.contact_previous;
         fields.position = frame.position;
         fields.angles = frame.angles;
+        if actor
+            .ripper_held
+            .is_some_and(|_| actor.presentation_parent.is_some())
+        {
+            // Acquired parented Mecc secondary prefix; no logical-state or
+            // animation request is invented for the Ripper parent profile.
+            fields.control_flags &= 0xfffe_03ff;
+        }
         actor.controlled_motion = Some(crate::controlled_mecc::Owned {
             step,
             frame,
@@ -3649,8 +3665,7 @@ impl Session {
             || actor.seed.storage.profile() != Profile::Debug
             || !actor.acquired_construction
             || actor.seed.storage.state() != 2
-            || actor.attachment.is_some()
-            || actor.presentation_parent.is_some()
+            || !self.controlled_parent_is_owned(id)
             || fields.object_flags & 0x8000 != 0
             || !motion.current(fields, step)
         {
@@ -11112,6 +11127,12 @@ impl Session {
         parent: Option<Id>,
     ) -> Result<(), &'static str> {
         self.get(id).ok_or("presentation actor absent")?;
+        if self
+            .ripper_held_player(id)
+            .is_some_and(|source| parent != Some(source))
+        {
+            return Err("Ripper-held player requires its actual controller release consumer");
+        }
         let mut next = parent;
         let mut remaining = self.residents.len();
         while let Some(node) = next {
@@ -11332,6 +11353,9 @@ impl Session {
             return Err("ordinary frame affine unavailable before successful finalization".into());
         }
         if actor.attachment.is_some() || actor.presentation_parent.is_some() {
+            if actor.ripper_held.is_some() && self.controlled_parent_is_owned(id) {
+                return self.current_ripper_held_affine(id);
+            }
             return Err("parented contact actor requires its world-affine service".into());
         }
         let fields = actor

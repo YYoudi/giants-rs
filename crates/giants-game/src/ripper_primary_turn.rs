@@ -1368,6 +1368,11 @@ pub trait Services<K, E> {
     fn grab_bind(&mut self, _state: &State<K, E>, _target: K) -> Result<(), String> {
         Err("actual Ripper held-player consumer unavailable".into())
     }
+    /// Performs the real ordered held-target lookup, then the source detach,
+    /// impulse and kind3 hurt. No target is valid only after the actual lookup.
+    fn throw_held(&mut self, _state: &State<K, E>, _random: &mut Random) -> Result<(), String> {
+        Err("actual Ripper held-target/throw consumer unavailable".into())
+    }
     /// Read this owner's actual relation and mark a class219 child mode2 when
     /// present. No unlink, callback completion or resource release is implied.
     fn mark_surface_marker_retirement(&mut self, _state: &State<K, E>) -> Result<(), String> {
@@ -1463,6 +1468,7 @@ pub enum Outcome {
     CompletedVariantClose,
     CompletedVariantMelee,
     CompletedVariantGrab,
+    CompletedVariantThrow,
     CompletedVariantRetreat,
     CompletedRetreat,
     CompletedClassicClose,
@@ -1644,6 +1650,7 @@ enum Branch<'a, K> {
     VariantClose(VariantCloseContext),
     VariantMelee(VariantMeleeContext),
     VariantGrab,
+    VariantThrow,
     VariantRetreat,
     Retreat(f32),
     ClassicClose(f32),
@@ -1814,6 +1821,21 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             input.frame,
             input.range,
             Branch::VariantGrab,
+            random,
+            services,
+        )
+    }
+    pub fn advance_variant_throw(
+        &mut self,
+        input: FrameInput<'_, K>,
+        random: &mut Random,
+        services: &mut impl Services<K, E>,
+    ) -> Result<Outcome, String> {
+        self.advance_inner(
+            input.context,
+            input.frame,
+            input.range,
+            Branch::VariantThrow,
             random,
             services,
         )
@@ -2190,6 +2212,7 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             Branch::VariantClose(_) => 67,
             Branch::VariantMelee(_) => 68,
             Branch::VariantGrab => 69,
+            Branch::VariantThrow => 70,
             Branch::VariantRetreat => 71,
             Branch::Retreat(_) => 43,
             Branch::ClassicClose(_) => 41,
@@ -2228,6 +2251,7 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
                 | Branch::VariantClose(_)
                 | Branch::VariantMelee(_)
                 | Branch::VariantGrab
+                | Branch::VariantThrow
                 | Branch::VariantRetreat
         ) {
             230
@@ -2590,6 +2614,17 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
                     }
                 }
             }
+        } else if let Branch::VariantThrow = branch {
+            if f32::from_bits(state.primary[1]) >= 3.433_333_4
+                && let Err(error) = services.throw_held(&state, random)
+            {
+                self.state = state;
+                self.failed = Some(error.clone());
+                return Err(error);
+            }
+            if state.primary[8] & 2 != 0 {
+                state.entry.mode = 66;
+            }
         } else if let Branch::VariantGrab = branch {
             // Same target-control and facing prefixes as mode68, but this
             // branch queries a separate reference/radius, not the retaliation
@@ -2923,6 +2958,8 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             Outcome::CompletedVariantMelee
         } else if matches!(branch, Branch::VariantGrab) {
             Outcome::CompletedVariantGrab
+        } else if matches!(branch, Branch::VariantThrow) {
+            Outcome::CompletedVariantThrow
         } else if matches!(branch, Branch::VariantRetreat) {
             Outcome::CompletedVariantRetreat
         } else if matches!(branch, Branch::Retreat(_)) {

@@ -71,10 +71,28 @@ impl Session {
             crate::skinning::positions_bound(skin, &descriptor.animation, binding, tick)
                 .map_err(|e| e.to_string())?;
         let model_bounds = resources.bounds.bounds(u32::from(sample.slot))?;
+        // Same unblended descriptor and tick as the normal partial body draw.
+        let grab_reference = (|| {
+            let evaluated = specification
+                .metadata
+                .references
+                .bind(&descriptor.animation)?
+                .evaluate(4, tick)?;
+            evaluated.matrix.ok_or(giants_formats::Error(
+                "held Mecc reference4 absent from the actual selected body pose",
+            ))
+        })()
+        .map_err(|error| error.to_string());
         // Clone the Arc before the actual cache writer borrows this Session.
         let specification = specification.clone();
-        self.prepare_actor_affine(id)?;
-        let affine = self.actor_current_affine(id)?;
+        let affine = if self.ripper_held_player(id).is_some() {
+            // Retained source cache before the parent advances. The late lock
+            // consumer rebuilds this packet after the new parent frame.
+            self.ripper_held_contact_affine(id)?
+        } else {
+            self.prepare_actor_affine(id)?;
+            self.actor_current_affine(id)?
+        };
         let fields = self.get(id).unwrap().construction_fields.as_ref().unwrap();
         let bounds = crate::collision_bounds::cached(
             Some(crate::collision_bounds::Models {
@@ -112,6 +130,14 @@ impl Session {
             },
             radius: sample.radius,
             mesh,
+            grab_reference,
+            pose: crate::controlled_mecc::HitPose {
+                position: fields.position,
+                angles: fields.angles,
+                scale: fields.scale,
+            },
+            specification,
+            seconds: sample.seconds,
         })
     }
 }
