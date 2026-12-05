@@ -416,6 +416,27 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f223a1d2e2b3f2b2d2
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db')
 
 
+# Exact concurrent minimal revisions reviewed against already pinned source/docs.
+# Mission owner code and navigation/scope prose only; no corpus or ABI export.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add(
+    '44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '2f8e95c41d6c7ce9cb7e88d24ed1e1e09a3588ca4529fd9a980ec898277dedcd')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).update({
+    '11c9d5b7d58d4c9df2679cbed1cf714d6e51ee2bc4da0d02e7c88121948c8b51',
+    '8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a',
+    '6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109',
+})
+# Concurrent Kabuto Bevy display copies pinned by the manifest at 0a60d88;
+# visually reviewed and VP8-only, without embedded metadata or corpus inputs.
+for _reviewed_kabuto_image in (
+    '1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a',
+    '54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e',
+    'b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a',
+):
+    REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_kabuto_image}.webp'] = _reviewed_kabuto_image
+
+
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
     manifest = Path(root)/'docs/gallery/manifest.json'
