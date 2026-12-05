@@ -123,6 +123,8 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
 # Exact concurrent Delphi index and its main merge: reviewed parents plus
 # qualified navigation prose only. No corpus or new attribution confirmation.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    # Reviewed bounded actions0/3 continuation; no new native identity.
+    '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc',
     # Reviewed concurrent bounded Kabuto navigation and merged de-duplicated index.
     '6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47',
     '8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
@@ -303,6 +305,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('715eeba5c09c251e28
 REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add(
     'd8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).update({
+    # Reviewed merged death/entry method; existing minimal PC alias unchanged.
+    '5dc94851cc034fc9c4865af25ccbc15cfb8e7b86d306729d0e36231476425853',
     # Explicit entry/current-pub follow-up; prior minimal death alias unchanged.
     'c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db',
     'afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c',
