@@ -33,6 +33,7 @@ mod contacts;
 #[cfg(test)]
 mod delphi_proximity_tests;
 mod dependency_order;
+mod enemy_declared_contact;
 mod enemy_expiry;
 mod enemy_object_contact;
 mod enemy_projectile_presentation;
@@ -44,12 +45,16 @@ mod mecc_death;
 mod mecc_enemy_hit;
 mod mecc_hit_source;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
+mod house_targets;
 mod mission_objectives;
 #[cfg(test)]
 mod parented_frame_tests;
 #[cfg(test)]
 mod passive_frame_tests;
 mod ripper_calls;
+mod ripper_path;
+pub use house_targets::Publication as HouseTargetPublication;
+pub use ripper_path::SourcePath as RipperSourcePath;
 mod ripper_damage;
 mod ripper_health_drop;
 pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, PartialPistolServices};
@@ -403,6 +408,8 @@ impl<S: State23AnimationServices> crate::state23_animation::Services
 }
 #[derive(Debug)]
 pub struct Resident {
+    ripper_path_declaration: Option<ripper_path::Declaration>,
+    ripper_path: Option<ripper_path::Resource>,
     /// Retained source command7 scalar on acquired declared barracks. Its
     /// semantics and consumers outside this profile remain unknown.
     pub declared_word_174: Option<u32>,
@@ -595,6 +602,9 @@ struct MeccCycleServices<'a, 'r, 'c, 'f, 'v> {
 }
 #[derive(Debug)]
 pub struct Session {
+    house_targets: BTreeMap<crate::declared_residents::Key, house_targets::View>,
+    house_target_step: Option<u64>,
+    house_target_last_step: Option<u64>,
     ticket: u64,
     next: u64,
     residents: BTreeMap<u64, Resident>,
@@ -637,6 +647,9 @@ impl Session {
     }
     pub fn new(ticket: u64) -> Self {
         Self {
+            house_targets: BTreeMap::new(),
+            house_target_step: None,
+            house_target_last_step: None,
             ticket,
             next: 0,
             residents: BTreeMap::new(),
@@ -727,6 +740,8 @@ impl Session {
         self.residents.insert(
             serial,
             Resident {
+                ripper_path_declaration: None,
+                ripper_path: None,
                 declared_word_174: None,
                 herd: None,
                 herd_marker: None,
@@ -3496,7 +3511,18 @@ impl Session {
             return Err("ordinary motion outside acquired unattached state23".into());
         }
         let mode = actor.state23_combat.as_ref().map_or(0, |s| s.mode);
-        if matches!(mode, 20 | 103 | 104 | 108) {
+        let path_return = mode == 20
+            && actor
+                .construction_fields
+                .as_ref()
+                .is_some_and(|f| f.action == 1 && f.object_flags & 0x40 == 0)
+            && actor.ripper_path.as_ref().is_some_and(|p| {
+                actor
+                    .state23_combat
+                    .as_ref()
+                    .is_some_and(|c| c.group == Some(p.root))
+            });
+        if matches!(mode, 20 | 103 | 104 | 108) && !path_return {
             return Err(
                 "state23 mode bypasses common motion; its primary continuation is required".into(),
             );
@@ -3551,8 +3577,7 @@ impl Session {
         context.target_position = combat
             .retaliation
             .map(|target| {
-                self.get(target)
-                    .and_then(|r| r.construction_fields.as_ref())
+                self.ripper_target_fields(target)
                     .map(|f| f.position)
                     .ok_or("state23 animation objective fields absent or foreign")
             })
@@ -3563,20 +3588,19 @@ impl Session {
             .ok_or("animation fields absent")?;
         context.leap_reference_speed =
             (f64::from(f32::from_bits(fields.configuration[9])) * f64::from(fields.scale)) as f32;
-        if combat.mode == 20 && channels[0][0] != 2 && !matches!(context.parent_state, Some(1 | 76))
-        {
-            return Err(
-                "state23 mode20 requires owned movement and typed leap resource services".into(),
-            );
+        if combat.mode == 20 {
+            context.leap_model_speed = self.ripper_path_secondary_speed(id)?;
         }
-        // Forward speed is unused by all admitted Session modes; mode20's writer
-        // remains an explicit refusal until the common movement consumer owns it.
         let state = crate::state23_animation::State {
             class: actor.class,
             mode: combat.mode,
             timer: combat.timer,
             counter: actor.state23_animation_counter,
-            forward_speed: 0.,
+            forward_speed: if combat.mode == 20 {
+                self.actor_motion(id)?.rates()[1]
+            } else {
+                0.
+            },
             channels,
         };
         self.residents
@@ -3615,6 +3639,13 @@ impl Session {
         combat.mode = next.mode;
         combat.timer = next.timer;
         actor.state23_animation_counter = next.counter;
+        if next.mode == 20 && channels[0][0] != 2 {
+            actor
+                .ordinary_motion
+                .as_mut()
+                .unwrap()
+                .publish_path_forward_speed(next.forward_speed);
+        }
         actor.channels = Some(next.channels);
         actor.state23_combat = Some(combat);
         Ok(())
@@ -8155,11 +8186,7 @@ impl Session {
             return Err("isolated callback cannot bypass an owned frame".into());
         }
         let peer = self
-            .get(snapshot.retaliation.ok_or("primary shot target absent")?)
-            .ok_or("primary shot target absent or foreign")?;
-        let peer = peer
-            .construction_fields
-            .as_ref()
+            .ripper_target_fields(snapshot.retaliation.ok_or("primary shot target absent")?)
             .ok_or("primary shot target fields absent")?;
         let expected = [
             peer.position[0],
@@ -8935,6 +8962,44 @@ impl Session {
         }
         result
     }
+    /// Retain the component's real failure in the canonical shot owner. Native
+    /// payload, pending contact, launch and external receipts remain intact.
+    /// This is a Rust failure latch, not a native death/impact/retirement state.
+    pub fn retain_enemy_projectile_failure(&mut self, id: Id, reason: &str) -> Result<(), String> {
+        use crate::enemy_projectile::Phase;
+        let actor = self.get(id).ok_or("failed shot owner absent or foreign")?;
+        let meta = actor
+            .enemy_projectile
+            .as_ref()
+            .ok_or("failed shot metadata absent")?;
+        if reason.is_empty()
+            || !actor.acquired_construction
+            || !matches!(actor.class, 90 | 232)
+            || actor.seed.storage.profile() != Profile::Debug
+            || actor.seed.storage.state() != 6
+            || actor.seed.storage.data().is_none_or(|d| d.len() != 36)
+            || meta.launch.is_none()
+            || !matches!(
+                meta.phase,
+                Phase::Launched | Phase::Failed | Phase::Retiring
+            )
+        {
+            return Err(
+                "shot quarantine requires its actual inactive service boundary and retained launch"
+                    .into(),
+            );
+        }
+        let meta = self
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .enemy_projectile
+            .as_mut()
+            .unwrap();
+        meta.phase = Phase::Failed;
+        meta.failure.get_or_insert_with(|| reason.to_owned());
+        Ok(())
+    }
     /// Bounded common reference pass for retained failed class90/232 shots.
     /// Native state6 has no reference callback; its header owner link is cleared
     /// by the common pass before core removal. Keep failed impact receipts and
@@ -8993,6 +9058,10 @@ impl Session {
             }
             let mut refers = actor.attachment.as_ref().is_some_and(|a| a.parent == id)
                 || actor.presentation_parent == Some(id);
+            refers |= actor
+                .ripper_path
+                .as_ref()
+                .is_some_and(|p| p.root == id || p.members.contains(&id));
             if let Some(crate::kabuto_step_impact::Metadata::Child { parent, .. }) =
                 &actor.kabuto_step_impact
             {
@@ -11079,11 +11148,39 @@ impl Session {
         id: Id,
         index: i32,
     ) -> Result<[f32; 3], String> {
+        self.current_ripper_secondary_reference_point(id, index, false)
+    }
+    pub fn current_path_secondary_reference_point(
+        &self,
+        id: Id,
+        index: i32,
+    ) -> Result<[f32; 3], String> {
+        self.current_ripper_secondary_reference_point(id, index, true)
+    }
+    fn current_ripper_secondary_reference_point(
+        &self,
+        id: Id,
+        index: i32,
+        path: bool,
+    ) -> Result<[f32; 3], String> {
         let actor = self.ordinary_frame_actor(id)?;
         let fields = actor.construction_fields.as_ref().unwrap();
-        if actor.class != 73
-            || fields.action != 2
-            || actor.state23_combat.as_ref().is_none_or(|c| c.mode != 86)
+        let route = if path {
+            matches!(actor.class, 73 | 230)
+                && fields.action == 1
+                && actor.state23_combat.as_ref().is_some_and(|c| {
+                    c.mode == 21
+                        && actor
+                            .ripper_path
+                            .as_ref()
+                            .is_some_and(|p| c.group == Some(p.root))
+                })
+        } else {
+            actor.class == 73
+                && fields.action == 2
+                && actor.state23_combat.as_ref().is_some_and(|c| c.mode == 86)
+        };
+        if !route
             || !actor.world_tick_running
             || actor.ripper_animation_consumed
             || actor.ripper_animation_failed
@@ -11807,6 +11904,9 @@ impl Session {
             self.links.remove_object(*serial);
         }
         self.residents.clear();
+        self.house_targets.clear();
+        self.house_target_step = None;
+        self.house_target_last_step = None;
         self.specifications.clear();
         self.position_buffers.clear();
         self.state_resources.clear();
@@ -11836,6 +11936,10 @@ mod tests {
     use super::*;
     include!("resident_states/ripper_damage_tests.rs");
     include!("resident_states/enemy_expiry_tests.rs");
+    mod declared_contact_tests {
+        use super::*;
+        include!("resident_states/enemy_declared_contact_tests.rs");
+    }
     mod object_contact {
         use super::*;
         include!("resident_states/enemy_object_contact_tests.rs");

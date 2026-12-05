@@ -74,10 +74,14 @@ impl State {
             if self.driver.projectiles.insert(id) {
                 session.prepare_enemy_projectile_environment(id, frame.resources, &terrain)?;
                 println!(
-                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_actor_callback owned_muzzle=true prepared_fx_only=true flight_complete=false",
+                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_actor_callback owned_muzzle=true prepared_fx_only=true flight_complete=false ripper_source={:?}",
                     frame.ticket,
                     session.get(id).unwrap().class,
-                    frame.step
+                    frame.step,
+                    session
+                        .enemy_projectile(id)
+                        .and_then(|m| m.launch.as_ref())
+                        .map(|l| l.source)
                 );
             }
         }
@@ -159,7 +163,7 @@ impl State {
                 ) {
                     Ok(outcome) => outcome,
                     Err(error) => {
-                        self.quarantine_projectile(frame, id, error);
+                        self.quarantine_projectile(session, frame, id, error);
                         continue;
                     }
                 };
@@ -170,7 +174,7 @@ impl State {
                     if let Err(error) =
                         self.ground_impact(session, frame, id, random, sounds, device)
                     {
-                        self.quarantine_projectile(frame, id, error);
+                        self.quarantine_projectile(session, frame, id, error);
                     }
                     continue;
                 }
@@ -181,34 +185,54 @@ impl State {
                     if let Err(error) =
                         self.expire_projectile(session, frame, id, random, sounds, device)
                     {
-                        self.quarantine_projectile(frame, id, error);
+                        self.quarantine_projectile(session, frame, id, error);
                     }
                     continue;
                 }
-                if let giants_game::enemy_projectile::FlightOutcome::ObjectContact {
-                    target, ..
-                } = outcome
-                {
-                    let result = session.complete_enemy_projectile_object_contact(
-                        id,
-                        random,
-                        &mut super::combat::Object {
-                            device,
-                            step: frame.step,
-                            source: id,
-                        },
-                    );
+                let contact = match outcome {
+                    giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. } => {
+                        Some(session.complete_enemy_projectile_object_contact(
+                            id,
+                            random,
+                            &mut super::combat::Object {
+                                device,
+                                step: frame.step,
+                                source: id,
+                            },
+                        ))
+                    }
+                    giants_game::enemy_projectile::FlightOutcome::DeclaredContact { .. } => {
+                        Some(session.complete_enemy_projectile_declared_contact(
+                            id,
+                            random,
+                            &mut super::combat::Declared { device, source: id },
+                        ))
+                    }
+                    _ => None,
+                };
+                if let Some(result) = contact {
                     let result = match result {
                         Ok(result) => result,
                         Err(error) => {
                             self.quarantine_projectile(
+                                session,
                                 frame,
                                 id,
-                                format!("object contact target={target:?}: {error}"),
+                                format!("object contact {outcome:?}: {error}"),
                             );
                             continue;
                         }
                     };
+                    if let giants_game::enemy_projectile::FlightOutcome::DeclaredContact {
+                        target,
+                        ..
+                    } = outcome
+                    {
+                        println!(
+                            "mission_ripper_declared_contact ticket={} step={} shot={id:?} target={target:?} outcome={result:?} canonical_callback_completed=true retirement_completed=false",
+                            frame.ticket, frame.step
+                        );
+                    }
                     if result == giants_game::enemy_projectile::ObjectContactOutcome::Marked {
                         session.cleanup_enemy_projectile_object_contact(
                             id,
@@ -229,8 +253,10 @@ impl State {
                     outcome,
                     giants_game::enemy_projectile::FlightOutcome::Flying
                         | giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. }
+                        | giants_game::enemy_projectile::FlightOutcome::DeclaredContact { .. }
                 ) {
                     self.quarantine_projectile(
+                        session,
                         frame,
                         id,
                         format!("ordinary Ripper projectile has pending {outcome:?}; impact/damage/retirement consumers not connected"),
@@ -256,7 +282,16 @@ impl State {
     // An unavailable impact consumer fails this shot, not every independent
     // living actor. Retain its canonical partial state for scope retirement;
     // never replay, draw it as flying, mark a fake death or acknowledge damage.
-    fn quarantine_projectile(&mut self, frame: &live::Frame<'_>, id: Id, error: String) {
+    fn quarantine_projectile(
+        &mut self,
+        session: &mut Session,
+        frame: &live::Frame<'_>,
+        id: Id,
+        mut error: String,
+    ) {
+        if let Err(latch) = session.retain_enemy_projectile_failure(id, &error) {
+            error = format!("{error}; canonical failure latch refused: {latch}");
+        }
         eprintln!(
             "mission_ripper_projectile_quarantined ticket={} step={} owner={id:?} error={error} full_reaction_completed=false partial_prefix_retained=true retained_until_mission_retirement=true independent_ai_continues=true",
             frame.ticket, frame.step

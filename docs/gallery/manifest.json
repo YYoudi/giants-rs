@@ -4275,7 +4275,9 @@
     "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
     "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd",
     "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
-    "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp": "56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728"
+    "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp": "56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728",
+    "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
+    "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08"
   },
   "screenshots": [
     {
@@ -4283,6 +4285,18 @@
       "image": "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp",
       "commit": "7a7052eaa2a727866ce01c3b10d270f87cf070bd",
       "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. The first entry exercises a standing jump and returns with zero entities/audio owners and no pending audio. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump acceptance is separate. This build retains a brief configured jump press until its next simulation step. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: 2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d."
+    },
+    {
+      "title": "Ripper encounter with ordinary house impact reactions",
+      "image": "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp",
+      "commit": "3698af37d08e75cbce3d4c88813e4a9fcf33f7d4",
+      "caption": "Actual Mecc flight and visible large/classic Rippers after a normal partial-pistol hit: 12 damage and 40 blood births. The same run exercises real enemy-shot house reactions. Separate same-executable Story1 control observes 41 completed house contacts, two large-Ripper deaths/core retirements and menu re-entry, while retaining five unsupported state0 contacts and no observed large-Ripper injury to the player. The Wife separately passes reciprocal large-Ripper damage/death/re-entry. Supplied ordinary commands, not Windows input; no NPC pose or health injection. Materials, model deformation, scenery and full death effects remain incomplete. Local/source build only; no new preview download. Exact executable SHA256: f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d."
+    },
+    {
+      "title": "Authored large Ripper after a normal pistol hit",
+      "image": "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp",
+      "commit": "9fbc24becf68019105a7842cd58eccdc42a9d081",
+      "caption": "Actual A Boy Called Timmy encounter after authored path motion, normal attack transitions and a partial-pistol hit: 12 actual damage and 38 blood births. The large Ripper and nearby classic Rippers are drawn. Supplied ordinary movement/look/fire commands, not Windows input; no NPC pose or health injection. This run does not establish reciprocal injury, NPC death or re-entry. Declared-contact projectile reactions remain incomplete; model deformation, materials and scenery clipping remain visibly imperfect. Local/source build only, not the older downloadable preview. Exact executable SHA256: 3e47628e9c41968ebb3ba0f80d1d9c55161adb626cd3a827c36a1df375e31260."
     },
     {
       "title": "Kabuto menu movement and camera on the actual-target source build",

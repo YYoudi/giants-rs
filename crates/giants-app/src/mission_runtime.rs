@@ -1415,11 +1415,40 @@ impl Runtime {
         ticket: u64,
         step: u64,
         frame: crate::mecc_dev_scene::EnemyFrame<'_>,
+        building_hits: &mut Vec<crate::mission_buildings::HitResult>,
         device: &mut (
                  impl giants_game::actor_retirement::Services
                  + giants_game::resident_states::MeccImpactVoice
              ),
     ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("house NPC target mission ticket absent")?;
+        let sample = active
+            .payload
+            .signals
+            .current()
+            .ok_or("house NPC target shared clock absent")?
+            .0;
+        // Presentation can request the completed frame again while player
+        // stepping is paused. Keep its actual receipt and let advance_live's
+        // sample guard avoid replaying AI, damage, RNG and external services.
+        if !active
+            .payload
+            .rippers
+            .as_ref()
+            .map_err(Clone::clone)?
+            .as_ref()
+            .is_some_and(|rippers| rippers.completed_sample(sample))
+        {
+            active.resident_states.publish_house_targets(
+                sample,
+                &active.payload.plan,
+                frame.house_targets,
+            )?;
+        }
         let owner = self
             .normal_landing_owner(ticket)
             .ok_or("Ripper controlled Mecc absent")?;
@@ -1442,6 +1471,9 @@ impl Runtime {
             &mut rippers::combat::Normal {
                 owner,
                 receiver: frame.receiver,
+                houses: frame.houses,
+                building_hits,
+                camera: frame.camera,
                 device,
                 globals: globals.as_mut(),
                 guard_binding,

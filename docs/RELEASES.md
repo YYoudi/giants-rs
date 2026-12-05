@@ -20,6 +20,30 @@ checks; seventeen installed Kabuto controls pass on the same runtime before the
 host-only input-latch change. Native initialization, full campaign, combat,
 feeding, growth, visible scenery omissions and body framing remain open. This
 branch/source-build receipt neither updates main nor creates a preview download.
+## Enemy-shot house impacts in ordinary Ripper encounters - 5 December 2026
+
+Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4`, GNU executable SHA256
+`f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d`,
+connects actual static house damage/FX/geometry and projectile core retirement.
+Story1 observes 41 completed contacts, two moving large-Ripper deaths/core
+retirements and menu/re-entry. Its strict full verdict remains false for missing
+large-Ripper player injury; five state0 contacts remain refused. The same binary
+passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecessor,
+menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
+milestone leaves the public preview download unchanged and the full goal open.
+
+## Authored Ripper path in the common runtime - 5 December 2026
+
+Runtime source `9fbc24becf68019105a7842cd58eccdc42a9d081`, GNU executable SHA256
+`3e47628e9c41968ebb3ba0f80d1d9c55161adb626cd3a827c36a1df375e31260`,
+includes main's current Kabuto work and passes a bounded rendered Story1 chase
+control: source path motion and class232 launches, without living-actor
+quarantine. The same binary passes two The Wife free-large deaths/core
+retirements/menu returns and actual class232 player injury/recoil. Ordinary
+menu route, exact controls, observed movement and failed
+declared-contact limitations are in OWNED_NPCS.md. This is a source/local-build
+milestone, not full reciprocal action1 acceptance or a new downloadable preview.
+Preserve the existing public download receipt and the main lane's publication.
 
 ## Kabuto movement across actual target queries - 5 December 2026
 

@@ -162,6 +162,7 @@ impl<'a> Factory<'a> {
 pub enum Scope {
     OwnedPrimary,
     OwnedGuardSecondary,
+    OwnedPathSecondary,
     /// Explicit differential fixture: constructed pose/channels, no owned
     /// motion/finalization has begun. This does not certify a full actor tick.
     IsolatedCallback,
@@ -281,6 +282,9 @@ impl<E, S: Dependencies<E>> enemy_projectile::Services for ShotDependencies<'_, 
             Scope::OwnedGuardSecondary => {
                 session.current_guard_secondary_reference_point(source, index)
             }
+            Scope::OwnedPathSecondary => {
+                session.current_path_secondary_reference_point(source, index)
+            }
             Scope::IsolatedCallback => {
                 session.prepare_actor_affine(source)?;
                 session.current_reference_point(source, index)
@@ -314,7 +318,10 @@ impl<E: Copy, S: Dependencies<E>> ripper_primary_turn::Services<Id, E> for Bridg
         spread: f32,
         random: &mut Random,
     ) -> Result<FireOutcome, String> {
-        if self.scope == Scope::OwnedGuardSecondary {
+        if matches!(
+            self.scope,
+            Scope::OwnedGuardSecondary | Scope::OwnedPathSecondary
+        ) {
             return Err("guard secondary cannot substitute a primary firing snapshot".into());
         }
         if self.attempt.is_some() {
@@ -347,12 +354,40 @@ impl<E: Copy, S: Dependencies<E>> Bridge<'_, '_, E, S> {
         spread: f32,
         random: &mut Random,
     ) -> Result<FireOutcome, String> {
-        if self.scope != Scope::OwnedGuardSecondary || self.attempt.is_some() || !spread.is_finite()
-        {
+        self.fire_ripper_secondary(state, target, spread, random, false)
+    }
+    pub fn fire_path_secondary(
+        &mut self,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+        spread: f32,
+        random: &mut Random,
+    ) -> Result<FireOutcome, String> {
+        self.fire_ripper_secondary(state, target, spread, random, true)
+    }
+    fn fire_ripper_secondary(
+        &mut self,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+        spread: f32,
+        random: &mut Random,
+        path: bool,
+    ) -> Result<FireOutcome, String> {
+        let expected = if path {
+            Scope::OwnedPathSecondary
+        } else {
+            Scope::OwnedGuardSecondary
+        };
+        if self.scope != expected || self.attempt.is_some() || !spread.is_finite() {
             return Err("guard secondary firing scope consumed or invalid".into());
         }
-        self.session
-            .begin_guard_secondary_shot(self.source, state, target)?;
+        if path {
+            self.session
+                .begin_path_secondary_shot(self.source, state, target)?;
+        } else {
+            self.session
+                .begin_guard_secondary_shot(self.source, state, target)?;
+        }
         let context = self
             .session
             .get(self.source)

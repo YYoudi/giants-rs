@@ -836,5 +836,10 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/24ab78579b295bce8096e81fc07bca688
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('451e9e9118b6498b207f8eeeca450e3068d5a69807523b898de3662cc131f1cf')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f83c1d0cf737bd57643ad5c8f9395354fa055c149c587222bd260f451a735b23')
 
+
+# Retain exact reviewed public-main pins during Kabuto integration; no broader exemptions.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).update(['1a87a688124edeb31bf9af7d36aa60fc23de9e8e1f848bfab636b8e1d17eef98', '84970bf3cadb2be86344a0a40a412ce2a1d1ed0ef7d9db1b2b3119c30a577601', 'df9a42a336c8308a356ae64461d030fa98fa2f7b1e513482fbac41c360536b07'])
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
+
 if __name__ == '__main__':
     main()
