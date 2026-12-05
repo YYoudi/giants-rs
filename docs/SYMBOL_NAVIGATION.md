@@ -49,6 +49,13 @@ The composed `advance_delphi_targeted_swimming` entry in
 shares the acquired water/post/reserve/item phases with one post owner. Their
 fresh prototype PS2 lookups retain **unknown** attribution; composing the phases
 assigns no additional native identity, scheduling equivalence or App admission.
+The common App driver in
+[`mission_runtime::delphi`](../crates/giants-app/src/mission_runtime/delphi.rs)
+now binds actual selected identity and preceding normal-camera publication to
+motion. The underlying normal camera kernels retain their existing reviewed
+identities. The viewport predicate retains **unknown** attribution after fresh
+prototype PS2 lookup; the new reader assigns no additional native identity and
+supplies no override route, query result or ordinary dash admission.
 
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the

@@ -2545,6 +2545,15 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December App camera/selection reader: ordinary motion now consumes actual
+selected binding and preceding successful normal-camera publication. The camera
+and physical clocks have explicit correspondence, while selection, current camera
+owner and viewport producer retain independent identities. Three App controls
+check scene/buffer correspondence, distinct owners, stale refusal before physical
+advance, quarantine and fresh entry. Override routing, actual pending/geometry
+providers, proxy drawing and linked consumers remain required before dash
+admission; do not treat this input reader as that ordinary action.
+
 5 December composed targeted/water entry: the owner can now retain both prepared
 resource profiles in one component frame. The actual shared post world/stop sink
 is used once before reserve/items; the ordinary dry and water entries keep their

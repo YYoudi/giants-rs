@@ -190,11 +190,19 @@ impl Driver {
         seconds: f32,
         sensitivity: f32,
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
+        target_camera: &TargetCamera,
     ) -> Result<(), String> {
         if self.failure.is_some() {
             return Err("Delphi motion driver is quarantined".into());
         }
-        let result = self.step(active, commands, seconds, sensitivity, camera);
+        let result = self.step(
+            active,
+            commands,
+            seconds,
+            sensitivity,
+            camera,
+            target_camera,
+        );
         if let Err(error) = &result {
             self.failure = Some(error.clone());
         }
@@ -207,6 +215,7 @@ impl Driver {
         seconds: f32,
         sensitivity: f32,
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
+        target_camera: &TargetCamera,
     ) -> Result<(), String> {
         if active.player_owner()? != self.owner || !seconds.is_finite() || seconds <= 0. {
             return Err("Delphi motion owner or clock changed".into());
@@ -222,6 +231,24 @@ impl Driver {
             .number
             .checked_add(1)
             .ok_or("Delphi frame counter exhausted")?;
+        if target_camera.selected != self.owner
+            || target_camera.owner != camera.owner
+            || target_camera.physical_number.checked_add(1) != Some(number)
+        {
+            return Err("Delphi target camera does not precede this physical frame".into());
+        }
+        if number == 1 || number.is_multiple_of(32) {
+            println!(
+                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={:?} forward={:?} app_targeting_ready=false",
+                target_camera.physical_number,
+                target_camera.output.number,
+                target_camera.selected,
+                target_camera.owner,
+                target_camera.view_owner,
+                target_camera.output.viewport_origin,
+                target_camera.output.viewport_forward
+            );
+        }
         let owner = self.owner;
         let camera_owner = Some(camera.owner);
         self.display

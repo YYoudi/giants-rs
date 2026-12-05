@@ -1,5 +1,25 @@
 # Owned Delphi construction, physical state and animation
 
+## App selected player and preceding camera reader - 5 December 2026
+
+The common motion driver now reads the actual constructed selected player and
+the preceding successful normal-camera output before its physical step. View
+publication receipts tie the camera sample to the host physical frame without
+equating their separate counters. The current camera owner and retained viewport
+producer stay distinct; a preceding view is not reconstructed from a render matrix
+or replaced with an identity. Mode/owner selection can change before the following
+camera pass, independently of that retained cache. Pending, failed, foreign and
+stale sources refuse before another physical prefix and retain quarantine.
+
+The three installed App entry/water/re-entry controls compare the reader with
+actual scene and shader-buffer submissions, exercise distinct current/published
+owners, and check stale refusal/no replay followed by clean entry. This supplies
+real App camera/selection data for the target providers; it does not supply their
+override route, pending actor producers, query result, proxy rendering or dash
+activation. The existing normal camera kernels keep their separately reviewed
+identities; fresh prototype PS2 lookup assigns no additional identity to this
+reader or viewport-selector relationship.
+
 ## Composed swimming and targeted controller - 5 December 2026
 
 `advance_delphi_targeted_swimming` removes a component-profile incompatibility:

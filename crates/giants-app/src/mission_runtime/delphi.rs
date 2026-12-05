@@ -45,6 +45,7 @@ pub(super) struct State {
     motion: Option<motion::Driver>,
     motion_failure: Option<String>,
     audio_view: Option<[f32; 16]>,
+    camera_stamp: Option<CameraStamp>,
     catalog: camera_profile::ExecutableCatalog,
     objects: Vec<giants_game::player_world_collision::Object>,
     modes: camera_mode::State,
@@ -54,7 +55,87 @@ pub(super) struct State {
     pub pending: bool,
     failure: Option<String>,
 }
+#[derive(Clone, Copy)]
+struct CameraStamp {
+    physical_number: u64,
+    camera_number: u64,
+    owner: ActorId,
+}
+/// Actual preceding normal-camera output. This supplies no override selector,
+/// target hit, movement readiness or native global-startup acknowledgment.
+struct TargetCamera {
+    selected: ActorId,
+    owner: ActorId,
+    view_owner: ActorId,
+    physical_number: u64,
+    output: mecc_camera_update::Output,
+}
 impl State {
+    fn accept_camera(
+        &mut self,
+        physical_number: u64,
+        receipt: Option<(ActorId, u64)>,
+    ) -> Result<(), String> {
+        let (owner, camera_number) = receipt.ok_or("Delphi camera view was not published")?;
+        let output = self.pose.output().ok_or("Delphi camera output absent")?;
+        if self.pose.failure().is_some()
+            || self.modes.failure().is_some()
+            || self.owners.failure().is_some()
+            || output.number != camera_number
+            || self.owners.owner() != Some(owner)
+        {
+            return Err("Delphi camera publication differs from its source owner".into());
+        }
+        self.camera_stamp = Some(CameraStamp {
+            physical_number,
+            camera_number,
+            owner,
+        });
+        Ok(())
+    }
+    /// Resolve selection independently of camera ownership. Frame numbers are
+    /// explicit host correspondence, not an assumption that both clocks match.
+    fn target_camera(&self, active: &Active) -> Result<TargetCamera, String> {
+        if self.pending || self.failure.is_some() || self.motion_failure.is_some() {
+            return Err("Delphi target camera is pending or quarantined".into());
+        }
+        let selected = active.player_owner()?;
+        let physical = active
+            .resident_states
+            .delphi_physical(selected)
+            .ok_or("Delphi target camera physical owner unprepared")?;
+        let stamp = self
+            .camera_stamp
+            .ok_or("Delphi target camera publication absent")?;
+        let output = self
+            .pose
+            .output()
+            .ok_or("Delphi target camera output absent")?;
+        // Current selection/owner/mode can change before the following view
+        // pass. Keep the actual viewport producer distinct from them.
+        let owner = self
+            .owners
+            .owner()
+            .ok_or("Delphi target camera owner absent")?;
+        if physical.failure.is_some()
+            || physical.number != stamp.physical_number
+            || self.pose.failure().is_some()
+            || self.modes.failure().is_some()
+            || self.owners.failure().is_some()
+            || output.number != stamp.camera_number
+            || active.resident_states.get(owner).is_none()
+            || active.resident_states.get(stamp.owner).is_none()
+        {
+            return Err("Delphi target camera is stale or has a foreign owner".into());
+        }
+        Ok(TargetCamera {
+            selected,
+            owner,
+            view_owner: stamp.owner,
+            physical_number: stamp.physical_number,
+            output: output.clone(),
+        })
+    }
     pub fn prepare(
         root: &std::path::Path,
         plan: &Plan,
@@ -91,6 +172,7 @@ impl State {
             motion: None,
             motion_failure: None,
             audio_view: None,
+            camera_stamp: None,
             catalog,
             objects: prepared.player_objects,
             // Explicit normal-profile inspection lifecycle. This does not
@@ -110,6 +192,7 @@ struct Sink<'a> {
     view: &'a crate::source_view::SourceView,
     buffers: &'a mut Assets<bevy::render::storage::ShaderBuffer>,
     parameters: camera_projection::Parameters,
+    published_view: Option<(ActorId, u64)>,
 }
 impl Sink<'_> {
     fn publish(&mut self) -> Result<(), String> {
@@ -156,7 +239,7 @@ impl player_camera::Sink for Sink<'_> {
             .projection = output.matrix;
         self.publish()
     }
-    fn view(&mut self, _: ActorId, output: &mecc_camera_update::Output) -> Result<(), String> {
+    fn view(&mut self, owner: ActorId, output: &mecc_camera_update::Output) -> Result<(), String> {
         self.scene
             .validation_camera
             .as_mut()
@@ -165,7 +248,9 @@ impl player_camera::Sink for Sink<'_> {
         self.scene.camera_origin = Some(output.viewport_origin);
         self.parameters.depth_reference = output.viewport_origin;
         self.parameters.depth_axis = output.viewport_forward;
-        self.publish()
+        self.publish()?;
+        self.published_view = Some((owner, output.number));
+        Ok(())
     }
 }
 impl Runtime {
@@ -395,7 +480,8 @@ impl Runtime {
             if !Arc::ptr_eq(world, &scene.asset) {
                 return Err("Delphi motion scene changed".into());
             }
-            let controlled = active.bindings.player;
+            let target_camera = state.target_camera(active)?;
+            let controlled = Some(target_camera.selected);
             match state.motion.as_mut() {
                 Some(driver) => driver.advance(
                     active,
@@ -409,8 +495,9 @@ impl Runtime {
                         forced: 0,
                         profile: 0,
                         controlled,
-                        owner: state.owners.owner().ok_or("Delphi camera owner absent")?,
+                        owner: target_camera.owner,
                     },
+                    &target_camera,
                 ),
                 None => Err("Delphi motion component is not prepared".into()),
             }?;
@@ -440,6 +527,7 @@ impl Runtime {
                 view,
                 buffers,
                 parameters,
+                published_view: None,
             };
             let mut camera = player_camera::Normal::resume(
                 player_camera::Components {
@@ -467,6 +555,12 @@ impl Runtime {
             );
             state.sequence = Some(camera.into_sequence());
             result?;
+            let physical_number = active
+                .resident_states
+                .delphi_physical(active.player_owner()?)
+                .ok_or("Delphi completed physical owner absent")?
+                .number;
+            state.accept_camera(physical_number, sink.published_view)?;
             sink.scene.camera_source = "delphi_source_live";
             state.audio_view = Some(
                 sink.scene
@@ -560,6 +654,7 @@ impl Runtime {
                 view,
                 buffers,
                 parameters,
+                published_view: None,
             };
             let mut camera = player_camera::Normal::resume(
                 player_camera::Components {
@@ -615,6 +710,9 @@ impl Runtime {
                 .retain(|b| b != "Delphi entry is waiting for the scene camera");
             active.blocked.extend(blocked);
             result?;
+            // Explicit pre-physical entry epoch. The reader subsequently
+            // requires the actually prepared fresh physical owner at epoch0.
+            state.accept_camera(0, sink.published_view)?;
             sink.scene.camera_source = "delphi_source_entry_inspection";
             println!(
                 "mission_delphi_scene_entry ticket={} source_view_upload=true source_terrain=true prepared_meshes={} same_owner=true primary=false controls=false ready=false",
@@ -637,6 +735,31 @@ impl Runtime {
 mod tests {
     use super::*;
     use bevy::{ecs::world::CommandQueue, render::storage::ShaderBuffer};
+
+    fn check_target_camera(runtime: &Runtime, scene: &crate::world_scene::Scene) {
+        let active = runtime.active.as_ref().unwrap();
+        let entry = active.payload.delphi_entry.as_ref().unwrap();
+        let sample = entry.target_camera(active).unwrap();
+        assert_eq!(sample.selected, active.player_owner().unwrap());
+        assert_eq!(Some(sample.owner), entry.owners.owner());
+        assert_eq!(
+            sample.physical_number,
+            active
+                .resident_states
+                .delphi_physical(sample.selected)
+                .unwrap()
+                .number
+        );
+        assert_eq!(
+            sample.output.view,
+            scene.validation_camera.as_ref().unwrap().view
+        );
+        assert_eq!(Some(sample.output.viewport_origin), scene.camera_origin);
+        assert_eq!(
+            sample.output.viewport_forward,
+            entry.pose.output().unwrap().viewport_forward
+        );
+    }
 
     #[test]
     #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source menu/environment/upload integration, no GPU/input claim"]
@@ -802,6 +925,28 @@ mod tests {
             let counts = runtime.active.as_ref().unwrap().resident_states.counts();
             assert!(runtime.prepare_delphi_motion().unwrap());
             assert!(runtime.prepare_delphi_motion().unwrap());
+            check_target_camera(&runtime, &scene);
+            // Controlled selection checks independent current and published
+            // owners; it is not native possession/override/startup proof.
+            {
+                let active = runtime.active.as_mut().unwrap();
+                let selected = active.player_owner().unwrap();
+                let other = active
+                    .resident_states
+                    .delphi_special(selected)
+                    .unwrap()
+                    .copies[0]
+                    .actor;
+                let mut entry = active.payload.delphi_entry.take().unwrap();
+                let original =
+                    std::mem::replace(&mut entry.owners, camera_owner::State::new(Some(other), 0));
+                let sample = entry.target_camera(active).unwrap();
+                assert_eq!(sample.selected, selected);
+                assert_eq!(sample.owner, other);
+                assert_eq!(sample.view_owner, selected);
+                entry.owners = original;
+                active.payload.delphi_entry = Some(entry);
+            }
             let display = &runtime
                 .active
                 .as_ref()
@@ -955,6 +1100,7 @@ mod tests {
                 let active = runtime.active.as_ref().unwrap();
                 let entry = active.payload.delphi_entry.as_ref().unwrap();
                 let display = &entry.motion.as_ref().unwrap().display;
+                check_target_camera(&runtime, &scene);
                 if number == 1 {
                     println!(
                         "source_delphi_display_frame ticket={ticket} mode={} view={} active={expected_display} camera_owner={:?}",
@@ -1060,6 +1206,7 @@ mod tests {
                         .unwrap_or_else(|error| {
                             panic!("source water step={step} wet_frames={wet_frames}: {error}")
                         });
+                    check_target_camera(&runtime, &scene);
                     let active = runtime.active.as_ref().unwrap();
                     let actor = active.resident_states.get(owner).unwrap();
                     let payload = actor.seed.storage.data().unwrap();
@@ -1142,6 +1289,55 @@ mod tests {
                     crate::mission_audio::Event::StopActorSound { owner: actual, sound: 0x34c } if *actual == owner)));
                 }
                 assert!(runtime.take_delphi_sounds(ticket).is_empty());
+            }
+            // Refuse stale publication before another physical prefix and
+            // retain the failure until the actual next mission entry.
+            let before = runtime
+                .active
+                .as_ref()
+                .unwrap()
+                .resident_states
+                .delphi_physical(owner)
+                .unwrap()
+                .number;
+            runtime
+                .active
+                .as_mut()
+                .unwrap()
+                .payload
+                .delphi_entry
+                .as_mut()
+                .unwrap()
+                .camera_stamp
+                .as_mut()
+                .unwrap()
+                .physical_number += 1;
+            for _ in 0..2 {
+                let error = runtime
+                    .advance_delphi_motion(
+                        giants_game::player_input_channels::Commands {
+                            axes: [0; 4],
+                            buttons: 0,
+                        },
+                        1. / 60.,
+                        1.,
+                        &mut scene,
+                        &view,
+                        &mut buffers,
+                    )
+                    .unwrap_err();
+                assert!(error.contains("stale"), "{error}");
+                assert_eq!(
+                    runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .resident_states
+                        .delphi_physical(owner)
+                        .unwrap()
+                        .number,
+                    before
+                );
             }
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));

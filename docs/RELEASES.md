@@ -1,5 +1,14 @@
 # Preview releases and milestone integration
 
+## Delphi App camera/selection reader - 5 December 2026
+
+Ordinary motion now consumes actual selected-player and preceding normal-camera
+publication data, preserving separate physical/camera clocks and current/viewport
+owners. Three installed App controls check scene/buffer correspondence, owner
+separation, stale refusal/no replay and re-entry. Target-query/override/proxy and
+linked consumers remain required; this reader does not enable ordinary dash or
+confirm a new prototype PS2 identity.
+
 ## Delphi composed targeted/water entry - 5 December 2026
 
 The component controller now combines swimming/turbo with targeted movement in a
