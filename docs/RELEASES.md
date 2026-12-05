@@ -74,6 +74,16 @@ ordinary-control blocker. Impact drawing, retained footprint rendering and
 initializer/device consumers still prevent ordinary play. This is source/CPU
 progress, with no new downloadable preview or live graphical acceptance.
 
+Validated source combination `fa2c595` includes main `fe77645` and preserves its
+Ripper hold/throw work. It passes1,135 portable Rust tests (315 external controls
+ignored), strict workspace/all-target Clippy, formatting and45 Python tests.
+Nine installed Kabuto App controls, both source impact birth/world controls,
+64 fit/96 callback cases, four component-frame controls and the Mecc pub/Delphi
+entry regressions pass. The full public-ref plus candidate history snapshot is
+clean after exact review of the merged minimal navigation document; no audit
+pattern is relaxed. Dashboard source is updated; live Pages and the download
+remain unchanged while this draft is unmerged.
+
 The preceding checkpoint below retains its historical validation scope.
 
 Current source follow-up resolves the former cycle275 impact-creation refusal.

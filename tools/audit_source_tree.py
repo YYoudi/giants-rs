@@ -508,6 +508,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp'] = 'ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74'
 
 
+# Exact merge union of the reviewed Kabuto and main navigation summaries.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '6c9e7ea26cb2735e1d3f273576e25293fd59c87b17bf55fc3626b1ea97782793'
+)
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
