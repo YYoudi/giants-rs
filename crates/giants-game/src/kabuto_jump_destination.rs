@@ -1,7 +1,88 @@
-//! Destination calculation for the moving jump-request branch, before the
+//! Destination calculations for stationary/moving jump requests, before the
 //! shared animation selector. This does not launch or land a character.
 //! Prototype PS2 `kabuto_jump` is an unknown attribution; no prototype ABI or
 //! field layout is used here. The stationary target search is a separate path.
+
+/// Acquired PC stationary jump-request search range, distinct from weapon range.
+pub const STATIONARY_RANGE: f32 = 5000.;
+
+/// Search using the preceding published camera, not the actor's current heading
+/// or the newly requested look angles. Reuse the common static terrain ray and
+/// table-derived direction. Preserve the last written point on a miss, while
+/// retaining the miss result. When no sample ran, no point store is acquired.
+pub fn stationary(
+    query: &crate::terrain_queries::StaticTerrainQuery<'_>,
+    camera: crate::first_person::Camera,
+) -> Result<crate::mecc_aim::TerrainTrace, String> {
+    Ok(crate::mecc_aim::terrain_trace(
+        query,
+        camera.position,
+        crate::mecc_aim::direction(camera.angles)?,
+        STATIONARY_RANGE,
+    )?)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Stationary {
+    /// Actual query output, including its last visited point on a miss.
+    pub point: Option<[f32; 3]>,
+    /// Selected request slot only; no animation has been committed.
+    pub slot: Option<u32>,
+}
+
+/// Consume the actual stationary terrain result through the acquired horizontal
+/// distance and height guards. This excludes the earlier input/latch/slope gates
+/// and later sound, cooldown, common selection, animation and physics consumers.
+/// `range_limit` is an upper bound here, independently of its different use in
+/// the moving destination formula. Do not compare a three-dimensional distance.
+pub fn select_stationary(
+    trace: crate::mecc_aim::TerrainTrace,
+    position: [f32; 3],
+    range_limit: f32,
+    near_limit: f32,
+    maximum_rise: f32,
+) -> Result<Stationary, String> {
+    let Some(mut point) = trace.ray.point else {
+        return Ok(Stationary {
+            point: trace.written_point,
+            slot: None,
+        });
+    };
+    if !position
+        .into_iter()
+        .chain(point)
+        .chain([range_limit, near_limit, maximum_rise])
+        .all(f32::is_finite)
+    {
+        return Err("Kabuto stationary destination outside finite profile".into());
+    }
+    let dx = f64::from(point[0]) - f64::from(position[0]);
+    let dy = f64::from(point[1]) - f64::from(position[1]);
+    let squared = dx * dx + dy * dy;
+    if f64::from(point[2]) - f64::from(position[2]) > f64::from(maximum_rise) {
+        point[2] = (f64::from(maximum_rise) + f64::from(position[2])) as f32;
+    }
+    if !point[2].is_finite() {
+        return Err("Kabuto stationary destination rise overflow".into());
+    }
+    // The first comparison uses the unspilled result; the second rereads its
+    // earlier float32 store after the sound/notification calls in the caller.
+    let slot = if squared < f64::from(range_limit) * f64::from(range_limit) {
+        Some(
+            if f64::from(squared as f32) < f64::from(near_limit) * f64::from(near_limit) {
+                166
+            } else {
+                167
+            },
+        )
+    } else {
+        None
+    };
+    Ok(Stationary {
+        point: Some(point),
+        slot,
+    })
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct Input {
@@ -91,6 +172,40 @@ pub fn project(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn trace(point: Option<[f32; 3]>) -> crate::mecc_aim::TerrainTrace {
+        crate::mecc_aim::TerrainTrace {
+            ray: crate::mecc_aim::Ray {
+                point,
+                distance: 10.,
+                queries: 1,
+            },
+            written_point: point.or(Some([10., 20., 30.])),
+        }
+    }
+
+    #[test]
+    fn stationary_uses_horizontal_distance_and_strict_range_and_near_limits() {
+        let hit = trace(Some([3., 4., 1000.]));
+        let rejected = select_stationary(hit, [0.; 3], 5., 6., 2.).unwrap();
+        assert_eq!(rejected.slot, None);
+        assert_eq!(rejected.point, Some([3., 4., 2.]));
+        assert_eq!(
+            select_stationary(hit, [0.; 3], 6., 5., 2.).unwrap().slot,
+            Some(167)
+        );
+        assert_eq!(
+            select_stationary(hit, [0.; 3], 6., 6., 2.).unwrap().slot,
+            Some(166)
+        );
+    }
+
+    #[test]
+    fn stationary_miss_preserves_the_query_store_without_selecting() {
+        let miss = select_stationary(trace(None), [0.; 3], 100., 100., 0.).unwrap();
+        assert_eq!(miss.slot, None);
+        assert_eq!(miss.point, Some([10., 20., 30.]));
+    }
 
     fn input() -> Input {
         Input {

@@ -10,8 +10,13 @@ and a bounded request-prefix control do not establish this routine identity,
 an implemented jump, landing, prototype ABI or native initialization.
 The acquired moving destination arithmetic is now in
 [`kabuto_jump_destination`](../crates/giants-game/src/kabuto_jump_destination.rs).
-Its separately compared target calculation does not implement the stationary
-target search, animation commit, airborne motion or landing.
+It now reuses the common static terrain ray for the preceding published camera's
+stationary search and compares its destination/slot decisions independently.
+These target calculations do not implement animation commit, airborne motion or
+landing, or establish the prototype correspondence.
+The separately acquired scalar launch calculation is in
+[`kabuto_jump_launch`](../crates/giants-game/src/kabuto_jump_launch.rs). It still
+requires the real parent clip crossing, duration, target and physical fields.
 
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in

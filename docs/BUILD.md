@@ -9,7 +9,9 @@ cargo test --locked -p giants-app source_kabuto_jump_requires_its_control_action
 
 It reaches the actual missing jump consumer after twenty earned standing
 frames and checks failed-frame/replay guards. It is not a successful jump,
-normal device-input check or native initializer acknowledgement.
+normal device-input check or native initializer acknowledgement. It also checks
+the actual preceding source camera's stationary terrain destination and its
+loaded range/near/rise decision, without committing that request's animation.
 
 The explicit Kabuto input-resource diagnostic uses
 `GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,

@@ -211,14 +211,36 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Stationary jump targets now reuse the common angle-derived terrain ray from the
+preceding published camera. Ninety-six complete original searches match the Rust
+hit/miss, distance and written point, including retained output on a miss. A
+separate original-caller control compares 72 stationary destination/slot decisions
+through the horizontal range/near guards and rise cap. This is a dependency:
+camera globals, prepared static world and actor/configuration fields are supplied;
+sound/notification endpoints are supplied in the caller control. The original
+caller issues two sound requests for an accepted stationary start. Preserve their
+ordering and the distinct wide/stored distance reads during actual integration.
+The remaining bridge must earn the reaction/selection route, commit the actual
+animation and execute its launch/airborne/landing continuations. No ordinary
+jump input or native initialization is acknowledged by these controls.
+
+The actual source-driver boundary control also consumes its preceding published
+camera after twenty earned cycles and obtains a valid stationary destination and
+request slot167 from the loaded range/near/rise parameters. The frame still
+refuses at the missing reaction continuation; it has not committed that animation.
+The separate scalar launch helper now has 64 bit-identical original/Rust controls
+with supplied position, target, acceleration, limits and positive duration. This
+does not acquire the parent's clip crossing/duration production or commit velocity
+to the common actor. Connect those owners before claiming a launch or landing.
+
 The moving jump-destination calculation now has a Rust owner, with 128
 bit-identical comparisons against the original PC caller on installed terrain.
 Those controls supply actor/global/frame fields, a static prepared grid and
 sound/notification endpoints; the Rust comparison supplies the original height
 query result. They stop at selection, before animation/physics. The stationary
-request takes a distinct target-search branch; the earlier high/low-speed
-interpretation is superseded. Complete that real producer, then connect both
-requests to selection, airborne animation/physics and landing. No jump input is
+request takes a distinct camera-target search; the earlier high/low-speed
+interpretation is superseded. Connect both acquired destination producers to
+selection, airborne animation/physics and landing. No jump input is
 enabled in the ordinary controller by this intermediate dependency.
 
 Next basic action: the saved `InpKbJump` binding (default Left Alt), distinct

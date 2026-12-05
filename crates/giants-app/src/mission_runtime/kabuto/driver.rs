@@ -545,6 +545,27 @@ mod tests {
                     assert!(history.object_flags & 0x80000 != 0 || physics & 8 != 0,
                         "jump request must follow the actual standing contact producer");
                     eprintln!("Source jump boundary: header={} physics={} plane={:?}; earned_frames=20, jump_not_implemented=true",history.object_flags,physics,group.contact().plane);
+                    // This is the actual preceding published source camera.
+                    // Do not replace it with current actor heading/look input.
+                    assert!(camera.current(&session));
+                    let terrain_query = giants_game::terrain_queries::StaticTerrainQuery::new(
+                        &asset.terrain,
+                        1. / asset.terrain.spacing,
+                        giants_game::arithmetic::Precision::Double53,
+                    ).unwrap();
+                    let target = giants_game::kabuto_jump_destination::stationary(
+                        &terrain_query,
+                        camera.output.camera,
+                    ).unwrap();
+                    assert!(target.ray.point.is_some(), "installed source camera must reach its actual terrain destination");
+                    eprintln!("Source jump camera target: camera={:?} distance={} point={:?}; animation_not_committed=true",camera.output.camera,target.ray.distance,target.ray.point);
+                    let payload = session.get(owner).unwrap().seed.storage.data().unwrap();
+                    let scalar = |at: usize| f32::from_le_bytes(payload[at..at+4].try_into().unwrap());
+                    let selected = giants_game::kabuto_jump_destination::select_stationary(
+                        target, history.position, scalar(0x1a4), scalar(0x1a0), scalar(0x1b4),
+                    ).unwrap();
+                    assert!(matches!(selected.slot, Some(166 | 167)), "actual initial request must select its acquired source slot: {selected:?}");
+                    eprintln!("Source jump destination decision: {selected:?}; animation_not_committed=true");
                 }
                 let result = driver
                     .advance(
