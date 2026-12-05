@@ -792,7 +792,8 @@ impl Execution {
         let ops = program.records.iter().map(|r| r.opcode).collect::<Vec<_>>();
         if context.position().is_none()
             || !(crate::effect_initialization::ripper_explosion(&ops)
-                || crate::effect_initialization::ripper_death_root(&ops))
+                || crate::effect_initialization::ripper_death_root(&ops)
+                || crate::effect_initialization::ripper_death_trail(&ops))
         {
             return Err("mixed execution requires the complete acquired source profile".into());
         }
@@ -885,12 +886,28 @@ impl Execution {
                             };
                             self.pending_child = Some(child_context);
                             pool.claim_positional_impact(child_context)?;
-                            let child = Timed::immediate_particle_object(
-                                resources,
-                                child_context,
-                                pool.get(child_context).unwrap(),
-                                random,
-                            )
+                            let child_program = pool
+                                .get(child_context)
+                                .unwrap()
+                                .program
+                                .as_ref()
+                                .map_err(Clone::clone)?;
+                            let piece = child_program.records.iter().any(|r| r.opcode == 0x1d);
+                            let child = if piece {
+                                Timed::immediate_death_piece(
+                                    resources,
+                                    child_context,
+                                    pool.get(child_context).unwrap(),
+                                    random,
+                                )
+                            } else {
+                                Timed::immediate_particle_object(
+                                    resources,
+                                    child_context,
+                                    pool.get(child_context).unwrap(),
+                                    random,
+                                )
+                            }
                             .map_err(|error| format!("mixed immediate child {label}: {error}"))?;
                             self.actors.push(session.adopt_timed_positioned(child)?);
                             // The complete acquired child frame has no wait or

@@ -11,6 +11,25 @@ use crate::{
 };
 use giants_formats::effect_program::Record;
 
+#[derive(Debug)]
+pub(crate) struct Fixed {
+    pub registration: Emission,
+    pub clock: crate::effect_emission::Periodic,
+}
+impl Fixed {
+    pub fn new(registration: Emission, position: [f32; 3]) -> Self {
+        Self {
+            clock: crate::effect_emission::Periodic {
+                interval: registration.configuration.interval,
+                remaining: 0.,
+                phase: 0.,
+                previous_position: position,
+            },
+            registration,
+        }
+    }
+}
+
 pub struct Staged<K> {
     pub template: Template,
     pub configured: Configured<K>,

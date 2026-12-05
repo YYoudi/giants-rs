@@ -86,6 +86,13 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
     }
     target_class()?;
     target_action()?;
+    if std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX").as_deref() == Ok("1")
+        && (std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some()
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").is_some())
+    {
+        return Err("death-FX capture requires its exclusive observed death endpoint".into());
+    }
+
     if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
         && (!matches!(mode.as_str(), "1" | "hold" | "held-combat" | "held-hit")
             || target_class()? != Some(230))
@@ -306,6 +313,7 @@ pub(super) struct Navigation {
     close_origin: Option<[f32; 3]>,
     damage_seen_at: Option<u32>,
     lethal_continuation_reported: bool,
+    death_fx_reported: bool,
 }
 impl Navigation {
     fn thrust(&mut self, distance: f32, relative_height: f32, fuel: f32) -> bool {
@@ -367,7 +375,9 @@ pub(super) fn input(
     let pistol = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PISTOL").as_deref() == Ok("1");
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
-    let death = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
+    let death_fx = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX").as_deref() == Ok("1");
+    let death =
+        death_fx || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
     let pistol = pistol || lethal_boundary || death || held_combat || held_hit;
     let routed = retreat || close || hit || pistol;
     let chase =
@@ -492,6 +502,12 @@ pub(super) fn input(
                 && snapshot.mecc_remaining == Some(0.)
                 && state.remaining_health() == 0.
                 && state.prepared_death_clip().is_some()
+        } else if death_fx {
+            // Actual pistol callback completion only. No supplied death/FX
+            // acknowledgement; the saved frame still needs visual review.
+            snapshot.death.is_some_and(|(_, at, _, failed, retired)| {
+                !failed && !retired && u64::from(step) >= at + 6
+            })
         } else if death {
             snapshot
                 .death
@@ -551,6 +567,13 @@ pub(super) fn input(
         flight_revision: snapshot.flight_revision,
         impact_step: snapshot.impact.map(|(_, at)| at),
     };
+    if death_fx && input.capture && !navigation.death_fx_reported {
+        navigation.death_fx_reported = true;
+        println!(
+            "mission_ripper_death_fx_capture_requested ticket={ticket} step={step} death={:?} supplied_player_commands=true supplied_damage=false rendered_acknowledged=false os_input=false",
+            snapshot.death
+        );
+    }
     if player_death && input.capture && !navigation.player_death_reported {
         navigation.player_death_reported = true;
         println!(

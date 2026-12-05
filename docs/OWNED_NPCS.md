@@ -9,6 +9,33 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Death graph runtime: local integration awaiting rendered acceptance
+
+The ordinary lethal callback now retains each death graph in the common mixed
+population. Actual piece and spray construction, position-only trail requests,
+ordinary world preparation, relative-reference placement, geometry consumption
+and expired-body cleanup share Session identities, clocks, pool, RNG and current
+terrain/platform owners. Each death graph retains its own failure; no successful
+FX acknowledgement is inferred from a finished NPC damage callback.
+
+The fixed channel executes each real context consumer before its next timer
+increment. Twelve original-PC request-kernel controls, with the factory retained
+as an intercepted request boundary, match complete and stopped clock prefixes.
+They create no native descendant or world. The installed source-world composition
+constructs both death variants and their real trails over 400 supplied-clock
+samples: 95/126 births, 94/125 expired-body retirements, and 10,044/13,375 CPU
+geometry frames. The single untimed hidden carrier remains until cancellation;
+no lifetime is invented for it. These are CPU/source-world composition results,
+not an original full world walk or a GPU receipt. Full native scheduling fidelity,
+health-item updates/rendering and the broader NPC goal remain open.
+
+The piece constructor section below is the preceding source acquisition. Its
+historical missing-head barrier is now replaced by the actual typed owner and
+required emission service; no earlier child is skipped to display the spray.
+Rebuild this local runtime and verify the ordinary encounter before claiming
+visible death FX delivered. Prototype PS2 attribution remains unknown.
+
+
 ### Death-child preparation: local acquisition, active bodies still required
 
 The complete medium/large head, arm and spray programs now pass acquired

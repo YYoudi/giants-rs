@@ -71,26 +71,21 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Local death-piece staging now retains actual head/arm constructor fields,
-resources, immediate bindings and fixed-emission configuration. Twenty-eight
-selected-field/channel/RNG comparisons pass against the PC; eight spray
-constructor comparisons also pass, including the typed timed-owner constructor.
-This remains construction evidence only. The next consumers are canonical fixed
-emission and angular updates, then ordinary reference placement, callbacks,
-drawing and retirement. Preserve the actual first-head refusal until those
-services are bound; never skip required children to display the spray alone.
+Local death runtime now connects the canonical piece/emission/geometry/retirement
+owners. The installed 400-sample source-world composition passes for both death
+graphs, retaining only their source untimed carrier. Twelve original kernel
+request/clock-prefix controls pass; those native collectors do not construct
+children. Rendered ordinary-encounter acceptance on an identified new executable
+is still required before updating the delivered main/build receipt. Keep the
+source-world composition distinct from native whole-world/GPU fidelity and keep
+health-item primary/rendering, held-melee evidence, other maps and the full goal open.
 
-Local death-FX acquisition now admits the exact head/arm/spray null-pass profiles.
-Twenty-four original-PC controls and the installed Rust comparison agree on final
-RNG states (not sampled float results). Active death-child constructors, emitters,
-canonical scheduling/drawing and cleanup remain required before any rendered FX
-claim. Continue from that actual consumer; keep the main playable receipt below
-and do not substitute cinematic presentation services for Session ownership.
-Local build `ca54b3c5` passes two rendered Wife combat/death/core-retirement/menu
-cycles. Both deaths now stop at the actual head child active constructor after
-preparation; the new visible pieces/spray remain absent. See OWNED_NPCS.md for
-the exact receipt and supplied-command/Windows-input distinction.
 
+Earlier constructor acquisition `d90ccf64` compared twenty-eight selected
+head/arm field/channel/RNG snapshots and eight spray constructors. The preceding
+`ca54b3c5` null-pass milestone passed two Wife death/core-retirement/menu cycles
+but still stopped at the head's active constructor. Keep these older receipts
+separate from the local runtime connection above and its pending rendered build.
 
 Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected
 on `codex/npc-ripper-held-melee`, with twenty exact-PC controls and the combined

@@ -460,8 +460,26 @@ require `GIANTS_NPC_ROOT` plus private `GIANTS_RIPPER_PIECE_CONTROLS` and
 They compare twenty-eight piece and eight spray selected constructor snapshots
 and RNG states, using supplied parent/entry-state boundaries. They certify no
 live emission, relative-reference placement, full death graph, callbacks or GPU.
-The ordinary graph must retain its missing-service barrier until the complete
-piece consumers are connected.
+The local runtime now connects those consumers through canonical mixed populations;
+rendered acceptance and native whole-world fidelity remain separate.
+
+`installed_death_population_uses_actual_emission_geometry_and_retirement` uses
+`GIANTS_NPC_ROOT` and real Wife terrain/resources over supplied clocks/RNG and the
+explicit existing physical-progress policy. It checks both graphs, real fixed
+trail requests, CPU geometry, expiry and cancellation. The untimed carrier has
+no invented expiry. `original_fixed_emission_consumer_stops_retain_exact_clock_prefixes`
+requires private `GIANTS_FIXED_EMISSION_PREFIX_CONTROLS`; its twelve native
+request-kernel controls intercept the factory and establish no child construction.
+`installed_death_trail_constructor_matches_original` requires `GIANTS_NPC_ROOT`
+and private `GIANTS_RIPPER_TRAIL_CONTROLS`, comparing eight native selected
+constructor/RNG outcomes. Keep all control inputs private.
+
+`GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX=1` is an exclusive internal capture
+endpoint for the normal Ripper input probe, without cycles or a grab endpoint.
+It waits for an actual pistol death callback and six real player steps, before
+corpse retirement. It writes no damage, pose, clock, RNG or FX availability.
+Inspect the saved frame; this endpoint alone is not proof of rendered pieces.
+Ordinary death effects do not require this selector or any activation variable.
 
 The NPC branch additionally provides the ignored game control
 `source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
