@@ -2557,6 +2557,17 @@ linked physical, override/authority/notification/sequence/post-world consumers
 remain required. This is not ordinary dash, native scheduling or fidelity; do
 not close the full Delphi objective on the linked/proxy CPU dependency.
 
+Combined source `6b7acdfef8ef5f852b47c2b539ceffb2d98f6dc5` includes main
+`e555c1dc`; its GNU executable SHA256 is
+`b32db8ec012e2cadf9fb1faac5a61d78d6486cf9b2d12262136372f089e45dbb`.
+The 1,177 portable Rust tests, seventeen installed Delphi controls, three App
+entry/water/re-entry and two Kabuto navigation controls, strict Clippy and 45 Python
+checks pass. Same-binary rendered slide and two live-descendant cancellation /
+re-entry regressions pass under supplied commands. Inspected endpoints show the
+partial water/back view and menu, not new target/dust pixels, Windows events or
+fidelity. The private ten-member draft passes integrity checks with distribution
+assessment pending; no public preview changes on this component milestone.
+
 5 December owned Ripper scalar: pending selection now reads the actual primary's
 independent retained field by default, with no speed/opacity/zero fallback. An
 installed near case runs the primary and real motion/terrain-finalization/bounds

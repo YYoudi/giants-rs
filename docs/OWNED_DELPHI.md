@@ -35,8 +35,20 @@ retain unknown attribution and the earlier aliases; detailed records stay privat
 
 Next connect actual mission selection/viewport, remaining target-family owners,
 proxy drawing and linked physical/override/authority/notification/sequence/post-world
-consumers. The full Delphi objective remains open. The older rendered build below
-retains its own receipt; this component follow-up creates no public download.
+consumers. The full Delphi objective remains open. This component follow-up creates
+no public download; older rendered builds below retain their own receipts.
+
+Combined source `6b7acdfef8ef5f852b47c2b539ceffb2d98f6dc5`, including main
+`e555c1dc`, builds with GNU/MinGW as executable SHA256
+`b32db8ec012e2cadf9fb1faac5a61d78d6486cf9b2d12262136372f089e45dbb`.
+The 1,177 portable Rust tests, seventeen installed Delphi controls, three Delphi
+App entry/water/re-entry and two Kabuto actual-target/navigation controls, strict
+Clippy and 45 Python checks pass. This binary also passes the existing rendered
+slide and two live-descendant cancellation/re-entry cycles under supplied commands.
+Inspected endpoints show the partial water/back view and the mission menu, not
+clear dust/target pixels, Windows-event input or native fidelity. Its private
+asset-free ten-member draft passes integrity verification; distribution assessment
+remains pending and the public preview keeps its separate receipt.
 
 ## Owned Ripper scalar and retained bounds - 5 December 2026
 

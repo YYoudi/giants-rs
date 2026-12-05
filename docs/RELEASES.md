@@ -12,6 +12,17 @@ physical/notification/sequence consumers still block ordinary dash; these CPU
 dependencies add no runtime/render/fidelity or public-download acceptance.
 Prototype PS2 attribution remains unknown after fresh lookup.
 
+Combined source `6b7acdfef8ef5f852b47c2b539ceffb2d98f6dc5`, including main
+`e555c1dc`, produces GNU executable SHA256
+`b32db8ec012e2cadf9fb1faac5a61d78d6486cf9b2d12262136372f089e45dbb`.
+Portable Rust tests (1,177), seventeen installed Delphi controls, three Delphi
+App and two Kabuto navigation controls, strict Clippy and 45 Python checks pass.
+The same binary passes supplied-command rendered slide and two live-descendant
+cancellation/re-entry regressions. Inspected endpoints remain partial water/back
+and menu views; no target/dust rendering, Windows-input or fidelity acceptance is
+added. The private ten-member draft passes integrity verification with distribution
+assessment pending. The published preview remains a separately tested snapshot.
+
 ## Delphi owned Ripper scalar - 5 December 2026
 
 The pending-world default now reads the actual Ripper primary's retained scalar
