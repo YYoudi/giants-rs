@@ -800,5 +800,8 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/f6f6273f3cdc05ea6284de44a25805e99
 # This admits no corpus, executable or other image/path.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp'] = '35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa'
 
+# Visually inspected actual-build Kabuto display copy, VP8-only; exact bytes/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp'] = '4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894'
+
 if __name__ == '__main__':
     main()

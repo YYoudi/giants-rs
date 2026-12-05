@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Kabuto movement across actual target queries - 5 December 2026
+
+Source `866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6`, GNU executable SHA256
+`78712ee0e532cfcf5f0dc3a7c0770e6b7f6e197e2169c2d96184e383571488fb`,
+passes two common-menu graphical movement/mouse-camera/jump/release sessions,
+intervening zero-entity/audio-owner return and fresh entry. The final image is
+after recovery. Key/mouse resources and offscreen focus are supplied; Windows
+events remain unverified. Separate installed CPU/ECS navigation controls pass
+3,600 frames per entry through actual raw/accepted targets, with current body
+and camera. The graphical image does not establish that target encounter.
+See OWNED_KABUTO.md and BACKLOG.md for retained limits. The existing Windows
+download stays unchanged; this source/build milestone creates no new preview.
+
 ## Menu-owned Kabuto movement, camera and jump - 5 December 2026
 
 Runtime source `b21a505500de0b76e62d4f36289d608ed033f3de`, Windows GNU executable SHA256

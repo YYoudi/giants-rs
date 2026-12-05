@@ -2,15 +2,26 @@
 
 ## Actual-target navigation dependency - 5 December 2026
 
+Testable source build `866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6`, GNU SHA256
+`78712ee0e532cfcf5f0dc3a7c0770e6b7f6e197e2169c2d96184e383571488fb`:
+Preview tools -> Browse all missions -> Kabuto first world -> Attack of the Evil
+Smarties, skip the partial opening, configured WASD/mouse/Left Alt/Escape.
+Two rendered supplied-input sessions pass movement/camera, standing then running
+jump/recovery and release, with zero entity/audio owners between entries.
+The inspected post-recovery capture is pinned in the dashboard. Windows events
+remain unverified; distant floating scenery and lower-leg cropping are visible.
+
 The Kabuto branch corrects the actual state/category adapter and connects the
 raw-target translation/scale producer, source selection indication and final
 effect scalar restart. Eighteen complete original-PC transform controls agree.
 Two fresh menu-owned CPU/ECS entries each complete 3,600 navigation frames,
 including genuine raw and accepted targets, with current body/camera and clean
 resource retirement. Commands guide movement; no target, pose or hit is supplied.
-BACKLOG.md records scope and remaining consumers. This is separate from the
-exact rendered build below: no new graphical, Windows-device, combat, native
-initialization, widget-rendering or downloadable-preview result is implied.
+BACKLOG.md records scope and remaining consumers. This target control is
+separate from the short rendered input regression above: no target-encounter
+graphical, Windows-device, combat, native initialization, widget-rendering or
+downloadable-preview result is implied. Combined checks pass 1,157 portable Rust
+tests, fourteen installed App controls, strict Clippy and 45 Python checks.
 
 ## Menu-owned Kabuto movement, camera and jump - 5 December 2026
 

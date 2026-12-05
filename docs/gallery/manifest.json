@@ -4273,9 +4273,16 @@
     "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp": "a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942",
     "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp": "d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb",
     "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
-    "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd"
+    "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd",
+    "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894"
   },
   "screenshots": [
+    {
+      "title": "Kabuto menu movement and camera on the actual-target source build",
+      "image": "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp",
+      "commit": "866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release; the first entry tests a standing jump and leaves zero entities/audio owners on menu return. Key/mouse resources and offscreen focus are supplied, not Windows events. Separate installed CPU/ECS controls exercise actual raw/accepted targets for 3,600 frames per entry; this image does not show that encounter. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. No new preview download. Exact executable SHA256: 78712ee0e532cfcf5f0dc3a7c0770e6b7f6e197e2169c2d96184e383571488fb."
+    },
     {
       "title": "Kabuto after menu-owned standing and running jump controls",
       "image": "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp",
