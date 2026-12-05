@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Combined-source Kabuto menu regression - 5 December 2026
+
+Source `0035ccd93128565592b98b89b34300f646174570`, including main `81f8040c`,
+GNU executable SHA256
+`b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a`,
+passes two common-menu movement/camera/jump/recovery/release sessions with clean
+intervening retirement and fresh entry. The final gallery image is after
+recovery. Key/mouse resources and offscreen focus are supplied; sustained Windows
+walking/jump and native fidelity remain unverified. Combined synthetic, strict
+Clippy, installed Kabuto and shared Mecc/Delphi/NPC checks pass; OWNED_KABUTO.md
+records their exact scope. Positive attacks remain gated before the missing hit
+consumer. This source receipt creates no new preview download.
+
 ## Kabuto normal-menu input follow-up - 5 December 2026
 
 Source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable SHA256

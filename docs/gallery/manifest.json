@@ -4277,9 +4277,16 @@
     "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
     "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp": "56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728",
     "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
-    "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08"
+    "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
+    "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262"
   },
   "screenshots": [
+    {
+      "title": "Kabuto movement and camera on the combined main build",
+      "image": "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp",
+      "commit": "0035ccd93128565592b98b89b34300f646174570",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release, on the build combining current main NPC work with Kabuto. The first entry exercises a standing jump and leaves zero entities/audio owners and no pending audio on menu return. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump acceptance is separate. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a."
+    },
     {
       "title": "Kabuto normal-menu movement, camera and retained jump input",
       "image": "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp",

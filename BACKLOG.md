@@ -389,6 +389,16 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Combined source `0035ccd9` includes current main `81f8040c`, preserving its NPC
+path and declared-house-contact services. Exact-build supplied-input graphical
+Kabuto movement/mouse-camera/standing-and-running-jump/recovery/release and fresh
+entry pass twice. Seventeen installed Kabuto and four shared Mecc/Delphi/NPC/
+house controls pass, alongside 1,165 portable tests, strict Clippy and 45 Python
+checks. OWNED_KABUTO.md pins the receipt and inspected recovery capture. Keep
+sustained Windows input, native initialization, combat/feed/growth and the
+existing separate download boundaries explicit. The first-hit and unsupported
+wrapped-caller refusals remain required; no attack is enabled by this merge.
+
 Current owner-facing delivery remains Kabuto movement/camera/jump through the
 common menu with the supplied installation. The source adapter now retains a
 brief configured jump press across zero-step updates, without repeating it on

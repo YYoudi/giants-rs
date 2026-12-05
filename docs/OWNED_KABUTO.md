@@ -1,5 +1,27 @@
 # Owned cold Kabuto construction
 
+## Combined current-main movement build - 5 December 2026
+
+Source `0035ccd93128565592b98b89b34300f646174570` combines main `81f8040c`
+with the Kabuto target-query and brief-jump-input work. GNU executable SHA256:
+`b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a`.
+The common menu route and configured controls below remain available.
+
+Two rendered supplied-input sessions pass movement, mouse-camera, standing then
+running jump, natural landing/recovery and release. The intervening menu return
+releases entities/audio owners with no pending audio; the inspected final image
+is the second mission after recovery. It is pinned in the gallery. These are
+key/mouse-resource controls with supplied offscreen focus, not sustained Windows
+walking/jump evidence or native/campaign admission.
+
+The combined source passes 1,165 portable Rust tests (346 external controls
+ignored), strict workspace/all-target Clippy, seventeen installed Kabuto controls
+and four shared Delphi-entry, NPC-frame, house-platform and Mecc-jet controls.
+Forty-five Python checks pass. The native hit consumer, combat, feeding, growth,
+four initializer requirements and visible scenery/body-framing issues remain
+open. This receipt does not update the existing preview download. The later
+audit-pin-only revision changes no runtime source or executable content.
+
 ## Normal-menu input follow-up - 5 December 2026
 
 Launchable source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable
