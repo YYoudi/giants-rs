@@ -1,5 +1,30 @@
 # Owned cold Kabuto construction
 
+## Current movement checkpoint
+
+Source `432890d` passes an actual common-renderer control on its exact GNU
+executable (`bb84ac024caf4009f3e3fbb51dc5bd048f8d9f877797e739a484fd3a21db6985`).
+The installed Kabuto completes 240 idle, 600 walk/turn and 60 released source
+cycles. Its position changes and the source camera follows; both the static and
+moving output images were inspected. Sixteen actual muted audio sinks start,
+with no unavailable-owner cancellation or command-backlog failure. Supplied
+commands are not Windows keyboard/mouse acceptance. Lower-leg cropping and
+dark distant surfaces remain visible; native fidelity is not established.
+
+The driver now advances the actual previous/current position history before
+deriving model rates. Earlier ordinary-walk counts below were inflated by stale
+spawn history and are superseded: the corrected 900-cycle flat walking control
+produces 15 foot projections and no positive impact family. Separate positive
+impact renderer checks explicitly construct a CPU birth fixture through the
+actual mission factory; they do not prove a natural impact in that flat walk.
+Per-frame history and rejected-replay preservation are checked. The terrain,
+audio-owner position and audio listener use the current canonical source owners.
+
+The next checkpoint connects this bounded locomotion capability to the normal
+menu's partial controller path. Native initialization and campaign admission
+remain separate, and all four native requirements remain pending. Keyboard,
+mouse, cancellation and re-entry must be checked on the resulting exact build.
+
 Current shared-renderer dependency: actual class671/672 contact impacts now
 submit their current source ANM vertices, affine, camera-facing personality and
 fade to the ordinary mission renderer. Presentation requires a finished current
@@ -42,11 +67,10 @@ world frames, including marking at expiry; its host traversal/history and no-are
 clock are supplied. Source teardown additionally rejects outside references and
 replay. This is subset integration, not a complete native world or GPU result.
 
-The installed driver completes 900 supplied forward-input cycles with current
-body/camera, 437 projected-foot submissions and 378 expired impact actors removed.
-The last draw-owner check retains 154 live family handles. Impact drawing, the
-retained footprint queue, material device routing and initializer consumers remain
-required. No ordinary controls or new preview are enabled by this checkpoint.
+Historical, superseded cadence: the earlier supplied 900-cycle walk used stale
+position history and overproduced projection and impact events. Its counts do
+not describe the corrected live walk above. Retained footprint lifetime,
+material device routing and native initializer consumers remain unverified.
 
 The former cycle 237 idle refusal is resolved by the real following-caller
 consumer. It uses the mission's shared integer random state, owned sound requests

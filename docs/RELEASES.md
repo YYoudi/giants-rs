@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Kabuto source movement and camera control - 5 December 2026
+
+Source `432890d`, GNU executable
+`bb84ac024caf4009f3e3fbb51dc5bd048f8d9f877797e739a484fd3a21db6985`,
+passes 900 supplied idle/walk-turn/released cycles in the real common renderer.
+Both cold and moved images were inspected. The current source camera follows
+Kabuto, and 16 real muted sinks start without false owner cancellation or audio
+backlog failure. Correct per-frame position history replaces earlier inflated
+walk/impact cadence. OWNED_KABUTO.md records the corrected scope and remaining
+rendering differences. This source diagnostic is not keyboard/mouse acceptance,
+a main delivery or a new downloadable preview. Native admission stays refused.
+
 ## Kabuto shared impact presentation dependency - 5 December 2026
 
 The Kabuto branch connects real source contact impacts to the common mission

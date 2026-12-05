@@ -1,5 +1,14 @@
 # Build on Windows with MinGW
 
+Kabuto source controls now advance actual position history before model-rate
+derivation. The 900-cycle flat walk produces 15 foot projections and no positive
+impact family; older inflated cadence counts are superseded. The menu renderer's
+positive-family check uses an explicit CPU birth fixture through its actual
+mission factory, followed by real callbacks and asset retirement. An exact-build
+900-cycle common-renderer diagnostic and its static baseline also pass with
+inspected images and real muted sinks; these supplied inputs do not establish
+Windows keyboard/mouse interaction. See OWNED_KABUTO.md for the receipt and scope.
+
 The installed `source_kabuto_driver_` controls also consume every surviving
 class671/672 impact through current world-frame receipts, actual ANM vertices,
 source affine/camera-facing personality and fade. The menu-driver control runs

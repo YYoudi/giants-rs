@@ -179,6 +179,26 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Current source movement checkpoint `432890d` passes 900 supplied idle/walk-turn/
+released cycles in the real common renderer. Inspected cold/moved images show
+Kabuto and its following source camera; 16 real muted sinks start with no false
+owner cancellation or audio backlog failure. The gallery pins those display
+copies. This is supplied-input graphical evidence, not Windows input acceptance.
+
+Correct actual per-frame position history supersedes the earlier inflated walk
+cadence: 900 flat forward cycles now produce 15 foot projections and no positive
+impact family. Positive renderer-family checks use an explicit CPU birth fixture
+through the same actual mission factory, then real callbacks and retirement.
+Earlier counts are retained only as a diagnosed failure, not live cadence proof.
+
+Next deliver the menu's bounded Kabuto movement/camera controller with real
+saved-map keyboard/mouse input, release, cancellation and re-entry. Source
+`c4c7d8f` connects this capability separately from native/campaign admission; its
+exact build and Windows interaction acceptance are in progress. Preserve all
+four native Pending requirements, real source providers and explicit unsupported
+actions. Native initialization, jump/attacks/feeding/growth and full fidelity
+remain open. No new main/Pages delivery or Windows preview is implied.
+
 This lane now combines main `50e6af0` on its own branch, preserving the current
 Ripper/building work and the pinned .12.04.1 preview. The bounded Kabuto controls
 and Mecc pub/Delphi entry regressions pass again on that combined source; this is
@@ -220,9 +240,9 @@ their bounded source birth agrees with the complete original resource-backed
 caller. The growth-fit kernel matches 64 original controls and the callback's
 scalar/mark decisions match 96 controls with supplied clock/mark endpoints.
 
-The current source driver completes 900 supplied forward-input cycles (7.5
-seconds at120Hz), retaining current body/camera, 437 projection submissions and
-378 expired impact actors removed. Common list-order callbacks, real source-area
+Historical superseded control: the earlier 900-cycle walk used stale spawn
+position history, inflating model rates, projections and impact births. Its old
+counts are not valid ordinary-walk cadence evidence. Common list-order callbacks, real source-area
 clocks, ANM/shared epoch and guarded children-first retirement are connected.
 A fifty-frame original-PC control agrees on callback/ANM/affine state and expiry;
 its host traversal/history and no-area clock are supplied. A separate source
