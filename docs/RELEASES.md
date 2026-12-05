@@ -76,6 +76,13 @@ One installed CPU control's 1,200-cycle loop takes about 4 seconds locally; this
 not a rendered frame-rate measurement. Source impact drawing, retained footprints
 and actual initializer/device consumers still block ordinary play.
 
+Source `b1d9486` passes 1,135 portable tests (317 external controls ignored),
+strict workspace/all-target Clippy and formatting, nine installed Kabuto App
+controls, four component-frame controls and the Mecc pub/Delphi entry regressions.
+Forty-five Python tests and the generated roadmap/dashboard checks pass.
+The public-ref plus candidate snapshot audits 1,602 commits/9,011 blobs with zero
+findings; this does not establish native fidelity or interactive availability.
+
 Current source follow-up resolves the cycle 237 idle caller with the mission's
 shared random state, owned sound requests and actual static-terrain queries,
 using its retained post-heading direction. Sixteen original caller controls and
