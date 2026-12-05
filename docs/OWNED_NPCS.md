@@ -9,6 +9,28 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Declared house projectile contacts: local runtime connection
+
+The ordinary projectile driver now consumes declared contacts through the
+existing `mission_buildings::World` static house owner. A typed declaration
+receipt stays distinct from a Session actor receipt; no Resident constructor,
+second house health, fake pistol source or default availability is introduced.
+The acquired positive class90/232 dispatcher uses the real shot amount and
+world/target guards, marks only after the actual callback, then requires its
+terminal consumer and common object-reaction retirement. World house damage,
+FX, audio and health geometry use the same kernel as ordinary player hits.
+Reached geometry/audio updates are delivered even if a later NPC step fails.
+Other declaration families and objective terminals remain explicit refusals.
+
+Two synthetic controls cover both projectile classes, guards, payload/retirement,
+consumed failure prefixes and no replay. Eight exact-PC controls execute the
+positive callback and generic dispatcher with supplied state61 target/source
+headers; the house callback and terminal are explicit external boundaries,
+not native house/frame acceptance. Fresh prototype PS2 lookups remain unknown.
+This runtime connection still requires an identified rendered encounter; the
+current delivered build and its distinct receipts follow below. Whole-world
+ordering and same-frame static geometry/target publication remain unverified.
+
 ### Ordinary authored Ripper path delivery, 5 December 2026
 
 Runtime `9fbc24becf68019105a7842cd58eccdc42a9d081` includes main `04292648`.

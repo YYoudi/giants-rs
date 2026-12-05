@@ -15,6 +15,7 @@ pub(crate) struct EnemyReceiver<'a> {
 }
 pub(crate) struct EnemyFrame<'a> {
     pub house_targets: Vec<giants_game::resident_states::HouseTargetPublication>,
+    pub houses: &'a mut crate::mission_buildings::World,
     pub camera: [f32; 3],
     pub objects: &'a [giants_game::actor_environment::Collider],
     pub receiver: EnemyReceiver<'a>,
@@ -44,9 +45,11 @@ impl State {
         if self.owned_pose.is_some() || self.body.source.is_none() {
             return Err("enemy response requires the real ordinary partial Mecc body".into());
         }
+        let camera = self.camera().1;
         Ok(EnemyFrame {
             house_targets: self.buildings.ripper_house_targets(),
-            camera: self.camera().1,
+            houses: &mut self.buildings,
+            camera,
             objects: &self.environment_objects,
             receiver: EnemyReceiver {
                 pose: HitPose {

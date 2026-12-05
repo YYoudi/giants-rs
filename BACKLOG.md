@@ -71,6 +71,14 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Current local work connects declared positive projectile contacts to the
+existing static house damage/FX/audio owner and common projectile retirement,
+without fake actors or a new building service. Unit failure/guard controls and
+strict Clippy pass; original dispatcher controls keep their supplied callback
+boundaries explicit. Build and render the ordinary Story1 encounter next. Do not
+close this on CPU checks or divert into new services. Other declaration families,
+objective terminals and full world scheduling still require their real owners.
+
 Current concrete delivery: runtime `9fbc24b` includes current main `04292648` and
 connects authored large-Ripper path movement and attack selection in ordinary
 A Boy Called Timmy. The exact GNU build and menu/controls are pinned in

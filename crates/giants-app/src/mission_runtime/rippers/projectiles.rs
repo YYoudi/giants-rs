@@ -185,19 +185,28 @@ impl State {
                     }
                     continue;
                 }
-                if let giants_game::enemy_projectile::FlightOutcome::ObjectContact {
-                    target, ..
-                } = outcome
-                {
-                    let result = session.complete_enemy_projectile_object_contact(
-                        id,
-                        random,
-                        &mut super::combat::Object {
-                            device,
-                            step: frame.step,
-                            source: id,
-                        },
-                    );
+                let contact = match outcome {
+                    giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. } => {
+                        Some(session.complete_enemy_projectile_object_contact(
+                            id,
+                            random,
+                            &mut super::combat::Object {
+                                device,
+                                step: frame.step,
+                                source: id,
+                            },
+                        ))
+                    }
+                    giants_game::enemy_projectile::FlightOutcome::DeclaredContact { .. } => {
+                        Some(session.complete_enemy_projectile_declared_contact(
+                            id,
+                            random,
+                            &mut super::combat::Declared { device, source: id },
+                        ))
+                    }
+                    _ => None,
+                };
+                if let Some(result) = contact {
                     let result = match result {
                         Ok(result) => result,
                         Err(error) => {
@@ -205,7 +214,7 @@ impl State {
                                 session,
                                 frame,
                                 id,
-                                format!("object contact target={target:?}: {error}"),
+                                format!("object contact {outcome:?}: {error}"),
                             );
                             continue;
                         }
@@ -230,6 +239,7 @@ impl State {
                     outcome,
                     giants_game::enemy_projectile::FlightOutcome::Flying
                         | giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. }
+                        | giants_game::enemy_projectile::FlightOutcome::DeclaredContact { .. }
                 ) {
                     self.quarantine_projectile(
                         session,

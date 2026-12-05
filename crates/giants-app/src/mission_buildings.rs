@@ -82,7 +82,63 @@ pub(crate) struct HitResult {
     pub sounds: Vec<crate::mission_audio::Event>,
     pub replacement: Option<usize>,
 }
+struct DamageInput {
+    object: u32,
+    point: [f32; 3],
+    damage: f32,
+}
 impl World {
+    fn enemy_house(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<(u32, &Owner), String> {
+        if let Some(error) = &self.failure {
+            return Err(error.clone());
+        }
+        let mut owners = self.owners.iter().filter(|(_, o)| o.key == key);
+        let (&id, owner) = owners
+            .next()
+            .ok_or("enemy contact has no actual building owner")?;
+        if owners.next().is_some() || !matches!(owner.class.policy, Policy::House) {
+            return Err("enemy contact requires a unique source-owned house callback".into());
+        }
+        Ok((id, owner))
+    }
+    pub(crate) fn enemy_house_target(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        let (_, owner) = self.enemy_house(key)?;
+        Ok(giants_game::enemy_projectile::DeclaredTarget {
+            fields: owner.fields.clone(),
+            health: owner.damage,
+        })
+    }
+    pub(crate) fn hit_enemy_house(
+        &mut self,
+        ticket: u64,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+        camera: [f32; 3],
+        residents: usize,
+        random: &mut giants_game::audio_parameters::Random,
+    ) -> Result<Option<HitResult>, String> {
+        let (object, _) = self.enemy_house(request.target)?;
+        let result = self.hit_inner(
+            ticket,
+            DamageInput {
+                object,
+                point: request.point,
+                damage: request.amount,
+            },
+            camera,
+            residents,
+            random,
+        );
+        if let Err(error) = &result {
+            self.failure = Some(error.clone());
+        }
+        result
+    }
     /// Read the existing authoritative house owners. These are target receipts,
     /// not new actors, damage kernels or native world-update acknowledgements.
     pub(crate) fn ripper_house_targets(
@@ -550,7 +606,17 @@ impl World {
         if let Some(e) = &self.failure {
             return Err(e.clone());
         }
-        let result = self.hit_inner(ticket, hit, camera, residents, random);
+        let result = self.hit_inner(
+            ticket,
+            DamageInput {
+                object: hit.object,
+                point: hit.point,
+                damage: hit.damage,
+            },
+            camera,
+            residents,
+            random,
+        );
         if let Err(e) = &result {
             self.failure = Some(e.clone());
         }
@@ -559,7 +625,7 @@ impl World {
     fn hit_inner(
         &mut self,
         ticket: u64,
-        hit: giants_game::mecc_pistol::WorldHit,
+        hit: DamageInput,
         camera: [f32; 3],
         residents: usize,
         random: &mut giants_game::audio_parameters::Random,

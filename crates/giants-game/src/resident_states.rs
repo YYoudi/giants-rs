@@ -33,6 +33,7 @@ mod contacts;
 #[cfg(test)]
 mod delphi_proximity_tests;
 mod dependency_order;
+mod enemy_declared_contact;
 mod enemy_expiry;
 mod enemy_object_contact;
 mod enemy_projectile_presentation;
@@ -11935,6 +11936,10 @@ mod tests {
     use super::*;
     include!("resident_states/ripper_damage_tests.rs");
     include!("resident_states/enemy_expiry_tests.rs");
+    mod declared_contact_tests {
+        use super::*;
+        include!("resident_states/enemy_declared_contact_tests.rs");
+    }
     mod object_contact {
         use super::*;
         include!("resident_states/enemy_object_contact_tests.rs");

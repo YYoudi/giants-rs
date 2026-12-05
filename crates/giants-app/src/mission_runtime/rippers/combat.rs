@@ -11,6 +11,23 @@ pub(in crate::mission_runtime) trait Services:
     MeccEnemyHitServices + giants_game::actor_retirement::Services
 {
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String>;
+    fn declared_target(
+        &self,
+        _: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        Err("actual declared house owner unavailable".into())
+    }
+    fn hurt_declared(
+        &mut self,
+        _: &Session,
+        _: giants_game::enemy_projectile::DeclaredImpact,
+        _: &mut Random,
+    ) -> Result<(), String> {
+        Err("actual declared house damage consumer unavailable".into())
+    }
+    fn terminal_declared(&self, _: giants_game::static_geometry::SourceKey) -> Result<(), String> {
+        Err("actual declared house terminal consumer unavailable".into())
+    }
     fn radial_cross_context(&self, _: &Session) -> Result<bool, String> {
         Err("radial context requires the actual process owner".into())
     }
@@ -78,6 +95,9 @@ impl<D: giants_game::actor_retirement::Services> Services for RetirementOnly<'_,
 pub(in crate::mission_runtime) struct Normal<'a, 'p, D> {
     pub owner: Id,
     pub receiver: crate::mecc_dev_scene::EnemyReceiver<'p>,
+    pub houses: &'p mut crate::mission_buildings::World,
+    pub building_hits: &'a mut Vec<crate::mission_buildings::HitResult>,
+    pub camera: [f32; 3],
     pub device: &'a mut D,
     pub globals: Option<&'a mut giants_game::mission_guard_state::Process>,
     pub guard_binding: Result<(), String>,
@@ -238,6 +258,39 @@ impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String> {
         self.shared_world_suppressed(session)
     }
+    fn declared_target(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        self.houses.enemy_house_target(key)
+    }
+    fn hurt_declared(
+        &mut self,
+        session: &Session,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        if let Some(hit) = self.houses.hit_enemy_house(
+            self.owner.ticket(),
+            request,
+            self.camera,
+            session.counts().residents,
+            random,
+        )? {
+            self.building_hits.push(hit);
+        }
+        Ok(())
+    }
+    fn terminal_declared(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<(), String> {
+        if self.houses.enemy_house_target(key)?.terminal_no_effect()? {
+            Ok(())
+        } else {
+            Err("declared house hit requires its actual mission terminal consumer".into())
+        }
+    }
     fn release_held_player(
         &mut self,
         session: &Session,
@@ -284,6 +337,42 @@ pub(super) struct Object<'a, D> {
     pub device: &'a mut D,
     pub step: u64,
     pub source: Id,
+}
+pub(super) struct Declared<'a, D> {
+    pub device: &'a mut D,
+    pub source: Id,
+}
+impl<D: Services> giants_game::enemy_projectile::DeclaredImpactServices for Declared<'_, D> {
+    fn world_suppressed(&mut self, session: &Session) -> Result<bool, String> {
+        self.device.world_suppressed(session)
+    }
+    fn target(
+        &mut self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        self.device.declared_target(key)
+    }
+    fn hurt(
+        &mut self,
+        session: &mut Session,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        if request.source != self.source {
+            return Err("declared continuation changed shot owner".into());
+        }
+        self.device.hurt_declared(session, request, random)
+    }
+    fn terminal(
+        &mut self,
+        _: &Session,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+    ) -> Result<(), String> {
+        if request.source != self.source {
+            return Err("declared terminal changed shot owner".into());
+        }
+        self.device.terminal_declared(request.target)
+    }
 }
 impl<D: Services> ObjectImpactServices for Object<'_, D> {
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String> {
