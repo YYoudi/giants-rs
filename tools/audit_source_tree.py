@@ -932,5 +932,10 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686
 # Reviewed exact combined-main local NPC receipt; no new native attribution.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('19d680d14705b4ba06806b77db2177e985ff30ae1aab3bd217af58dfe8265b3f')
 
+# Exact retained health-stage summaries reviewed against their parent; unknown
+# navigation routes and bounded constructor/CPU evidence, no corpus or readiness.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('359ce30200273f112f882642729f96839041dbfecff6839e0a7ccf1d8fd7f7a4')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('8d104c79982996fa303cdc111929404c00f82c7c43df8b2e7887eb35ba6ea618')
+
 if __name__ == '__main__':
     main()
