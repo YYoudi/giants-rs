@@ -663,14 +663,15 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                     && let Some(packet) = self.controlled_contact
                 {
                     println!(
-                        "mission_ripper_grab_geometry step={} source={id:?} point={:?} target={:?} bounds={:?} radius={} personality={} active={}",
+                        "mission_ripper_grab_geometry step={} source={id:?} point={:?} target={:?} bounds={:?} radius={} personality={} active={} last_primary_seconds={}",
                         self.frame.step,
                         session.current_primary_reference_point(id, 0)?,
                         packet.owner,
                         packet.bounds,
                         packet.radius,
                         packet.personality,
-                        packet.active
+                        packet.active,
+                        f32::from_bits(session.ripper_primary(id)?.state().primary[1])
                     );
                 }
                 session.update_ripper_variant_grab(

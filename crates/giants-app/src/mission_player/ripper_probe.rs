@@ -461,8 +461,9 @@ pub(super) fn input(
         {
             // Supplied RMB feedback from real reference/bounds/velocity only.
             // No actor position, mode, RNG, clock or health is overridden.
-            input.thrust = matches!(snapshot.target_mode, Some(68 | 69))
-                && center[2] + vz * 0.2 < point[2]
+            input.thrust = distance < 40.
+                && matches!(snapshot.target_mode, Some(62..=69))
+                && center[2] + vz * 0.2 < point[2] + 3.
                 && fuel > 10.
                 && !navigation.recharging;
             input.boost = false;
@@ -472,9 +473,12 @@ pub(super) fn input(
             if matches!(snapshot.target_mode, Some(61..=67))
                 && let Some(range) = snapshot.target_attack_range
             {
-                if distance < range * 0.7 {
+                let feet_distance = snapshot.target_position.map_or(distance, |p| {
+                    Vec3::from_array(position).distance(Vec3::from_array(p))
+                });
+                if feet_distance < range * 0.7 {
                     input.axes = Vec2::NEG_Y;
-                } else if distance < range * 0.9 {
+                } else if feet_distance < range * 0.9 {
                     input.axes = Vec2::ZERO;
                 }
             }
