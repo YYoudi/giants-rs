@@ -211,6 +211,16 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+The moving jump-destination calculation now has a Rust owner, with 128
+bit-identical comparisons against the original PC caller on installed terrain.
+Those controls supply actor/global/frame fields, a static prepared grid and
+sound/notification endpoints; the Rust comparison supplies the original height
+query result. They stop at selection, before animation/physics. The stationary
+request takes a distinct target-search branch; the earlier high/low-speed
+interpretation is superseded. Complete that real producer, then connect both
+requests to selection, airborne animation/physics and landing. No jump input is
+enabled in the ordinary controller by this intermediate dependency.
+
 Next basic action: the saved `InpKbJump` binding (default Left Alt), distinct
 from Space/sprint. The installed source boundary control completes twenty real
 standing frames, then reaches the missing ControlAction continuation on the

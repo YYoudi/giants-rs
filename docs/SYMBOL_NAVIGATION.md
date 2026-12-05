@@ -8,6 +8,10 @@ The installed App boundary control in
 reaches that missing consumer after earned source frames. PC input-mask evidence
 and a bounded request-prefix control do not establish this routine identity,
 an implemented jump, landing, prototype ABI or native initialization.
+The acquired moving destination arithmetic is now in
+[`kabuto_jump_destination`](../crates/giants-game/src/kabuto_jump_destination.rs).
+Its separately compared target calculation does not implement the stationary
+target search, animation commit, airborne motion or landing.
 
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in
