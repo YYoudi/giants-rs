@@ -135,6 +135,11 @@ The classic mode41/mode43 helper is distinct from its enclosing primary: source
 marker-before-personality ordering, its own cue and buried-speed restoration
 remain separate from the variant's mode71 contract. Their `ripper_move`
 navigation relationship remains unknown; see [OWNED_NPCS.md](OWNED_NPCS.md).
+The acquired grab-candidate and held-target selectors are separately searchable
+in [`ripper_grab_query`](../crates/giants-game/src/ripper_grab_query.rs), through
+`ripper_move` and `object_lock_logic`. Both relationships remain **unknown**.
+The selectors do not establish an ordinary contact census, a held Mecc/controller
+consumer or completed mode 69/70 integration.
 The same route reaches the classic stored-angle close pursuit and horizontal
 attack selection, without establishing its subsequent melee or world guards.
 
@@ -582,6 +587,16 @@ collision phase. `object_init_usage`, `object_initframe_location` and
 `object_apply_location` retains its separately documented probable relationship.
 Original phase controls with an explicitly empty population do not establish
 ordinary map collision/render consumption or a native complete world update.
+
+The literal prototype PS2 names `mission_fail__Fv`, `mission_init_failure__Fv`
+and `draw_mission_failure__Fv` provide **unknown** navigation routes to
+[`mission_failure`](../crates/giants-game/src/mission_failure.rs), the ordinary
+[`mission_runtime::failure`](../crates/giants-app/src/mission_runtime/failure.rs)
+continuation and the related sourced menu in `frontend_scene`. Demangled
+signatures and exact PC counterparts remain unassigned. Original PC count,
+clock and menu-field controls establish narrower PC contracts; they confer no
+prototype ABI/layout, complete native retry or rendered acceptance. Earlier
+aliases remain valid; see [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md).
 
 This index publishes only selected names, reviewed navigation relationships and
 attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,

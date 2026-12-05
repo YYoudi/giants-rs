@@ -102,6 +102,7 @@ mod tests {
     use crate::ripper_perception::Candidate;
     include!("ripper_primary_turn/close_tests.rs");
     include!("ripper_primary_turn/melee_tests.rs");
+    include!("ripper_primary_turn/grab_tests.rs");
     include!("ripper_primary_turn/retreat_tests.rs");
     include!("ripper_primary_turn/classic_close_tests.rs");
     include!("ripper_primary_turn/classic_orbit_tests.rs");
@@ -1350,6 +1351,23 @@ mod tests {
     }
 }
 pub trait Services<K, E> {
+    /// Ordered actual contact selection. Control-prefix mutations must survive
+    /// a failed late provider; an unavailable census is never an empty result.
+    fn grab_target(&mut self, _state: &mut State<K, E>) -> Result<Option<(K, i32)>, String> {
+        Err("actual Ripper grab contact consumer unavailable".into())
+    }
+    fn grab_position_sound(
+        &mut self,
+        _state: &State<K, E>,
+        _random: &mut Random,
+    ) -> Result<(), String> {
+        Err("actual Ripper grab positional sound consumer unavailable".into())
+    }
+    /// Mode70 has already been stored. Child reference4 / parent reference0
+    /// are direct source writes; this requires the actual held-player consumer.
+    fn grab_bind(&mut self, _state: &State<K, E>, _target: K) -> Result<(), String> {
+        Err("actual Ripper held-player consumer unavailable".into())
+    }
     /// Read this owner's actual relation and mark a class219 child mode2 when
     /// present. No unlink, callback completion or resource release is implied.
     fn mark_surface_marker_retirement(&mut self, _state: &State<K, E>) -> Result<(), String> {
@@ -1444,6 +1462,7 @@ pub enum Outcome {
     CompletedVariantCooldown,
     CompletedVariantClose,
     CompletedVariantMelee,
+    CompletedVariantGrab,
     CompletedVariantRetreat,
     CompletedRetreat,
     CompletedClassicClose,
@@ -1624,6 +1643,7 @@ enum Branch<'a, K> {
     VariantCooldown(VariantCooldownContext<'a>),
     VariantClose(VariantCloseContext),
     VariantMelee(VariantMeleeContext),
+    VariantGrab,
     VariantRetreat,
     Retreat(f32),
     ClassicClose(f32),
@@ -1779,6 +1799,21 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             input.frame,
             input.range,
             Branch::VariantMelee(parameters),
+            random,
+            services,
+        )
+    }
+    pub fn advance_variant_grab(
+        &mut self,
+        input: FrameInput<'_, K>,
+        random: &mut Random,
+        services: &mut impl Services<K, E>,
+    ) -> Result<Outcome, String> {
+        self.advance_inner(
+            input.context,
+            input.frame,
+            input.range,
+            Branch::VariantGrab,
             random,
             services,
         )
@@ -2154,6 +2189,7 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             Branch::VariantCooldown(_) => 66,
             Branch::VariantClose(_) => 67,
             Branch::VariantMelee(_) => 68,
+            Branch::VariantGrab => 69,
             Branch::VariantRetreat => 71,
             Branch::Retreat(_) => 43,
             Branch::ClassicClose(_) => 41,
@@ -2191,6 +2227,7 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
                 | Branch::VariantCooldown(_)
                 | Branch::VariantClose(_)
                 | Branch::VariantMelee(_)
+                | Branch::VariantGrab
                 | Branch::VariantRetreat
         ) {
             230
@@ -2553,6 +2590,56 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
                     }
                 }
             }
+        } else if let Branch::VariantGrab = branch {
+            // Same target-control and facing prefixes as mode68, but this
+            // branch queries a separate reference/radius, not the retaliation
+            // identity. Preserve every service prefix on a late failure.
+            let result = (|| {
+                let target = state
+                    .retaliation
+                    .map(|id| frame.candidate(id))
+                    .transpose()?;
+                let (lost, control) = crate::ripper_pursuit::target_control(
+                    target,
+                    state.entry.retained_timer,
+                    state.entry.control,
+                )?;
+                state.entry.control = control;
+                if lost {
+                    services.owner_sound(&state, 1248, random)?;
+                    state.entry.mode = 71;
+                    state.retaliation = None;
+                } else {
+                    state.steering = crate::ripper_steering::face_contact_target(
+                        state.steering,
+                        target.unwrap().position,
+                    )?;
+                    state.entry.flags = state.steering.flags;
+                    state.entry.packed =
+                        u32::from_le_bytes(state.steering.commands[..4].try_into().unwrap());
+                    let seconds = f32::from_bits(state.primary[1]);
+                    if state.primary[0] == 51 && seconds >= 0.666_666_7 {
+                        match services.grab_target(&mut state)? {
+                            None | Some((_, 1)) => {
+                                if seconds >= 1.233_333_3 {
+                                    state.entry.mode = 66;
+                                }
+                            }
+                            Some((id, _)) => {
+                                services.grab_position_sound(&state, random)?;
+                                state.entry.mode = 70;
+                                services.grab_bind(&state, id)?;
+                            }
+                        }
+                    }
+                }
+                Ok::<_, String>(())
+            })();
+            if let Err(error) = result {
+                self.state = state;
+                self.failed = Some(error.clone());
+                return Err(error);
+            }
         } else if let Branch::VariantMelee(parameters) = branch {
             let target = state
                 .retaliation
@@ -2834,6 +2921,8 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             Outcome::CompletedVariantClose
         } else if matches!(branch, Branch::VariantMelee(_)) {
             Outcome::CompletedVariantMelee
+        } else if matches!(branch, Branch::VariantGrab) {
+            Outcome::CompletedVariantGrab
         } else if matches!(branch, Branch::VariantRetreat) {
             Outcome::CompletedVariantRetreat
         } else if matches!(branch, Branch::Retreat(_)) {

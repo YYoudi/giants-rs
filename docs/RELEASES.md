@@ -1,5 +1,21 @@
 # Preview releases and milestone integration
 
+## Ripper missed-grab and failure/retry source milestone - 5 December 2026
+
+Runtime `c399276` passes a rendered class230 The Wife encounter through the real
+mode69 wind-up/missed-grab path, three35-point melee hits, Mecc death and sourced
+failure menu. A separate complete rendered death/retry/death/quit control also
+passes, returning to mission selection with zero remaining entities and no
+pending audio/assets. OWNED_NPCS.md pins its exact executable and supplied-input
+scope. The reciprocal pistol/Ripper-death/menu re-entry regression also passes
+twice on the identical executable, with both corpse cores and all session-owned
+entities/audio assets released and no pending audio after either return.
+
+Positive grab/throw still requires its actual held-player consumer and remains
+explicitly refused. No new prototype PS2 identity, Windows-input acceptance or
+complete native fidelity is established. This source/local candidate does not
+change the .12.04.1 download or create a competing preview.
+
 ## Ripper lethal-hit source follow-up - 4 December 2026
 
 PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.

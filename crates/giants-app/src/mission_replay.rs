@@ -55,6 +55,8 @@ pub(crate) struct Replay {
     done: bool,
     showcase: bool,
     film_finished: bool,
+    failure_menus: u32,
+    failure_frames: u32,
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     crate::mission_player::ripper_probe::validate(app)?;
@@ -306,6 +308,8 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         done: false,
         showcase,
         film_finished: false,
+        failure_menus: 0,
+        failure_frames: 0,
     })
     .add_systems(
         Update,
@@ -325,20 +329,38 @@ pub(crate) fn install_skip_probe(app: &mut App) {
         assert!(std::env::var_os("GIANTS_MISSION_REPLAY").is_some());
         app.add_systems(
             Update,
-            inject_skip_probe.before(crate::mission_opening::skip_input),
+            inject_skip_probe
+                .before(crate::mission_opening::skip_input)
+                .before(crate::frontend_scene::input),
         );
     }
 }
+#[allow(clippy::too_many_arguments)] // Bevy resources and independent per-ticket input observations.
 fn inject_skip_probe(
     scene: Res<crate::frontend_scene::Scene>,
+    runtime: Res<crate::mission_runtime::Runtime>,
     cinematic: Option<Res<crate::cinematic_camera::Cinematic>>,
     time: Res<Time<Real>>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     mut sample: Local<Option<(u64, u8, f64)>>,
+    mut death_escape: Local<Option<u64>>,
 ) {
     keys.release(KeyCode::Escape);
     mouse.release(MouseButton::Left);
+    if crate::mission_player::ripper_probe::failure_probe().is_some()
+        && scene.flow.phase == Phase::Gameplay
+        && runtime.awaiting_mecc_failure_menu(scene.flow.ticket)
+        && *death_escape != Some(scene.flow.ticket)
+    {
+        *death_escape = Some(scene.flow.ticket);
+        keys.press(KeyCode::Escape);
+        println!(
+            "mission_failure_delay_escape_input ticket={} supplied_key=true os_input=false",
+            scene.flow.ticket
+        );
+        return;
+    }
     if !matches!(scene.flow.phase, Phase::Cinematic | Phase::AwaitingRuntime)
         || cinematic.is_none_or(|c| c.clock_steps() < 2)
     {
@@ -509,6 +531,37 @@ fn drive(
             frontend.revision += 1;
             replay.stage = 1;
         } else {
+            if let Some(mode) = crate::mission_player::ripper_probe::failure_probe()
+                && frontend.flow.phase == Phase::MissionFailure
+                && pipelines.0
+            {
+                replay.failure_frames += 1;
+                if replay.failure_frames < 30 {
+                    return;
+                }
+                assert_eq!(frontend.screen, Screen::MissionFailure);
+                if mode == "menu" {
+                    if let Some(mut world) = world {
+                        world.cinematic_capture_ready = true;
+                    }
+                    replay.done = true;
+                    println!(
+                        "mission_failure_menu_observed ticket={} ui_updates=30 pipelines_ready=true source_text=true supplied_damage=false os_input=false",
+                        frontend.flow.ticket
+                    );
+                } else {
+                    let index = usize::from(replay.failure_menus != 0);
+                    frontend
+                        .failure_action(index, &mut images, &mut cancelled)
+                        .expect("supplied failure choice must use the actual menu owner");
+                    replay.failure_menus += 1;
+                    replay.failure_frames = 0;
+                    if index == 1 {
+                        replay.stage = 2;
+                    }
+                }
+                return;
+            }
             if replay.stage == 2 {
                 if runtime.idle()
                     && environment.idle()
@@ -517,6 +570,14 @@ fn drive(
                     && players.is_empty()
                     && cinematic.is_none()
                 {
+                    if crate::mission_player::ripper_probe::failure_probe().as_deref()
+                        == Some("retry-quit")
+                    {
+                        assert_eq!(replay.failure_menus, 2);
+                        println!(
+                            "mission_failure_retry_quit_complete actual_deaths=2 menu_choices=2 remaining_entities=0 runtime_idle=true supplied_menu_choices=true os_input=false"
+                        );
+                    }
                     if matches!(
                         mode.as_str(),
                         "showcase-opening-cycles" | "showcase-film-cycles"

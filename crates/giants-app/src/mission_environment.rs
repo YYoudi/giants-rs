@@ -604,7 +604,7 @@ fn rigid_view(
     let showing = state.inspecting
         || matches!(
             frontend.flow.phase,
-            Phase::Cinematic | Phase::Objectives | Phase::Gameplay
+            Phase::Cinematic | Phase::Objectives | Phase::Gameplay | Phase::MissionFailure
         );
     let cinematic =
         cinematic.filter(|_| !state.inspecting && frontend.flow.phase == Phase::Cinematic);
@@ -839,11 +839,12 @@ fn inspection(
         && (state.inspecting
             || matches!(
                 frontend.flow.phase,
-                Phase::Cinematic | Phase::Objectives | Phase::Gameplay
+                Phase::Cinematic | Phase::Objectives | Phase::Gameplay | Phase::MissionFailure
             ));
-    let hide_ui = showcase.presenting()
-        || state.inspecting
-        || matches!(frontend.flow.phase, Phase::Cinematic | Phase::Gameplay);
+    let hide_ui = frontend.flow.phase != Phase::MissionFailure
+        && (showcase.presenting()
+            || state.inspecting
+            || matches!(frontend.flow.phase, Phase::Cinematic | Phase::Gameplay));
     for mut camera in &mut ui.world_cameras {
         if cube.as_ref().is_none_or(|b| b.complete) && camera.is_active != visible {
             camera.is_active = visible;

@@ -9,6 +9,7 @@ pub enum Screen {
     LoadWorlds,
     LoadMissions,
     MissionLoading,
+    MissionFailure,
     DeletePlayer,
     ExitConfirmation,
     Options,
@@ -46,6 +47,8 @@ pub struct Frontend {
     pub main: Vec<Entry>,
     pub exit_title: String,
     pub exit_choices: Vec<Entry>,
+    pub failure_title: String,
+    pub failure_choices: Vec<Entry>,
     pub delete_title: String,
     pub delete_choices: Vec<Entry>,
     pub options_title: String,
@@ -319,6 +322,20 @@ impl Frontend {
             },
             main,
             exit_title: text("@E_Exit_To_Desktop")?,
+            failure_title: text("FailTitle")?,
+            // Source key order from the acquired PC failure-menu constructor.
+            // Portable centered layout; native menu projection is not claimed.
+            failure_choices: ["FailYes", "FailNo"]
+                .into_iter()
+                .enumerate()
+                .map(|(i, key)| {
+                    Ok(Entry {
+                        text: text(key)?,
+                        help: String::new(),
+                        layout: [0.25, 0.45 + i as f32 * 0.06, 0.04],
+                    })
+                })
+                .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?,
             exit_choices: [
                 ("@E_Yes", [0.48333257, 0.23348992, 0.042621866]),
                 ("@E_No", [0.48803326, 0.29031357, 0.042621642]),
@@ -384,6 +401,7 @@ impl Frontend {
             Screen::Main => &self.main,
             Screen::DeletePlayer => &self.delete_choices,
             Screen::ExitConfirmation => &self.exit_choices,
+            Screen::MissionFailure => &self.failure_choices,
             Screen::Options => &self.options,
             Screen::Sound => &self.sound,
             Screen::Graphics => &self.graphics,

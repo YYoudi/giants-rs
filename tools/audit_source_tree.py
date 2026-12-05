@@ -215,6 +215,14 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bab1a95dbc653b862c
 
 # Reviewed merged minimal symbol index; both lanes and unknown statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('57a6c15df729acf8c5d6c12c9cc91c3f3ce7bbb49f25eef3af0c41c8893280c3')
+# Reviewed minimal grab-selector navigation only; unknown attribution and the
+# missing ordinary hold/throw consumer stay explicit. Exact blob and sole path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('192ec1b8302dedf7a3578474cdbab8cc439ef9bafa4bea5b1589d1bfd084204c')
+# Reviewed concurrent minimal no-target Kabuto navigation revisions only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '4d60d2742be90e72f0c6fa4f139f5141330f6e9bbc78061d1afcb019ab2d0185',
+    '8ece7fa3cfca859b9ea9d542d9d1a9c040ff60b4adf428f66a7bc7ad737f3998',
+})
 # Concurrent minimal index adds process/configuration guard search routes only;
 # the existing unknown attribution and no-layout-import qualifications remain.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e')
@@ -365,6 +373,9 @@ REVIEWED_HISTORICAL_IMAGES = {
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b')
 
 # Reviewed concurrent navigation-only prose revisions; other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('645283bd0022de502e3cdb62dce3acceb0815217e9727dd77deccff222100647')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('2717e01bfc6836f1b0315c730e07d4250c2c90c687d880e3a4affbec3d0b6efe')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7ed0000590cb225d3e9622c3f7f81dc9a9171e83bcee5edef88b0b250f6c62f5')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('696f923c99440c9ab08cad869fefd54de4814a28c931c274867f37576547cf89')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('51530a263a66b2e0229ac80b7f17e4c032b568213f76d74a9fa4f1f2502c730c')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cb6657ca2d42847f94211674103bc2e9bf9481d758c162c09a2e2f5f51b27ceb')
@@ -377,6 +388,9 @@ for _reviewed_swim_image in (
     '6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5',
     'c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281',
     'd991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53',
+    '4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147',
+    'cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702',
+    'd3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c',
 ):
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_swim_image}.webp'] = _reviewed_swim_image
 

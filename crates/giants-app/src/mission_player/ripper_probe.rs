@@ -4,6 +4,9 @@ use super::*;
 pub(crate) fn enabled() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_PROBE").as_deref() == Ok("1")
 }
+pub(crate) fn failure_probe() -> Option<String> {
+    std::env::var("GIANTS_MISSION_RIPPER_FAILURE_PROBE").ok()
+}
 fn flights() -> Result<u64, String> {
     std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS").map_or(Ok(80), |s| {
         s.parse()
@@ -35,6 +38,14 @@ fn check(
     Ok(())
 }
 pub(crate) fn validate(app: &App) -> Result<(), String> {
+    if let Some(mode) = failure_probe()
+        && (!enabled()
+            || !matches!(mode.as_str(), "menu" | "retry-quit")
+            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH").as_deref() != Ok("1")
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some())
+    {
+        return Err("failure probe requires its exclusive actual player-death diagnostic and menu or retry-quit endpoint".into());
+    }
     if !enabled() {
         return Ok(());
     }
@@ -217,7 +228,9 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if player_death {
+        capture: if player_death && failure_probe().is_some() {
+            false // The real sourced failure menu, not a supplied flag, ends this control.
+        } else if player_death {
             snapshot
                 .player_death
                 .is_some_and(|(_, at, complete)| complete && u64::from(step) >= at + 240)

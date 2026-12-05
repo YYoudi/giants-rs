@@ -68,6 +68,46 @@ guard knowledge before fallible continuation work, even without a combat scope.
 This does not replace the mission/film flow below. See OWNED_NPCS.md for native
 control boundaries and remaining ordinary injury/lethal acceptance.
 
+## Bounded ordinary Mecc failure and retry
+
+The failure continuation uses the same process, source scenario, objective count
+and real frame sample as the admitted ordinary mission. Independent controls
+of the pinned PC constructor and post-loader prefix establish that the scenario
+parameter supplies the required count (75 scenarios across 19 installed catalogs).
+The command92 call site independently supplies the serialized kind, parameter
+and name. These are source/count bindings, not full startup or live-world proof.
+Prototype PS2 naming remains unknown; detailed controls stay private.
+
+After the actual bounded controlled-Mecc death callback completes, the App feeds
+the existing failure producer once per shared clock sample. It uses the current
+objective owner's count and the real native-guard projection, never portable
+`campaign.completed` as a native flag. The acquired delay is strictly greater
+than five seconds. Completed/unbound scenarios, foreign owners and unknown
+producers retain their barriers; no missing clock/count is replaced with defaults.
+
+The failure presentation has its own phase and retains the current world while
+suspending player/replay control. `FailTitle`, `FailYes` and `FailNo` come from
+the installed text catalog, in the acquired constructor's key order. Layout is
+portable and does not claim native menu projection. Only this actual matching
+menu activation consumes the process's reached menu request and clears its
+acquired failure/elapsed fields. Plain cancellation and fresh entry preserve
+failure; an absent or stale menu cannot reset it. Native UI-helper controls
+establish field writes only, not a rendered or available original menu.
+Preview Escape waits during a completed death's supported failure delay. This
+portable input restriction prevents leaving a live failure latch on re-entry;
+the actual sourced menu choice owns the exit instead. An explicitly refused
+continuation still permits the existing preview cancellation and retains its
+failure/unknown state. Native pause/quit behavior remains unacquired; do not
+hide that limit with a cancellation-time flag reset.
+
+The first source choice retries the same selected request through the common
+cancellation and `SavedMission` loader; the second uses the common return to
+mission selection. Every load still needs its ordinary runtime/film/player
+acknowledgments. This is a bounded portable continuation, not the complete
+native retry body, native quit-screen destination or inventory/save fidelity.
+Keep its graphical acceptance and exact executable separately pinned in
+[OWNED_NPCS.md](OWNED_NPCS.md); supported wiring alone is not rendered proof.
+
 ## Separate declarations, predicates and transport
 
 The world supplies ordered scenario records and a separate mission-slot name
