@@ -643,6 +643,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
 })
 
 
+# Reviewed concurrent Delphi display navigation: unknown attribution, bounded
+# producer/consumer prose only; existing minimal aliases and all other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'db32f55bc58b482c0b7f1eb0c10248120667becb0c09653e9f8b86ccfa43862b',
+    'fbb49d51abb611a3ecb587075dfa1a879e0c99bdcd535b276d278de63028d27c',
+})
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
