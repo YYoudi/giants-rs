@@ -50,6 +50,8 @@ mod parented_frame_tests;
 #[cfg(test)]
 mod passive_frame_tests;
 mod ripper_calls;
+mod ripper_path;
+pub use ripper_path::SourcePath as RipperSourcePath;
 mod ripper_damage;
 mod ripper_health_drop;
 pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, PartialPistolServices};
@@ -402,6 +404,8 @@ impl<S: State23AnimationServices> crate::state23_animation::Services
 }
 #[derive(Debug)]
 pub struct Resident {
+    ripper_path_declaration: Option<ripper_path::Declaration>,
+    ripper_path: Option<ripper_path::Resource>,
     /// Retained source command7 scalar on acquired declared barracks. Its
     /// semantics and consumers outside this profile remain unknown.
     pub declared_word_174: Option<u32>,
@@ -722,6 +726,8 @@ impl Session {
         self.residents.insert(
             serial,
             Resident {
+                ripper_path_declaration: None,
+                ripper_path: None,
                 declared_word_174: None,
                 herd: None,
                 herd_marker: None,
@@ -8988,6 +8994,10 @@ impl Session {
             }
             let mut refers = actor.attachment.as_ref().is_some_and(|a| a.parent == id)
                 || actor.presentation_parent == Some(id);
+            refers |= actor
+                .ripper_path
+                .as_ref()
+                .is_some_and(|p| p.root == id || p.members.contains(&id));
             if let Some(crate::kabuto_step_impact::Metadata::Child { parent, .. }) =
                 &actor.kabuto_step_impact
             {

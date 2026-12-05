@@ -9,6 +9,42 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Authored action1 path ownership, development prerequisite
+
+`ripper_path_curve` reconstructs the acquired static class1052 curve builder and
+the position-only Ripper sampler. Private controls execute the exact PC builder
+and sampler with supplied source points, list/header payloads and outer allocator.
+Rust matches all nineteen keys (eleven words each) and twenty-two samples across
+two actual routes, including wrapping and a route with changing height. This
+does not validate native actor initialization, world scheduling or rendering.
+
+The acquired cold class1052/state96 constructor now preserves its declaration,
+index and raw common header words. Its native constructor control independently
+checks the selected class/specification, flags and zeroed payload. Session can
+resolve and own a static curve from the actual declared point identities while
+retaining incoming references. The installed Story1 control checks nine real
+route9 points, speed15, period636000 ticks, missing-point refusal and fresh-ticket
+cleanup. The points retain common registration; their zero specialized-list mask
+does not mean absence from common list0. No successful live marker callback is
+supplied by cold construction.
+
+This remains a **development prerequisite**, not action1 gameplay admission.
+The ordinary Ripper driver still refuses that action. The next runtime change
+must consume the source curve through the actual action1 primary, ground query,
+secondary, ANM and affine ordering; retain body24/group and body2c/index aliases,
+the distinct path-to-combat transitions and borrowed-root cleanup. Do not rewrite
+action1 to ordinary pursuit, move the actor from a diagnostic, acknowledge an
+unexecuted environment phase or count initial path alignment as sustained AI.
+Then build and render the ordinary encounter before updating gameplay status.
+
+Fresh prototype PS2 searches include raw `marker_create_path` and
+`ripper_spline_move` candidates. Their correspondences remain **unknown**.
+PC debug-1.1 aliases `FUN_0047a730`, `FUN_0047b100`, `FUN_004d61f0` and
+`FUN_004db670` remain separate. The private control pins PC SHA256
+`690bad39847b0f578163e547e6a6de10ffe9213635a069bd1ce96a75dfd39ead` and the
+prototype identity required by RECONSTRUCTION_METHOD.md. No PS2 ABI/layout,
+raw tables, source coordinates, native listings or original bytes are published.
+
 ### Large Ripper lethal marker ownership, 5 December 2026
 
 Runtime `78c69d78b6f42dad13014d53cf933bd8c92dec3d`, GNU executable SHA256
