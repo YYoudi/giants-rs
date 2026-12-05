@@ -614,6 +614,7 @@ pub struct Session {
     vimp_events: Option<crate::mecc_animation_events::Bank>,
     ripper_events: BTreeMap<i32, crate::mecc_animation_events::Bank>,
     mecc_countdown_world: Option<f32>,
+    active_enemy_radial_hit: Option<(crate::radial_damage::Hit<Id>, bool)>,
     mecc_shot_record: Option<crate::mecc_shot::Record>,
     mecc_reticle_owner: Option<Id>,
     mecc_target_range: Option<(Id, bool)>,
@@ -652,6 +653,7 @@ impl Session {
             vimp_events: None,
             ripper_events: BTreeMap::new(),
             mecc_countdown_world: None,
+            active_enemy_radial_hit: None,
             mecc_shot_record: None,
             mecc_reticle_owner: None,
             mecc_target_range: None,
@@ -10338,9 +10340,10 @@ impl Session {
         }
         let actor = staged.residents.get_mut(&id.serial).expect("staged actor");
         actor.acquired_construction = true;
-        if actor.seed.storage.state() == 0 {
+        if actor.seed.storage.state() == 0 || (actor.class == 53 && actor.seed.storage.state() == 7)
+        {
             // Actual pool construction clears this independent header word;
-            // neither the class header nor the state0 copy replaces it.
+            // neither the class header nor the state0/state7 copy replaces it.
             // This runs once before publication, never on a health read/tick.
             actor.passive_damage = Some(0.);
         }

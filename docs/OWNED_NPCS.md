@@ -9,6 +9,55 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Ordinary radial projectile damage, 5 December 2026
+
+Runtime `4e287ef43b3f563a329f0e5b44eaaf143bf649b0`, GNU executable SHA256
+`cc44dd67dfdb43709aa985fdd81444659a83007d57d4b49924636835508ed1cd`,
+passes a 123.094-second rendered Story1 player-injury control. Three classic
+actors move and six enemy projectiles launch. All six ground reactions complete
+the actual radial traversal, effect/audio submission and source retirement, with
+zero projectile quarantines or missing-health refusals on this receipt. One
+actual kind2 hit removes 11.0416765 player health and changes current velocity;
+three subsequent classic melee hits remove25 each. The inspected image shows
+Mecc, a cropped nearby Ripper and HUD health14. Pose/camera fidelity is incomplete.
+
+The traversal reads the actual additional Session list and live health, not a
+scene census. Its context decision belongs to the persistent process owner;
+the actual shared elapsed clock supplies Vimp signal writes. Mecc damage uses
+the current controller's ANM auxiliary center, canonical source attribution,
+existing injury/impulse/audio/death services and a consumed callback scope.
+Each distinct native ground/expiry request can execute once; the same callback
+cannot replay. A late refusal preserves already executed health/RNG/effect
+prefixes and is not reported as full reaction completion.
+
+Class53/state7 pub health was the concrete traversal blocker, even outside the
+blast radius. Its actual source constructor now owns zero accumulated damage
+and its configured limit. Two exact original-PC controls start from poisoned
+free/template storage and then execute the real kind2 dispatcher and wrapper:
+the constructed health is zero and the complete header stays unchanged by the
+hit. The Rust bridge preserves this callbackless behavior, adding no damage,
+destruction or building readiness. No general missing-health default is supplied.
+
+Earlier source `e01b3f6` observed two real radial injuries but failed later in
+each affected traversal on the pub health dependency. Source `3d7b795` identifies
+that class/state, but its bounded graphical control fails to observe radial
+injury before a melee injury triggers capture. Neither receipt substitutes for
+the successful runtime above. A corrected per-callback consumption latch also
+preserves distinct legitimate ground and expiry requests.
+
+Strict Clippy and 1,142 workspace tests pass, with 323 installed controls ignored.
+Fresh prototype PS2 constructor/dispatch/context/hurt lookups remain **unknown**;
+no new name attribution is confirmed. Original aliases, raw symbols, detailed
+controls and source inputs stay private. No PS2 ABI or memory layout is imported.
+
+This verifies ordinary Mecc radial injury, not complete NPC combat: action1
+remains quarantined, other active radial recipients and declared-object impact
+branches still require their real consumers. No NPC death, full effect expiry,
+menu/re-entry or Windows-input acceptance is claimed by this control. Earlier
+receipts for those paths remain distinct. The normal menu and controls below
+activate NPCs without a script or environment selector; the diagnostic supplies
+ordinary player/menu commands only. No competing preview download is published.
+
 ### Authored action2 guard connected, 5 December 2026
 
 Runtime `56d84d8d3aa30ab8b9fa9a0e511b80b49e8bb552`, GNU executable SHA256

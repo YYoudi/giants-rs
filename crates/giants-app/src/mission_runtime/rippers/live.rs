@@ -60,6 +60,7 @@ pub(in crate::mission_runtime) struct Frame<'a> {
     pub controlled: Id,
     pub camera: [f32; 3],
     pub seconds: f32,
+    pub elapsed_seconds: f32,
     pub areas: &'a [giants_game::object_time::SlowArea],
     pub objects: &'a [giants_game::actor_environment::Collider],
     pub world: &'a giants_game::WorldAsset,
