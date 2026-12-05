@@ -1,5 +1,26 @@
 # Preview releases and milestone integration
 
+## Kabuto normal-menu input follow-up - 5 December 2026
+
+Source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable SHA256
+`2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d`,
+passes two common-menu graphical movement/mouse-camera/jump/recovery/release
+sessions. Standing jump is followed by clean menu retirement and a fresh running-
+jump entry. The final image is after recovery and is pinned in the gallery.
+Key/mouse resources and offscreen focus are supplied, not Windows events.
+The normal source adapter now retains a brief configured jump press across
+zero-step updates and cancels it on focus/menu loss. A real Windows menu/entry/
+opening-skip/mouse-camera/return/re-entry check succeeds on the earlier movement
+build; sustained Windows walking and jump/landing remain unverified.
+
+The same source retains the in-progress attack sampler behind explicit missing
+hit/wrapped-caller refusals; ordinary attack input remains disabled. Validation
+passes 1,161 portable Rust tests, strict workspace/all-target Clippy and 45 Python
+checks; seventeen installed Kabuto controls pass on the same runtime before the
+host-only input-latch change. Native initialization, full campaign, combat,
+feeding, growth, visible scenery omissions and body framing remain open. This
+branch/source-build receipt neither updates main nor creates a preview download.
+
 ## Kabuto movement across actual target queries - 5 December 2026
 
 Source `866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6`, GNU executable SHA256

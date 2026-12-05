@@ -2,6 +2,14 @@
 
 ## Normal-menu input follow-up - 5 December 2026
 
+Launchable source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable
+SHA256 `2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d`,
+passes two rendered common-menu movement/camera/jump/recovery/release sessions,
+with a zero-entity/audio-owner menu return between entries. Key/mouse resources
+and offscreen focus are supplied. The inspected final capture is after recovery
+and is pinned in the gallery. Use the receipt-checked launcher and mission route
+in BUILD.md. This source build is separate from main and the existing download.
+
 The common source input adapter now retains a configured jump press until its
 next simulation step, using the existing shared press latch. A released brief
 press survives a zero-step update; multiple substeps do not repeat it, and focus
