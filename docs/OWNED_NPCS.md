@@ -9,6 +9,27 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Held-player melee: local candidate, rendered case still unverified
+
+The NPC branch admits an actual current/retained owned Ripper grab parent in
+the common kind3 Mecc receiver, retaining the existing damage, recoil, voice,
+death and terminal owners. Unknown parents and stale lock caches still refuse.
+Twenty private exact-PC controls compare supplied parent links over an actual
+cold Mecc: sixteen nonlethal cases and four fresh-instance lethal cases. The
+sequential exploratory lethal batch is excluded because its first death changes
+the process failure state. No native hold-constructor or whole-world admission
+is established by those controls; prototype PS2 attribution remains unknown.
+
+The combined candidate includes main `5cef4d18`. All 1,168 workspace tests pass
+(347 installed controls ignored), with strict all-target Clippy and formatting.
+Rendered attempts have not yet established a class73/230 injury while the player
+is still held: ordinary injuries, player death, approach stalls and diagnostic
+budgets remain failed or non-covering evidence. A successful controller-copy
+observation and a supplied-input held-hit endpoint make that exact case testable,
+without writing actor poses, health, modes, clocks, RNG or availability. This is
+**implemented-unverified**, not a new delivered gameplay claim. The installed
+main receipt below remains the playable authority until matching rendered proof.
+
 ### Held-player parent in ordinary enemy projectile scenes, 5 December 2026
 
 Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256

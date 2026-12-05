@@ -71,6 +71,15 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected
+on `codex/npc-ripper-held-melee`, with twenty exact-PC controls and the combined
+1,168-test workspace passing. The new held-melee branch remains rendered-
+unverified. Preserve the failed/non-covering attempts and obtain a real positive
+controller response with its actual parent before claiming this path delivered.
+The ordinary-input held-hit endpoint is a measurement only; never supply damage,
+pose, actor mode, clock, RNG or availability to make it pass. Keep the existing
+main build/captures and full NPC/FX/item/map scope authoritative below.
+
 Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
 world-lock pose in ordinary enemy projectile scenes. Eight supplied native
 candidate-branch controls and 1,163 synthetic checks pass; exact GNU and rendered
