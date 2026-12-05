@@ -4302,9 +4302,8 @@
     {
       "title": "The Wife: ordinary large Ripper pistol contact",
       "image": "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp",
-      "caption": "Actual nonlethal pistol contact on the free class230 Ripper, with the player, living target and blood quads visible in the common renderer. Exact combined-main runtime 78c69d7; supplied ordinary movement/look/fire commands, no actor pose, health or death injection. The same executable separately passes two large-Ripper deaths, corpse cleanup and menu/re-entry. This image itself is not a death or cleanup receipt. Pose, materials, blood placement/scale and full native fidelity remain incomplete; Windows input is unverified. This source/local build is separate from preview .12.05.1.",
-      "commit": "78c69d78b6f42dad13014d53cf933bd8c92dec3d",
-      "executable_sha256": "97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb"
+      "caption": "Actual nonlethal pistol contact on the free class230 Ripper, with the player, living target and blood quads visible in the common renderer. Exact combined-main runtime 78c69d7; supplied ordinary movement/look/fire commands, no actor pose, health or death injection. The same executable separately passes two large-Ripper deaths, corpse cleanup and menu/re-entry. This image itself is not a death or cleanup receipt. Pose, materials, blood placement/scale and full native fidelity remain incomplete; Windows input is unverified. This source/local build is separate from preview .12.05.1. Executable SHA256: 97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb.",
+      "commit": "78c69d78b6f42dad13014d53cf933bd8c92dec3d"
     },
     {
       "title": "Ripper explosion and melee damage in Story1",
