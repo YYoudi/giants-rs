@@ -838,5 +838,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
 # Visually inspected actual-build NPC display copy; VP8-only, exact bytes/path.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
 
+# Exact concurrent public navigation revisions, reviewed against reviewed parents:
+# source adapter/range links and qualified unknown routes, no new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '451e9e9118b6498b207f8eeeca450e3068d5a69807523b898de3662cc131f1cf',
+    '458bdf8077d6f6eaee1c1d33ec23bc6f717eba50090479b6f4442bcda92f19d9',
+    '68298901d6517495024846f7db7531d8b4108370c701e5204f6e4f498f089252',
+})
+
 if __name__ == '__main__':
     main()
