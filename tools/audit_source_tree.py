@@ -420,6 +420,10 @@ def approved_images(root):
 # Reviewed minimal swim-turbo navigation; uncertain name and source links only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("d09f529b98909cc014ac10a840013a923e085a0fa833a90f9d526cab5b5dd886")
 
+# Reviewed concurrent Kabuto idle-continuation source link; existing unknown
+# attribution scope retained, without corpus or ABI additions.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("b7d4012cc2d7d0223de1652ab291f206a37633f8de447cb2b1d9ee7a3e764a77")
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
