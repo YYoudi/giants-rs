@@ -8560,19 +8560,18 @@ impl Session {
                         .construction_fields
                         .as_ref()
                         .ok_or("projectile scene actor fields absent")?;
-                    let parent = resident
-                        .attachment
-                        .map(|a| {
+                    let parent = session
+                        .enemy_projectile_scene_parent(actor)?
+                        .map(|parent| {
                             scene
                                 .keys
-                                .get(&Target::Actor(a.parent))
+                                .get(&Target::Actor(parent))
                                 .copied()
                                 .ok_or("projectile scene actor parent absent")
                         })
                         .transpose()?
                         .unwrap_or(0);
-                    if resident.presentation_parent.is_some()
-                        || parent != object.parent
+                    if parent != object.parent
                         || fields.object_flags != object.active
                         || fields.configuration[14] != object.personality
                     {
@@ -8591,6 +8590,23 @@ impl Session {
             }
             Ok((u32::MAX, owner, scene.objects, scene.identities))
         })
+    }
+    /// Project the real parent into the query-local scene. A held Mecc must have
+    /// the actual current world-lock affine; an arbitrary presentation link is
+    /// not a collision binding. Unknown, stale and dual parent owners refuse.
+    pub fn enemy_projectile_scene_parent(&self, id: Id) -> Result<Option<Id>, String> {
+        let actor = self.get(id).ok_or("projectile scene parent actor absent")?;
+        if actor.presentation_parent.is_some() {
+            if actor.class != 2 || actor.attachment.is_some() {
+                return Err("projectile scene parent requires its acquired held Mecc owner".into());
+            }
+            self.current_ripper_held_affine(id)?;
+            return Ok(actor.presentation_parent);
+        }
+        if self.ripper_held_player(id).is_some() {
+            return Err("projectile scene active hold has no actual parent".into());
+        }
+        Ok(actor.attachment.map(|a| a.parent))
     }
     fn advance_enemy_projectile_query(
         &mut self,
