@@ -2457,6 +2457,16 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December retained resident bounds: pending selection now defaults to the
+completed resident environment's cached box. Five installed caller cases check
+initial/moving/primary geometry, stale/missing refusal and cleanup; three valid
+outputs agree bit for bit with the full original PC writer and cached transform.
+Only six bound words change in those native controls. Descriptor/affine inputs
+remain supplied from the installed source control; this does not prove native
+world scheduling or ordinary dash. Other target families, mission selection,
+scalar, linked/proxy and downstream consumers remain required. Do not refresh
+geometry during selection or substitute a fresh mesh computation for its cache.
+
 5 December owned pending selection: the running local caller now consumes the
 actual common list, owner pose/preceding facing and lazy owned eligibility. The
 whole-list control exposed an absent held state0 damage owner; cold class669

@@ -1,6 +1,7 @@
 //! Pre-physical pending selection over the actual common list and owned
 //! eligibility readers. Prototype PS2 attribution remains unknown. Viewport,
-//! selection and scalar/cached-bounds producers remain required world services.
+//! selection and scalar producers remain required world services. Cached bounds
+//! default to the completed resident environment owner.
 use super::*;
 use crate::{delphi_pending_target as pending, volume_queries::Bounds};
 
@@ -18,7 +19,16 @@ pub struct Input {
 pub trait World {
     fn selected_player(&mut self, session: &Session) -> Result<Option<Id>, String>;
     fn threshold_value(&mut self, session: &Session, target: Id) -> Result<f32, String>;
-    fn current_bounds(&mut self, session: &Session, target: Id) -> Result<Bounds, String>;
+    /// Read the retained output of the explicit environment geometry phase.
+    /// Never refresh geometry during selection. Missing, stale or unfinished
+    /// owners remain errors; other actor families require their own real owner.
+    fn current_bounds(&mut self, session: &Session, target: Id) -> Result<Bounds, String> {
+        let fields = session.actor_environment(target)?.geometry_fields();
+        Ok(Bounds {
+            min: fields.bounds[..3].try_into().unwrap(),
+            max: fields.bounds[3..].try_into().unwrap(),
+        })
+    }
 }
 struct Services<'a, W> {
     session: &'a Session,

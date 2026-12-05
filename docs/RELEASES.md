@@ -1,5 +1,15 @@
 # Preview releases and milestone integration
 
+## Delphi retained resident bounds - 5 December 2026
+
+Pending selection now reads the completed resident environment's retained box
+by default, refusing stale/missing owners without query-time refresh. Five
+installed caller cases pass; the three valid outputs agree bit for bit with
+the complete original PC writer and cached transform dependency. Other target
+families, selection/scalar ownership and linked consumers remain prerequisites
+for ordinary dash. This source dependency adds no public download or new
+rendered/Windows-input acceptance. Prototype PS2 attribution remains unknown.
+
 ## Delphi owned pending selection - 5 December 2026
 
 The component now binds the actual common population, owner pose/facing and

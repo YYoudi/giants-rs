@@ -839,6 +839,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/OWNED_NPCS.md"].update({
     "f7cd2205c7003c8ee7f4b2a51172a4ba31d4ed48ccc7b30cafadce34d4483539",
     "9897376f20619b012e8c9597cc76ef8eb0e3b2fa5be197ca7baf7bb9c7f1acd8",
 })
+# Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("b9c32b691cc95ef12ee42b768a179abcb43ab2dbdc3bb8718938e47d7a6c44d1")
+
 
 def scan(root):
     approved = approved_images(root)

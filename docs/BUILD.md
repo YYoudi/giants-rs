@@ -11,6 +11,11 @@ It uses actual constructor/health/list owners with supplied viewport, caller
 kind/window and scalar/cached bounds. It checks pending publication, lazy reads,
 required-service failures/no replay and cleanup. It does not produce live cached
 bounds, grant linked physical admission or validate App dash/GPU/Windows input.
+The separate `source_delphi_pending_reads_owned_cached_bounds_` control uses
+actual initialized resident environments and explicit geometry refresh. It checks
+initial/moving/primary bounds and missing/stale refusals without query-time
+refresh. Viewport, scalar, eligibility and caller window remain supplied; other
+target families and App admission remain separate.
 
 For the owned candidate reader control, use the compatible Delphi root/executable
 setup below and run:

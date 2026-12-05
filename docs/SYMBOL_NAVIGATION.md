@@ -19,7 +19,11 @@ The actual common-list pending component is in
 [`resident_states::delphi_pending`](../crates/giants-game/src/resident_states/delphi_pending.rs),
 using the lazy eligibility boundary in
 [`delphi_pending_target`](../crates/giants-game/src/delphi_pending_target.rs).
-Its required scalar/cached-bounds owners and App consumers remain separate;
+Its required scalar owner and App consumers remain separate. The default box
+reader now uses the completed resident environment, retaining the shared
+[`collision_bounds`](../crates/giants-game/src/collision_bounds.rs) output without
+query-time refresh. The bounds writer and cached point-transform dependency
+also retain **unknown** prototype PS2 attribution after fresh lookups;
 the fresh lookup assigns no prototype routine identity or ABI. The held state0
 constructor's retained health store is likewise PC evidence, not a recovered name.
 

@@ -1,5 +1,25 @@
 # Owned Delphi construction, physical state and animation
 
+## Retained resident bounds for pending selection - 5 December 2026
+
+The pending-world boundary now reads the actual completed resident environment
+by default. It reuses the retained output of the shared bounds writer; selection
+never refreshes geometry. Missing, stale or unfinished owners remain errors.
+Other target families still require their own acquired producer.
+
+An installed local-caller control checks initial and explicitly refreshed moving
+bounds, a controlled primary-model slot, stale/missing refusal, typed pending
+publication and cleanup. The three valid retained outputs agree bit for bit
+with the complete original PC writer and its cached point-transform dependency:
+24 corner transforms, only the six bound words written, other actor/resource
+bytes unchanged. Resource descriptors and affine/header inputs are supplied
+from the installed source control; this does not prove native world scheduling.
+Prototype PS2 attribution remains unknown for both routines after a fresh lookup.
+
+Selected-player identity, viewport, scalar, other cached-bound owners and the
+linked/proxy consumers remain prerequisites for ordinary App dash. This is a
+component dependency, with no new Windows-input or rendered-target acceptance.
+
 ## Owned pending selection and held health - 5 December 2026
 
 The running local caller can now search the Session's actual common-list order

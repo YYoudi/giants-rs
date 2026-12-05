@@ -1,4 +1,6 @@
 use super::*;
+#[path = "cached_bounds_tests.rs"]
+mod cached_bounds_tests;
 #[path = "movement_tests.rs"]
 mod movement_tests;
 #[path = "pending_tests.rs"]
@@ -215,6 +217,7 @@ struct Plan {
     eligibility_probes: Vec<Id>,
     eligibility_results: Vec<(Id, Result<bool, String>, usize)>,
     pending_input: Option<DelphiPendingInput>,
+    owned_pending_bounds: bool,
     pending_scalars: BTreeMap<Id, f32>,
     pending_bounds: BTreeMap<Id, crate::volume_queries::Bounds>,
     pending_events: Vec<(&'static str, Option<Id>)>,
@@ -243,6 +246,15 @@ impl DelphiPendingWorld for Plan {
             .get(&target)
             .copied()
             .ok_or("required pending cached bounds missing".into())
+    }
+}
+struct OwnedPendingBounds<'a>(&'a mut Plan);
+impl DelphiPendingWorld for OwnedPendingBounds<'_> {
+    fn selected_player(&mut self, session: &Session) -> Result<Option<Id>, String> {
+        self.0.selected_player(session)
+    }
+    fn threshold_value(&mut self, session: &Session, target: Id) -> Result<f32, String> {
+        self.0.threshold_value(session, target)
     }
 }
 struct Bound<'a> {
@@ -455,9 +467,16 @@ impl target::World<Id, Id> for Bound<'_> {
                 input,
                 self.plan,
             ));
-            let result = self
-                .session
-                .query_delphi_prephysical_pending_target(self.owner, input, self.plan);
+            let result = if self.plan.owned_pending_bounds {
+                self.session.query_delphi_prephysical_pending_target(
+                    self.owner,
+                    input,
+                    &mut OwnedPendingBounds(self.plan),
+                )
+            } else {
+                self.session
+                    .query_delphi_prephysical_pending_target(self.owner, input, self.plan)
+            };
             self.plan.pending_results.push(result.clone());
             return result;
         }
