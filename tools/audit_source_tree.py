@@ -1080,23 +1080,6 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac',
 })
 
-<<<<<<< HEAD
-
-# Reviewed concurrent bounded NPC house-contact receipts and qualified Kabuto
-# navigation only; unchanged minimal aliases/unknown mappings, exact prose blobs.
-REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
-    '84970bf3cadb2be86344a0a40a412ce2a1d1ed0ef7d9db1b2b3119c30a577601',
-    '1a87a688124edeb31bf9af7d36aa60fc23de9e8e1f848bfab636b8e1d17eef98',
-    'df9a42a336c8308a356ae64461d030fa98fa2f7b1e513482fbac41c360536b07',
-})
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
-    '451e9e9118b6498b207f8eeeca450e3068d5a69807523b898de3662cc131f1cf'
-)
-# Visually inspected exact-build NPC display copy pinned by its own manifest.
-# VP8-only WebP, no metadata; no other corpus, executable or image allowance.
-REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
-
-=======
 # Exact NPC declared-impact receipts: retained minimal aliases and qualified
 # runtime/failed-control summaries only; no corpus or native listing.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
@@ -1138,6 +1121,5 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('ac560be04f91c164c6
 # runtime/failed-control summaries only; no native listing or corpus.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182c9105514c438d3cc494eb3c2196b2d87e70b6bd')
 
->>>>>>> origin/main
 if __name__ == '__main__':
     main()

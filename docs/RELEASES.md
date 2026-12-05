@@ -1,6 +1,44 @@
 # Preview releases and milestone integration
 
-<<<<<<< HEAD
+## Actual held-player parent in Ripper projectile scenes - 5 December 2026
+
+Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256
+`3afaeffb65dddf2d10d363e1a8c2a37e60379d98f54f919ccb7d52c2cc2c07f9`,
+connects the actual acquired held-player parent/current lock to ordinary enemy
+projectile query identities. Story1 observes flight during a real hold, reciprocal
+large-Ripper injury/death/core retirement and one entity-clean menu return. Its
+full verdict remains false at separate NPC held-melee/target ownership guards.
+The same binary passes two The Wife death/core-retirement/menu cycles; both audio
+releases have zero assets but pending requests. Exact scopes are in OWNED_NPCS.md.
+This is source/local-build progress, not a new preview download or completed goal.
+
+## Callbackless scenery contacts in ordinary Ripper encounters - 5 December 2026
+
+Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256
+`02ea5dc20b8cb6e1151f953dab86e179060674e6c29b04e927d3317c14027ff9`,
+connects actual state0 scenery contacts to positive enemy-shot dispatch and
+retirement without invented health or FX. Story1 observes four such contacts,
+large-Ripper movement and actual player injury, but its full control fails on
+the unsupported fragmented Mecc death consumer. A separate held-combat run has
+one reciprocal large-Ripper death/core-retirement/menu cycle and actual player
+death on re-entry. OWNED_NPCS.md preserves exact receipts and limitations.
+The same executable passes two reciprocal The Wife death/core-retirement/menu
+cycles, with zero remaining entities/audio assets. This bounded source/local
+milestone is not a new preview download or full goal
+completion. Keep the existing download and displayed capture identities distinct.
+
+## Enemy-shot house impacts in ordinary Ripper encounters - 5 December 2026
+
+Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4`, GNU executable SHA256
+`f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d`,
+connects actual static house damage/FX/geometry and projectile core retirement.
+Story1 observes 41 completed contacts, two moving large-Ripper deaths/core
+retirements and menu/re-entry. Its strict full verdict remains false for missing
+large-Ripper player injury; five state0 contacts remain refused. The same binary
+passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecessor,
+menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
+milestone leaves the public preview download unchanged and the full goal open.
+
 ## Delphi App camera/selection reader - 5 December 2026
 
 Ordinary motion now consumes actual selected-player and preceding normal-camera
@@ -357,46 +395,6 @@ OWNED_DELPHI.md records the launch path, controls and evidence boundaries.
 Windows input, specialized jump variants, turbo/energy, combat, materials, full
 scheduling/campaign and native fidelity remain unfinished. This source/local
 build milestone leaves the .12.04.1 download unchanged.
-=======
-## Actual held-player parent in Ripper projectile scenes - 5 December 2026
-
-Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256
-`3afaeffb65dddf2d10d363e1a8c2a37e60379d98f54f919ccb7d52c2cc2c07f9`,
-connects the actual acquired held-player parent/current lock to ordinary enemy
-projectile query identities. Story1 observes flight during a real hold, reciprocal
-large-Ripper injury/death/core retirement and one entity-clean menu return. Its
-full verdict remains false at separate NPC held-melee/target ownership guards.
-The same binary passes two The Wife death/core-retirement/menu cycles; both audio
-releases have zero assets but pending requests. Exact scopes are in OWNED_NPCS.md.
-This is source/local-build progress, not a new preview download or completed goal.
-
-## Callbackless scenery contacts in ordinary Ripper encounters - 5 December 2026
-
-Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256
-`02ea5dc20b8cb6e1151f953dab86e179060674e6c29b04e927d3317c14027ff9`,
-connects actual state0 scenery contacts to positive enemy-shot dispatch and
-retirement without invented health or FX. Story1 observes four such contacts,
-large-Ripper movement and actual player injury, but its full control fails on
-the unsupported fragmented Mecc death consumer. A separate held-combat run has
-one reciprocal large-Ripper death/core-retirement/menu cycle and actual player
-death on re-entry. OWNED_NPCS.md preserves exact receipts and limitations.
-The same executable passes two reciprocal The Wife death/core-retirement/menu
-cycles, with zero remaining entities/audio assets. This bounded source/local
-milestone is not a new preview download or full goal
-completion. Keep the existing download and displayed capture identities distinct.
-
-## Enemy-shot house impacts in ordinary Ripper encounters - 5 December 2026
-
-Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4`, GNU executable SHA256
-`f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d`,
-connects actual static house damage/FX/geometry and projectile core retirement.
-Story1 observes 41 completed contacts, two moving large-Ripper deaths/core
-retirements and menu/re-entry. Its strict full verdict remains false for missing
-large-Ripper player injury; five state0 contacts remain refused. The same binary
-passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecessor,
-menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
-milestone leaves the public preview download unchanged and the full goal open.
->>>>>>> origin/main
 
 ## Authored Ripper path in the common runtime - 5 December 2026
 
