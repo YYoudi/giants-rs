@@ -1009,6 +1009,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add(
     '11e0ea7a4c014742edf2a607959c1e41f148ffc823b876fe0dc249853898f35f'
 )
+# Reviewed exact follow-up: failed NPC encounter and retained shot-failure
+# bookkeeping, same bounded aliases and explicit missing-impact prerequisite.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add(
+    'fee566e0b942434fefa097df848b52407733bbbe1dd4b47c4a3ed74447c76653'
+)
 
 if __name__ == '__main__':
     main()
