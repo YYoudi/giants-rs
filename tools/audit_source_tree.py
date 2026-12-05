@@ -809,5 +809,27 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7
 # only the actual owner binding and still-required parent decision are added.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('68298901d6517495024846f7db7531d8b4108370c701e5204f6e4f498f089252')
 
+# Reviewed concurrent public navigation revisions: existing minimal PC aliases,
+# unknown prototype routes and bounded producer/consumer summaries only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '458bdf8077d6f6eaee1c1d33ec23bc6f717eba50090479b6f4442bcda92f19d9',
+    'b5e7fde7d0a631a4d7a8ecf3273dc735d3e81dc1943fa481b415ffe2529288d9',
+    'b9c32b691cc95ef12ee42b768a179abcb43ab2dbdc3bb8718938e47d7a6c44d1',
+})
+# Exact public NPC revisions: acquired path/owner boundaries, failed controls
+# and bounded rendered receipts; no listings, point tables or corpus exports.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'] = {
+    'f7bfe76f4d97282c5975482945c19b218abcea351d6f83a7ba5937d67d50d225',
+    'fee566e0b942434fefa097df848b52407733bbbe1dd4b47c4a3ed74447c76653',
+    '11e0ea7a4c014742edf2a607959c1e41f148ffc823b876fe0dc249853898f35f',
+    '9897376f20619b012e8c9597cc76ef8eb0e3b2fa5be197ca7baf7bb9c7f1acd8',
+    '99a048aa836aaba9bb4978c345680d6d4c7ab43cc6a97370042d9de0ca275478',
+    'f7cd2205c7003c8ee7f4b2a51172a4ba31d4ed48ccc7b30cafadce34d4483539',
+    'd353047179e6cffb595a256de0bf18942f02e6cb83e4c867906a5bba89268e23',
+}
+# Visually inspected concurrent public Bevy display copy and exact caption;
+# VP8-only WebP, no metadata, pinned in the public gallery manifest.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp'] = '24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b'
+
 if __name__ == '__main__':
     main()
