@@ -67,6 +67,11 @@ impl bevy::app::Plugin for Plugin {
         app.world_mut()
             .resource_mut::<Runtime>()
             .normal_combat_globals = process;
+        let spell_access = app
+            .world_mut()
+            .get_resource_mut::<crate::startup_configuration::Configuration>()
+            .and_then(|mut config| config.take_spell_access());
+        app.world_mut().resource_mut::<Runtime>().spell_access = spell_access;
         app.add_systems(
             Update,
             failure::update
@@ -223,6 +228,7 @@ impl Active {
 }
 #[derive(Resource, Default)]
 pub struct Runtime {
+    spell_access: Option<giants_game::spell_access::Process>,
     normal_combat_globals: Option<giants_game::mission_guard_state::Process>,
     normal_mecc_hit_clock: giants_game::controlled_mecc_hit_clock::Clock,
     normal_failure_sample: Option<(u64, u64)>,

@@ -2593,6 +2593,17 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December persistent item-access provider: actual application launch owns the
+spell-quantity bypass independently of camera force/owner override, moves it once
+into Runtime and retains its word/uncertainty across menu/mission retirement.
+The driver reads it without admitting targeting. Original command dispatcher,
+string comparison, session guard and following item eligibility pass 576 supplied
+cases; startup zero storage is separately checked. The ordinary CLI exposes no
+native writer. Source controls check warm retention and missing/unknown refusal
+before physical advance/no replay. Camera selector lifecycle, actual pending/target
+geometry producers, proxy drawing and linked consumers remain the dash blockers.
+This is a source prerequisite, not a new preview or complete console/startup proof.
+
 5 December source camera-point provider: external immutable metadata plus the
 actual camera position/published axis now feed the same preceding-view App
 reader. Bounded original dispatcher/fallback controls cover 384 distinct samples

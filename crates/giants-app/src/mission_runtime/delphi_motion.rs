@@ -190,7 +190,7 @@ impl Driver {
         seconds: f32,
         sensitivity: f32,
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
-        target_camera: &TargetCamera,
+        target_inputs: &TargetInputs<'_>,
     ) -> Result<(), String> {
         if self.failure.is_some() {
             return Err("Delphi motion driver is quarantined".into());
@@ -201,7 +201,7 @@ impl Driver {
             seconds,
             sensitivity,
             camera,
-            target_camera,
+            target_inputs,
         );
         if let Err(error) = &result {
             self.failure = Some(error.clone());
@@ -215,8 +215,10 @@ impl Driver {
         seconds: f32,
         sensitivity: f32,
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
-        target_camera: &TargetCamera,
+        target_inputs: &TargetInputs<'_>,
     ) -> Result<(), String> {
+        let target_camera = &target_inputs.camera;
+        let item_bypass = target_inputs.items.word()?;
         if active.player_owner()? != self.owner || !seconds.is_finite() || seconds <= 0. {
             return Err("Delphi motion owner or clock changed".into());
         }
@@ -239,7 +241,7 @@ impl Driver {
         }
         if number == 1 || number.is_multiple_of(32) {
             println!(
-                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={:?} forward={:?} fallback={:?} app_targeting_ready=false",
+                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={:?} forward={:?} fallback={:?} item_bypass={item_bypass} app_targeting_ready=false",
                 target_camera.physical_number,
                 target_camera.output.number,
                 target_camera.selected,

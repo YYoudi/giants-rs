@@ -1496,8 +1496,19 @@ axis (three), external distance (one), original point result (three). It reads
 the distance independently from `GIANTS_DELPHI_EXECUTABLE` and compares result
 bits. Keep original observations and fixtures private. Run it with
 `cargo test --locked -p giants-game source_delphi_camera_target_matches_original_points --target x86_64-pc-windows-gnu -- --ignored`.
-This verifies the bounded point calculation, not the complete primary, override
-route or ordinary dash. The common App entry/water/re-entry controls additionally
+The ignored `source_spell_access_matches_original_command_and_item_branch`
+control separately consumes `GIANTS_SPELL_ACCESS_CONTROL`: private rows containing
+an ASCII command encoded as hexadecimal bytes (`-` for empty), followed by seven
+hexadecimal u32 words (session mode, prior bypass, independent camera force,
+independent owner override, original return, resulting bypass, item eligibility).
+Run with `cargo test --locked -p giants-game source_spell_access_matches_original_command_and_item_branch --target x86_64-pc-windows-gnu -- --ignored`.
+The ordinary CLI exposes no native bypass writer; the App controls separately
+check real launch ownership, menu retention and missing/unknown refusal. Keep
+original command observations private. Neither control proves a console UI or
+native mission startup.
+
+The camera-point control verifies that bounded calculation, not the complete
+primary, override route or ordinary dash. The common App entry/water/re-entry controls additionally
 bind the point to the actual preceding camera publication and selected owner.
 
 With the same Delphi inputs, the ignored

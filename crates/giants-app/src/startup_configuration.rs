@@ -7,6 +7,7 @@ use giants_game::startup_playback::Playback;
 pub(crate) struct Configuration {
     playback: Playback,
     combat_process: Option<giants_game::mission_guard_state::Process>,
+    spell_access: Option<giants_game::spell_access::Process>,
 }
 
 impl Configuration {
@@ -23,6 +24,7 @@ impl Configuration {
         Self {
             playback,
             combat_process: Some(combat_process),
+            spell_access: Some(giants_game::spell_access::Process::start_process()),
         }
     }
 
@@ -33,5 +35,8 @@ impl Configuration {
         &mut self,
     ) -> Option<giants_game::mission_guard_state::Process> {
         self.combat_process.take()
+    }
+    pub(crate) fn take_spell_access(&mut self) -> Option<giants_game::spell_access::Process> {
+        self.spell_access.take()
     }
 }

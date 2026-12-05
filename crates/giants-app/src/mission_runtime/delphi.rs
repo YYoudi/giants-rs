@@ -72,6 +72,10 @@ struct TargetCamera {
     output: mecc_camera_update::Output,
     fallback: [f32; 3],
 }
+struct TargetInputs<'a> {
+    camera: TargetCamera,
+    items: &'a giants_game::spell_access::Process,
+}
 impl State {
     fn accept_camera(
         &mut self,
@@ -471,6 +475,7 @@ impl Runtime {
         view: &crate::source_view::SourceView,
         buffers: &mut Assets<bevy::render::storage::ShaderBuffer>,
     ) -> Result<(), String> {
+        let items = self.spell_access.as_ref();
         let active = self.active.as_mut().ok_or("Delphi mission absent")?;
         let mut state = active
             .payload
@@ -502,7 +507,10 @@ impl Runtime {
                         controlled,
                         owner: target_camera.owner,
                     },
-                    &target_camera,
+                    &TargetInputs {
+                        camera: target_camera,
+                        items: items.ok_or("Delphi item access requires actual process startup")?,
+                    },
                 ),
                 None => Err("Delphi motion component is not prepared".into()),
             }?;
@@ -821,7 +829,12 @@ mod tests {
             water: None,
             render_water: false,
         };
-        let mut runtime = Runtime::default();
+        let mut config = crate::startup_configuration::Configuration::begin();
+        let mut runtime = Runtime {
+            spell_access: config.take_spell_access(),
+            ..Default::default()
+        };
+        assert!(config.take_spell_access().is_none());
         let baseline = ecs.query::<Entity>().iter(&ecs).count();
         assert!(
             !runtime
@@ -829,6 +842,22 @@ mod tests {
                 .unwrap()
         );
         for ticket in [1201, 1202, 1203, 1204] {
+            if ticket == 1202 {
+                assert_eq!(
+                    runtime
+                        .spell_access
+                        .as_mut()
+                        .unwrap()
+                        .try_command("ineedspells", 0)
+                        .unwrap(),
+                    giants_game::spell_access::Command::Toggled
+                );
+            }
+            let expected_item_word = u32::from(ticket >= 1202);
+            assert_eq!(
+                runtime.spell_access.as_ref().unwrap().word().unwrap(),
+                expected_item_word
+            );
             let packet = Arc::new(
                 giants_game::mission_loading::prepare(&root, menu.request("Rstory1", 0).unwrap())
                     .unwrap(),
@@ -1302,8 +1331,8 @@ mod tests {
                 }
                 assert!(runtime.take_delphi_sounds(ticket).is_empty());
             }
-            // Refuse stale publication before another physical prefix and
-            // retain the failure until the actual next mission entry.
+            // Refuse missing process, stale view and an actual unbound writer
+            // before another physical prefix; retain failure without replay.
             let before = runtime
                 .active
                 .as_ref()
@@ -1312,18 +1341,35 @@ mod tests {
                 .delphi_physical(owner)
                 .unwrap()
                 .number;
-            runtime
-                .active
-                .as_mut()
-                .unwrap()
-                .payload
-                .delphi_entry
-                .as_mut()
-                .unwrap()
-                .camera_stamp
-                .as_mut()
-                .unwrap()
-                .physical_number += 1;
+            let detached_items = if ticket == 1201 {
+                runtime.spell_access.take()
+            } else {
+                None
+            };
+            let expected_error = if ticket == 1201 {
+                "actual process startup"
+            } else if ticket == 1204 {
+                runtime
+                    .spell_access
+                    .as_mut()
+                    .unwrap()
+                    .require_unbound_writer("unported item command");
+                "actual producer"
+            } else {
+                runtime
+                    .active
+                    .as_mut()
+                    .unwrap()
+                    .payload
+                    .delphi_entry
+                    .as_mut()
+                    .unwrap()
+                    .camera_stamp
+                    .as_mut()
+                    .unwrap()
+                    .physical_number += 1;
+                "stale"
+            };
             for _ in 0..2 {
                 let error = runtime
                     .advance_delphi_motion(
@@ -1338,7 +1384,7 @@ mod tests {
                         &mut buffers,
                     )
                     .unwrap_err();
-                assert!(error.contains("stale"), "{error}");
+                assert!(error.contains(expected_error), "{error}");
                 assert_eq!(
                     runtime
                         .active
@@ -1351,12 +1397,21 @@ mod tests {
                     before
                 );
             }
+            if let Some(items) = detached_items {
+                runtime.spell_access = Some(items);
+            }
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));
             queue.apply(&mut ecs);
             assert!(runtime.active.is_none());
             assert!(runtime.smoke_geometry.is_empty());
             assert_eq!(ecs.query::<Entity>().iter(&ecs).count(), baseline);
+            let item_word = runtime.spell_access.as_ref().unwrap().word();
+            if ticket == 1204 {
+                assert!(item_word.is_err());
+            } else {
+                assert_eq!(item_word.unwrap(), expected_item_word);
+            }
         }
     }
 }

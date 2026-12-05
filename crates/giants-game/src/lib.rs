@@ -793,6 +793,7 @@ pub mod sound_descriptor;
 pub mod sound_playback;
 pub mod sound_resources;
 pub mod sound_sample;
+pub mod spell_access;
 pub mod world_source;
 
 pub mod timed_effect;

@@ -39,6 +39,38 @@ passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecess
 menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
 milestone leaves the public preview download unchanged and the full goal open.
 
+## Delphi persistent item-access provider - 5 December 2026
+
+The spell-quantity bypass now has one process owner, moved from actual launch
+configuration into the common Runtime and retained across menu/mission retirement.
+The Delphi driver reads this independent owner alongside its preceding camera
+inputs; a missing startup owner or reached unported writer refuses before the
+next physical prefix. Camera force and camera-owner override are separate fields.
+The item eligibility adapter preserves the lazy read after its existing gates.
+
+A complete original command-dispatch control executes the original ASCII string
+comparison and session guard, followed by original item eligibility. Its 576
+supplied cases vary command case/misses, session mode, prior word and independent
+camera flags. They establish the bounded toggle/denial and quantity bypass, not a
+console UI, other commands, native mission startup or full targeting admission.
+The native process image independently supplies the initial zero-storage evidence.
+The ordinary CLI exposes neither native writer; the acquired command kernel is
+not a newly available gameplay cheat. A reached unported writer remains unknown.
+
+The source App controls exercise move-once startup ownership, retained word across
+four entries/menu retirement, missing-owner refusal, stale view and retained
+unknown-writer failure without replay. Ordinary dash still needs actual camera
+selector ownership, pending/geometry scheduling, proxy drawing and linked consumers.
+This source follow-up does not replace the earlier rendered executable or download.
+
+
+Validation: 1,187 portable Rust tests and all three installed Delphi App controls
+pass. The separate original command/item control covers 576 supplied cases; 45
+Python checks and dashboard export/syntax pass. The App checks retain the same
+process owner through entry, movement/water and menu cleanup; controlled command
+calls and an unbound-writer sentinel are explicit test inputs. No ordinary command
+UI, new rendered executable, download or complete dash acceptance follows.
+
 ## Delphi source camera-point provider - 5 December 2026
 
 The camera-point provider now reads its immutable distance from the external

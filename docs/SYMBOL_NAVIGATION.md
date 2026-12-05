@@ -832,3 +832,17 @@ retains these aliases and search keys. The central reconstruction method pins
 both binary identities. PC caller/getter observations and scoped controls establish
 the implemented PC point calculation, not these prototype correspondences, a
 prototype signature/layout, the complete primary or playable dash fidelity.
+
+## Delphi persistent item-access search route
+
+Literal prototype PS2 `reaper_can_cast_spell_specific__FP6OBJECTP13ObjSpecReaperi`
+(`0x001a2d10`) is an **unknown** navigation candidate for PC debug-1.1 item
+eligibility `FUN_004c1d80`, retained in
+[`delphi_item_query`](../crates/giants-game/src/delphi_item_query.rs) and
+[`spell_access::Process::eligible`](../crates/giants-game/src/spell_access.rs).
+Its signature interpretation remains unassigned. The separate PC command
+producer `FUN_004a6020` has no assigned prototype identity. Original command,
+string/session guard and eligibility controls establish only the acquired PC
+field/command profile; they confirm neither these names nor a console UI,
+native startup, complete targeting or fidelity. The central reconstruction
+method pins both binary identities; no prototype ABI/layout is imported.
