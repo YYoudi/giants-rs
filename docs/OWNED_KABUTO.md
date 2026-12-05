@@ -21,7 +21,7 @@ controller. Full native/campaign admission and all four native requirements
 remain separate. Jump, combat, grabbing, feeding and growth remain unavailable.
 No new download, main delivery or native fidelity is claimed by this local build.
 
-## Current movement checkpoint
+## Earlier source-command movement checkpoint
 
 Source `432890d` passes an actual common-renderer control on its exact GNU
 executable (`bb84ac024caf4009f3e3fbb51dc5bd048f8d9f877797e739a484fd3a21db6985`).
@@ -41,10 +41,10 @@ actual mission factory; they do not prove a natural impact in that flat walk.
 Per-frame history and rejected-replay preservation are checked. The terrain,
 audio-owner position and audio listener use the current canonical source owners.
 
-The next checkpoint connects this bounded locomotion capability to the normal
-menu's partial controller path. Native initialization and campaign admission
-remain separate, and all four native requirements remain pending. Keyboard,
-mouse, cancellation and re-entry must be checked on the resulting exact build.
+At that checkpoint the next task was the normal menu's partial controller path.
+The newer control above covers its supplied key/mouse resources and re-entry.
+Native initialization, campaign admission and all four native requirements
+remain separate; Windows device interaction is still unverified.
 
 Current shared-renderer dependency: actual class671/672 contact impacts now
 submit their current source ANM vertices, affine, camera-facing personality and

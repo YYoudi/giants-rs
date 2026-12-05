@@ -226,7 +226,7 @@ nine installed Kabuto App controls, four component-frame controls and the four
 shared NPC-render/Delphi-entry/Mecc-pub regressions pass. Strict Clippy and the
 45 Python/dashboard checks pass; source tests do not establish native fidelity.
 
-Current source movement checkpoint `432890d` passes 900 supplied idle/walk-turn/
+Earlier source movement checkpoint `432890d` passes 900 supplied idle/walk-turn/
 released cycles in the real common renderer. Inspected cold/moved images show
 Kabuto and its following source camera; 16 real muted sinks start with no false
 owner cancellation or audio backlog failure. The gallery pins those display
