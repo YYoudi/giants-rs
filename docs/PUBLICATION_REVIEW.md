@@ -130,6 +130,12 @@ distribution remains blocked. Actual cutover status is recorded in TRANSITION.md
 - Baseline hosted CI and the later local build/package checks are recorded in
   TRANSITION.md. Neither result establishes rights or gameplay fidelity.
 
+For current publication preflight, use a separate public-only clone and fetch
+all public remote heads before running the history scanner, matching hosted
+checkout. A topic/main-ancestry-only report does not cover concurrent public
+branches. Keep private research refs out of that clone; inspect new findings
+individually and pin only the exact reviewed path and bytes.
+
 ## Source provenance triage and targeted inspection
 
 The prepared runtime contains 433 Rust files and 23 WESL files: 139,281 lines,

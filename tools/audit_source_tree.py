@@ -1044,5 +1044,14 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     '68298901d6517495024846f7db7531d8b4108370c701e5204f6e4f498f089252'
 )
 
+# Exact concurrent public navigation revisions, reviewed against their already
+# reviewed parents: qualified unknown search routes and adapter links only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '6557407f359d296e2ef9fb3e2faf9a69c9ede9c19c7e27865e0939ac09c0be98',
+    'b5e7fde7d0a631a4d7a8ecf3273dc735d3e81dc1943fa481b415ffe2529288d9',
+    'b9c32b691cc95ef12ee42b768a179abcb43ab2dbdc3bb8718938e47d7a6c44d1',
+    'c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac',
+})
+
 if __name__ == '__main__':
     main()
