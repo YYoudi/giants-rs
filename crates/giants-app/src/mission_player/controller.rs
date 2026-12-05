@@ -1228,19 +1228,29 @@ pub(super) fn update(
                         .mission_look(Vec2::new(0., camera.angles[1].to_radians()), false);
                 }
             }
-            let defense_ticket = controller.ticket;
-            if replay_running
+            let defense = if replay_running
                 && (crate::frontend_scene::building_objectives_probe()
                     || crate::frontend_scene::objective_interaction_probe()
                     || Controller::campaign_probe())
-                && let Some(defense) = ripper_probe::objective_defense(
-                    &mut controller.state,
+            {
+                let ticket = controller.ticket;
+                let Controller {
+                    state,
+                    ripper_navigation,
+                    ..
+                } = &mut *controller;
+                ripper_probe::objective_defense(
+                    state,
+                    ripper_navigation,
                     &mut runtime,
-                    defense_ticket,
+                    ticket,
                     tick,
                 )
                 .expect("ordinary mission defense input failed")
-            {
+            } else {
+                None
+            };
+            if let Some(defense) = defense {
                 axes = defense.axes;
                 thrust = defense.thrust;
                 boost = false;

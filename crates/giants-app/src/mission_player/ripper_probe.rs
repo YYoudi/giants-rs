@@ -136,6 +136,7 @@ pub(super) fn pistol_look_target(
 /// Supplied look/fire/retreat/jet only; ordinary gameplay has no automatic defense.
 pub(super) fn objective_defense(
     state: &mut crate::mecc_dev_scene::State,
+    navigation: &mut Navigation,
     runtime: &mut Runtime,
     ticket: u64,
     step: u32,
@@ -162,7 +163,19 @@ pub(super) fn objective_defense(
         aim[2] += 8.;
     }
     let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
-    let thrust = distance < 180. && position[2] - aim[2] < 40. && state.mission_snapshot().1 > 25.;
+    let fuel = state.mission_snapshot().1;
+    if fuel <= 10. {
+        navigation.defense_recharging = true;
+    } else if fuel >= 90. {
+        navigation.defense_recharging = false;
+    }
+    let height = position[2] - aim[2];
+    if distance >= 220. || height >= 60. {
+        navigation.defense_hovering = false;
+    } else if distance < 180. && height <= 20. {
+        navigation.defense_hovering = true;
+    }
+    let thrust = navigation.defense_hovering && !navigation.defense_recharging;
     let aim = pistol_look_target(state, aim)?;
     let camera = state.subjective_inputs().0;
     let desired = (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]));
@@ -196,6 +209,8 @@ pub(super) fn objective_defense(
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    defense_recharging: bool,
+    defense_hovering: bool,
     inspection_reported: bool,
     departure: Option<(u32, giants_game::volume_queries::Bounds)>,
     departure_finished: bool,
