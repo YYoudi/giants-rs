@@ -306,13 +306,13 @@ impl Session {
             || combat.damage >= combat.limit
             || state.entry.class != actor.class
             || state.entry.mode != result_mode
-            || state.entry.action != 0
+            || !crate::state23_entry::ordinary_action(state.entry.action)
+            || state.entry.action != fields.action
             || state.retaliation != Some(target)
             || state.primary[8] & 2 == 0
             || actor.channels.is_none_or(|c| c[0] != state.primary)
             || fields.class != actor.class
             || fields.configuration[20] != 23
-            || fields.action != 0
             || fields.position.map(f32::to_bits) != state.entry.position.map(f32::to_bits)
             || fields.position.map(f32::to_bits) != state.steering.position.map(f32::to_bits)
             || fields.dispatch_context != state.entry.context

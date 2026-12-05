@@ -2188,9 +2188,10 @@ navigation/look/jet commands for a first-flight GPU check, set
 `GIANTS_SHOWCASE_MISSION=1`, `GIANTS_MISSION_RIPPER_PROBE=1` and
 `GIANTS_AUDIO_MUTE=1`. Use a fresh
 user-data directory with `--offscreen --silent-capture --muted-transport --capture`.
-The guard admits the five Story2 scenario indices and refuses other worlds,
-unmuted transport, owned-controller inspection
-and a simultaneous Vimp probe. The capture endpoint requires an actual canonical
+The guard admits explicit source Mecc missions in Story1..5; the ordinary menu
+and loader still own actual scenario bounds and player admission. Other
+character worlds, unmuted transport, owned-controller inspection
+and a simultaneous Vimp probe remain refused. The capture endpoint requires an actual canonical
 projectile draw revision,80 by default; the optional
 `GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS` accepts1..120. It follows current source
 actors/projectiles through ordinary look commands, never assigning their pose,
