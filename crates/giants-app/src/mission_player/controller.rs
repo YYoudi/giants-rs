@@ -43,6 +43,7 @@ pub(crate) struct Controller {
     ripper_navigation: ripper_probe::Navigation,
     probe_route: Option<route_probe::Route>,
     probe_hunt_route: Option<route_probe::Route>,
+    probe_was_defending: bool,
     probe_escape: route_probe::Escape,
     owned_backend: bool,
     owned_audio_backend: bool,
@@ -472,6 +473,7 @@ impl Controller {
             ripper_navigation: Default::default(),
             probe_route: None,
             probe_hunt_route: None,
+            probe_was_defending: false,
             probe_escape: Default::default(),
             initial,
             minimum_fuel: 100.,
@@ -1312,7 +1314,16 @@ pub(super) fn update(
             } else {
                 None
             };
+            if defense.is_none() && std::mem::take(&mut controller.probe_was_defending) {
+                // A retreat can leave the sampled route's previous segment.
+                // Replan from the actual current player before resuming the
+                // objective pilot; no pose or collision owner is changed.
+                controller.probe_route = None;
+                controller.probe_hunt_route = None;
+                controller.probe_escape = Default::default();
+            }
             if let Some(defense) = defense {
+                controller.probe_was_defending = true;
                 axes = defense.axes;
                 thrust = defense.thrust;
                 boost = false;
