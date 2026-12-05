@@ -532,6 +532,19 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("fbb49d51abb611a3ec
 # Reviewed minimal normal-view/item navigation; exact blob/path only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("bdbd4921faa0a8b550b2e9dde4549a5fa241dd08619aac4a2e1ae6f2517907db")
 
+# Reviewed concurrent Kabuto navigation summary: existing bounded aliases,
+# explicit unknown/probable attributions; no new listing, corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'f29791931c1203c10e36f3aa779494159c90bdb5696adcaf9ebfbdf2752c24af',
+})
+
+# Reviewed concurrent display copies, visually inspected and pinned by main
+# gallery manifest. Exact VP8-only WebP bytes without embedded metadata.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp': '35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa',
+    'docs/gallery/media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp': 'f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd',
+})
+
 
 def scan(root):
     approved = approved_images(root)
