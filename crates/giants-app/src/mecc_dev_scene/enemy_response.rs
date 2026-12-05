@@ -12,6 +12,7 @@ pub(crate) struct EnemyReceiver<'a> {
     velocity: &'a mut [f32; 3],
     position: &'a mut [f32; 3],
     held: &'a mut Option<giants_game::resident_states::HeldPlayer>,
+    classic_melee_observation: &'a mut Option<(Id, u64)>,
     held_melee_observation: &'a mut Option<(Id, Id, u64)>,
 }
 pub(crate) struct EnemyFrame<'a> {
@@ -62,6 +63,7 @@ impl State {
                 velocity: &mut self.motion.velocity,
                 position: &mut self.motion.position,
                 held: &mut self.ripper_held,
+                classic_melee_observation: &mut self.classic_melee_observation,
                 held_melee_observation: &mut self.held_melee_observation,
             },
         })
@@ -183,6 +185,13 @@ impl EnemyReceiver<'_> {
             })?;
         *self.health = after.health;
         *self.velocity = after.velocity;
+        if after.health.damage > current.health.damage
+            && session
+                .get(response.source())
+                .is_some_and(|a| a.class == 73)
+        {
+            *self.classic_melee_observation = Some((response.source(), response.step()));
+        }
         if after.health.damage > current.health.damage
             && matches!(
                 session.get(response.source()).map(|a| a.class),
