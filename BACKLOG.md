@@ -4,6 +4,37 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
+## Active main objective - modular Mecc mission progression, 5 December 2026
+
+Continue the ordinary Mecc campaign after Starving, The Wife and The Road Home.
+The next selected record is High Village. Its five marked placements are
+class1226/selector4 barracks, not five directly declared Ripper actors. The
+acquired barracks hit callback excludes selectors4/5 from its stock-credit loop.
+Do not count mesh removal, an arbitrary actor death or an initial placement as
+the missing producer. The local candidate connects the separate common death
+predicate to live selector4/5 owners and retains command8 marks on constructed
+actors. The real-owner CPU control checks five credits, suppression, one-shot
+consumption, foreign tickets and fresh entry. The first remaining delivery
+blocker is the rendered ordinary five-target path and following record;
+this candidate has not changed main or the public preview.
+
+Use the central method in docs/MISSION_PROGRESSION.md. Separate authored rules,
+live producers, one-shot credit/notices and completion transport. Acquire each
+missing producer from prototype PS2 navigation and the exact PC reference, then
+connect it to normal controls. Reuse shared services across missions rather than
+mission-name branches or a speculative general script VM.
+
+Acceptance: complete the selected source objective, source notice and actual
+following record; play only films actually declared by those records. Check
+incomplete/unrelated/repeated events, cancellation, retry and fresh entry. Run
+the relevant existing campaign/building/NPC regressions on the same Windows GNU
+executable as the rendered path. Publish coherent main, preview notices/receipt/
+checksums and dashboard captures only after runtime acceptance. Keep the full
+Mecc campaign, moving/child/equipment predicates and native fidelity open.
+
+The following NPC lane status and blockers remain preserved contributions; they
+do not replace this owner-selected main objective.
+
 ## Ripper delivery priority - common runtime integration, 21 November
 
 Current local candidate `c399276`, 5 December: ordinary class230 mode69 uses

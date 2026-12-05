@@ -10413,9 +10413,33 @@ impl Session {
     pub fn retired_declaration(&self, key: crate::declared_residents::Key) -> Option<Id> {
         self.retired_declarations.get(&key).copied()
     }
-    /// Preserve command7 after declaration construction, before any callback.
+    /// Apply acquired command8 OR writes to the exact constructed declaration.
     /// Prototype PS2 `mission_init` is an unknown attribution navigation route;
-    /// retain this PC scalar without importing a platform field interpretation.
+    /// Actor/child identity and existing high flags remain distinct.
+    pub(crate) fn mark_declaration_objective(
+        &mut self,
+        key: crate::declared_residents::Key,
+        id: Id,
+        flags: u32,
+    ) -> Result<(), String> {
+        if key.scope != crate::declared_residents::Scope::Mission
+            || self.declaration(key) != Some(id)
+            || flags & !15 != 0
+        {
+            return Err(
+                "mission objective mark requires its actual declaration and low nibble".into(),
+            );
+        }
+        self.residents
+            .get_mut(&id.serial)
+            .and_then(|a| a.construction_fields.as_mut())
+            .ok_or("mission objective actor fields absent")?
+            .response_flags |= flags;
+        Ok(())
+    }
+    /// Preserve command7 after declaration construction, before any callback.
+    /// Prototype PS2 `mission_init` remains an unknown attribution route;
+    /// retain the PC scalar without importing a platform field interpretation.
     pub(crate) fn retain_barracks_word_174(
         &mut self,
         key: crate::declared_residents::Key,

@@ -46,6 +46,15 @@ Rust implementations retain narrower, separately documented PC behavior.
 
 ## Mission search route awaiting attribution
 
+The literal prototype PS2 function `mission_check_obj_death__FP6OBJECT`
+(prototype address `0x0016d980`) is a **probable** route to PC debug-1.1
+`FUN_00497480` and [`mission_objectives::death`](../crates/giants-game/src/mission_objectives.rs).
+The independently acquired health/retirement alternative, death mark and common
+counter/notice consumption agree. The owned selector4/5 barracks integration
+remains a local candidate pending rendered progression. Neither the signature
+interpretation nor the prototype's actor layout is imported. Both binary
+digests remain pinned by RECONSTRUCTION_METHOD.md; retain the PC alias.
+
 The mission work also follows the literal prototype symbol
 `mission_check_obj_proximity__FP6OBJECT` (prototype address `0x0016d9e8`). Its
 relationship to PC debug-1.1 `FUN_00497590` and

@@ -1,5 +1,24 @@
 # Build on Windows with MinGW
 
+For read-only mission-rule inventory from a compatible supplied installation,
+run `mission_rules_inspect` in giants-formats with a game folder and one or more
+world identifiers; run `mission_objectives_inspect` in giants-game with a game
+folder, world identifier and menu index. These developer examples read plain
+catalog members and never grant gameplay credit. Keep their installation-derived
+output in private research storage, outside Git.
+
+For the local High Village live-owner objective control, set
+`GIANTS_BUILDING_ROOT` to a compatible installation, then run:
+
+```powershell
+cargo test --locked -p giants-game installed_high_village_objectives_keep_live_one_shots_across_session_reentry --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game mission_objectives --target x86_64-pc-windows-gnu
+```
+
+The installed control constructs real declared owners but supplies terminal
+health/retirement inputs. It checks mark consumption, suppression and ticket
+re-entry, not actual weapon hits, FX, HUD, rendering or ordinary gameplay.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 

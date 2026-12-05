@@ -302,6 +302,13 @@ fn construct_states(
                 .map_err(Clone::clone)?
                 .construct(session, key, source, pitch_roll, &writes)
         })();
+        let result = result.and_then(|id| {
+            let marks = plan.mission_objective_flags(key.index);
+            if key.scope == Scope::Mission && marks != 0 {
+                session.mark_declaration_objective(key, id, marks)?;
+            }
+            Ok(id)
+        });
         report.records.push(Record {
             key,
             source_offset,

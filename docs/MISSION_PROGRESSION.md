@@ -110,17 +110,67 @@ Keep its graphical acceptance and exact executable separately pinned in
 
 ## Separate declarations, predicates and transport
 
+### Work order for new missions and context resumes
+
+1. Inspect the selected world's ordered scenario, required count and mission
+   declarations. Retain placement/child identities, selectors, marks, slot writes
+   and actual film requests; keep installation-derived inventories private.
+2. Before native analysis or implementing a newly acquired contract, perform the
+   prototype PS2 lookup in RECONSTRUCTION_METHOD.md. Pin the PC binary/address,
+   retain aliases and independently verify the PC behavior. A mark, class name
+   or automatic match alone does not establish a producer.
+3. Keep declarations, live producer execution, credit/notices and continuation
+   separate. A producer must carry its actual session/actor identity and execute
+   at its acquired lifecycle point. Retirement is not interchangeable with death,
+   and a source count is not permission to synthesize missing events.
+4. Share acquired predicates and producer services across missions. Keep actor
+   state with its live owner, counter/one-shot state with its mission ticket and
+   film/loading actions with the existing transport. Preserve acquired call
+   order and multiplicity: stock credits may differ from one actor's death.
+5. Test non-triggering, repeated/foreign/stale events, partial service failure,
+   cancellation and fresh entry before accepting ordinary rendered progression.
+   Publish the same validated executable with its evidence boundaries. Carry
+   the next missing producer and PS2 lookup requirement into every handoff.
+
+High Village is the next acquisition target after the delivered RoadHome path.
+Its five marked owners are selector4 class1226 barracks. The acquired barracks
+shot service deliberately excludes selectors4/5 from its mission-credit loop;
+do not generalize the other selectors' stock credits to these buildings. Their
+local candidate now binds the separate common post-actor death predicate to
+these actual live owners. Runtime acceptance and publication remain pending.
+The read-only examples
+`mission_rules_inspect` (formats) and `mission_objectives_inspect` (game) inspect
+declarations and prepared owners; neither executes or validates a mission.
+
 The world supplies ordered scenario records and a separate mission-slot name
 table. Each selected mission supplies actor declarations, objective marks,
 slot parameters and cinematic requests. Keep scenario index, menu index, source
 ID and slot index distinct. A command8 mark ORs its low nibble into the current
 actor's response flags; preserve source order and placement/child identity.
 
-`mission_objectives::Program` currently admits stationary class1017/state94
-destinations with proximity marks1/4, plus an explicit collection quota. It
+`mission_objectives::Program` admits stationary class1017/state94
+destinations with proximity marks1/4, an explicit collection quota and, in the
+local candidate, live class1226/state98 selector4/5 death targets with mark2. It
 requires producer coverage to match the world's required count. A moving actor's
-initial placement cannot substitute for its live pose. Death targets, moving
-actors, child ownership and other objective kinds remain unbound.
+initial placement cannot substitute for its live pose. Other death producers,
+moving actors, child ownership and other objective kinds remain unbound.
+
+The acquired common death predicate accepts current accumulated damage reaching
+the class limit, or the actor's actual retirement flag, only for death mark2.
+It shares the acquired counter/notice suffix with proximity: suppression/time
+gates preserve the mark; success clears only the low nibble and increments once.
+Constructed mission actors retain the actual command8 OR writes separately from
+world actors and child declarations. This fixes an absent declaration-to-header
+connection; it does not invent a death or a stock/spawn event.
+
+The prototype PS2 `mission_check_obj_death__FP6OBJECT` is a **probable** route to
+PC debug-1.1 alias `FUN_00497480`. Independent evidence includes health versus
+limit, the alternative retirement bit, death-mark filtering and shared trigger
+consumption. A private GNU Rust/native-body comparison passes 3,456 finite
+contexts, including all three suppressions and signed counter wrap. Formatting
+and translation services are supplied; world scheduling, HUD and rendered
+progression require separate acceptance. The installed owner control supplies
+terminal health/retirement inputs; it does not produce damage or play the game.
 
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated
