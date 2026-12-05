@@ -873,5 +873,31 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('ac560be04f91c164c6
 # runtime/failed-control summaries only; no native listing or corpus.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182c9105514c438d3cc494eb3c2196b2d87e70b6bd')
 
+# Exact reviewed NPC receipt revisions: retained aliases, bounded evidence only.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).update({
+    '388881a7e000c6f239b5522497982c7b08ae8f05b2683d84c87ed15aff16cf78',
+    '5db69db9f69b7872c7a6526f7b706704c199575a74b734bad9a581fa7f0aa7ef',
+    '7469a396298939758403846d9886e9f10679dd00bd50f7774a57030960177c0d',
+    'bb2e10f0c4776bd44c0383e244d85a874b8c6bc2ecddee3e7c3854bd0cbb6784',
+    'd8f38d1139846cb5907a022085b388eeee435013a6f0c0af61e6360001630026',
+    'e1dd0f673b4a6441bee916e9e85602a3aa81391f5e9945645e68631d7f597419',
+    'f5a9646b1e413a307ed002fb5131660cb88d7ad4d75b65dc18762448241d3c1c',
+})
+# Concurrent qualified unknown-route prose; exact parent diffs reviewed.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).update({
+    '614f926f7de130c8c5ff338f64ee86d12efbc3e82515dd1e8e5d4596fde094bb',
+    '74b658c2db5a9f28f7a0f57fb1c90e1b9813ea9bf238394d0284e8eafc1ceeea',
+    '75aa551ed9758f2f2cce6b41a586d81a211b7da99b5eeee72b1548e028d31fb6',
+    'c525dca67999c8fd5bd08e4ea8461d8292866f23de2f01695bbe81ef213506c5',
+    'f707ed900b3c1ed0e81a6c3f6a5b26f4ec2649ed3c5e31aa187e994fb91875c6',
+})
+# Concurrent Rust reader: qualified PC aliases, synthetic tests, external scalar only.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/delphi_target_camera.rs', set()).update({
+    '1ebce0019b5e2bbef9c27f9ac2752a1d14e39caa598588c6074321e1a622f3b8',
+})
+# Visually inspected Bevy display copies; VP8-only, no embedded metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
+
 if __name__ == '__main__':
     main()

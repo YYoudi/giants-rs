@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Main connects Ripper movement, attacks, Mecc death/retry, grab/throw and the stationary guard. Runtime c60f7d9 preserves actual held-Mecc parent/lock ownership in enemy projectile scenes. Rendered Story1 observes shots during a real hold, reciprocal large-Ripper injury/death and one menu return, but its full verdict stays false at another NPC held-melee/target ownership boundary. The same executable passes two The Wife death/core-retirement/menu cycles; audio assets reach zero with pending requests still reported. Full death FX/items, other recipients/maps, Windows input and native fidelity remain open. The .12.05.1 download remains older and separately identified; see OWNED_NPCS.md."
+      "detail": "Main connects Ripper movement, attacks, Mecc death/retry, grab/throw and the stationary guard. Runtime 9b6f0201 connects ordinary death pieces, blood trails, shared world callbacks and FX retirement. Its inspected The Wife death frame and two death/core-FX-retirement/menu/reentry controls pass; blood trails are visible, while corpse overlap and shading/deformation remain incomplete. Both menu returns clear entity/audio owners. The held-player scene-parent correction is retained, but positive held-melee rendering, health items, other maps/recipients, Windows input and full native fidelity remain open. The .12.05.1 download is older and separately identified; see OWNED_NPCS.md."
     },
     {
       "id": "wildlife",

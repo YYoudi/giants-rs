@@ -71,6 +71,40 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Local death runtime now connects the canonical piece/emission/geometry/retirement
+owners. The installed 400-sample source-world composition passes for both death
+graphs, retaining only their source untimed carrier. Twelve original kernel
+request/clock-prefix controls pass; those native collectors do not construct
+children. Runtime `9b6f0201` / GNU executable `9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`
+now passes an inspected large-Ripper death frame and two The Wife death/effect-
+retirement/menu/reentry cycles. Blood trails are visible; pieces still overlap
+the corpse and shading/deformation remain incomplete. Each entry retires 125
+finite FX bodies and both menu returns have zero entities/audio assets with no
+pending audio. The untimed carrier is released by cancellation. OWNED_NPCS.md
+retains exact receipts and the supplied-command/Windows-input distinction.
+Keep health-item primary/rendering, held-melee evidence, other maps/recipients,
+medium-Ripper rendered coverage and full native fidelity open. No competing
+preview download is introduced; .12.05.1 remains a separately identified build.
+
+
+Earlier constructor acquisition `d90ccf64` compared twenty-eight selected
+head/arm field/channel/RNG snapshots and eight spray constructors. The preceding
+`ca54b3c5` null-pass milestone passed two Wife death/core-retirement/menu cycles
+but still stopped at the head's active constructor. Keep these older receipts
+separate from the local runtime connection above and its pending rendered build.
+
+Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected
+on `codex/npc-ripper-held-melee`, with twenty exact-PC controls and the combined
+1,168-test workspace passing. The new held-melee branch remains rendered-
+unverified. Preserve the failed/non-covering attempts and obtain a real positive
+controller response with its actual parent before claiming this path delivered.
+The ordinary-input held-hit endpoint is a measurement only; never supply damage,
+pose, actor mode, clock, RNG or availability to make it pass. Keep the existing
+main build/captures and full NPC/FX/item/map scope authoritative below.
+Candidate `779b9800` separately passes two The Wife death/core-retirement/menu
+cycles in rendered supplied-input testing; it observes no horizontal Ripper
+movement or held-melee injury. This regression does not close the pending case.
+
 Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
 world-lock pose in ordinary enemy projectile scenes. Eight supplied native
 candidate-branch controls and 1,163 synthetic checks pass; exact GNU and rendered
