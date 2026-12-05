@@ -1187,5 +1187,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({'2a50f879379093
 # retained minimal PC aliases only; exact blob and sole public path.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5db69db9f69b7872c7a6526f7b706704c199575a74b734bad9a581fa7f0aa7ef')
 
+# Reviewed exact concurrent Ripper runtime receipt and unverified held-hit limits.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('388881a7e000c6f239b5522497982c7b08ae8f05b2683d84c87ed15aff16cf78')
+
 if __name__ == '__main__':
     main()
