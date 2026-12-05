@@ -4291,9 +4291,16 @@
     "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
     "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
     "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
-    "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp": "a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea"
+    "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp": "a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea",
+    "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp": "7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca"
   },
   "screenshots": [
+    {
+      "title": "Delphi: shared clock and frontend menu lifecycle",
+      "image": "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp",
+      "commit": "1e6372e09090d679e99f2f0c02e8010c7d7ab0c3",
+      "caption": "Actual common-renderer endpoint from Yan after the supplied-command jump/slide/effect cleanup control. A separate two-entry control retains the same live clock through actual frontend gate pops, clean menu returns and fresh entry. The inspected image remains a partial water/back view, without clear dust, ordinary targeted dash or native pixel fidelity. Windows movement input remains unverified; manual automation was interrupted. Exact local source executable SHA256: 70da5b8bd087f55fadd2ee164c38e35f70ff1c98e075e35072600b761631fe9c. This source build is separate from the public preview download."
+    },
     {
       "title": "Delphi camera publication on the combined source build",
       "image": "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp",

@@ -43,6 +43,24 @@ workspace/all-target Clippy and formatting pass. Rendered/menu acceptance of thi
 new source remains separate from these CPU/source controls.
 
 
+The local GNU executable from `1e6372e09090d679e99f2f0c02e8010c7d7ab0c3`,
+SHA256 `70da5b8bd087f55fadd2ee164c38e35f70ff1c98e075e35072600b761631fe9c`,
+passes a 20.574-second rendered jump/slide/effect cleanup control and a separate
+30.387-second two-entry live-particle cancellation/menu/re-entry control. Actual
+frontend gate transitions retain the same clock source across both sessions;
+there are no clock/UI refusals, and both menu endpoints clear entity/audio owners.
+The inspected images are a partial water/back endpoint and the mission menu,
+without clear dust, ordinary targeted dash or native pixel-fidelity acceptance.
+The gallery pins the actual new display copy with this exact receipt.
+
+A separate Windows session reaches this Delphi scene through real menu clicks
+and an Escape opening skip. The subsequent movement action was interrupted by
+the user's physical Escape; earlier unexpected jump input is not attributed to
+automation. Sustained movement and ordinary input acceptance remain unverified.
+The game was left under user control. This local build is not a new preview ZIP,
+main integration or Pages deployment. The complete Delphi goal remains open.
+
+
 ## Process-owned input context for Delphi dialogs - 5 December 2026
 
 The context publication consumer now owns its acquired character-history reset,

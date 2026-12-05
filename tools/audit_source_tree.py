@@ -1230,5 +1230,14 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e96
 # ownership links and explicit nested-UI/scheduling/ABI limitations only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4da36c4b90df85e2cd228883984df8733b8d55f681c80fff61518655c7e0ece2')
 
+# Reviewed exact concurrent pickup-notice prose: corrected semantic aliases,
+# unknown attribution and bounded source-only acceptance, no corpus export.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5864e87db2fa7e1d43a9d15929a4a85d2adbb9433aaebab3f027272f6d2a98de')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('722fd1271aa1b64400a88d936419e84ae71adae3d31ade95ac2db3cdbab08a2a')
+# Visually inspected concurrent Kabuto game-only VP8 display, no metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp'] = '4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77'
+# Exact pixel-preserving Bevy display copy; lossless VP8L only, no metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp'] = '7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca'
+
 if __name__ == '__main__':
     main()
