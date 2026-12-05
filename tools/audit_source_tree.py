@@ -401,6 +401,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].update({
     "4d60d2742be90e72f0c6fa4f139f5141330f6e9bbc78061d1afcb019ab2d0185",
     "8ece7fa3cfca859b9ea9d542d9d1a9c040ff60b4adf428f66a7bc7ad737f3998",
 })
+# Reviewed concurrent Ripper query links and existing failure navigation prose;
+# attribution remains unknown, without corpus, ABI or ordinary-play claims.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("192ec1b8302dedf7a3578474cdbab8cc439ef9bafa4bea5b1589d1bfd084204c")
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
