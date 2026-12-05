@@ -24,6 +24,8 @@ pub(super) struct Resource {
     saved_heading: f32,
     borrowed: bool,
     completed_primary: Option<u64>,
+    /// PC state23 body+2c, distinct from body+40's group index.
+    parameter: f32,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
@@ -37,6 +39,7 @@ pub struct SourcePath {
     pub speed: f32,
     pub period_ticks: i32,
     pub members: Vec<Id>,
+    pub parameter: f32,
 }
 impl Session {
     /// Resource inspection only: this says nothing about a primary callback,
@@ -51,6 +54,7 @@ impl Session {
             speed: resource.speed,
             period_ticks: resource.curve.period_ticks(),
             members: resource.members.clone(),
+            parameter: resource.parameter,
         })
     }
     pub(crate) fn retain_ripper_path_declaration(
@@ -117,6 +121,16 @@ impl Session {
         }
         let group = label.trunc() as u32;
         let saved_heading = f32::from_bits(header.words[2]);
+        let parameter = f32::from_le_bytes(
+            actor
+                .seed
+                .storage
+                .data()
+                .and_then(|data| data.get(0x2c..0x30))
+                .ok_or("path parameter storage absent")?
+                .try_into()
+                .unwrap(),
+        );
         let declarations = plan
             .world_entries
             .iter()
@@ -239,6 +253,7 @@ impl Session {
             saved_heading,
             borrowed: false,
             completed_primary: None,
+            parameter,
             ranged_declarations: plan
                 .world_entries
                 .iter()
@@ -366,8 +381,8 @@ impl Session {
             None,
             time.areas,
         );
-        let parameter = (seconds * f64::from(resource.speed)
-            + f64::from(f32::from_bits(combat.group_index as u32))) as f32;
+        let parameter =
+            (seconds * f64::from(resource.speed) + f64::from(resource.parameter)) as f32;
         let mut position = resource.curve.position(parameter)?;
         position[2] = ground.sample([position[0], position[1]])?.height;
         let heading = if header.current[..2] == position[..2] {
@@ -388,7 +403,7 @@ impl Session {
         let combat = actor.state23_combat.as_mut().unwrap();
         combat.position = position;
         combat.flags = header.object_flags;
-        combat.group_index = parameter.to_bits() as i32;
+        actor.ripper_path.as_mut().unwrap().parameter = parameter;
         actor.ripper_primary.as_mut().unwrap().accept_owned_motion(
             position,
             heading,
@@ -705,6 +720,12 @@ mod tests {
             session.prepare_ripper_source_path(id, &plan).unwrap();
             let path = session.ripper_source_path(id).unwrap();
             assert_eq!(path.speed, 15.);
+            let source_parameter = u32::from_le_bytes(
+                session.get(id).unwrap().seed.storage.data().unwrap()[0x2c..0x30]
+                    .try_into()
+                    .unwrap(),
+            );
+            assert_eq!(path.parameter.to_bits(), source_parameter);
             assert_eq!(path.period_ticks, 636000);
             assert_eq!(path.members.len(), 9);
             assert!(path.members.contains(&path.root));

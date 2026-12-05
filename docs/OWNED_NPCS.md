@@ -31,8 +31,8 @@ supplied by cold construction.
 The ordinary Ripper driver now connects this source curve through action1's
 mode0/20..22 primary, ground query, secondary, ANM and affine ordering. This
 connection is **implemented, runtime unverified** until its identified rendered
-encounter passes. Body24/group borrows the actual root; body2c/index retains the
-path parameter bits. Path motion bypasses common physical/environment
+encounter passes. Body24/group borrows the actual root; body2c retains the path
+parameter, distinct from the existing body40 group index. Path motion bypasses common physical/environment
 finalization without acknowledging either. Normal perception selects the
 class-specific pursuit transition; the separate ranged lookup uses the actual
 declared house recipients, current owned header health and real list order.
@@ -58,6 +58,27 @@ the distinct path result only with the current primary epoch's private witness
 after real secondary/ANM/affine and Tick cleanup, matching current owned pose and
 affine. This admits no unexecuted physical/environment phase. Rebuild and render
 that correction before changing gameplay status.
+
+Second attempt: source `0ad6d88`, GNU executable SHA256
+`806dc1c9532deed6eb02ab26b7b26ec2679bd1662eba38de67c039a9583bb6fe`,
+has five completed class230 path samples from steps2..720. Displacement after
+the first post-alignment sample reaches74.73748 horizontal source units. This is
+an observation from a GPU run's completed-frame traces, **not an inspected
+saved image or encounter acceptance**. The66.282-second run fails at step725:
+the ranged lookup finds declarations without constructed Session recipients.
+No attack, death, menu return or re-entry is established by this failed run.
+Those records are real state61 houses. Their existing source-owned fields and
+health authority live in `mission_buildings::World`, outside the current Session
+NPC target census. Connect that actual producer to the NPC identity/target
+contract; do not infer an empty native population or invent fresh house health.
+
+The path parameter now has its own typed body2c field. Four original mode20
+scalar-flow controls preserve a separately poisoned body40 group index while
+advancing body2c and calling ground, secondary, ANM and affine in that order.
+These controls provide the ground/secondary/ANM/affine boundaries explicitly;
+they do not execute or acknowledge those native services. The former use of the
+host group index as path progress was an incorrect field relationship and is
+not retained as a behavioral alias. Existing group identifiers stay unchanged.
 
 Fresh prototype PS2 searches include raw `marker_create_path` and
 `ripper_spline_move` candidates. Their correspondences remain **unknown**.

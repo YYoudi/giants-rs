@@ -71,13 +71,20 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Action1 runtime connection is **implemented, unverified in rendering**. The
+Action1 runtime connection is **implemented, encounter unverified**. The
 ordinary driver consumes actual class1052 source curves, modes0/20..22,
 ground/secondary/ANM/affine ordering, distinct pursuit/house-attack transitions
 and borrowed-root cleanup. Exact-PC private controls match two curves and192
 full mode0/21/22 primary cases; the installed source owner control checks nine
-route9 points, missing-point refusal and ticket cleanup. Next: build and render
-sustained movement beyond initial alignment, attack, reciprocal injury, death
+route9 points, missing-point refusal and ticket cleanup. Build `0ad6d88` now
+records74.73748 horizontal units of completed path movement after alignment in
+a GPU run, but fails at step725 with no saved image/encounter acceptance: state61
+house recipients are owned by the existing `mission_buildings::World`, outside
+the Session NPC target census. This is the first runtime blocker. Connect their
+actual current fields/health/identity producer to targeting; do not invent an
+empty population, duplicate their damage authority or start unrelated building
+research. Keep body2c path progress distinct from body40 group index. Then render
+sustained movement, attack, reciprocal injury, death
 and menu/re-entry on the identified combined executable. Keep gameplay status
 partial until that actual encounter passes. Preserve working NPCs and mission
 rules; do not detour into unrelated services. OWNED_NPCS.md records evidence,

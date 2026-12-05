@@ -1183,9 +1183,7 @@ impl State {
                     session
                         .ripper_source_path(owner.id)
                         .ok()
-                        .and_then(|_| session
-                            .state23_combat(owner.id)
-                            .map(|s| f32::from_bits(s.group_index as u32)))
+                        .map(|p| p.parameter)
                 );
             }
         }
