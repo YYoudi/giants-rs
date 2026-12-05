@@ -320,8 +320,7 @@ impl Session {
                 .state23_snapshot(id)?
                 .retaliation
                 .map(|target| {
-                    self.get(target)
-                        .and_then(|a| a.construction_fields.as_ref())
+                    self.ripper_target_fields(target)
                         .map(|f| f.position)
                         .ok_or("path aiming target owner absent")
                 })
@@ -514,28 +513,46 @@ impl Session {
             .ripper_path
             .as_ref()
             .ok_or("path ranged resource absent")?;
-        for &key in &resource.ranged_declarations {
-            if self.declaration(key).is_none() && self.retired_declaration(key).is_none() {
-                return Err("path ranged search has an unconstructed declared recipient".into());
+        let mut candidates = Vec::new();
+        for id in self.list(1) {
+            let actor = self.get(id).ok_or("path ranged list owner absent")?;
+            if matches!(actor.class, 590 | 592 | 593 | 1002 | 1003) {
+                candidates.push((id, None));
             }
         }
-        let position = actor.construction_fields.as_ref().unwrap().position;
+        for &key in &resource.ranged_declarations {
+            if self.declaration(key).is_some() || self.retired_declaration(key).is_some() {
+                continue;
+            }
+            let view = self.house_target(key)?;
+            if view.publication.additional_list_one {
+                candidates.push((view.id, Some(view)));
+            }
+        }
+        // Actual target registration order of this partial runtime. The full
+        // native allocated-list order, including dynamic houses, is unverified.
+        candidates.sort_by_key(|(id, _)| std::cmp::Reverse(id.serial));
+        let source_position = actor.construction_fields.as_ref().unwrap().position;
         let mut best = (f64::from(range) * f64::from(range)) as f32;
         let mut selected = None;
-        for candidate in self.list(1) {
-            let peer = self.get(candidate).ok_or("path ranged list owner absent")?;
-            if !matches!(peer.class, 590 | 592 | 593 | 1002 | 1003) {
+        for (candidate, view) in candidates {
+            let (active, position, health) = if let Some(view) = view {
+                let p = &view.publication;
+                (
+                    p.fields.object_flags,
+                    p.fields.position,
+                    Some([p.health.damage, p.health.limit]),
+                )
+            } else {
+                let peer = self.radial_actor(candidate)?;
+                (peer.active, peer.position, peer.health)
+            };
+            if active & 0x4000c000 != 0 {
                 continue;
             }
-            let peer = self.radial_actor(candidate)?;
-            if peer.active & 0x4000c000 != 0 {
-                continue;
-            }
-            let [damage, limit] = peer
-                .health
-                .ok_or("path ranged recipient has no owned header health")?;
-            if !peer
-                .position
+            let [damage, limit] =
+                health.ok_or("path ranged recipient has no owned header health")?;
+            if !position
                 .into_iter()
                 .chain([damage, limit])
                 .all(f32::is_finite)
@@ -546,7 +563,7 @@ impl Session {
                 continue;
             }
             let d: [f64; 3] =
-                std::array::from_fn(|i| f64::from(peer.position[i]) - f64::from(position[i]));
+                std::array::from_fn(|i| f64::from(position[i]) - f64::from(source_position[i]));
             let distance = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
             if distance <= f64::from(best) {
                 selected = Some(candidate);

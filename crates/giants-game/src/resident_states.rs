@@ -44,6 +44,7 @@ mod mecc_death;
 mod mecc_enemy_hit;
 mod mecc_hit_source;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
+mod house_targets;
 mod mission_objectives;
 #[cfg(test)]
 mod parented_frame_tests;
@@ -51,6 +52,7 @@ mod parented_frame_tests;
 mod passive_frame_tests;
 mod ripper_calls;
 mod ripper_path;
+pub use house_targets::Publication as HouseTargetPublication;
 pub use ripper_path::SourcePath as RipperSourcePath;
 mod ripper_damage;
 mod ripper_health_drop;
@@ -598,6 +600,9 @@ struct MeccCycleServices<'a, 'r, 'c, 'f, 'v> {
 }
 #[derive(Debug)]
 pub struct Session {
+    house_targets: BTreeMap<crate::declared_residents::Key, house_targets::View>,
+    house_target_step: Option<u64>,
+    house_target_last_step: Option<u64>,
     ticket: u64,
     next: u64,
     residents: BTreeMap<u64, Resident>,
@@ -637,6 +642,9 @@ impl Session {
     }
     pub fn new(ticket: u64) -> Self {
         Self {
+            house_targets: BTreeMap::new(),
+            house_target_step: None,
+            house_target_last_step: None,
             ticket,
             next: 0,
             residents: BTreeMap::new(),
@@ -3563,8 +3571,7 @@ impl Session {
         context.target_position = combat
             .retaliation
             .map(|target| {
-                self.get(target)
-                    .and_then(|r| r.construction_fields.as_ref())
+                self.ripper_target_fields(target)
                     .map(|f| f.position)
                     .ok_or("state23 animation objective fields absent or foreign")
             })
@@ -8173,11 +8180,7 @@ impl Session {
             return Err("isolated callback cannot bypass an owned frame".into());
         }
         let peer = self
-            .get(snapshot.retaliation.ok_or("primary shot target absent")?)
-            .ok_or("primary shot target absent or foreign")?;
-        let peer = peer
-            .construction_fields
-            .as_ref()
+            .ripper_target_fields(snapshot.retaliation.ok_or("primary shot target absent")?)
             .ok_or("primary shot target fields absent")?;
         let expected = [
             peer.position[0],
@@ -11857,6 +11860,9 @@ impl Session {
             self.links.remove_object(*serial);
         }
         self.residents.clear();
+        self.house_targets.clear();
+        self.house_target_step = None;
+        self.house_target_last_step = None;
         self.specifications.clear();
         self.position_buffers.clear();
         self.state_resources.clear();

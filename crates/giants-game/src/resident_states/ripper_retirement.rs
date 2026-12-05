@@ -96,7 +96,13 @@ impl Session {
             .into_iter()
             .flatten()
         {
-            if self.actor_world_flags(reference)? & 0x8000 != 0 {
+            if self
+                .ripper_target_fields(reference)
+                .ok_or("corpse referenced target absent or stale")?
+                .object_flags
+                & 0x8000
+                != 0
+            {
                 return Err("Ripper corpse requires marked-reference clearing".into());
             }
         }

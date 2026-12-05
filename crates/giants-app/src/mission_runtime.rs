@@ -1420,6 +1420,16 @@ impl Runtime {
                  + giants_game::resident_states::MeccImpactVoice
              ),
     ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("house NPC target mission ticket absent")?;
+        active.resident_states.publish_house_targets(
+            step,
+            &active.payload.plan,
+            frame.house_targets,
+        )?;
         let owner = self
             .normal_landing_owner(ticket)
             .ok_or("Ripper controlled Mecc absent")?;

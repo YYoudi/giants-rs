@@ -72,6 +72,23 @@ health authority live in `mission_buildings::World`, outside the current Session
 NPC target census. Connect that actual producer to the NPC identity/target
 contract; do not infer an empty native population or invent fresh house health.
 
+The next connection publishes read-only, step-bound target receipts from those
+actual house owners. Stable ticket identities share the Session identity
+allocator but are explicitly **not Resident constructors, list registrations,
+world ticks, collision providers or additional health authorities**. Path aiming
+and secondary firing read their current source fields. An omitted, failed,
+duplicate or stale publication cannot reuse old health as current; the authored
+census still refuses a missing producer. Actual source flag-derived membership
+is retained. The partial runtime's target registration order is explicit; full
+native allocation order and dynamic-house admission remain unverified.
+
+The installed house control performs a real source house hit through the
+existing ordinary damage/effect kernel, republishes that actual health, keeps
+the target identity stable, and verifies unchanged Resident/list counts, stale
+refusal, cancellation and fresh ticket identity. It supplies hit, clock/RNG and
+camera inputs: no GPU, playback or native actor/frame acceptance is claimed.
+Rendered path/attack/death/menu acceptance remains required on a new build.
+
 The path parameter now has its own typed body2c field. Four original mode20
 scalar-flow controls preserve a separately poisoned body40 group index while
 advancing body2c and calling ground, secondary, ANM and affine in that order.

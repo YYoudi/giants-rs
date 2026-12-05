@@ -72,8 +72,7 @@ impl Session {
             return Err("guard shot requires its actual current secondary owner/channels".into());
         }
         let peer = self
-            .get(combat.retaliation.ok_or("guard shot target absent")?)
-            .and_then(|a| a.construction_fields.as_ref())
+            .ripper_target_fields(combat.retaliation.ok_or("guard shot target absent")?)
             .ok_or("guard shot target fields absent or foreign")?;
         if !target.into_iter().all(f32::is_finite)
             || target.map(f32::to_bits) != peer.position.map(f32::to_bits)

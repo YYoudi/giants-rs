@@ -80,10 +80,13 @@ route9 points, missing-point refusal and ticket cleanup. Build `0ad6d88` now
 records74.73748 horizontal units of completed path movement after alignment in
 a GPU run, but fails at step725 with no saved image/encounter acceptance: state61
 house recipients are owned by the existing `mission_buildings::World`, outside
-the Session NPC target census. This is the first runtime blocker. Connect their
-actual current fields/health/identity producer to targeting; do not invent an
-empty population, duplicate their damage authority or start unrelated building
-research. Keep body2c path progress distinct from body40 group index. Then render
+the Session NPC target census. The source house owner now publishes current
+read-only target receipts with stable ticket identities, retaining its sole
+damage authority and supplying no invented Resident/list/world readiness. The
+installed real-house hit/publication/stale/cancellation control passes. This
+connection still needs rendered acceptance; missing receipts remain refusals.
+Do not invent an empty population or start unrelated building research. Keep
+body2c path progress distinct from body40 group index. Then render
 sustained movement, attack, reciprocal injury, death
 and menu/re-entry on the identified combined executable. Keep gameplay status
 partial until that actual encounter passes. Preserve working NPCs and mission
