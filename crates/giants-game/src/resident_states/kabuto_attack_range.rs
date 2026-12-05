@@ -5,6 +5,20 @@ use super::*;
 use crate::{kabuto_attack_range as range, kabuto_attack_sample as sample};
 
 impl Session {
+    /// Canonical typed action relationship shared with the charge producer.
+    /// Normalized payload storage is never treated as an empty relationship.
+    pub fn kabuto_action_target(&self, owner: Id) -> Result<Option<Id>, String> {
+        self.kabuto_reference_state(owner)?;
+        let actor = self.get(owner).unwrap();
+        if actor.seed.storage.data().unwrap()[0x5c..0x60] != [0; 4] {
+            return Err("Kabuto action target contains an unowned pointer word".into());
+        }
+        let target = actor.kabuto_group.as_ref().unwrap().charge.target;
+        if target.is_some_and(|id| self.get(id).is_none()) {
+            return Err("Kabuto action target absent or foreign".into());
+        }
+        Ok(target)
+    }
     /// Observation of the completed prefix, including after a following refusal.
     /// It never admits a quarantined frame for replay or further mutation.
     pub fn kabuto_attack_range_observation(

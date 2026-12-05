@@ -831,5 +831,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'] = {
 # VP8-only WebP, no metadata, pinned in the public gallery manifest.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp'] = '24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b'
 
+# Reviewed Kabuto decision navigation: same unknown route/aliases, actual local
+# range and first animation selection, with target-action/hit consumers open.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('451e9e9118b6498b207f8eeeca450e3068d5a69807523b898de3662cc131f1cf')
+
 if __name__ == '__main__':
     main()

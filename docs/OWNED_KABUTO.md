@@ -1,5 +1,26 @@
 # Owned cold Kabuto construction
 
+## First real melee selection and typed target - 5 December 2026
+
+Intermediate CPU/ECS integration: three actual menu-owned pilots now distinguish
+raw query, visual acceptance and melee range. The first two press outside local
+attack reach, complete their frames and ten released cycles, then retire and
+re-enter normally. The closer held-input pilot selects definition39/clip114 at
+frame2052 on both fresh entries. Actual primary channels match the declared
+animation; the source body/camera stay current and the canonical action target
+is retained. No target, pose, mask, animation or health is supplied by the pilot.
+
+The next tick refuses the following caller's nonempty-target continuation.
+Rejected replay changes no RNG, epoch or actor counts; partial-frame cleanup
+keeps its existing refusal and whole-scope retirement releases the real owners.
+This establishes no hit, full attack, rendered encounter or Windows input.
+The original-PC parent comparison covers 384 supplied local-resource/selector
+contexts, including exact threshold ordering, float stores, negative indices and
+side-flag changes. The reaction reader now consumes the same typed target as the
+charge/attack producers. The reached pending-target sampler and following
+action/impact consumers remain required; ordinary attack input stays disabled.
+No new graphical build, capture or preview accompanies this dependency.
+
 ## Actual attack-range owner binding - 5 December 2026
 
 Intermediate CPU/ECS dependency only: the common menu-owned Flag8 prefix now

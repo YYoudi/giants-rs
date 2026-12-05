@@ -4326,8 +4326,8 @@ mod tests {
         check_source_kabuto_menu_entry_with_targets(false, false, true, true);
     }
     #[test]
-    #[ignore = "Requires installed Kabuto roots; actual positive-target attack refusal, retained prefix/quarantine and fresh entry; no combat availability claim"]
-    fn source_kabuto_menu_positive_attack_keeps_required_continuation_explicit() {
+    #[ignore = "Requires installed Kabuto roots; accepted target outside local attack range, continued/released frames and fresh entry; no combat availability claim"]
+    fn source_kabuto_menu_positive_attack_outside_local_range_keeps_frames() {
         check_source_kabuto_menu_entry_with_target_attack(
             false,
             false,
@@ -4347,11 +4347,23 @@ mod tests {
             KabutoTargetProbe::RawAttack,
         );
     }
+    #[test]
+    #[ignore = "Requires installed Kabuto roots; genuine approach/held attack, real first action commit and following typed-target refusal, no supplied pose/action or combat claim"]
+    fn source_kabuto_menu_positive_attack_approaches_actual_melee_range() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::CloseAttack,
+        );
+    }
     #[derive(Clone, Copy, PartialEq, Eq)]
     enum KabutoTargetProbe {
         Navigation,
         RawAttack,
         AcceptedAttack,
+        CloseAttack,
     }
     fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         check_source_kabuto_menu_entry_with_targets(camera, missing_definitions, drive, false);
@@ -4450,6 +4462,7 @@ mod tests {
         > = None;
         let mut previous_target_inventory = None;
         for ticket in [996, 997] {
+            let mut attack_failed = false;
             if targets {
                 payload.npcs = npc::State::prepare(&root, &payload.plan);
                 payload.rippers = rippers::State::prepare(&root, &payload.plan);
@@ -4793,7 +4806,9 @@ mod tests {
                             let mut raw_frames=0;
                             let mut accepted_frames=0;
                             let mut attack_requested=false;
-                            let mut attack_refused=false;
+                            let mut attack_checked=false;
+                            let mut selected_frame=None;
+                            let mut selected_range=None;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -4802,20 +4817,49 @@ mod tests {
                                 let desired=dx.atan2(-dy).to_degrees();
                                 let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
                                 let turn=error.clamp(-32.,32.) as i8;
-                                let forward=if error.abs()<25. && dx*dx+dy*dy>3600. {32} else {0};
-                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::AcceptedAttack=>accepted_frames>0};
-                                let buttons=if due && !attack_requested {
+                                let distance_limit=if probe==KabutoTargetProbe::CloseAttack {1.} else {3600.};
+                                let forward=if error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
+                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
+                                let buttons=if due && (probe==KabutoTargetProbe::CloseAttack || !attack_requested) {
                                     attack_requested=true;
-                                    eprintln!("Actual menu attack request ticket={ticket} frame={} query={:?}; button4 only, no target/pose/action/hit supplied",step+1,session.kabuto_query_target_state(owner)?);
                                     4
                                 } else {0};
                                 projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                                 let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
                                     axes:[turn,0,forward,0],buttons,
                                 },1./120.,1.,false,&mut sound,&mut events);
-                                if attack && buttons==4 {
-                                    let error=result.expect_err("positive action is still an explicit native continuation requirement");
-                                    assert!(error.contains("Kabuto action policy requires acquired Flag8RangeDecision continuation"),"{error}");
+                                if probe==KabutoTargetProbe::CloseAttack {
+                                    let active=runtime.active.as_ref().unwrap();
+                                    if let Err(error)=&result {
+                                        assert_eq!(error,"Kabuto following caller with target relationships not acquired");
+                                        let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
+                                        assert_eq!(step+1,selected_frame.unwrap()+1);
+                                        assert_eq!(active.resident_states.kabuto_action_target(owner)?,Some(selected.target));
+                                        let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
+                                        let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed target continuation must quarantine replay");
+                                        assert!(replay.starts_with("Kabuto source driver quarantined:"));
+                                        let active=runtime.active.as_ref().unwrap();
+                                        assert_eq!((active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts()),before);
+                                        eprintln!("Actual typed-target continuation frontier ticket={ticket} frame={} target={:?} replay_quarantined=true",step+1,active.resident_states.kabuto_action_target(owner)?);
+                                        attack_failed=true;
+                                        attack_checked=true;
+                                        break;
+                                    }
+                                    if let Some(range)=active.resident_states.kabuto_attack_range_observation(owner)
+                                        && let Some(maximum)=range.decision.and_then(|v|v.maximum_squared)
+                                    {
+                                        assert_eq!(active.resident_states.kabuto_action_target(owner)?,Some(range.target));
+                                        let payload=active.resident_states.get(owner).unwrap().seed.storage.data().unwrap();
+                                        assert_eq!(u32::from_le_bytes(payload[0x7c..0x80].try_into().unwrap()),maximum.to_bits());
+                                        selected_frame.get_or_insert(step+1);
+                                        selected_range=Some(range);
+                                        let slot=active.resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().channels[0][0];
+                                        let cache=active.resident_states.kabuto_group(owner).unwrap().cold_animation_cache.as_ref().unwrap();
+                                        assert_eq!(slot,u32::from(cache.entries()[range.selection.unwrap().index].definition.animation));
+                                        eprintln!("Actual melee action committed ticket={ticket} frame={} slot={slot} range={range:?}",step+1);
+                                    }
+                                } else if attack && buttons==4 {
+                                    result?;
                                     let active=runtime.active.as_ref().unwrap();
                                     let state=active.resident_states.kabuto_query_target_state(owner)?;
                                     let actual=state.raw.expect("source query must retain its actual raw target");
@@ -4826,14 +4870,15 @@ mod tests {
                                     assert!([0x10,0x20,0xc0,0x1000].contains(&range.mask));
                                     let selection=range.selection.expect("actual installed parent mask must find an attack definition");
                                     assert!(selection.squared_distance.is_finite() && selection.squared_distance>=0.);
-                                    eprintln!("Actual parent range prefix ticket={ticket} frame={} raw_target={actual:?} mask={:x} index={} distance2={} real_anm_fields=true action_unimplemented=true",step+1,range.mask,selection.index,selection.squared_distance);
-                                    let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
-                                    let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed source owner must quarantine replay");
-                                    assert!(replay.starts_with("Kabuto source driver quarantined:"));
-                                    let active=runtime.active.as_ref().unwrap();
-                                    assert_eq!((active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts()),before);
-                                    eprintln!("Actual positive-target attack frontier ticket={ticket} frame={}: {error}; replay quarantined, no invented action or hit",step+1);
-                                    attack_refused=true;
+                                    assert!(range.decision.unwrap().maximum_squared.is_none(),"installed initial query remains outside actual local range");
+                                    assert_eq!(active.resident_states.kabuto_action_target(owner)?,None);
+                                    eprintln!("Actual out-of-range request ticket={ticket} frame={} raw_target={actual:?} mask={:x} index={} distance2={} frame_completed=true",step+1,range.mask,selection.index,selection.squared_distance);
+                                    for _ in 0..10 {
+                                        projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
+                                        runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events)?;
+                                    }
+                                    assert!(runtime.kabuto_body().unwrap().1.current(&runtime.active.as_ref().unwrap().resident_states));
+                                    attack_checked=true;
                                     break;
                                 }
                                 result.unwrap_or_else(|error| panic!("actual target navigation ticket={ticket} frame={} raw_frames={raw_frames} accepted_frames={accepted_frames}: {error}",step+1));
@@ -4850,9 +4895,9 @@ mod tests {
                             assert!(raw_frames>0,"actual raw target query must be exercised");
                             if probe==KabutoTargetProbe::RawAttack {assert_eq!(accepted_frames,0);} else {assert!(accepted_frames>0,"actual visual acceptance must be exercised");}
                             assert!(!attack || attack_requested,"the requested real query stage must precede the attack request");
-                            assert!(!attack || attack_refused,"positive action refusal remains explicit");
+                            assert!(!attack || attack_checked,"actual attack request must reach its selected acceptance endpoint");
                             assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),(probe!=KabutoTargetProbe::RawAttack).then_some(owner));
-                            eprintln!("Actual menu target navigation ticket={ticket}: raw={raw_frames}, accepted={accepted_frames}, attack_refused={attack_refused}; commands only, no target/pose/action/Ready supplied");
+                            eprintln!("Actual menu target navigation ticket={ticket}: raw={raw_frames}, accepted={accepted_frames}, attack_checked={attack_checked}; commands only, no target/pose/action/Ready supplied");
                             return Ok(());
                         }
                         for step in 0..1200 {
@@ -4960,7 +5005,7 @@ mod tests {
                     );
                     kabuto::release(active);
                     let entry = active.kabuto_resources.as_ref().unwrap().as_ref().unwrap();
-                    if attack {
+                    if attack_failed {
                         // The acquired native destructor refuses partial frames.
                         // Normal scope cancellation still drops its real owners.
                         assert_eq!(entry.registry.len(), 1);

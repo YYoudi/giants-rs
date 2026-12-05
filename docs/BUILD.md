@@ -15,15 +15,24 @@ callees. They check sample order and wide-versus-stored minimum arithmetic, not
 cache preparation or live combat. The App control uses the installed Kabuto roots
 and presses button4 after a genuine raw-only or accepted target. Its actual prefix
 consumes the shared ANM epoch/cache, real fields and bounds, and gameplay-stream
-side-mask draw. The following `Flag8RangeDecision` refusal must remain explicit,
-with the completed range observation retained, quarantined replay and fresh-entry
-cleanup. The installed reference control checks raw-node cache reuse across
+side-mask draw. Raw-only and accepted targets outside melee reach now complete
+normally with ten released frames and clean retirement/re-entry. The closer
+held-input control commits its declared attack animation and actual typed target,
+then explicitly refuses the following nonempty-target continuation. Rejected
+replay and whole-scope retirement must preserve that boundary. These are CPU/ECS
+controls, not hits, GPU or Windows input. The installed reference control checks raw-node cache reuse across
 changed ticks and epochs without publishing another current reference pose.
 
 The separate original-PC mask-prefix control uses private
 `GIANTS_KABUTO_FLAG8_MASK_CONTROL` text and
 `cargo test --locked -p giants-game installed_flag8_mask_matches_original_prefix --target x86_64-pc-windows-gnu -- --ignored`.
 It supplies existing TLS state and does not prove complete CRT initialization.
+
+The separate parent range-decision comparison uses private
+`GIANTS_KABUTO_RANGE_DECISION_CONTROL` and
+`cargo test --locked -p giants-game installed_flag8_decision_matches_original_parent --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies local resource bounds, initialized selector outputs and caller words;
+it does not execute target construction or the following action/hit consumers.
 
 The actual menu-owned target-roster/navigation controls use
 `GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:

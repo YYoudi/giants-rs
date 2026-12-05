@@ -16,8 +16,11 @@ The source-owner binding in
 [`resident_states/kabuto_attack_range`](../crates/giants-game/src/resident_states/kabuto_attack_range.rs)
 now consumes the shared ANM cache/epoch and current actor fields through the
 actual flagged prefix. Its side-mask prefix has a separate original-PC control.
-The following positive parent decision/action and live impacts remain required;
-this unknown route enables no ordinary attack or native-fidelity claim.
+The acquired local-resource decision now connects the canonical typed target and
+first declared animation selection. Its parent comparison supplies resource,
+selector and caller inputs; the ordinary-source pilot supplies movement/buttons
+only. The following pending-target action and live impacts remain required.
+This unknown route enables no ordinary attack or native-fidelity claim.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
 navigation route to the acquired PC request and animation continuations in

@@ -29,6 +29,10 @@ pub(super) struct Policy<'a, 'b> {
     pub random: &'a mut giants_game::audio_parameters::Random,
 }
 impl giants_game::kabuto_action_policy::Services for Policy<'_, '_> {
+    fn attack_local_bounds(&mut self, session: &Session, target: Id) -> Result<[f32; 6], String> {
+        self.services.check(session, self.services.owner)?;
+        self.services.world.local_resource_bounds(session, target)
+    }
     fn attack_random(&mut self, session: &Session, owner: Id) -> Result<u32, String> {
         self.services.check(session, owner)?;
         // Same main-executable source stream already passed to ANM and the

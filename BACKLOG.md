@@ -325,7 +325,8 @@ the exact Kabuto mission route and configured movement/mouse/jump controls.
 This launch aid does not upgrade the existing rendered supplied-input evidence
 to Windows-device acceptance or change the published preview.
 
-Positive attack frontier: after actual menu-owned navigation accepts its real
+Earlier attack frontier, before the range-decision extension: after actual
+menu-owned navigation accepts its real
 Ripper, a button4 request at source frame1856 reaches the required Flag8 action
 continuation. Two fresh entries preserve that refusal, completed prefix effects,
 quarantined replay and full scope retirement without inventing a completed frame.
@@ -344,16 +345,28 @@ gameplay stream and invokes that selector with the source actor's shared retaine
 ANM cache/epoch, current affine/velocity, target finalization/model rates and the
 common current-pose bounds producer. The raw-only and accepted-target controls
 each pass both fresh entries through this prefix without supplied masks, targets,
-poses or rates. The following `Flag8RangeDecision` remains an explicit refusal;
-its completed range observation survives quarantine without granting a frame.
+poses or rates. That prefix's former `Flag8RangeDecision` boundary is now
+extended through the actual local-resource dimensions, wide threshold and typed
+target/action stores. Raw-only and visually accepted requests outside melee
+range complete normally, then release ten frames and retire cleanly. A held
+request with closer movement selects its real definition39/clip114 at frame2052
+on both fresh entries, commits the ANM and retains the actual target. The next
+tick explicitly refuses the still-unported following caller with target
+relationships; replay preserves its completed effects and stays quarantined.
+Three supplied-command CPU/ECS controls establish these paths, not GPU pixels,
+Windows input, a successful hit or delivered combat. The parent threshold and
+side flags separately agree with 384 original-PC contexts on supplied bounds,
+selector outputs and scratch, including primary/animation resource selection.
 The installed ANM control checks 61 nodes, unchanged epochs and 55 changed-epoch
 matrices; 1,024 varied-seed original-PC mask-prefix contexts match. TLS state is
 supplied in that native control; complete CRT startup is not established.
 
-Next acquire the reached parent's local resource-bounds/range threshold and
-typed target/action transition, then its actual animation and impact consumers.
-Do not confuse local resource dimensions with the world bounds used for sample
-distance. Preserve cache reuse when sample ticks change within an epoch; never
+Next acquire the reached following caller's actual pending-target sampler and
+action/impact consumers for the selected animation. The existing typed charge
+target is authoritative, including its reaction-class reader; normalized pointer
+storage must not make it appear absent. Keep the nonempty-target guard until
+the required consumer is acquired. Local resource dimensions stay separate from
+world sample bounds. Preserve same-epoch cache reuse; never
 substitute missing nodes, fresh poses or default actor velocities. Other target
 families without owned finalization/motion remain explicit boundaries. Ordinary
 attack input remains disabled and the full gameplay objective stays open.

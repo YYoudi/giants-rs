@@ -1,7 +1,8 @@
 //! Acquired ordered attack-definition sampling. Prototype PS2
 //! `kabuto_attack_or_eat` is an unknown navigation route, not an attribution.
 //! The Session binding supplies real retained ANM/current actor fields for its
-//! acquired target profile. The following parent action remains required.
+//! acquired target profile. The parent decision and first action selection are
+//! connected; the following typed-target action consumer remains required.
 use crate::kabuto_animation_cache::Entry;
 
 /// Acquired attack-side mask prefix. The draw belongs to the existing PC
@@ -39,6 +40,49 @@ pub trait World {
     /// Preserve the source ANM epoch/cache across calls, including changed ticks
     /// in one epoch. An independently recomputed pose is not this producer.
     fn sample(&mut self, index: usize, tick: f32, lower_tick: f32) -> Result<f64, String>;
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Decision {
+    pub flags: u32,
+    /// Written only for an in-range nonnegative selection. A negative index
+    /// can still change the side flag before returning to ordinary policy.
+    pub maximum_squared: Option<f32>,
+}
+/// Acquired parent decision after sampling. `bounds` are the selected local
+/// resource dimensions, not transformed world bounds. The selector's score is
+/// a float store while the dimensions retain wide arithmetic until publication.
+pub fn flag8_decision(
+    bounds: [f32; 6],
+    range_limit: f32,
+    score: f32,
+    index: i32,
+    mask: u32,
+    mut flags: u32,
+) -> Result<Decision, String> {
+    if !bounds
+        .into_iter()
+        .chain([range_limit, score])
+        .all(f32::is_finite)
+    {
+        return Err("Kabuto attack range decision requires finite source fields".into());
+    }
+    let delta: [f64; 3] = std::array::from_fn(|i| f64::from(bounds[i + 3]) - f64::from(bounds[i]));
+    let diagonal = (delta[0] * delta[0] + delta[1] * delta[1]) + delta[2] * delta[2];
+    let limit_squared = (f64::from(range_limit) * f64::from(range_limit)) as f32;
+    let maximum = diagonal.max(f64::from(limit_squared));
+    let mut selected = None;
+    if maximum * 0.8 > f64::from(score) {
+        if mask & 0x30 != 0 {
+            flags ^= 0x40;
+        }
+        if index >= 0 {
+            selected = Some(maximum as f32);
+        }
+    }
+    Ok(Decision {
+        flags,
+        maximum_squared: selected,
+    })
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Selection {
@@ -108,6 +152,48 @@ mod tests {
     use crate::{
         kabuto_animation_cache::Definition, kabuto_attack_sample as sample, procedural_aim::Matrix,
     };
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_RANGE_DECISION_CONTROL; original parent with supplied local dimensions, selector and scratch"]
+    fn installed_flag8_decision_matches_original_parent() {
+        let text = std::fs::read_to_string(
+            std::env::var_os("GIANTS_KABUTO_RANGE_DECISION_CONTROL").unwrap(),
+        )
+        .unwrap();
+        let mut count = 0;
+        for line in text.lines() {
+            let w: Vec<_> = line
+                .split_whitespace()
+                .map(|v| u32::from_str_radix(v, 16).unwrap())
+                .collect();
+            assert_eq!(w.len(), 19);
+            let decision = flag8_decision(
+                std::array::from_fn(|i| f32::from_bits(w[i])),
+                f32::from_bits(w[6]),
+                f32::from_bits(w[7]),
+                w[8] as i32,
+                w[9],
+                w[10],
+            )
+            .unwrap();
+            assert_eq!(
+                [
+                    u32::from(decision.maximum_squared.is_some()),
+                    decision.flags,
+                    decision.maximum_squared.map_or(0x3f123456, f32::to_bits)
+                ],
+                w[11..14],
+                "case {count}"
+            );
+            if decision.maximum_squared.is_some() {
+                assert_eq!(
+                    [w[14], w[15], w[16], w[17]],
+                    [(-1f32).to_bits(), 1, w[8], 6]
+                );
+            }
+            count += 1;
+        }
+        assert!(count > 0);
+    }
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_FLAG8_MASK_CONTROL; original PC mask/RNG prefix with supplied existing TLS state"]
     fn installed_flag8_mask_matches_original_prefix() {

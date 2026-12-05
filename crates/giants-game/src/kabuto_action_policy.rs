@@ -233,8 +233,16 @@ pub struct RangeView {
     pub target: crate::resident_states::Id,
     pub mask: u32,
     pub selection: Option<crate::kabuto_attack_range::Selection>,
+    pub decision: Option<crate::kabuto_attack_range::Decision>,
 }
 pub trait Services {
+    fn attack_local_bounds(
+        &mut self,
+        _: &crate::resident_states::Session,
+        _: crate::resident_states::Id,
+    ) -> Result<[f32; 6], String> {
+        Err("Kabuto attack local resource bounds provider absent".into())
+    }
     fn attack_random(
         &mut self,
         _: &crate::resident_states::Session,
