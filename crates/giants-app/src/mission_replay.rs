@@ -479,11 +479,14 @@ fn drive(
         mut keys,
     } = presentation;
     if replay.done {
-        if initial_body_inspection_present(&runtime)
+        if (initial_body_inspection_present(&runtime)
+            || crate::mission_player::kabuto::probe::input_requested()
+                && kabuto_input.complete
+                && showcase.is_kabuto_preview())
             && let Some(mut world) = world
         {
             // Scene adoption can replace this capture flag after the endpoint.
-            // It remains an inspection flag, never a mission readiness event.
+            // It remains a capture-only flag, never a mission readiness event.
             if !world.cinematic_capture_ready {
                 world.cinematic_capture_ready = true;
             }
