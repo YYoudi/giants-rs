@@ -38,6 +38,16 @@ pub type PendingServices<'a> = dyn FnMut(
         crate::kabuto_attack_pending::View,
     ) -> Result<(), String>
     + 'a;
+/// A required actual receiver. The Session revalidates the earned contact;
+/// accepting this callback is not permission to fabricate actor/frame inputs.
+pub type Receiver<'a> = dyn FnMut(
+        &mut crate::resident_states::Session,
+        crate::kabuto_attack_pending::View,
+        Action<crate::resident_states::Id, [f32; 3]>,
+        crate::hit_routing::Context,
+        &mut crate::audio_parameters::Random,
+    ) -> Result<(), String>
+    + 'a;
 pub trait World<K, P> {
     fn state(&mut self, actor: K) -> Result<u32, String>;
     fn parent(&mut self, actor: K) -> Result<Option<K>, String>;

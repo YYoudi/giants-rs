@@ -648,6 +648,37 @@ impl Runtime {
             .as_ref()
             .ok_or("Kabuto factory absent")?;
         let terrain = &active.payload.world.as_ref().map_err(Clone::clone)?.terrain;
+        let hit_camera = entry.camera.as_ref().map_err(Clone::clone)?.output.pose.eye;
+        let mut hit_progress = entry.progress.as_mut().map_err(|e| e.clone());
+        let mut rippers = active
+            .payload
+            .rippers
+            .as_mut()
+            .map_err(|e| e.clone())
+            .map(Option::as_mut);
+        let mut shared_blood = active
+            .payload
+            .npcs
+            .as_mut()
+            .map_err(|e| e.clone())
+            .map(|npc| npc.as_mut().map(super::npc::State::shared_particles_mut));
+        let mut receiver =
+            |session: &mut giants_game::resident_states::Session,
+             view,
+             action,
+             context,
+             random: &mut giants_game::audio_parameters::Random| {
+                let rippers = rippers
+                    .as_mut()
+                    .map_err(|e| e.clone())?
+                    .as_deref_mut()
+                    .ok_or("Kabuto hit actual Ripper component absent")?;
+                let blood = shared_blood.as_mut().map_err(|e| e.clone())?.as_deref_mut();
+                let progress = hit_progress.as_mut().map_err(|e| e.clone())?;
+                rippers.hit_from_kabuto(
+                    session, view, action, context, hit_camera, progress, blood, random,
+                )
+            };
         let body = entry.driver.as_mut().map_err(|e| e.clone())?.advance(
             &prepared.factory,
             &mut active.resident_states,
@@ -664,6 +695,7 @@ impl Runtime {
                 sensitivity,
                 global_request,
                 hit_context: &hit_context,
+                receiver: &mut receiver,
             },
             &mut active.variant_random,
             &mut active.cinematic_epoch,

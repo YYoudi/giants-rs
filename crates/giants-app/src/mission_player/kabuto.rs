@@ -111,7 +111,7 @@ pub(super) fn advance_source(
     world.resource_scope(|world, mut steps: Mut<super::kabuto_steps::State>| {
         world.resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
             world.resource_scope(|world, mut runtime: Mut<crate::mission_runtime::Runtime>| {
-                crate::mission_audio::with_actor_stops(world, ticket, |audio| {
+                let result = crate::mission_audio::with_actor_stops(world, ticket, |audio| {
                     let audio = std::cell::RefCell::new(audio);
                     let mut sound =
                         |session: &giants_game::resident_states::Session, id, kind, cue| match kind
@@ -157,7 +157,14 @@ pub(super) fn advance_source(
                         &mut sound,
                         &mut events,
                     )
-                })
+                });
+                // Retain every callback's completed audio prefix, including a
+                // later failure. These are real common-bank requests, never
+                // an AudioSink/playback acknowledgment or a replayed contact.
+                for event in runtime.take_normal_ripper_sounds(ticket) {
+                    world.write_message(crate::mission_audio::Request { ticket, event });
+                }
+                result
             })
         })
     })

@@ -1,4 +1,4 @@
-//! Actual pending-contact effects, before the still-required common hit wrapper.
+//! Actual pending-contact effects and acquired common Ripper hit-wrapper route.
 //! Prototype PS2 kabuto_attack_or_eat remains an unknown attribution. Descriptor
 //! lookup in this PC profile is not an audible positional sound operation.
 use super::{Id, Policy, Session};
@@ -169,7 +169,20 @@ impl hit::World<Id, Point> for Current<'_, '_, '_> {
                         matches!(a.class, 73 | 230) && a.seed.storage.state() == 23
                     }) =>
             {
-                Err("Kabuto pending Ripper damage services not connected".into())
+                let point = action.point.map(|p| self.point(p)).transpose()?;
+                (self.policy.services.receiver)(
+                    self.session,
+                    self.view,
+                    hit::Action {
+                        kind: action.kind,
+                        amount: action.amount,
+                        target: action.target,
+                        source: action.source,
+                        point,
+                    },
+                    context,
+                    self.policy.random,
+                )
             }
             _ => Err("Kabuto hit requires its remaining forwarded or recipient services".into()),
         }

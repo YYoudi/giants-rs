@@ -419,18 +419,30 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
-New source wiring retains the parsed mission counter independently of an
+The earned first Ripper hit now completes its bounded CPU/runtime path: actual
+strength50/limit40, death mode94, shared impact/death-context/audio requests,
+independent one-shot world score40 and unchanged objective counter0. Two fresh
+menu-owned entries pass the contact, 240 released continuation cycles and clean
+retirement/re-entry. The callback reuses common Ripper services with the actual
+state1 source, not a Mecc projectile or supplied completed AI. Native controls
+retain their supplied effect/callback boundaries; see OWNED_KABUTO.md.
+Next connect and inspect the actual death-effect/corpse feedback and remaining
+ordinary attack profiles, then validate real controls before enabling combat.
+Marked mission completion, capture, feeding and growth remain open. The existing
+graphical movement build and download receipt are unchanged.
+
+The earlier source checkpoint retains the parsed mission counter independently of an
 unavailable predicate program, then obtains the actual persistent process
 guards and shared owned-actor hit route. Missing/foreign counter and configuration
 owners refuse lazily at the reached contact. The source declaration's marked
 class1207/state61 owner is distinct from the real unmarked Ripper struck by the
 pilot; neither a Ripper hit nor mesh removal supplies its mission credit.
-The next required consumer is actual Ripper damage/blood/audio/death and the
-remaining wrapper accounting. Ordinary attack remains disabled; this does not
+That checkpoint preceded actual Ripper damage/blood/audio/death and the
+wrapper accounting described above. Ordinary attack remains disabled; this does not
 replace the graphical movement build or published preview receipt.
 
-The next basic-action delivery is an actual attack on the ordinary mission's
-real Ripper target. New source-only CPU wiring advances the retained contact
+The earlier basic-action dependency targeted the ordinary mission's
+real Ripper. Its source-only CPU wiring advanced the retained contact
 through the hit helper and three actual shared impact families, then refuses
 the missing common wrapper/recipient. Two fresh entries preserve the real target,
 all completed effects and replay quarantine with clean whole-scope retirement.

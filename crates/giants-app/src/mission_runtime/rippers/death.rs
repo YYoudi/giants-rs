@@ -45,7 +45,21 @@ impl Services<'_> {
 }
 impl PartialPistolDeathServices for Services<'_> {
     fn check(&self, session: &Session, actor: &RipperDamageState) -> Result<(), String> {
-        self.factory.map_err(Clone::clone)?;
+        self.check_callback(session, actor, true)
+    }
+}
+impl Services<'_> {
+    /// Validate only services reached by the actual callback branch. A state1
+    /// player skips the health-drop branch before its random selection.
+    pub(super) fn check_callback(
+        &self,
+        session: &Session,
+        actor: &RipperDamageState,
+        health_drop: bool,
+    ) -> Result<(), String> {
+        if health_drop {
+            self.factory.map_err(Clone::clone)?;
+        }
         if let Some((marker, 219)) = actor.owner {
             session.check_ripper_lethal_surface_marker(actor.id, marker)?;
         }
@@ -69,11 +83,12 @@ impl PartialPistolDeathServices for Services<'_> {
         session.check_ripper_corpse_without_mana()?;
         let selection = self.selection(session, actor.position)?;
         let lite = selection.prefer_lite()?;
-        for name in if actor.class == 230 {
+        let names = if actor.class == 230 {
             ["fx_ripper_death_large", "fx_ripper_large_health"]
         } else {
             ["fx_ripper_death_medium", "fx_ripper_medium_health"]
-        } {
+        };
+        for name in names.into_iter().take(if health_drop { 2 } else { 1 }) {
             let (_, entry) = self
                 .image
                 .adaptive_find(name, lite)

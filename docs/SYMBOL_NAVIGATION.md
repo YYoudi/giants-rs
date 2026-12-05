@@ -25,7 +25,10 @@ now consumes the real ANM clocks and target owners. Complete PC controls supply
 retained cache-hit nodes and current fields. The same unknown route now leads to
 [`kabuto_hit`](../crates/giants-game/src/kabuto_hit.rs), whose ordered helper has
 separate original offline controls. The source consumer constructs real shared
-impact families, then refuses the required common hit wrapper/recipient.
+impact families and connects the bounded unparented Ripper callback/wrapper,
+including actual lethal consumers, independent world score and the unmarked
+objective finalizer. Marked-objective context and other source owners remain
+required; this CPU integration does not enable ordinary combat.
 Material descriptor selection in the acquired PC profile is not playback.
 The unsupported wrapped-caller continuation remains required; no damage is
 fabricated, and this work establishes no prototype ABI or new attribution.

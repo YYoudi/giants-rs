@@ -10,6 +10,7 @@ mod contacts;
 mod death;
 mod draw;
 mod hurt;
+mod kabuto;
 pub(super) use hurt::Hit as PistolHit;
 mod impacts;
 pub(super) mod live;

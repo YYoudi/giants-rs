@@ -224,6 +224,7 @@ pub(crate) struct Phase {
     pub view: Option<View>,
     pub range: Option<RangeView>,
     pub pending: Option<crate::kabuto_attack_pending::View>,
+    pub hit_entered: Option<u64>,
 }
 /// Completed range dependency retained even when the following parent action
 /// refuses. This is not a completed action or a successful source frame.

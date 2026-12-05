@@ -10,7 +10,9 @@ It uses `GIANTS_KABUTO_ROOT` for the supplied installation and checks real Mecc
 and Kabuto records, request identity and retained supplied post-parse writes.
 It admits no unported predicate or completion. The menu controls also reject
 missing launch configuration/counter owners and foreign tickets before using
-the actual process guards at an earned contact. Ripper damage remains required.
+the actual process guards at an earned contact. The installed close-contact
+control now completes the first real Ripper death, independent world score and
+released continuation twice; ordinary combat and rendered death remain unverified.
 
 The private first-hit helper comparison uses `GIANTS_KABUTO_HIT_CONTROL`:
 
@@ -22,9 +24,10 @@ It compares the ordered helper against complete original offline controls with
 supplied downstream entries; portable checks retain partial-birth failure and
 current-point reload order. The installed close-attack App control below now
 constructs three real source impact families after its earned pending sample,
-then refuses the still-required common hit wrapper. It checks retained targets,
-rejected replay and whole-scope retirement across two fresh entries. These are
-CPU dependencies, not applied damage, graphical combat or Windows input.
+then executes the bounded real Ripper callback/wrapper. It checks target lifetime,
+one-shot score, released continuation and whole-scope retirement across two
+fresh entries. Applied CPU damage does not establish graphical combat, actual
+playback or ordinary Windows attack input.
 
 Private positive-attack arithmetic controls use
 `GIANTS_KABUTO_ATTACK_SAMPLE_CONTROL` and `GIANTS_KABUTO_ATTACK_RANGE_CONTROL`:

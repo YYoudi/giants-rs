@@ -1,6 +1,38 @@
 # Owned cold Kabuto construction
 
-## Parsed counter and common hit guards - source work in progress
+## First earned Ripper death - source integration, 5 December 2026
+
+The installed normal-menu CPU pilot now completes the actual first contact:
+source strength50 against the real unmarked Ripper's limit40, canonical damage50
+and death mode94, three complete shared impact families, a real prepared death
+effect context and both positional death-sound requests. The callback uses the
+common Ripper consumers without a Mecc projectile or completed AI frame.
+The actual state1 player skips the health-drop branch; no fake drop is supplied.
+
+The cold constructor supplies the independently checked null source-owner
+relation. The common wrapper consumes the target's actual one-shot40 into a
+separate source-world hit score, clears that actor word and returns through its
+unmarked objective finalizer. The objective counter stays0. The marked
+class1207/state61 mission owner still needs its own real producer/context.
+Missing source-owner or marked-finalizer providers remain explicit refusals.
+
+Two fresh menu-owned entries pass the earned hit, 240 released continuation
+cycles, current body/camera, one-shot score and clean owner retirement/re-entry.
+Only movement/look/attack commands guide the pilot; no pose, target, damage,
+health, readiness or completed NPC frame is injected. Separate original-PC
+controls cover eight lethal wrapper/callback/finalizer cases with supplied
+effect boundaries, 144 outer wrappers with supplied callback outcomes and three
+reset slices. Those supplied boundaries do not establish live effects or native
+initialization; prototype PS2 correspondence remains unknown.
+
+This is CPU/runtime integration, **not ordinary combat availability**. Ordinary
+attack remains disabled. Death-effect execution/rendering, corpse continuity,
+actual playback, further attack profiles and real keyboard/mouse combat still
+need their producer/consumer validation. The exact graphical movement build and
+download receipt below are unchanged. Capture, feeding, growth, full native
+initialization, campaign completion and fidelity remain open.
+
+## Earlier parsed-counter and common-hit-guard checkpoint
 
 Kabuto's ordinary entry now owns the counter written by the actual source parse,
 independently of objective-predicate admission. It retains the exact request,

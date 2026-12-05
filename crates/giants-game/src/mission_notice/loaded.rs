@@ -1,4 +1,4 @@
-//! Parsed source identity and the acquired parse-counter write. Predicate
+//! Parsed source identity and acquired objective/hit-score resets. Predicate
 //! support is separate: an unported objective never becomes an empty program.
 use super::State;
 
@@ -8,9 +8,12 @@ pub struct Loaded {
     pub slot: usize,
     pub required: i32,
     pub prefix: Vec<u8>,
-    /// Only the parsed counter is projected here. Pending pickup, suppression
+    /// Parsed objective counter. Pending pickup, suppression
     /// and clock fields still require their own actual owners.
     pub counter: u32,
+    /// Independent source hit score, reset after successful parsing. This is
+    /// neither objective credit nor a fabricated completion/notice producer.
+    hit_score: u32,
 }
 impl Loaded {
     /// Call once for the actual successfully parsed mission, retaining this
@@ -50,7 +53,14 @@ impl Loaded {
             required: record.parameter as i32,
             prefix,
             counter: progress.counter,
+            hit_score: 0,
         })
+    }
+    pub fn hit_score(&self) -> u32 {
+        self.hit_score
+    }
+    pub(crate) fn credit_hit(&mut self, amount: u32) {
+        self.hit_score = self.hit_score.wrapping_add(amount);
     }
     pub fn matches(
         &self,

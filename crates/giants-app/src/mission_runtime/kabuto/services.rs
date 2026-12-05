@@ -19,6 +19,7 @@ pub(super) struct Offline<'a> {
     pub global_request: bool,
     pub protocol_error: Option<String>,
     pub sound: &'a mut OwnerSound<'a>,
+    pub receiver: &'a mut giants_game::kabuto_hit::Receiver<'a>,
 }
 
 pub(super) struct Policy<'a, 'b> {

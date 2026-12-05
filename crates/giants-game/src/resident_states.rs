@@ -57,7 +57,9 @@ pub use house_targets::Publication as HouseTargetPublication;
 pub use ripper_path::SourcePath as RipperSourcePath;
 mod ripper_damage;
 mod ripper_health_drop;
-pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, PartialPistolServices};
+pub use ripper_damage::{
+    PartialPistolContact, PartialPistolDeathServices, PartialPistolServices, RipperDeathServices,
+};
 mod ripper_melee;
 pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
@@ -494,6 +496,10 @@ pub struct Resident {
     /// Acquired cold generic constructor clears both header relationships.
     /// Registration and unrelated type changes do not supply this proof.
     mecc_hit_relations_cleared: bool,
+    /// Actual class1 cold constructor clears the source-owner header link.
+    /// Distinct from attachment/presentation parents. Future writers must
+    /// invalidate this projection rather than treating an absent link as zero.
+    kabuto_hit_owner_cleared: bool,
     mecc_death: Option<mecc_death::Attempt>,
     /// Generic header damage retained from acquired state0/state48 construction.
     /// Historical private name: state0_damage. Registration supplies no value;
@@ -781,6 +787,7 @@ impl Session {
                 ripper_retirement: Default::default(),
                 mecc_special: None,
                 mecc_hit_relations_cleared: false,
+                kabuto_hit_owner_cleared: false,
                 mecc_death: None,
                 delphi_special: None,
                 delphi_copy_source: None,
@@ -10451,6 +10458,9 @@ impl Session {
         }
         let actor = staged.residents.get_mut(&id.serial).expect("staged actor");
         actor.acquired_construction = true;
+        if actor.class == 1 && actor.seed.storage.state() == 1 {
+            actor.kabuto_hit_owner_cleared = true;
+        }
         if actor.seed.storage.state() == 0 || (actor.class == 53 && actor.seed.storage.state() == 7)
         {
             // Actual pool construction clears this independent header word;
