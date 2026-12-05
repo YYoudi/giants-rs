@@ -113,13 +113,17 @@ impl Effects {
         })
     }
 }
-struct Impact<'a> {
+struct Impact<'a, D> {
+    device: &'a mut D,
+    packet: &'a giants_game::controlled_mecc_contacts::Snapshot,
+    step: u64,
+    elapsed_seconds: f32,
     population: &'a mut Population,
     contexts: &'a mut Pool<Id>,
     globals: &'a giants_formats::global_data::GlobalData,
     sounds: &'a mut Vec<crate::mission_audio::Event>,
 }
-impl GroundImpactServices for Impact<'_> {
+impl<D: super::combat::Services> GroundImpactServices for Impact<'_, D> {
     fn effect(
         &mut self,
         session: &mut Session,
@@ -140,17 +144,32 @@ impl GroundImpactServices for Impact<'_> {
         &mut self,
         session: &mut Session,
         request: RadialRequest,
-        _: &mut Random,
+        random: &mut Random,
     ) -> Result<(), String> {
         let range = self.globals.scalar(0x9c0).map_err(|e| e.to_string())?;
-        if let Some(obstacle) =
-            session.enemy_projectile_radial_no_effect_obstacle(&request, Some(range))?
+        if session
+            .enemy_projectile_radial_no_effect_obstacle(&request, Some(range))?
+            .is_none()
         {
-            return Err(format!(
-                "ordinary Ripper blast requires an actual active-hit or Vimp-alert consumer; no-effect invariant does not hold; obstacle={obstacle:?}; eligibility=not_evaluated"
-            ));
+            return Ok(());
         }
-        Ok(())
+        let cross_context = self.device.radial_cross_context(session)?;
+        let mut machine = giants_game::radial_damage::Machine::default();
+        session.dispatch_enemy_projectile_radial(
+            request,
+            giants_game::resident_states::RadialEnvironment {
+                cross_context,
+                vimp_alert_range: range,
+                elapsed_seconds: self.elapsed_seconds,
+            },
+            &mut machine,
+            &mut RadialHit {
+                device: self.device,
+                packet: self.packet,
+                step: self.step,
+                random,
+            },
+        )
     }
     fn sound(
         &mut self,
@@ -161,6 +180,44 @@ impl GroundImpactServices for Impact<'_> {
         self.sounds
             .push(crate::mission_audio::Event::NpcPosition { sound, position });
         Ok(SoundOutcome::Submitted)
+    }
+}
+struct RadialHit<'a, D> {
+    device: &'a mut D,
+    packet: &'a giants_game::controlled_mecc_contacts::Snapshot,
+    step: u64,
+    random: &'a mut Random,
+}
+impl<D: super::combat::Services> giants_game::resident_states::RadialHits for RadialHit<'_, D> {
+    fn damage(
+        &mut self,
+        session: &mut Session,
+        hit: giants_game::radial_damage::Hit<Id>,
+    ) -> Result<(), String> {
+        if session.enemy_radial_passive_no_effect_singleplayer(hit)? {
+            return Ok(());
+        }
+        if self.device.world_suppressed(session)? {
+            return Ok(());
+        }
+        if hit.target != self.packet.owner {
+            return Err(format!(
+                "radial active recipient {:?} requires its actual non-Mecc hurt consumer",
+                hit.target
+            ));
+        }
+        session.damage_mecc_from_enemy_radial(
+            hit,
+            self.packet,
+            self.step,
+            self.random,
+            self.device,
+        )?;
+        println!(
+            "mission_ripper_radial_mecc_hit source={:?} target={:?} step={} amount={} actual_ordered_callback=true",
+            hit.source, hit.target, self.step, hit.amount
+        );
+        Ok(())
     }
 }
 pub(super) struct Retirement<'a, D> {
@@ -191,7 +248,7 @@ impl State {
         id: Id,
         random: &mut Random,
         sounds: &mut Vec<crate::mission_audio::Event>,
-        device: &mut impl giants_game::actor_retirement::Services,
+        device: &mut impl super::combat::Services,
     ) -> Result<(), String> {
         let effects = self
             .effects
@@ -205,6 +262,13 @@ impl State {
             id,
             random,
             &mut Impact {
+                device,
+                packet: self
+                    .controlled_contact
+                    .as_ref()
+                    .ok_or("radial current Mecc packet absent")?,
+                step: frame.step,
+                elapsed_seconds: frame.elapsed_seconds,
                 population: &mut effects.population,
                 contexts,
                 globals: &self.globals,
@@ -219,6 +283,13 @@ impl State {
                 id,
                 random,
                 &mut Impact {
+                    device,
+                    packet: self
+                        .controlled_contact
+                        .as_ref()
+                        .ok_or("radial current Mecc packet absent")?,
+                    step: frame.step,
+                    elapsed_seconds: frame.elapsed_seconds,
                     population: &mut effects.population,
                     contexts,
                     globals: &self.globals,
@@ -247,7 +318,7 @@ impl State {
         self.driver.projectiles.remove(&id);
         self.driver.flights.remove(&id);
         println!(
-            "mission_ripper_ground_impact ticket={} step={} owner={id:?} actual_radial_list_no_effect=true effect_context_prepared=true positional_sound_submitted=true source_retired=true bodies_pending=true",
+            "mission_ripper_ground_impact ticket={} step={} owner={id:?} actual_radial_list_completed=true effect_context_prepared=true positional_sound_submitted=true source_retired=true bodies_pending=true",
             frame.ticket, frame.step
         );
         Ok(())
@@ -259,7 +330,7 @@ impl State {
         id: Id,
         random: &mut Random,
         sounds: &mut Vec<crate::mission_audio::Event>,
-        device: &mut impl giants_game::actor_retirement::Services,
+        device: &mut impl super::combat::Services,
     ) -> Result<(), String> {
         let effects = self
             .effects
@@ -273,6 +344,13 @@ impl State {
             id,
             random,
             &mut Impact {
+                device,
+                packet: self
+                    .controlled_contact
+                    .as_ref()
+                    .ok_or("radial current Mecc packet absent")?,
+                step: frame.step,
+                elapsed_seconds: frame.elapsed_seconds,
                 population: &mut effects.population,
                 contexts,
                 globals: &self.globals,

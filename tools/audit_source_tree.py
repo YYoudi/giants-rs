@@ -611,6 +611,29 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
 })
 
 
+# Reviewed concurrent public Delphi display copy at 5dc403d4: exact content hash,
+# visually inspected VP8-only WebP, no embedded metadata. Preserve its historical
+# auditability without importing another lane's runtime or gallery entries.
+REVIEWED_HISTORICAL_IMAGES[
+    'docs/gallery/media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp'
+] = '0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe'
+
+
+# Reviewed concurrent public navigation/method summaries: bounded Kabuto jump
+# dependencies and Mecc mission ownership, with explicit probable/unknown names.
+# The sole added PC alias is a minimal common-death-predicate reference; no
+# listing, native input, personal path or broad hazard exemption is included.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'e4b487aeac80461f60389159b981b43c7b7e5777b30af6731d27154041ae3631',
+    '64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18',
+    '3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    'b094f6965b7f60396b62cabdea493af297c88a043dc9abaa97207bd0ad24762a',
+    'b26fc444c044f18cad825828245f6dd9b70834f2893ecda6bedb3e055de7e7d6',
+})
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
@@ -727,6 +750,10 @@ REVIEWED_HISTORICAL_IMAGES.update({
     'docs/gallery/media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp': 'a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b',
     'docs/gallery/media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp': 'd3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb',
 })
+
+# Exact merged mission summary: preserves concurrent action2/radial boundaries;
+# same existing probable alias, no new corpus or confirmed attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('80e06a7a9c3314acc00a01abf06bc60b39afbbd5bff1058f95265d88b745b734')
 
 if __name__ == '__main__':
     main()

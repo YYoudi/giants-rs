@@ -1516,6 +1516,7 @@ impl Runtime {
                 controlled: owner,
                 camera,
                 seconds: clock.seconds,
+                elapsed_seconds: clock.elapsed_seconds,
                 areas: &areas,
                 objects,
                 world: a.payload.world.as_ref().map_err(Clone::clone)?,

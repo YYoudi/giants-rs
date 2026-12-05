@@ -8,7 +8,77 @@ use crate::{
 };
 type Effect = crate::attached_effect_context::Id;
 
+#[cfg(test)]
+mod guard_tests;
+
 impl Session {
+    pub(crate) fn begin_guard_secondary_shot(
+        &mut self,
+        id: Id,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+    ) -> Result<(), String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let fields = actor.construction_fields.as_ref().unwrap();
+        let combat = actor
+            .state23_combat
+            .as_ref()
+            .ok_or("guard secondary combat absent")?;
+        if actor.class != 73
+            || fields.action != 2
+            || state.class != 73
+            || state.mode != 86
+            || combat.mode != state.mode
+            || !actor.world_tick_running
+            // Secondary reads the channels completed by the preceding ANM
+            // pass; this frame's ANM pass must still be pending.
+            || actor.ripper_animation_consumed
+            || actor.ripper_animation_failed
+            || actor.state23_animation_failed
+            || !actor.state23_animation_running
+            || actor.ripper_primary_running
+            || actor.ripper_primary_epoch == 0
+            || actor.guard_shot_epoch == Some(actor.ripper_primary_epoch)
+            || actor.channels.as_ref() != Some(&state.channels)
+            || self.actor_finalization(id)?.phase()
+                != crate::resident_finalization::Phase::MotionFinished
+        {
+            return Err("guard shot requires its actual current secondary owner/channels".into());
+        }
+        let peer = self
+            .get(combat.retaliation.ok_or("guard shot target absent")?)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("guard shot target fields absent or foreign")?;
+        if !target.into_iter().all(f32::is_finite)
+            || target.map(f32::to_bits) != peer.position.map(f32::to_bits)
+        {
+            return Err(
+                "guard secondary target differs from its current raw source position".into(),
+            );
+        }
+        let epoch = actor.ripper_primary_epoch;
+        // This records a real request, not resource/projectile availability.
+        self.residents.get_mut(&id.serial).unwrap().guard_shot_epoch = Some(epoch);
+        Ok(())
+    }
+    pub fn update_ripper_guard(
+        &mut self,
+        id: Id,
+        input: FrameInput<'_, Id>,
+        parameters: crate::ripper_guard::Parameters,
+        random: &mut Random,
+        services: &mut impl Services<Id, Effect>,
+    ) -> Result<Outcome, String> {
+        self.update_ripper_owned_primary(
+            id,
+            input,
+            random,
+            services,
+            |_, machine, input, random, services| {
+                machine.advance_guard(input, parameters, random, services)
+            },
+        )
+    }
     pub fn update_ripper_classic_close(
         &mut self,
         id: Id,

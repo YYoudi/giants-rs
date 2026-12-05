@@ -25,8 +25,9 @@ bounding-box readiness. Missing/stale caches, foreign owners and resource marks
 are refused. This derived query representation is not native cache fidelity.
 Story1's four declared producers are three Ripper deaths and one such proximity
 owner. Other unsupported objective families still prevent program admission.
-This contract does not implement the distinct Ripper actions1/2 or complete a
-mission by itself. Follow the central reconstruction method below and the
+This objective contract does not implement Ripper AI or complete a mission by
+itself. The distinct action2 guard is now connected separately; action1 remains
+unported. Follow the central reconstruction method below and the
 exact rendered receipts in [OWNED_NPCS.md](OWNED_NPCS.md).
 
 This is the central description of the mission reconstruction work begun for
