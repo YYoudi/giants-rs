@@ -197,9 +197,12 @@ actor's response flags; preserve source order and placement/child identity.
 `mission_objectives::Program` admits stationary class1017/state94
 destinations with proximity marks1/4, an explicit collection quota and, in the
 local candidate, live class1226/state98 selector4/5 death targets with mark2. It
-requires producer coverage to match the world's required count. A moving actor's
-initial placement cannot substitute for its live pose. Other death producers,
-moving actors, child ownership and other objective kinds remain unbound.
+requires producer coverage to match the world's required count. The canonical
+class73/230 state23 death and eventless state0 proximity owners described above
+are also admitted from main's shared services. Their source/CPU controls do not
+establish completion of every mission using them. A moving actor's initial
+placement cannot substitute for its live pose. Other death producers, moving
+actor callbacks, child ownership and other objective kinds remain unbound.
 
 The acquired common death predicate accepts current accumulated damage reaching
 the class limit, or the actor's actual retirement flag, only for death mark2.

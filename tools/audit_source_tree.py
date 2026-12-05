@@ -701,5 +701,11 @@ REVIEWED_HISTORICAL_IMAGES.update({
     'docs/gallery/media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp': 'b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a',
 })
 
+# Reviewed merged/corrected objective-owner method: unchanged minimal alias and
+# attribution statuses; no new native listing, ABI or corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({'b26fc444c044f18cad825828245f6dd9b70834f2893ecda6bedb3e055de7e7d6', 'b094f6965b7f60396b62cabdea493af297c88a043dc9abaa97207bd0ad24762a'})
+# Exact VP8-only Delphi display copy at 5dc403d, inspected with its caption.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp'] = '0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe'
+
 if __name__ == '__main__':
     main()
