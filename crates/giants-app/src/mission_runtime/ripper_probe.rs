@@ -72,7 +72,9 @@ impl Runtime {
                 {
                     return None;
                 }
-                let distance = (draw.center[0] - position[0]).hypot(draw.center[1] - position[1]);
+                let distance = (draw.center[0] - position[0])
+                    .hypot(draw.center[1] - position[1])
+                    .hypot(draw.center[2] - position[2]);
                 (distance < 250.).then_some((id, draw.center, distance))
             })
             .min_by(|a, b| a.2.total_cmp(&b.2))

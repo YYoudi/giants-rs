@@ -707,5 +707,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({'b26fc444c044
 # Exact VP8-only Delphi display copy at 5dc403d, inspected with its caption.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp'] = '0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe'
 
+# Reviewed concurrent Kabuto jump boundary: existing aliases, unknown route,
+# no implemented-jump, ABI or native initialization claim. Exact blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e')
+
 if __name__ == '__main__':
     main()

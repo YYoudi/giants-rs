@@ -159,6 +159,7 @@ pub(super) fn objective_defense(
 ) -> Result<Option<Defense>, String> {
     let position = state.mission_snapshot().0;
     let Some((owner, mut aim)) = runtime.mission_probe_threat(ticket, position)? else {
+        navigation.defense_anchor = None;
         return Ok(None);
     };
     // Let the authored-return pilot leave a real support before turning toward
@@ -173,24 +174,45 @@ pub(super) fn objective_defense(
                 })
         })
     {
+        navigation.defense_anchor = None;
         return Ok(None);
     }
     if state.ripper_held_source().is_none() {
         aim[2] += 8.;
     }
-    let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
+    let distance = ((aim[0] - position[0]).hypot(aim[1] - position[1])).hypot(aim[2] - position[2]);
     // Keep progressing toward the objective outside the close encounter.
     // A distant actor behind cover must not monopolize this input pilot.
     if distance > 180. {
+        navigation.defense_anchor = None;
         return Ok(None);
     }
+    let anchor = *navigation.defense_anchor.get_or_insert(position);
+    let mut waypoint = Vec2::new(anchor[0], anchor[1])
+        + Vec2::X
+            * if (step / 240).is_multiple_of(2) {
+                24.
+            } else {
+                -24.
+            };
+    if distance < 80. {
+        let away = Vec2::new(position[0] - aim[0], position[1] - aim[1]).normalize_or_zero() * 40.;
+        waypoint += away;
+    }
+    let velocity = state.mission_physical_snapshot().3;
+    // Feedback changes command levels only. It stops inherited airborne
+    // momentum from turning a short sidestep into a cross-map retreat.
+    let correction =
+        waypoint - Vec2::new(position[0], position[1]) - Vec2::new(velocity[0], velocity[1]) * 0.5;
+    let movement_yaw = correction.x.atan2(-correction.y);
+    let movement_level = (correction.length() / 24.).min(1.);
     let fuel = state.mission_snapshot().1;
     if fuel <= 10. {
         navigation.defense_recharging = true;
     } else if fuel >= 90. {
         navigation.defense_recharging = false;
     }
-    let height = position[2] - aim[2];
+    let height = position[2] - aim[2].max(anchor[2]);
     if distance >= 220. || height >= 60. {
         navigation.defense_hovering = false;
     } else if distance < 180. && height <= 20. {
@@ -217,17 +239,11 @@ pub(super) fn objective_defense(
         );
     }
     Ok(Some(Defense {
-        // Alternate short lateral bursts instead of kiting an enemy across
-        // the entire map. Retreat only inside the close-contact envelope.
-        // These remain ordinary keyboard/jet commands, not actor writes.
-        axes: Vec2::new(
-            if (step / 240).is_multiple_of(2) {
-                1.
-            } else {
-                -1.
-            },
-            if distance < 80. { -1. } else { 0. },
-        ),
+        axes: Vec2::from_array(super::route_probe::look_relative_axes(
+            [0., movement_level],
+            movement_yaw,
+            desired,
+        )),
         thrust,
     }))
 }
@@ -238,6 +254,7 @@ pub(super) fn objective_defense(
 pub(super) struct Navigation {
     defense_recharging: bool,
     defense_hovering: bool,
+    defense_anchor: Option<[f32; 3]>,
     inspection_reported: bool,
     departure: Option<(u32, giants_game::volume_queries::Bounds)>,
     departure_finished: bool,
