@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, positive grab/throw and held pistol kill/release. Story2 encounter receipts cover The Wife, Starving!, RoadHome and High Village. Runtime 823aed7 additionally retains authored action3, with bounded Story1 movement and own-projectile observation; the same build passes two High Village death/core-retirement/menu-re-entry regressions, retaining pending audio at both returns. Story1/Story4 full combat remains blocked by actual objective owners and other authored actions; Grandpa player entry remains refused. The .12.04.1 download remains older. Held/camera physics, active radial/peer hits, complete death FX/items, broader rendered map coverage, native fidelity and Windows combat remain open; see OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw and held pistol kill/release. Runtime 136ce69 additionally passes two bounded Story1 action3 movement/launch/pistol-death/core-retirement/menu cycles with actual fresh1/4 credits and no remaining entities/audio or pending audio. The same executable passes The Wife hold/throw/release with25-point player damage. Story1 actions1/2 and active radial blasts remain refused; whole-map combat and mission completion are not claimed. Story4 health and Grandpa entry prerequisites, complete death FX/items, native fidelity and Windows combat remain open. The .12.04.1 download remains older; see OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",

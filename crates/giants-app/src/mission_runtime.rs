@@ -1951,6 +1951,7 @@ impl Runtime {
     }
     pub(crate) fn collect_normal_meat(
         &mut self,
+        root: &std::path::Path,
         ticket: u64,
         step: u64,
         seconds: f32,
@@ -1982,6 +1983,20 @@ impl Runtime {
             a.campaign = Some(result);
         }
         let Some(npc) = a.payload.npcs.as_mut().map_err(|e| e.clone())? else {
+            if gameplay && let Some(Ok(campaign)) = a.campaign.as_mut() {
+                let (_, clock) = a
+                    .payload
+                    .signals
+                    .current()
+                    .ok_or("objective clock absent")?;
+                campaign.advance_without_collection(
+                    &mut a.resident_states,
+                    owner,
+                    root,
+                    &a.payload.plan.resources().language,
+                    clock.elapsed_seconds,
+                )?;
+            }
             return Ok(vec![]);
         };
         let (_, clock) = a

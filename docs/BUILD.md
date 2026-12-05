@@ -1,5 +1,12 @@
 # Build on Windows with MinGW
 
+For the canonical Story1 objective-owner dependency, set `GIANTS_BUILDING_ROOT`
+to the user-supplied installation and run `cargo test --locked -p giants-game
+installed_story1_objectives --target x86_64-pc-windows-gnu -- --ignored`.
+It checks real declarations, supplied terminal health/player inputs, one-shot
+marks, stale poses and foreign sessions. It does not produce hits or establish
+rendered gameplay. See [OWNED_NPCS.md](OWNED_NPCS.md) for executable-bound checks.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 
