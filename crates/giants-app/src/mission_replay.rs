@@ -62,6 +62,18 @@ pub(crate) struct Replay {
     failure_frames: u32,
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    if crate::mission_player::kabuto::probe::input_requested()
+        && (std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
+            || std::env::var("GIANTS_SHOWCASE_WORLD").as_deref() != Ok("Kstory1")
+            || std::env::var("GIANTS_SHOWCASE_MISSION").as_deref() != Ok("0")
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>())
+    {
+        return Err(
+            "Kabuto input fixture requires muted showcase-mecc on authored Kstory1 mission0".into(),
+        );
+    }
     crate::mission_player::ripper_probe::validate(app)?;
     if std::env::var_os("GIANTS_MISSION_KABUTO_MOTION").is_some()
         && (!kabuto_motion_probe()
@@ -418,6 +430,7 @@ struct Presentation<'w> {
     flight: Res<'w, crate::mission_flight_audio::ProbeStatus>,
     showcase: Res<'w, crate::mission_showcase::State>,
     kabuto_motion: Res<'w, crate::mission_player::kabuto::probe::State>,
+    kabuto_input: Res<'w, crate::mission_player::kabuto::probe::InputProbe>,
     keys: ResMut<'w, ButtonInput<KeyCode>>,
 }
 #[allow(clippy::too_many_arguments)]
@@ -447,6 +460,7 @@ fn drive(
         flight,
         showcase,
         kabuto_motion,
+        kabuto_input,
         mut keys,
     } = presentation;
     if replay.done {
@@ -591,6 +605,16 @@ fn drive(
                     && players.is_empty()
                     && cinematic.is_none()
                 {
+                    if crate::mission_player::kabuto::probe::input_requested() {
+                        replay.completed += 1;
+                        assert_eq!(replay.completed, 1);
+                        replay.stage = 0;
+                        replay.since = 0.;
+                        println!(
+                            "kabuto_menu_input_released remaining_entities=0 runtime_idle=true source_owner_reentry=true os_input=false"
+                        );
+                        return;
+                    }
                     if crate::mission_player::ripper_probe::failure_probe().as_deref()
                         == Some("retry-quit")
                     {
@@ -798,6 +822,12 @@ fn drive(
                     );
                 }
                 ready
+            } else if mode == "showcase-mecc"
+                && crate::mission_player::kabuto::probe::input_requested()
+            {
+                showcase.is_kabuto_preview()
+                    && kabuto_input.complete
+                    && environment.presentation_ready()
             } else if mode == "showcase-mecc" {
                 playing
                     && controllers.iter().any(|c| c.replay_done)
@@ -965,6 +995,12 @@ fn drive(
                 && (mode != "showcase-free" || showcase.is_free())
                 && pipelines.0
             {
+                if crate::mission_player::kabuto::probe::input_requested() && replay.completed == 0
+                {
+                    cancel_mission(&mut frontend, &mut cancelled);
+                    replay.stage = 2;
+                    return;
+                }
                 if matches!(mode.as_str(), "showcase-opening" | "showcase-persistent")
                     && let Some(cinematic) = &mut cinematic
                 {

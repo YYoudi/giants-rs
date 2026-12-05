@@ -45,6 +45,13 @@ fn held(
     crate::mecc_input::physical_pressed(physical, keys, mouse, false)
 }
 pub(crate) mod probe;
+pub(crate) fn failure(world: &World) -> Option<String> {
+    let input = world.resource::<Input>();
+    input
+        .failure
+        .clone()
+        .or_else(|| input.profile.as_ref()?.as_ref().err().cloned())
+}
 pub(crate) fn resident(world: &mut World, ticket: u64) -> bool {
     let runtime = world.resource::<crate::mission_runtime::Runtime>();
     let Some((source_ticket, owner, _)) = runtime.kabuto_input_source() else {

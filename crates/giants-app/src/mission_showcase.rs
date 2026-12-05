@@ -195,6 +195,14 @@ fn enter_free(world: &mut World, ticket: u64, reason: &str) {
     );
 }
 fn finish_preview(world: &mut World, ticket: u64, reason: &str) {
+    if let Some(error) = crate::mission_player::kabuto::failure(world) {
+        enter_free(
+            world,
+            ticket,
+            &format!("Kabuto movement unavailable: {error}"),
+        );
+        return;
+    }
     // Body, profile and projection assets can finish after the opening. Keep
     // waiting for the real source capability instead of entering free camera.
     if world
