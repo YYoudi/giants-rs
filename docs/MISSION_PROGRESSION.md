@@ -181,6 +181,17 @@ It correctly leaves the mission incomplete. The inspected image shows ordinary
 rendering at the cleared target; this is neither a complete mission nor Windows
 input acceptance. The full five-target continuation remains the release blocker.
 
+Later combined candidate03de2cc, GNU executable
+`4fb2ca0208a996ffd0816995d0ca88ed892be3d79bddb9b4a9f25fbbc832486e`,
+observes all five unique live credits, the real completion counter and the next
+Borjoyzee request with old Session/audio cleanup. It is a failed acceptance run:
+the next record has command11 words requesting no marker relocation, outside
+the existing cold-start preparation. An active Ripper effect also encounters
+changed platform geometry and retains its explicit missing-footprint barrier.
+Do not grant next-player readiness or suppress that failure. Fresh world entry,
+ongoing player continuity and actual live platform projection are separate
+producers to acquire and connect before publication.
+
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated
 collection credit is a different value. Proximity tests include the acquired

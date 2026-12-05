@@ -22,6 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let world = giants_formats::world::parse_world(&fs::read(
             root.join("Bin").join(format!("w_{name}.bin")),
         )?)?;
+        println!("world={name} entry_poses={:?}", world.entry_poses);
         for (index, scenario) in world.scenarios.iter().enumerate() {
             if scenario.kind != 2 {
                 continue;
@@ -37,6 +38,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 root.join("Bin").join(format!("wm_{}.bin", scenario.name)),
             )?)?;
             println!("  slots={:?}", mission.slot_writes);
+            println!("  starts={:?}", mission.starts);
             for mark in &mission.objective_marks {
                 let placement = match mark.object {
                     giants_formats::mission::ObjectRef::Placement(i) => mission.placements.get(i),

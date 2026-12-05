@@ -14,9 +14,15 @@ Do not count mesh removal, an arbitrary actor death or an initial placement as
 the missing producer. The local candidate connects the separate common death
 predicate to live selector4/5 owners and retains command8 marks on constructed
 actors. The real-owner CPU control checks five credits, suppression, one-shot
-consumption, foreign tickets and fresh entry. The first remaining delivery
-blocker is the rendered ordinary five-target path and following record;
-this candidate has not changed main or the public preview.
+consumption, foreign tickets and fresh entry. Rendered candidate03de2cc reaches
+all five real credits and requests Grandpa Borjoyzee, releasing the old Session
+and audio assets. It is not accepted for delivery: the next record's command11
+does not request marker relocation, which the cold player preparation currently
+requires. Acquire and connect explicit fresh-world versus ongoing-player entry;
+do not fabricate a marker or replace a missing continuation with a default pose.
+Also bind current platform projections after building changes: an active Ripper
+effect reaches the stale static-footprint barrier and suspends its actor.
+The recorded failed runs remain evidence; main and the preview are unchanged.
 
 Use the central method in docs/MISSION_PROGRESSION.md. Separate authored rules,
 live producers, one-shot credit/notices and completion transport. Acquire each
