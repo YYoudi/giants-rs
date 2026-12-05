@@ -23,15 +23,20 @@ Story4 still requires its real building health owner and Grandpa retains its
 player-entry prerequisite. These remain separate from this delivered encounter.
 Keep full death FX/items, native fidelity and actual Windows combat open.
 
-Action2 follow-up: the separate `ripper_guard` dependency preserves its source
-action and stationary mode85 target/clock/facing policy, rather than substituting
-ordinary pursuit. Thirty-two original-PC primary controls agree with the Rust
-dependency. This is not yet a live guard: connect its initial/common mode86
-continuations and secondary fire through canonical Session ownership, existing
-motion/animation and real projectile services, then verify the declared Story1
-guard in a receipt-bound rendered encounter. Preserve this dependency status
-and repeat the prototype PS2 lookup before resumed native work. The current
-main launcher and rendered combat receipt above remain the testable delivery.
+Action2 runtime follow-up, source `56d84d8`: the declared stationary class73
+Story1 guard now selects targets, faces and fires through canonical Session and
+the existing projectile factory, preserving actual secondary-before-ANM order.
+The combined rendered build observes its own projectile, three moving classic
+actors and actual player injury; only action1 remains quarantined. The player
+dies before the required two-cycle endpoint, so this control is FAILED, not
+whole-map acceptance. The Wife regression also ends in player death. Earlier
+`f59bbcb` observes one guard death/credit/retirement/menu/re-entry but fails its
+second encounter. OWNED_NPCS.md retains exact receipts and evidence boundaries.
+Strict workspace Clippy and1,140 synthetic tests pass;323 controls are ignored.
+No new prototype PS2 attribution is confirmed. Next: retain working normal-menu
+movement/attacks, complete guard encounter survival/re-entry acceptance, then
+connect action1 and active radial/peer-hit consumers. Do not reopen unrelated
+CPU dependencies or claim that refused radial blasts inflict damage.
 
 Runtime `33d6c83`, 5 December: the ordinary positive class230 hold/throw is now
 connected to the real partial Mecc controller, current references, canonical
