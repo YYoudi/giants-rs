@@ -2,6 +2,33 @@
 //! still owns mode/current-actor context, reference lifetime and current geometry.
 use crate::kabuto_reference_query::Ray;
 
+/// The first acquired caller mode word, before startup writers. Its broader
+/// meaning is unassigned. Live camera mode/view remain separately owned inputs;
+/// reading this word does not establish native mission-entry/reset scheduling.
+#[derive(Clone, Copy)]
+pub struct Initial {
+    pub word: u32,
+    pub reference: i32,
+    /// Opaque companion cleared by the same camera request helper.
+    pub word204: u32,
+}
+impl Initial {
+    pub fn read(path: &std::path::Path) -> Result<Self, String> {
+        Self::decode(&crate::executable_metadata::read(path)?)
+    }
+    pub fn decode(bytes: &[u8]) -> Result<Self, String> {
+        let image = crate::executable_metadata::Image::decode(bytes)?;
+        if image.layout != crate::executable_metadata::Layout::DebugReference {
+            return Err("Kabuto query context metadata layout unacquired".into());
+        }
+        Ok(Self {
+            word: image.initial_word(0x55a180 - image.data.base)?,
+            reference: image.initial_word(0x55a184 - image.data.base)? as i32,
+            word204: image.initial_word(0x55a204 - image.data.base)?,
+        })
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Context {
     /// Actual three mode words; no broader camera/network names are assigned.

@@ -14,11 +14,23 @@ and the resource-driven action prefix in
 [`kabuto_action_charge`](../crates/giants-game/src/kabuto_action_charge.rs),
 followed by the bounded ordinary animation policy in
 [`kabuto_action_policy`](../crates/giants-game/src/kabuto_action_policy.rs)
+and the bounded no-target following caller in
+[`kabuto_idle_continuation`](../crates/giants-game/src/kabuto_idle_continuation.rs)
 and the owned component-frame receipt in
 [`kabuto_frame`](../crates/giants-game/src/kabuto_frame.rs).
 They retain acquired caller locals and the consumed query clock. This assigns
 no prototype routine identity, ABI or complete controller implementation; its
 signature interpretation remains unassigned.
+
+The source foot-contact continuation is in
+[`kabuto_step_contact`](../crates/giants-game/src/kabuto_step_contact.rs), with
+ticket-owned diagnostic projection assets in
+[`mission_player/kabuto_steps`](../crates/giants-app/src/mission_player/kabuto_steps.rs).
+The owned contact-impact birth and bounded scalar callbacks are in
+[`kabuto_step_impact`](../crates/giants-game/src/kabuto_step_impact.rs).
+Their prototype PS2 correspondence remains **unknown**. PC controls and CPU
+actors/assets do not establish the impact world lifecycle, native retained drawing
+or ordinary gameplay; no additional routine identity or ABI is assigned here.
 
 Kabuto navigation candidate: the literal prototype PS2 name `kabuto_init` is
 searchable in [`kabuto_animation_cache`](../crates/giants-game/src/kabuto_animation_cache.rs).

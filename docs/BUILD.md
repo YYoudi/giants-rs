@@ -1,5 +1,99 @@
 # Build on Windows with MinGW
 
+The explicit Kabuto input-resource diagnostic uses
+`GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,
+`GIANTS_SHOWCASE_WORLD=Kstory1` and `GIANTS_SHOWCASE_MISSION=0` with silent
+offscreen muted transport. `GIANTS_CINEMATIC_SKIP_PROBE=1` supplies actual skip
+input. It supplies a focus context because offscreen mode has no OS window,
+then uses the normal controller's saved-map key and mouse resources. Two entries,
+release and intervening menu cleanup are checked before capture. This fixture
+does not validate Windows events, natural opening completion or native Ready.
+OWNED_KABUTO.md pins the exact rendered control and remaining acceptance.
+
+Kabuto source controls now advance actual position history before model-rate
+derivation. The 900-cycle flat walk produces 15 foot projections and no positive
+impact family; older inflated cadence counts are superseded. The menu renderer's
+positive-family check uses an explicit CPU birth fixture through its actual
+mission factory, followed by real callbacks and asset retirement. An exact-build
+900-cycle common-renderer diagnostic and its static baseline also pass with
+inspected images and real muted sinks; these supplied inputs do not establish
+Windows keyboard/mouse interaction. See OWNED_KABUTO.md for the receipt and scope.
+
+The installed `source_kabuto_driver_` controls also consume every surviving
+class671/672 impact through current world-frame receipts, actual ANM vertices,
+source affine/camera-facing personality and fade. The menu-driver control runs
+the common renderer's real mesh/image/material update and retirement path on
+both tickets, including ten further released cycles after each existing sequence.
+These are CPU/ECS asset checks, not graphical output or native draw-lifetime
+parity. Foreign tickets/stale frames/invalid views refuse, and child specification
+modifiers remain separate from actor personality. Ordinary startup still refuses
+its real initializer/device and graphical requirements; no synthetic Ready.
+
+The source driver controls also check immutable body-asset reuse across cycles,
+bit-identical poses/normals/matrices and texture bytes against fresh loads, and
+rejection of foreign tickets, resource contexts and replacement specifications.
+Only immutable upload inputs are reused; no deformation, history, clock, epoch
+or initializer result is substituted. Timing diagnostics are CPU controls,
+not graphical frame-rate measurements.
+
+The installed `source_kabuto_` App controls now include 1,200 continuous idle
+cycles and two common-menu-owned sequences of 400 idle/400 turn-look-walk/400
+released cycles, cleanup and fresh entry. They resolve the former cycle 237
+random-idle refusal with actual shared random, owned sound requests, loaded
+static terrain and the retained post-heading direction. The 900-cycle walking
+control still exercises current body/camera and source impact lifecycle.
+These are supplied-input CPU controls: ordinary admission, hardware input,
+dynamic GPU output, retained footprint rendering and initializer/device consumers
+remain unverified. No forced clip or synthetic readiness is used.
+
+Optional private original-PC controls for that following caller and its direction:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_random_idle_matches_original_caller_and_service_order --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_idle_forward_matches_original_post_orientation_prefix --target x86_64-pc-windows-gnu -- --ignored
+```
+
+`GIANTS_KABUTO_RANDOM_IDLE` supplies sixteen identity-bound original caller cases;
+random answers, terrain heights, offline and sound endpoints are supplied. It
+compares scratch words, sampled points and cross-service order. The separate
+`GIANTS_KABUTO_IDLE_PREFIX` fixture has five original post-orientation vectors
+with supplied yaw/header/PC math setup. Neither proves native RNG/audio stream
+interleaving, process initialization, playback or ordinary gameplay. Keep these
+inputs and reports private. The prior 1,024-case no-target caller control remains
+separate under `GIANTS_KABUTO_IDLE_CONTROL`.
+
+The optional positive-mode foot-contact comparison requires a private,
+identity-bound `GIANTS_KABUTO_CONTACT_CONTROL` fixture:
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_step_contact_matches_original --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It compares 256 original-PC calls with supplied ground planes and recording impact
+endpoints. It excludes the zero-mode path, impact actor creation, native terrain
+query and device rendering. Keep its inputs and reports private.
+
+The impact kernels and resource-backed birth additionally have private controls:
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_impact_fit_and_primary_match_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_impact_birth_uses_actual_resources_and_matches_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_impact_world_matches_original_and_retires_owned_family --target x86_64-pc-windows-gnu -- --ignored
+```
+
+Configure `GIANTS_KABUTO_IMPACT_FIT` and `GIANTS_KABUTO_IMPACT_TICK` to their private
+identity-bound fixtures (64 fit/96 callback cases). Callback clock, list and mark
+endpoints are supplied. Birth also needs `GIANTS_KABUTO_ROOT` and
+`GIANTS_KABUTO_IMPACT_BIRTH`: its bounded seven-actor receipt uses original
+resource/class/specification/reference construction. Source allocation release
+does not prove native expiry, rendering or ordinary mission cancellation.
+The additional `GIANTS_KABUTO_IMPACT_WORLD` fixture covers fifty original-PC
+callback/ANM/affine frames after that same birth, including shared epoch and
+marking at expiry. Host traversal/history and the no-area global clock are
+supplied. Source-only guards additionally exercise outside-reference protection,
+children-first teardown and replay refusal; native deletion and raster remain
+outside this control.
+
 For the canonical Story1 objective-owner dependency, set `GIANTS_BUILDING_ROOT`
 to the user-supplied installation and run `cargo test --locked -p giants-game
 installed_story1_objectives --target x86_64-pc-windows-gnu -- --ignored`.

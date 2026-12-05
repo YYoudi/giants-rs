@@ -4,6 +4,18 @@
   "encoding": "WebP quality 90; original dimensions; metadata stripped. Lossy display copies, not pixel-validation evidence.",
   "comparisons": [
     {
+      "title": "Kabuto source movement and following camera",
+      "level": "Kabuto",
+      "event": "Common renderer: cold pose and 900 source cycles",
+      "commit": "432890d692062e0db56c95313d06612be86f758b",
+      "left": "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp",
+      "right": "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp",
+      "left_label": "Engine: cold mission body",
+      "right_label": "Engine: after idle / walk-turn / release",
+      "verification": "SOURCE MOVEMENT / CAMERA OBSERVED; WINDOWS INPUT UNVERIFIED",
+      "alignment": "Same exact engine build and authored mission, different source times and viewpoints. The moving control runs 240 idle, 600 walk-turn and 60 released cycles using supplied commands. Both images were inspected; real muted audio sinks are observed separately. No native image alignment, Windows-input, ordinary native admission or full fidelity is established. Lower legs remain cropped and distant dark surfaces remain visible. The loading/partial-scene banner is retained. No positive impact pixel claim."
+    },
+    {
       "title": "Correcting the shared flash scale",
       "level": "Cinematic effects",
       "event": "Separate effect support and carrier scale",
@@ -4252,9 +4264,18 @@
     "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50",
     "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp": "0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632",
     "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
-    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e"
+    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
+    "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp": "b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a",
+    "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e",
+    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a"
   },
   "screenshots": [
+    {
+      "title": "Kabuto movement and camera after menu re-entry",
+      "image": "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp",
+      "commit": "2763ed530176ad6cfd79261102c4da3ada191aa9",
+      "caption": "Actual common-renderer output after two menu-owned movement, mouse-camera and release controls, with cancellation and a fresh actor between them. The diagnostic supplies key/mouse resources and offscreen device focus; opening skip uses the real input consumer. This is not Windows keyboard/mouse acceptance, native/campaign admission or a new downloadable preview. Character actions and full fidelity remain incomplete; distant scenery still has visible omissions."
+    },
     {
       "title": "Guard barracks health geometry after 21 ordinary hits",
       "caption": "Close view from actual player contact on the Story4 mission2 guard barracks. After 21 pistol hits, source health fraction 0.75 remains visible and collidable. Supplied ordinary commands on the downloadable executable; partial native fidelity.",

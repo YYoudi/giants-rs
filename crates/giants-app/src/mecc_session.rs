@@ -102,9 +102,14 @@ pub fn capture_allowed(world: &World) -> bool {
     if session.replay_cycles.is_some() && !session.done {
         return false;
     }
-    if world
-        .get_resource::<crate::mission_runtime::Runtime>()
-        .is_some_and(crate::frontend_scene::initial_body_inspection_present)
+    let runtime = world.get_resource::<crate::mission_runtime::Runtime>();
+    let kabuto_control = crate::mission_showcase::kabuto_preview(world)
+        && runtime.is_some_and(|r| {
+            r.active_ticket()
+                .is_some_and(|t| r.kabuto_movement_candidate(t))
+        });
+    if (runtime.is_some_and(crate::frontend_scene::initial_body_inspection_present)
+        || kabuto_control)
         && world
             .get_resource::<crate::world_scene::Scene>()
             .is_some_and(|scene| {

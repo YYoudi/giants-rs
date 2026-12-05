@@ -32,7 +32,18 @@ impl Session {
             .into_iter()
             .any(|v| v != Some(number))
             || g.motion_history != Some(number)
-            || g.held_reference_entered == Some(number)
+            || if g.action_select_completed == Some(number)
+                && g.action_select_next == Some(crate::kabuto_action_select::Next::HeldReferences)
+            {
+                g.held_reference_entered != Some(number)
+                    || g.held_reference_completed != Some(number)
+                    || g.held_reference_next.is_none()
+                    || g.idle_continuation_entered != Some(number)
+                    || g.idle_continuation_completed != Some(number)
+            } else {
+                g.held_reference_entered == Some(number)
+                    || g.idle_continuation_entered == Some(number)
+            }
             || g.reference_query.running
             || g.query_geometry.running
             || g.reaction.running

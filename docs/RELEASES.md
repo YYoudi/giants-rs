@@ -1,5 +1,50 @@
 # Preview releases and milestone integration
 
+## Kabuto menu movement/camera integration - 5 December 2026
+
+Source `2763ed5`, GNU executable
+`88bfa8501e489e9ce76e6ccef2178c3322c291db5c55c96e2b5deabaf04983bb`,
+passes two actual menu-owned source movement/camera controls in the common
+renderer. The first mission cancels with zero remaining entities and released
+draw/audio assets; a fresh actor repeats movement, mouse rotation and release.
+The final rendered image was inspected and is pinned in the dashboard gallery.
+The diagnostic supplies key/mouse resources and an explicit offscreen focus
+context; opening skip uses the real input consumer. It neither supplies Ready
+nor establishes Windows keyboard/mouse interaction. The attempted Windows menu
+test remains limited by the activation helper's failure.
+
+Enter through Preview tools -> Browse all missions -> Kabuto first world ->
+Attack of the Evil Smarties. After skipping the partial opening, the configured
+Kabuto movement keys (default WASD) and mouse use the actual source controller
+and camera; Escape returns to the menu. F7/free inspection is not needed for this
+controller. Full native/campaign admission and all four native requirements
+remain separate. Jump, combat, grabbing, feeding and growth remain unavailable.
+No new download, main delivery or native fidelity is claimed by this local build.
+
+## Kabuto source movement and camera control - 5 December 2026
+
+Source `432890d`, GNU executable
+`bb84ac024caf4009f3e3fbb51dc5bd048f8d9f877797e739a484fd3a21db6985`,
+passes 900 supplied idle/walk-turn/released cycles in the real common renderer.
+Both cold and moved images were inspected. The current source camera follows
+Kabuto, and 16 real muted sinks start without false owner cancellation or audio
+backlog failure. Correct per-frame position history replaces earlier inflated
+walk/impact cadence. OWNED_KABUTO.md records the corrected scope and remaining
+rendering differences. This source diagnostic is not keyboard/mouse acceptance,
+a main delivery or a new downloadable preview. Native admission stays refused.
+
+## Kabuto shared impact presentation dependency - 5 December 2026
+
+The Kabuto branch connects real source contact impacts to the common mission
+renderer with current ANM vertices, source affine, camera-facing personality and
+transparency. The 900-cycle walk checks surviving draw identities and current
+frames. Two menu-owned tickets each exercise the existing 1,200-cycle sequence
+plus ten released cycles through real mesh/material updates and guarded asset
+retirement. This is CPU/ECS integration; GPU output, hardware input, native
+submission lifetime and actual initializer/device consumers remain unverified.
+All four native requirements and ordinary admission refusal stay intact.
+No new preview download, main delivery or fidelity claim follows.
+
 ## Story1 Ripper combat and source objective owners - 5 December 2026
 
 Runtime `136ce69`, executable
@@ -136,6 +181,117 @@ consumer and remains refused; see the later source milestone above. No new
 prototype PS2 identity, Windows-input acceptance or
 complete native fidelity is established. This integrated source/local build does not
 change the .12.04.1 download or create a competing preview.
+
+## Kabuto source continuation - 5 December 2026
+
+The source driver now retains immutable model/texture inputs per actor, class,
+specification and resource context. Animation, positions, normals, affine matrices
+and real phase receipts still update every cycle. Comparisons against fresh source
+loads match pose/matrix/normal bits and texture bytes; foreign resource contexts,
+tickets and replacement specifications refuse before mutation. The existing
+menu-owner re-entry and resource-release checks remain intact.
+
+This removes repeated model parsing and image decoding from the fixed-step path.
+One installed CPU control's 1,200-cycle loop takes about 4 seconds locally; this is
+not a rendered frame-rate measurement. Source impact drawing, retained footprints
+and actual initializer/device consumers still block ordinary play.
+
+Source `b1d9486` passes 1,135 portable tests (317 external controls ignored),
+strict workspace/all-target Clippy and formatting, nine installed Kabuto App
+controls, four component-frame controls and the Mecc pub/Delphi entry regressions.
+Forty-five Python tests and the generated roadmap/dashboard checks pass.
+The public-ref plus candidate snapshot audits 1,602 commits/9,011 blobs with zero
+findings; this does not establish native fidelity or interactive availability.
+
+Current source follow-up resolves the cycle 237 idle caller with the mission's
+shared random state, owned sound requests and actual static-terrain queries,
+using its retained post-heading direction. Sixteen original caller controls and
+five direction controls agree within their supplied-endpoint/setup boundaries.
+The installed source driver passes 1,200 continuous idle cycles; the common menu
+owner passes 400 idle/400 turn-look-walk/400 released cycles, cleanup and fresh
+entry on both tickets. This does not enable ordinary gameplay: impact drawing,
+retained footprints and actual initializer/device consumers remain required.
+No native RNG/audio interleaving, hardware interaction, raster fidelity, live
+Pages deployment or new download is claimed. Historical refusals below retain
+their original scope; the idle 237 refusal is now resolved in this source path.
+
+Source `8230b21` passes 1,135 portable Rust tests (317 external controls ignored),
+strict workspace/all-target Clippy and formatting. All nine installed Kabuto App
+controls pass, as do the 16-case following caller, five direction cases, the prior
+1,024-case caller, four component-frame controls, both source impact birth/world
+controls and the Mecc pub/Delphi entry regressions. Forty-five Python tests,
+roadmap generation, dashboard export and JavaScript syntax also pass. Other
+lanes' worktrees remain untouched; main/preview acceptance is still separate.
+
+Latest source follow-up connects actual impact callbacks, ANM/shared epoch and
+children-first retirement to the menu-owned driver. A supplied 900-cycle walk
+keeps body/camera current and retires378 impact actors. Fifty original-PC frames
+agree on the acquired state/marking with supplied host traversal/history and a
+no-area frame clock. A longer idle probe refuses cycle 237 at the missing random
+idle continuation and preserves replay quarantine. That caller is the next
+ordinary-control blocker. Impact drawing, retained footprint rendering and
+initializer/device consumers still prevent ordinary play. This is source/CPU
+progress, with no new downloadable preview or live graphical acceptance.
+
+Validated source combination `fa2c595` includes main `fe77645` and preserves its
+Ripper hold/throw work. It passes1,135 portable Rust tests (315 external controls
+ignored), strict workspace/all-target Clippy, formatting and45 Python tests.
+Nine installed Kabuto App controls, both source impact birth/world controls,
+64 fit/96 callback cases, four component-frame controls and the Mecc pub/Delphi
+entry regressions pass. The full public-ref plus candidate history snapshot is
+clean after exact review of the merged minimal navigation document; no audit
+pattern is relaxed. Dashboard source is updated; live Pages and the download
+remain unchanged while this draft is unmerged.
+
+The preceding checkpoint below retains its historical validation scope.
+
+Current source follow-up resolves the former cycle275 impact-creation refusal.
+ANM now exposes its actual owning Session for synchronous births, preserving the
+other event backends. The registered center/six-child family agrees with a full
+original resource-backed birth; 64 growth-fit and 96 supplied-clock/mark controls
+also agree. The installed source driver completes 600 forward cycles with current
+body/camera, projection assets and real impact actors. The impacts still lack
+common world callback/animation/draw/retirement consumers; retained footprint
+drawing and initializer consumers remain required. This is source/CPU progress,
+not ordinary Kabuto input, rendered gameplay or a new downloadable preview.
+
+This follow-up passes 1,133 portable Rust tests (313 ignored), strict workspace
+Clippy, 45 Python tests, eight installed Kabuto App controls, both private impact
+controls, four component-frame controls and the Mecc pub/Delphi entry regressions.
+
+Further source-only work connects installed footprint images, projected terrain
+geometry and owned Bevy mesh/material assets. The contact gain comes from the
+current owner; its positive-mode kernel agrees with 256 original-PC supplied
+ground/impact controls. A longer installed CPU asset control earns 274 source
+cycles before required impact creation refuses cycle 275. It verifies retained
+failure state, replay quarantine and asset retirement. Native queue/fading,
+dynamic GPU output, ordinary input and startup admission remain unverified.
+This checkpoint does not change the preview, gallery or main build.
+
+The subsequent combination with main `50e6af0` preserves its Ripper missed-grab
+and failure/retry work. It passes 1,133 portable Rust tests (311 ignored), strict
+workspace Clippy, 45 Python tests, eight installed Kabuto App controls and the
+ordinary Mecc pub/Delphi entry regressions. This remains source-only work on the
+Kabuto branch; ordinary Kabuto controls and a new preview are not delivered.
+
+The menu-owned source driver now resolves the actual no-target continuation after
+held-reference handling before completing an idle frame. Bounded installed
+controls run idle, turn/look/walk, release, completed-owner cleanup and fresh
+entry; the following caller policy matches 1,024 original-PC supplied controls.
+Seven installed Kabuto App controls pass. This does not establish hardware input,
+dynamic GPU rendering, full idle/target variants or ordinary gameplay admission.
+The first foot-contact device/effect consumers and native startup consumers remain
+required. No new Windows preview or screenshot is claimed by this checkpoint.
+Portable validation passes 1,122 Rust tests (294 ignored), strict workspace
+Clippy, formatting and 45 Python tests. Four component-frame and four held-bank
+controls, ordinary Mecc pub and Delphi menu-entry regressions also pass.
+
+The Kabuto branch is also combined with main `83624b4`, retaining the current
+Ripper/building work and pinned .12.04.1 download. This source combination passes
+1,127 portable Rust tests (307 ignored), strict workspace Clippy, 45 Python tests,
+the seven installed Kabuto controls, four component-frame controls and the Mecc
+pub/Delphi entry regressions. It is not a main merge, new GPU/hardware acceptance
+or new Windows preview.
 
 ## Ripper lethal-hit source follow-up - 4 December 2026
 
