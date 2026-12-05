@@ -15,12 +15,14 @@ described below is published under the owner's explicit authorization.
 
 [Quick start](docs/QUICK_START.md) · [Build](docs/BUILD.md) · [Release policy](docs/RELEASES.md)
 
-Current Windows download: [preview-2026.12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1).
-Open **Preview tools -> Browse all missions -> Mecc Story 4 -> Gordon & Bennett's Dilemma**
-to test the guard barracks. Normal player contact and pistol hits drive source
-health poses, sounds, explosion, removal and cleanup. Returning to the menu and
-entering again restores a fresh owner. The pub, admitted palms/stumps and selected
-Starving, The Wife and RoadHome paths are also rechecked on this executable.
+Current Windows download: [preview-2026.12.05.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.05.1).
+Open **Preview tools -> Browse all missions -> Mecc Story 2 -> High Village**.
+Destroy its five marked barracks with the ordinary pistol. Each actual death
+credits the objective once; the source notice and normal campaign transport lead
+to Grandpa Borjoyzee. This transition has no authored completion film. The same
+executable rechecks Starving, The Wife and The Road Home, incomplete objectives,
+live-effect cancellation/re-entry and fresh Grandpa entry. Its completion and
+the remaining campaign still need their acquired producers.
 
 WASD/mouse move and aim, left mouse fires, hold right mouse for jet thrust,
 Space adds nitro, R changes view and Escape returns to the menu or skips a film.
@@ -84,11 +86,11 @@ mean a complete playable feature. No global completion percentage is claimed.
 
 ### Campaigns and progression
 
-- [ ] **Complete Mecc campaign** — partial; Runtime integration. Preview .12.04.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common guard-barracks executable. High Village completion, remaining missions and complete native campaign fidelity remain unverified.
+- [ ] **Complete Mecc campaign** — partial; Runtime integration. High Village joins the playable Starving / The Wife / The Road Home chain in preview .12.05.1: five actual marked barracks deaths, source notice and ordinary Grandpa Borjoyzee entry. Remaining missions and complete native campaign fidelity remain unverified; the published download identity is tracked separately.
 - [ ] **Complete Delphi campaign** — todo; Runtime integration. All missions and character-specific objectives and encounters.
 - [ ] **Complete Kabuto campaign** — todo; Runtime integration. All missions, growth stages, encounters and ending.
-- [ ] **Mission objectives and scripts** — partial; Runtime integration. Preview .14.2 checks admitted source collection/stationary proximity producers, Starving twenty-meat quota, The Wife rescue and the RoadHome carried-wife return, with real counters/notices and source-film/next-ticket continuation. Moving, death, equipment and other predicates still need their actual owners; no general mission VM or complete campaign claim.
-- [ ] **Chapter and mission continuity** — partial; Runtime integration. Preview .21.1 rechecks the actual carried RoadHome return, natural completion film and next ordinary Mecc. Native equipment, generic footprints, named construction, persistent world and full saves remain incomplete.
+- [ ] **Mission objectives and scripts** — partial; Runtime integration. Shared source declarations, live producers, one-shot counters/notices and completion transport cover collection/quota, stationary proximity and marked barracks deaths. High Village reaches five unique credits and the actual next record on the rendered preview executable. Canonical NPC-death and eventless-proximity owners have separate source/CPU evidence; moving, child, equipment and other producer families remain open. No general mission VM or complete campaign claim.
+- [ ] **Chapter and mission continuity** — partial; Runtime integration. The same-world no-film continuation binds the actual outgoing Mecc pose to the exact next request; fresh no-marker entry requires an explicit authored world pose. Rendered High Village enters Grandpa Borjoyzee. New scenes still construct fresh owners: native health/inventory, persistent world, post-film no-marker starts, checkpoints and full save-game behavior remain incomplete.
 - [ ] **Complete cinematic playback** — partial; Runtime integration. Preview .12.2 validates the six The Wife completion directors through their natural source end, with drained real muted voices, canonical Session effects, source support poses/contact children and actual declared collision inputs. Reached source requests are acknowledged by director/offset; future declarations do not extend the animation. Native clock/RNG interleaving, raster platform footprints, animation blending and complete visual/audio fidelity remain unverified. See BACKLOG.md and MISSION_PROGRESSION.md. Preview .14.1 connects RoadHome completion, including the reached canonical detached splash and its source-duration fade boundary.
 - [ ] **Ending and credits flow** — todo; Runtime integration. Final sequence, credits presentation and return to menus.
 

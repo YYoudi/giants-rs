@@ -23,6 +23,7 @@ pub(crate) struct CampaignCompletion {
     pub counter: u32,
     pub required: i32,
     pub film: Option<String>,
+    pub player_entry: giants_game::player_start::Context,
 }
 #[cfg(test)]
 mod barracks_tests;
@@ -1878,6 +1879,32 @@ impl Runtime {
             .request(&packet.request.world, index)
             .map_err(|e| e.to_string())?;
         let carried = a.resident_states.mecc_meat(a.player_owner()?)?;
+        let player_entry = if film.director.is_none() {
+            let id = a.player_owner()?;
+            let actor = a
+                .resident_states
+                .get(id)
+                .ok_or("outgoing mission player absent")?;
+            if actor.class != 2 || actor.seed.storage.state() != 2 {
+                return Err("ordinary continuation requires its actual Mecc owner".into());
+            }
+            let fields = actor
+                .construction_fields
+                .as_ref()
+                .ok_or("outgoing player pose absent")?;
+            println!(
+                "mission_player_continuation_snapshot ticket={ticket} position={:?} angles={:?} actual_mecc_owner=true film=false",
+                fields.position, fields.angles
+            );
+            giants_game::player_start::Context::Continue(giants_game::player_start::Continuation {
+                ticket,
+                kind: 2,
+                position: fields.position,
+                angles: fields.angles,
+            })
+        } else {
+            giants_game::player_start::Context::MissingContinuation
+        };
         let result = CampaignCompletion {
             ticket,
             current: packet.request.clone(),
@@ -1886,6 +1913,7 @@ impl Runtime {
             counter: c.progress.counter,
             required: c.program.required,
             film: film.director,
+            player_entry,
         };
         a.campaign.as_mut().unwrap().as_mut().unwrap().queued = true;
         Ok(Some(result))
@@ -2077,11 +2105,33 @@ impl Runtime {
             })
             .map(|(_, t)| t.position)
     }
+    /// Read-only diagnostic navigation targets from the admitted source program.
+    /// This grants no hit, health change, credit or transport acknowledgement.
+    pub(crate) fn campaign_death_targets(
+        &self,
+        ticket: u64,
+    ) -> Vec<giants_game::declared_residents::Key> {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.campaign.as_ref())
+            .and_then(|c| c.as_ref().ok())
+            .map(|c| c.program.death_targets.clone())
+            .unwrap_or_default()
+    }
     pub(crate) fn npc_hint(&self, ticket: u64) -> Option<String> {
         let a = self
             .active
             .as_ref()
             .filter(|a| a.ticket == ticket && a.owned_mecc.is_none())?;
+        if let Some(campaign) = a.campaign.as_ref().and_then(|c| c.as_ref().ok())
+            && !campaign.program.death_targets.is_empty()
+        {
+            return Some(format!(
+                "Objectives: {} / {}\nDestroy the marked buildings.",
+                campaign.progress.counter, campaign.program.required
+            ));
+        }
         let npc = a.payload.npcs.as_ref().ok()?.as_ref()?;
         let player = a
             .resident_states
@@ -2657,12 +2707,12 @@ fn spawn(
     match &payload.start_candidate {
         Err(error) => blocked.push(format!("initial player marker: {error}")),
         Ok(start) if start.kind == 3 => blocked.push(format!(
-            "Delphi declared marker {}: native relocation and playable controller admission pending",
-            start.marker_offset
+            "Delphi start {:?}: native relocation and playable controller admission pending",
+            start.origin
         )),
         Ok(start) => blocked.push(format!(
-            "initial player marker {}: continuity, team formation and live player binding pending",
-            start.marker_offset
+            "initial player source {:?}: native continuity, team formation and live player binding pending",
+            start.origin
         )),
     }
     match &payload.player {
@@ -3351,6 +3401,7 @@ fn drive(
         clear(&mut runtime, &mut commands);
         runtime.handled = Some(event.ticket);
         let packet = Arc::clone(packet);
+        let player_entry = scene.player_entry_context(event.ticket, &packet.request);
         let root = scene.data_root().to_owned();
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = Arc::clone(&cancel);
@@ -3458,6 +3509,14 @@ fn drive(
                     .and_then(|m| m.starts.first())
                     .map(|s| s.words[0] as i32);
                 let start_candidate = (|| {
+                    if kind == Some(2) {
+                        return giants_game::player_start::for_entry(
+                            &plan,
+                            packet.world.as_ref().ok_or("prepared world missing")?,
+                            packet.mission.as_ref().ok_or("prepared mission missing")?,
+                            player_entry.as_ref().map_err(Clone::clone).copied()?,
+                        );
+                    }
                     giants_game::player_start::declared_for_kind(
                         &plan,
                         packet.world.as_ref().ok_or("prepared world missing")?,
@@ -3469,14 +3528,21 @@ fn drive(
                 let delphi = prepare_delphi(&root, &plan, &packet);
                 let npcs = npc::State::prepare(&root, &plan);
                 let rippers = rippers::State::prepare(&root, &plan);
-                let player = giants_game::player_initial::Prepared::load(
-                    &root,
-                    &plan,
-                    packet.world.as_ref().ok_or("prepared world missing")?,
-                    packet.mission.as_ref().ok_or("prepared mission missing")?,
-                )
-                .map(Arc::new)
-                .map_err(|e| e.to_string());
+                let player = player_entry
+                    .as_ref()
+                    .map_err(Clone::clone)
+                    .and_then(|context| {
+                        giants_game::player_initial::Prepared::load_in_context(
+                            &root,
+                            &plan,
+                            packet.world.as_ref().ok_or("prepared world missing")?,
+                            packet.mission.as_ref().ok_or("prepared mission missing")?,
+                            *context,
+                        )
+                        .map_err(|e| e.to_string())
+                    })
+                    .map(Arc::new)
+                    .map_err(|e| e.to_string());
                 let controller = world.as_ref().map_err(Clone::clone).and_then(|world| {
                     if matches!(kind, Some(1 | 3)) {
                         return Ok(None);

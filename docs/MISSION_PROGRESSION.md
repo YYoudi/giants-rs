@@ -1,5 +1,15 @@
 # Source-owned mission progression
 
+## Current bounded mission milestone
+
+Preview .12.05.1 completes High Village's five authored barracks objectives,
+draws its real source notice, saves the reached record and enters ordinary Grandpa
+Borjoyzee. There is no authored completion film for this transition. The reusable
+declaration, producer, one-shot counter/notice and transport services are described
+below; remaining missions and full native continuity stay open. Exact build and
+regression scope are in PREVIEW_NOTES.md. Earlier preview sections are historical
+receipts, not assertions about the current downloadable snapshot.
+
 ## Canonical Ripper and callbackless proximity owners
 
 The objective program admits death marks on constructed class73/230 state23
@@ -157,17 +167,173 @@ Keep its graphical acceptance and exact executable separately pinned in
 
 ## Separate declarations, predicates and transport
 
+### Work order for new missions and context resumes
+
+1. Inspect the selected world's ordered scenario, required count and mission
+   declarations. Retain placement/child identities, selectors, marks, slot writes
+   and actual film requests; keep installation-derived inventories private.
+2. Before native analysis or implementing a newly acquired contract, perform the
+   prototype PS2 lookup in RECONSTRUCTION_METHOD.md. Pin the PC binary/address,
+   retain aliases and independently verify the PC behavior. A mark, class name
+   or automatic match alone does not establish a producer.
+3. Keep declarations, live producer execution, credit/notices and continuation
+   separate. A producer must carry its actual session/actor identity and execute
+   at its acquired lifecycle point. Retirement is not interchangeable with death,
+   and a source count is not permission to synthesize missing events.
+4. Share acquired predicates and producer services across missions. Keep actor
+   state with its live owner, counter/one-shot state with its mission ticket and
+   film/loading actions with the existing transport. Preserve acquired call
+   order and multiplicity: stock credits may differ from one actor's death.
+5. Test non-triggering, repeated/foreign/stale events, partial service failure,
+   cancellation and fresh entry before accepting ordinary rendered progression.
+   Publish the same validated executable with its evidence boundaries. Carry
+   the next missing producer and PS2 lookup requirement into every handoff.
+
+High Village is the selected milestone after the delivered RoadHome path.
+Its five marked owners are selector4 class1226 barracks. The acquired barracks
+shot service deliberately excludes selectors4/5 from its mission-credit loop;
+do not generalize the other selectors' stock credits to these buildings. Their
+runtime binds the separate common post-actor death predicate to these actual
+live owners. The current same-build acceptance is recorded below; publication
+is tracked by the immutable snapshot in public-preview.json.
+The read-only examples
+`mission_rules_inspect` (formats) and `mission_objectives_inspect` (game) inspect
+declarations and prepared owners; neither executes or validates a mission.
+
 The world supplies ordered scenario records and a separate mission-slot name
 table. Each selected mission supplies actor declarations, objective marks,
 slot parameters and cinematic requests. Keep scenario index, menu index, source
 ID and slot index distinct. A command8 mark ORs its low nibble into the current
 actor's response flags; preserve source order and placement/child identity.
 
-`mission_objectives::Program` currently admits stationary class1017/state94
-destinations with proximity marks1/4, plus an explicit collection quota. It
-requires producer coverage to match the world's required count. A moving actor's
-initial placement cannot substitute for its live pose. Death targets, moving
-actors, child ownership and other objective kinds remain unbound.
+`mission_objectives::Program` admits stationary class1017/state94
+destinations with proximity marks1/4, an explicit collection quota and live
+class1226/state98 selector4/5 death targets with mark2. It
+requires producer coverage to match the world's required count. The canonical
+class73/230 state23 death and eventless state0 proximity owners described above
+are also admitted from main's shared services. Their source/CPU controls do not
+establish completion of every mission using them. A moving actor's initial
+placement cannot substitute for its live pose. Other death producers, moving
+actor callbacks, child ownership and other objective kinds remain unbound.
+
+The acquired common death predicate accepts current accumulated damage reaching
+the class limit, or the actor's actual retirement flag, only for death mark2.
+It shares the acquired counter/notice suffix with proximity: suppression/time
+gates preserve the mark; success clears only the low nibble and increments once.
+Constructed mission actors retain the actual command8 OR writes separately from
+world actors and child declarations. This fixes an absent declaration-to-header
+connection; it does not invent a death or a stock/spawn event.
+
+The prototype PS2 `mission_check_obj_death__FP6OBJECT` is a **probable** route to
+PC debug-1.1 alias `FUN_00497480`. Independent evidence includes health versus
+limit, the alternative retirement bit, death-mark filtering and shared trigger
+consumption. A private GNU Rust/native-body comparison passes 3,456 finite
+contexts, including all three suppressions and signed counter wrap. Formatting
+and translation services are supplied; world scheduling, HUD and rendered
+progression require separate acceptance. The installed owner control supplies
+terminal health/retirement inputs; it does not produce damage or play the game.
+
+A first rendered diagnostic on source `4b9ea008e7400af63af53e87b6146b33920041e0`
+and GNU executable `47f74ecdb29d39ae3776a0eadc8e305337c6ff416f73844cc1e932bcc954d28b`
+reaches one authored High Village barracks using supplied ordinary movement,
+look and pistol commands. It observes actual player contact, hits, retirement,
+one canonical credit out of five and expiry of all 198 emitted effect owners.
+It correctly leaves the mission incomplete. The inspected image shows ordinary
+rendering at the cleared target; this is neither a complete mission nor Windows
+input acceptance. The full five-target continuation remains the release blocker.
+
+Later combined candidate03de2cc, GNU executable
+`4fb2ca0208a996ffd0816995d0ca88ed892be3d79bddb9b4a9f25fbbc832486e`,
+observes all five unique live credits, the real completion counter and the next
+Borjoyzee request with old Session/audio cleanup. It is a failed acceptance run:
+the next record has command11 words requesting no marker relocation, outside
+the existing cold-start preparation. An active Ripper effect also encounters
+changed platform geometry and retains its explicit missing-footprint barrier.
+Do not grant next-player readiness or suppress that failure. Fresh world entry,
+ongoing player continuity and actual live platform projection are separate
+producers to acquire and connect before publication.
+
+### Explicit player entry and current platform providers
+
+Player preparation distinguishes start origins in
+`player_start::Origin`: a real mission marker, an ordered world command39/index0
+declaration, or the actual outgoing Mecc pose. Command11 still owns the character,
+team and relocation request. A nonzero relocation word retains the existing
+strict ordered-marker path; it cannot be replaced with a continuation pose.
+Fresh no-marker entry requires an explicit world pose. Ongoing no-film entry
+captures the current canonical Mecc position/angles and binds them to the exact
+next request/ticket. Menu requests and cancellation clear that context; stale
+requests refuse it. A no-marker continuation after a film remains unbound until
+its actual post-film pose producer is acquired. No marker ID or zero pose is
+invented. Resource/controller preparation consumes the same chosen start.
+
+A private original-PC control executes 72 command11-prefix contexts and the
+conditional marker helper without replacing executed callees. It verifies source
+slot writes, the relocation branch and unchanged current pose with an empty
+ordered marker list. It stops before continuity/type activation. The owned pose
+transport is a portable runtime integration, not complete native retyping,
+inventory, health, camera, saves or persistent-world fidelity. The prototype PS2
+`mission_start_at_marker__Fi` and `load_mission_continuity__Fii` remain unknown
+attribution routes. Detailed PC aliases/controls stay private.
+
+The effect failure is reproduced by actual ordinary pub initialization, without
+destroying a barracks: platform candidates and ordinary solids are different
+cohorts. Publishing class53/state7's body adds its real current geometry, flags
+and slightly different height. The harmonized implementation uses the canonical
+`Session::ordinary_building_platform` producer introduced on main, shared by
+ordinary player queries and Ripper effects. `refresh_current_pubs` binds its
+actual current triangles, acquired footprint policy and identity to the matching
+canonical body and session. The earlier independent collider-only projection is
+removed. Other static platform mutations, absent/duplicate or stale owners,
+unresolved footprints and unknown profiles retain their barriers. Existing
+source query order and unresolved candidates remain intact. This is a current
+typed query projection, not full native footprint allocation, neighbor mutation
+or world scheduling. Installed source-owner controls pass after the merge.
+
+The cached platform dependency must use the same source candidate criterion
+as preparation. An actual Starving run changed class1002 house geometry after
+accumulating 84 damage; the old comparison incorrectly treated that Bounds1
+solid as a raster platform and refused the NPC effect continuation. The shared
+`platform_queries::may_use_raster_platform` now expresses the already acquired
+Bounds1/Pair2 precedence for both preparation and the cache guard. Those profiles
+cannot supply byte-profile3's platform membership bit; current solid contacts
+still consume the actual health geometry. This is not a new footprint owner or
+permission to ignore changed raster candidates. Their ordered identities,
+headers, bounds and geometry retain the existing checks; current pubs still need
+the canonical Session provider above. An installed house-health control checks
+the changed solid geometry and rejects a newly raster-capable cohort. It supplies
+hits and is separate from GPU or complete world scheduling acceptance.
+
+Receipt-bound preview .12.05.1 uses runtime
+`dfda8d9f26f8404bdf18d3eb72a5e70545a79486`, GNU executable SHA256
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+It passes the rendered five-target path and the actual next ordinary Borjoyzee
+entry. Credits are unique and ordered one through five; the outgoing position
+is consumed exactly, the actual profile write succeeds, and the old Session,
+audio and message labels are released. The source notice reaches a drawn label;
+native font raster and timing remain separate. High Village declares no completion
+film, so this path invents none. The same executable also passes Starving, The Wife and RoadHome, a single-target
+1/5 non-completion control, two live-effect cancellation/re-entry cycles and
+fresh authored-world Borjoyzee entry. Publication is separately identified by
+public-preview.json; older failures below retain their original scope.
+
+Retain failed intermediate runs. The supplied diagnostic pilot previously
+ignored enemies, oscillated thrust, chased an obstructed route or drifted while
+defending. Its current input planner reads actual player/enemy positions, velocity
+and collision queries and supplies ordinary movement, look, pistol and jet input.
+It writes no actor pose, health, damage, objective count or cinematic end. The
+ordinary player receives no automatic defense. A separate composed source test
+checks signed navigation-to-look axes through the actual Mecc input conversion;
+it is not a new original-PC/native control. Profile acceptance first launches
+the ordinary menu on the same executable and user directory; it does not fabricate
+saved progression. Windows held-input and complete native continuity remain open.
+
+This High Village run retains no unsupported radial requests. Its same-build
+Starving regression retains twenty enemy projectile requests whose blast damage /
+eligibility and Vimp-alert consumers remain unbound. None is acknowledged as
+successful damage. This does not establish that every retained request would have
+damaged a target. Direct impacts, melee and pistol hits are distinct services.
+Complete NPC effects and full native world/player persistence remain open.
 
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated

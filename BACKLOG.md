@@ -4,6 +4,71 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
+## Active main objective - modular Mecc mission progression, 5 December 2026
+
+Continue the ordinary Mecc campaign after Starving, The Wife and The Road Home.
+The selected delivered-rule milestone is High Village. Its five marked placements are
+class1226/selector4 barracks, not five directly declared Ripper actors. The
+acquired barracks hit callback excludes selectors4/5 from its stock-credit loop.
+Do not count mesh removal, an arbitrary actor death or an initial placement as
+the missing producer. The runtime connects the separate common death
+predicate to live selector4/5 owners and retains command8 marks on constructed
+actors. The real-owner CPU control checks five credits, suppression, one-shot
+consumption, foreign tickets and fresh entry. The same-executable rendered
+control reaches five unique credits, drawn source notice, the next ordinary
+Grandpa Borjoyzee record and a real profile write. Its actual outgoing Mecc pose
+is bound to the exact next request; no marker is fabricated. Ordinary player
+queries and Ripper effects now share the canonical Session current-pub platform
+producer from main. The combined installed platform control passes.
+
+Preview .12.05.1 is bound to source `dfda8d9` / executable
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+Starving, The Wife, RoadHome and High Village pass rendered supplied-command
+controls on this executable. Separate 1/5 incomplete, two live-effect cancellation /
+fresh-target re-entry and cold Borjoyzee entry controls also pass. No process exit
+alone grants acceptance. The tested download snapshot stays distinct from newer
+main-only
+services, including later Ripper action2 work, until separately exercised.
+
+Failed earlier runs remain private failed evidence. The final pilot changes only
+supplied movement/look/fire/jet commands, with real positions, velocity and
+collision queries; it does not change health, actor poses, damage or mission state.
+The real Starving house-health geometry failure is fixed by sharing the acquired
+Bounds1/Pair2-versus-Raster3 dependency criterion between platform preparation
+and the cache guard. Actual solid collision still consumes current health
+geometry. Installed controls reject newly raster-capable cohorts and preserve
+unknown footprint barriers. Fresh prototype PS2 collgrid lookup remains unknown;
+this correction establishes no new confirmed native attribution.
+
+Next mission acquisition: Grandpa Borjoyzee's objective completion remains open.
+Inspect its actual scenario count, marked owners and live producers before
+implementing a rule; begin native work with the prototype PS2 lookup, then the
+exact PC contract. Do not equate its now-working player entry with mission
+completion. Moving/child/equipment owners and the other Mecc missions retain
+the complete campaign scope below.
+
+Use the central method in docs/MISSION_PROGRESSION.md. Separate authored rules,
+live producers, one-shot credit/notices and completion transport. Acquire each
+missing producer from prototype PS2 navigation and the exact PC reference, then
+connect it to normal controls. Reuse shared services across missions rather than
+mission-name branches or a speculative general script VM.
+
+Remaining continuity owners include post-film no-marker placement, cross-world
+entry, actual checkpoint/retry restoration, health/inventory and persistent
+world state. An owned outgoing pose is not a native save-game implementation.
+Do not silently expand the admitted same-world no-film transport to these cases.
+
+Acceptance: complete the selected source objective, source notice and actual
+following record; play only films actually declared by those records. Check
+incomplete/unrelated/repeated events, cancellation, retry and fresh entry. Run
+the relevant existing campaign/building/NPC regressions on the same Windows GNU
+executable as the rendered path. Publish coherent main, preview notices/receipt/
+checksums and dashboard captures only after runtime acceptance. Keep the full
+Mecc campaign, moving/child/equipment predicates and native fidelity open.
+
+The following NPC lane status and blockers remain preserved contributions; they
+do not replace this owner-selected main objective.
+
 ## Ripper delivery priority - common runtime integration, 21 November
 
 Runtime `4e287ef`, 5 December: ordinary Mecc radial injury/recoil now passes in
