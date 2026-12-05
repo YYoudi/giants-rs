@@ -2464,8 +2464,13 @@ model-change remounting and topology checks for both characters; audio resolves
 their distinct views and canonical actor owners. The Delphi installed draw
 fixture now starts with the real mounted vertex topology rather than empty
 meshes. Twelve installed target/movement controls and fourteen combined App
-entry/water/Kabuto/NPC/pub controls pass. Rendered acceptance on this combined
-source is still required; older executable receipts are not updated by a merge.
+entry/water/Kabuto/NPC/pub controls and three further Mecc/Ripper/platform
+regressions pass. Runtime `57fea9c`, executable SHA256
+`324254c0ea2794af04f033eee9ee5b9cd5cdce73df7536d05bf18c5df46efcf9`, passes the
+rendered supplied-command full slide, two live-descendant cancellation/re-entry
+cycles and Kabuto standing/running jump menu re-entry on the same build. Its
+Windows attempt fails activation twice before input; ordinary-device acceptance
+remains open. OWNED_DELPHI.md retains the exact scope and visual limitations.
 The public .12.05.1 download and all gallery comparison receipts stay pinned.
 
 5 December owned candidate readers: the pre-physical filter now binds actual

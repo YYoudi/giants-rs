@@ -1,5 +1,41 @@
 # Owned Delphi construction, physical state and animation
 
+## Combined main regression - 5 December 2026
+
+Runtime `57fea9c06c803719d854378e5b2f510d169b4293` includes main `9ea3384`.
+Its GNU executable SHA256 is
+`324254c0ea2794af04f033eee9ee5b9cd5cdce73df7536d05bf18c5df46efcf9`.
+Use the common menu: Preview tools -> Browse all missions -> Delphi first world
+-> Yan, the Samurai Smartie. Escape skips the partial opening; physical WASD
+(ZQSD on AZERTY), Alt, mouse look and configured right-mouse Turbo cover the
+partial movement/jump/swimming path. Compatible user-supplied game data and an
+external configured Delphi metadata executable remain required. Ordinary ground
+dash, combat, spells and the complete campaign remain unfinished.
+
+The exact executable passes the supplied-command full-slide route in 14.31s:
+actual context/emitter, two descendant classes, real muted local voice, natural
+voice/emitter/particle retirement and no premature generic voice stop. Two
+further cancellation/fresh-entry cycles pass in 23.62s with both descendant draw
+owners live. Tickets1/3 release all old entities/audio assets and 14/28 cumulative
+particle assets, with no missing release. The inspected final slide image is a
+water/back view after retirement, not clear dust pixels or alternate-display
+rendering. Older gallery copies retain their own receipts.
+
+The same build passes two common-menu-owned Kabuto movement/camera/standing and
+running jump controls in 102.02s, with actual airborne/ground/effect recovery and
+intervening menu/audio release. The final image is after recovery; scenery gaps
+and lower-leg cropping remain visible. These controls supply key/mouse resources
+and offscreen focus; they do not establish Windows input or native admission.
+The separate ordinary Windows attempt launches the menu process but the automation tool
+fails twice with `failed to activate captured window` before any input. The test
+process is then stopped; Windows gameplay acceptance remains open.
+
+Combined validation: 1,172 portable Rust tests, 29 installed Delphi/Kabuto/Mecc/
+NPC/platform controls, strict workspace/all-target Clippy and 45 Python checks
+pass. The private ten-member asset-free draft passes archive integrity checks;
+its receipt-bound distribution assessment is still pending. No new public
+download or complete-world/fidelity claim accompanies this regression milestone.
+
 ## Owned candidate health, context and action guards - 5 December 2026
 
 Ordinary terrestrial dash remains refused in the App. The pre-physical candidate

@@ -6,10 +6,17 @@ The Delphi branch incorporates main `9ea3384` with the shared NPC/pub-health,
 mission and Kabuto contributions. Common player drawing retains completed-frame
 refresh, model remounts and topology checks; audio preserves each actor's own
 view and lifetime. Twelve installed target/movement controls and fourteen App
-Delphi/Kabuto/NPC/pub controls pass on the combined source. The draw fixture uses
-actual mounted topology. This is source integration awaiting a new rendered
-receipt, not ordinary dash admission or a new downloadable preview. Existing
-published receipts and historical comparisons retain their exact identities.
+Delphi/Kabuto/NPC/pub controls pass on the combined source, plus three further
+Mecc/Ripper/platform regressions. The draw fixture uses actual mounted topology.
+Runtime `57fea9c`, GNU executable SHA256
+`324254c0ea2794af04f033eee9ee5b9cd5cdce73df7536d05bf18c5df46efcf9`, passes the
+supplied-command rendered Delphi full slide, two live-descendant cancellation/
+re-entry cycles and the two-entry Kabuto standing/running jump control. Old
+draw/audio owners release without missing assets. Windows activation fails
+twice before input; native admission and visual fidelity remain separate.
+OWNED_DELPHI.md records the image limitations and exact scope. This is not
+ordinary dash admission or a new downloadable preview. Existing published
+receipts and historical comparisons retain their exact identities.
 
 ## Delphi owned candidate readers - 5 December 2026
 
