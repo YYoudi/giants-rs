@@ -682,3 +682,11 @@ attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,
 disassembly and detailed research remain private. The central method pins the
 prototype identity and the PC identities used by reviewed attributions. Symbols
 do not grant redistribution rights to those inputs or to game assets.
+
+The literal prototype PS2 `TextGetPtr` and `chat_insert` are **unknown** navigation
+routes for the PC health-pickup text getter and common message writer. Follow
+[`ripper_health_drop::PickupNotice`](../crates/giants-game/src/ripper_health_drop.rs)
+and [`mission_messages`](../crates/giants-game/src/mission_messages.rs). Historical
+`Statistic` / `statistic` identifiers remain aliases only: this caller posts
+localized route1 text, not a counter increment. Complete supplied-world CPU
+controls do not establish ordinary item/glow/collection or native HUD fidelity.

@@ -57,6 +57,36 @@ or prototype PS2 attribution is introduced by this validation. The reviewed
 medium death display copy is pinned in the dashboard gallery with the exact
 executable identity and these limits.
 
+### Health pickup text correction: source dependency, not gameplay delivery
+
+The health collection tail's earlier `Statistic` / `statistic` reconstruction
+names were semantically wrong. The exact PC caller resolves the keys
+`InstantHealthMed` / `InstantHealthLarge` through the ordinary text getter and
+posts the returned text to the common message queue with route1. It does not
+increment a statistic. `PickupNotice` / `pickup_notice` now express that contract;
+the old identifiers remain forwarding/navigation aliases for earlier evidence.
+The real queue submission reuses Session, the caller's actual language catalog and the
+existing native missing-key fallback, retaining the supplied clock and original
+control bytes. No separate message store, fake counter or HUD acknowledgement
+is introduced.
+
+Eight private original-PC controls now execute the complete health-only primary,
+actual text getter and message writer, including the same-update expiry case.
+They supply an already loaded C-locale table, outer heap, plane ground,
+selected-player bit, player/item poses, damage, clocks and cold managers. Exact
+full queue snapshots, translation bytes, route1 and timestamps agree with Rust.
+Cue/controller/notice late-failure controls retain their committed prefixes and
+refuse replay. This extends the earlier control that stopped before the lookup;
+it does not establish ordinary terrain/obstruction, audio playback or GPU pickup.
+Prototype PS2 `TextGetPtr` and `chat_insert` remain unknown PC attribution routes.
+
+The ordinary health item is still not available: its required world and expiry
+consumers and its actual attached health/glow/emission population must be bound,
+then collection and cleanup verified on an identified rendered build. The hidden
+class785 constructor's generic weapon model is not a health pickup display; do
+not render it as a substitute for the actual attached effect. The playable main
+receipt above remains unchanged by this source dependency.
+
 ### Ordinary large-Ripper death effects, 5 December 2026
 
 The ordinary lethal callback now retains each death graph in the common mixed
@@ -1694,10 +1724,11 @@ Collection consumes the normal controlled-Mecc contact packet, the retained
 pre-movement item bounds and the actual item36 eligibility declaration. A real
 overlap requests local cue1596, subtracts the source integer quantity from
 canonical damage (clamped to zero), copies the same health through the common
-controller response contract, marks the item and requests its named statistic.
+controller response contract, marks the item and requests its localized pickup
+notice.
 It changes neither shield nor velocity. The creating Ripper identity is distinct
 from the source birth's null exclusion owner. An expiry mark does not suppress
-collection later in that same original primary. Late cue/controller/stat failures
+collection later in that same original primary. Late cue/controller/notice failures
 retain their exact prefix and invalidate the response scope; no default provider
 or counter success is supplied. Marking is separate from FX/owner retirement.
 
@@ -1706,10 +1737,11 @@ owned Rust prefix. Air controls supply a plane-Z0 height return, and do not
 establish ordinary terrain or triangle collision. Eight original collection
 cases cover healthy, injured, far, medium/large and same-update expiry; actual
 source sound/destroy helpers execute, but the control stops before the missing
-named-stat lookup. Cold class2 alone is not selected-player initialization; that
+then-unresolved text lookup (formerly misidentified as a statistic). Cold class2
+alone is not selected-player initialization; that
 native control supplies the already acquired selected-player header bit. Rust
-uses the actual cold player factory and ordinary contact producer. Test cue/stat
-consumers remain explicit supplied boundaries, not device/counter readiness.
+uses the actual cold player factory and ordinary contact producer. Test cue/notice
+consumers remain explicit supplied boundaries, not device/message readiness.
 
 After merging main's concurrent building/Kabuto work, this NPC branch passes
 1,118 portable Rust tests (264 ignored), all six installed health controls,
@@ -1718,7 +1750,7 @@ results, not a new executable, rendered death or publication receipt. The
 common `.14.2` download remains the independently tested living baseline.
 
 These services remain isolated from the ordinary lethal callback. Next bind the
-actual runtime world/cue/controller/stat consumers, active health glows, death
+actual runtime world/cue/controller/notice consumers, active health glows, death
 effects and source target/marker/group/corpse retirement, then validate the full
 ordinary encounter/death/menu/re-entry on its exact combined executable. The
 prototype PS2 item/pickup attribution remains unknown; no ABI/layout is imported.

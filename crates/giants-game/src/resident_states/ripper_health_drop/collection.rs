@@ -1,10 +1,10 @@
 //! Current controlled-Mecc collection continuation for actual health births.
-//! Source identity and a computed contact are distinct from cue/controller/stat
+//! Source identity and a computed contact are distinct from cue/controller/notice
 //! acknowledgments. Late failures keep the committed prefix and cannot replay.
 use super::*;
 use crate::ripper_health_drop::{
-    CollectionOutcome, CollectionServices, PendingCollection, PickupDefinition, PrimaryPhase,
-    Statistic,
+    CollectionOutcome, CollectionServices, PendingCollection, PickupDefinition, PickupNotice,
+    PrimaryPhase,
 };
 
 impl Session {
@@ -127,11 +127,11 @@ impl Session {
                 .unwrap();
             flags.object_flags |= 0x8000;
             let kind = if flags.control_flags & 2 != 0 {
-                Statistic::Medium
+                PickupNotice::Medium
             } else {
-                Statistic::Large
+                PickupNotice::Large
             };
-            services.statistic(self, player.owner, kind)?;
+            services.pickup_notice(self, player.owner, kind)?;
             self.validate_ripper_health_response(item, player.owner, step)?;
             Ok(CollectionOutcome::Collected)
         })();
