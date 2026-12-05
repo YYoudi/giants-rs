@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Delphi terrestrial copy-history dependency — 5 December 2026
+
+The Rust physical-tail sampler now implements delayed copy pose/heading/channel
+interpolation and the acquired copy/held visibility behavior. Two isolated
+native/source controls agree on 1,280 and 1,920 samples, including heading wrap,
+clip transitions, display suppression and exhausted history. Native-produced
+history is a supplied sampler boundary; this is not a full owned trajectory or
+ordinary dash/copy rendering. Active physical/secondary/reserve and target/item
+scheduling remain required. No new Windows download or rendered-build claim is
+made; the existing held-boost shore build retains its receipt.
+Portable Rust tests (1,137), Python checks (45), strict all-target Clippy,
+formatting and dashboard export pass. These checks do not admit an active dash.
+
 ## Delphi terrestrial-dash dependency control — 5 December 2026
 
 All 576 native/source activation calls agree, including 48 complete pending

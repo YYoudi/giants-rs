@@ -2062,6 +2062,16 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December copy-history dependency: `delphi_copy_history` now implements the
+required terrestrial physical tail's pose/channel sampling and copy/held
+visibility stores. Two isolated native/Rust controls agree on 1,280 and 1,920
+samples, including heading wrap, clip/blend branches, display suppression and
+history exhaustion. Native-produced history is the supplied boundary of this
+sampler control, not an owned full-frame trajectory. Next bind the actual typed
+copies to active physical/secondary/reserve scheduling and the real target/item
+producer. The common physical driver still refuses terrestrial active movement;
+no dash, rendered copies or energy gauge is delivered by this CPU dependency.
+
 5 December terrestrial-dash dependency: all 576 native/source activation calls
 now agree, including 48 complete new-sequence constructions through the real
 shared Rust sequence pool and duplicate retirement (701,946 compared words).

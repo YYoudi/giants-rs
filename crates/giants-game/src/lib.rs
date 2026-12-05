@@ -167,6 +167,7 @@ pub mod delphi_animation_definitions;
 pub mod delphi_auxiliary_prefix;
 pub mod delphi_body_alignment;
 pub mod delphi_camera_floor;
+pub mod delphi_copy_history;
 pub mod delphi_initial;
 pub mod delphi_jump;
 pub mod delphi_local_target;

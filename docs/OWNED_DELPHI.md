@@ -1,5 +1,29 @@
 # Owned Delphi construction, physical state and animation
 
+## Terrestrial dash copy-history dependency — 5 December 2026
+
+`delphi_copy_history` implements the physical tail's bounded history search,
+stored delay/fraction arithmetic, position and heading interpolation, shared
+primary-channel selection and blend-history stores. An exhausted history hides
+both the copy and its resolved held actor. A visible sample reveals only the
+copy; it does not fabricate its held actor's separate update. Completed pose
+writes survive a later unsupported selection, with enclosing replay quarantine
+still required.
+
+Two isolated original-PC/Rust controls agree on 1,280 and 1,920 copy-tail samples
+(494,080 and 741,120 complete copy/held header words). Actual native branch traces
+cover heading wrap, matching/changed clips, positive/zero transition weights,
+inactive slots, selected-owner suppression and 160 exhausted-history samples in
+the second control. They use the actual cold copy cohort and native physical
+history. Its captured history is an explicit input boundary to the independent
+Rust sampler, not a source-owned full-frame trajectory. Physical pause, poses,
+channels, active/display flags and clocks are supplied. This is a required dash
+dependency, not ordinary dash, copy rendering or native fidelity. The common
+physical driver still rejects active terrestrial movement; typed target and
+sequence ownership, active force/secondary/reserve/copy scheduling and their
+ordinary mission providers remain to be connected. The playable build below
+retains its own receipt.
+
 ## Held boost through shore contact — 5 December 2026
 
 Launch source `cac290bc381e2bf3943ab4e83559c996be0ab688` with

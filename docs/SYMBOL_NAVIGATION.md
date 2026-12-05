@@ -46,7 +46,11 @@ identities, attribution evidence and the required name lookup.
 The raw prototype PS2 symbol `reaper_walkrun_go__FP6OBJECT` is an **unknown**
 navigation route to [`delphi_water::plan`](../crates/giants-game/src/delphi_water.rs)
 and the acquired wet decision in `delphi_physical`, plus
-[`delphi_swimming::select`](../crates/giants-game/src/delphi_swimming.rs). The interpretation of the
+[`delphi_swimming::select`](../crates/giants-game/src/delphi_swimming.rs).
+The containing physical callback's bounded copy-history tail is implemented in
+[`delphi_copy_history`](../crates/giants-game/src/delphi_copy_history.rs); its
+isolated CPU controls do not establish active dash scheduling or copy rendering.
+The interpretation of the
 encoded signature and its exact PC counterpart remain unassigned. Original PC
 request/argument and bounded owned swimming/shore controls establish their PC
 contracts; the name does not confirm splash/audio execution, the full primary
