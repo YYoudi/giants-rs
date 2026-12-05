@@ -49,6 +49,16 @@ and the positive-timer return-to-path discriminator. The initial failed
 implementations remain failed private evidence. Do not count initial alignment
 as sustained movement or claim gameplay availability from these CPU results.
 
+First rendered attempt: source `756c4f6`, GNU executable SHA256
+`9a1f8dccddd55888ef15bea6d54313a00c07fbbcdcaa95f512e89c9b48971026`,
+fails after71.719 seconds without an encounter capture. The actual path primary
+returns UpdatedByPrimary, but the component's old guard accepts only Updated.
+That is failed evidence, not movement/attack acceptance. The driver now accepts
+the distinct path result only with the current primary epoch's private witness
+after real secondary/ANM/affine and Tick cleanup, matching current owned pose and
+affine. This admits no unexecuted physical/environment phase. Rebuild and render
+that correction before changing gameplay status.
+
 Fresh prototype PS2 searches include raw `marker_create_path` and
 `ripper_spline_move` candidates. Their correspondences remain **unknown**.
 PC debug-1.1 aliases `FUN_0047a730`, `FUN_0047b100`, `FUN_004d61f0` and

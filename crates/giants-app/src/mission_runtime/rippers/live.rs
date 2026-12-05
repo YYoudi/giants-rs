@@ -1152,7 +1152,9 @@ impl State {
                 );
                 continue;
             }
-            if outcome != giants_game::actor_world_tick::Outcome::Updated {
+            if outcome == giants_game::actor_world_tick::Outcome::UpdatedByPrimary {
+                session.check_completed_ripper_source_path_frame(owner.id)?;
+            } else if outcome != giants_game::actor_world_tick::Outcome::Updated {
                 return Err(format!(
                     "Ripper frame did not complete ordinary finalization: {outcome:?}"
                 ));
@@ -1162,19 +1164,28 @@ impl State {
                 let number = self.driver.completed.get(&owner.id).map_or(1, |v| v.0 + 1);
                 self.driver.completed.insert(owner.id, (number, epoch));
             }
-            if frame.step.is_multiple_of(240)
+            if (frame.step.is_multiple_of(240)
+                || (outcome == giants_game::actor_world_tick::Outcome::UpdatedByPrimary
+                    && frame.step <= 3))
                 && let Some(fields) = session
                     .get(owner.id)
                     .and_then(|actor| actor.construction_fields.as_ref())
             {
                 println!(
-                    "mission_ripper_motion ticket={} step={} owner={:?} class={} position={:?} mode={:?} completed_frame=true forced_pose=false",
+                    "mission_ripper_motion ticket={} step={} owner={:?} class={} position={:?} mode={:?} source_path_step={} path_parameter={:?} completed_frame=true forced_pose=false",
                     frame.ticket,
                     frame.step,
                     owner.id,
                     owner.declaration.class,
                     fields.position,
-                    session.state23_combat(owner.id).map(|state| state.mode)
+                    session.state23_combat(owner.id).map(|state| state.mode),
+                    outcome == giants_game::actor_world_tick::Outcome::UpdatedByPrimary,
+                    session
+                        .ripper_source_path(owner.id)
+                        .ok()
+                        .and_then(|_| session
+                            .state23_combat(owner.id)
+                            .map(|s| f32::from_bits(s.group_index as u32)))
                 );
             }
         }

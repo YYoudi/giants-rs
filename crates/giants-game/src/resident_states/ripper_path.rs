@@ -23,6 +23,7 @@ pub(super) struct Resource {
     ranged_declarations: Vec<Key>,
     saved_heading: f32,
     borrowed: bool,
+    completed_primary: Option<u64>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
@@ -237,6 +238,7 @@ impl Session {
             phase: Phase::Idle,
             saved_heading,
             borrowed: false,
+            completed_primary: None,
             ranged_declarations: plan
                 .world_entries
                 .iter()
@@ -622,6 +624,41 @@ impl Session {
         combat.timer = state.timer;
         combat.retaliation = state.retaliation;
         actor.ripper_path.as_mut().unwrap().phase = Phase::Idle;
+        actor.ripper_path.as_mut().unwrap().completed_primary = Some(actor.ripper_primary_epoch);
+        Ok(())
+    }
+
+    /// Validate the actual UpdatedByPrimary route after Tick ran its cleanup.
+    /// No ordinary physical/environment finalization is asserted by this proof.
+    pub fn check_completed_ripper_source_path_frame(&self, id: Id) -> Result<(), String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let frame = self.actor_finalization(id)?;
+        let fields = actor.construction_fields.as_ref().unwrap();
+        if actor.world_tick_running
+            || actor.ripper_primary_running
+            || actor
+                .world_tick
+                .as_ref()
+                .is_none_or(|t| t.phase() != crate::actor_world_tick::Phase::Finished)
+            || actor.ripper_path.as_ref().is_none_or(|p| {
+                !p.borrowed
+                    || p.phase != Phase::Idle
+                    || p.completed_primary != Some(actor.ripper_primary_epoch)
+            })
+            || frame.phase() != crate::resident_finalization::Phase::Idle
+            || frame.state().fields.current.map(f32::to_bits) != fields.position.map(f32::to_bits)
+            || fields.object_flags & 0x40 == 0
+            || !actor.ripper_animation_consumed
+            || actor.ripper_animation_failed
+            || actor.ripper_animation_epoch.is_none()
+            || actor.state23_animation_failed
+        {
+            return Err(
+                "source path frame lacks its actual current primary/ANM/affine/cleanup witness"
+                    .into(),
+            );
+        }
+        self.actor_current_affine(id)?;
         Ok(())
     }
 }
@@ -672,6 +709,11 @@ mod tests {
             assert_eq!(path.members.len(), 9);
             assert!(path.members.contains(&path.root));
             assert!(!session.ripper_borrowed_path_root(id, path.root));
+            assert!(
+                session
+                    .check_completed_ripper_source_path_frame(id)
+                    .is_err()
+            );
             assert!(path.members.iter().all(|member| {
                 let actor = session.get(*member).unwrap();
                 session.list(0).contains(member)
