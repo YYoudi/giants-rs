@@ -108,13 +108,38 @@ pub(super) struct Input {
     pub flight_revision: u64,
     pub impact_step: Option<u64>,
 }
-/// Supplied look/fire/retreat only; ordinary gameplay has no automatic defense.
+pub(super) struct Defense {
+    pub axes: Vec2,
+    pub thrust: bool,
+}
+/// Solve supplied look commands from the actual muzzle and camera aim sphere.
+/// This does not change ordinary aim, projectiles, collision or damage.
+pub(super) fn pistol_look_target(
+    state: &crate::mecc_dev_scene::State,
+    target: [f32; 3],
+) -> Result<[f32; 3], String> {
+    let (muzzle, current_aim) = state.combat_pose().map_err(|e| e.to_string())?;
+    let muzzle = Vec3::from(muzzle);
+    let eye = Vec3::from(state.subjective_inputs().0.position);
+    let direction = (Vec3::from(target) - muzzle)
+        .try_normalize()
+        .ok_or("pistol target coincides with muzzle")?;
+    let offset = muzzle - eye;
+    let along = offset.dot(direction);
+    let radius = Vec3::from(current_aim).distance(eye);
+    let discriminant = along * along + radius * radius - offset.length_squared();
+    if !discriminant.is_finite() || discriminant < 0. {
+        return Err("pistol aim sphere has no forward intersection".into());
+    }
+    Ok((muzzle + direction * (-along + discriminant.sqrt())).to_array())
+}
+/// Supplied look/fire/retreat/jet only; ordinary gameplay has no automatic defense.
 pub(super) fn objective_defense(
     state: &mut crate::mecc_dev_scene::State,
     runtime: &mut Runtime,
     ticket: u64,
     step: u32,
-) -> Result<Option<Vec2>, String> {
+) -> Result<Option<Defense>, String> {
     let position = state.mission_snapshot().0;
     let Some((owner, mut aim)) = runtime.mission_probe_threat(ticket, position)? else {
         return Ok(None);
@@ -136,6 +161,9 @@ pub(super) fn objective_defense(
     if state.ripper_held_source().is_none() {
         aim[2] += 8.;
     }
+    let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
+    let thrust = distance < 180. && position[2] - aim[2] < 40. && state.mission_snapshot().1 > 25.;
+    let aim = pistol_look_target(state, aim)?;
     let camera = state.subjective_inputs().0;
     let desired = (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]));
     let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
@@ -154,11 +182,13 @@ pub(super) fn objective_defense(
             "mission_objective_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
         );
     }
-    let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
-    Ok(Some(if distance < 100. {
-        Vec2::NEG_Y
-    } else {
-        Vec2::ZERO
+    Ok(Some(Defense {
+        axes: if distance < 180. {
+            Vec2::NEG_Y
+        } else {
+            Vec2::ZERO
+        },
+        thrust,
     }))
 }
 /// Pilot input memory only. The ordinary controller still owns fuel, altitude,

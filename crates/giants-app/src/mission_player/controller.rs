@@ -1131,25 +1131,8 @@ pub(super) fn update(
                         && contacts > 0
                         && distance >= 70.
                     {
-                        let (muzzle, current_aim) = controller
-                            .state
-                            .combat_pose()
-                            .expect("building input fixture requires the actual pistol muzzle");
-                        let muzzle = Vec3::from(muzzle);
-                        let eye = Vec3::from(camera.position);
-                        let direction = (Vec3::from(target) - muzzle)
-                            .try_normalize()
-                            .expect("building input fixture target coincides with the muzzle");
-                        let offset = muzzle - eye;
-                        let along = offset.dot(direction);
-                        let radius = Vec3::from(current_aim).distance(eye);
-                        let discriminant =
-                            along * along + radius * radius - offset.length_squared();
-                        assert!(
-                            discriminant.is_finite() && discriminant >= 0.,
-                            "building input fixture aim sphere has no forward intersection"
-                        );
-                        (muzzle + direction * (-along + discriminant.sqrt())).to_array()
+                        ripper_probe::pistol_look_target(&controller.state, target)
+                            .expect("building input fixture requires its real pistol aim")
                     } else {
                         target
                     };
@@ -1250,7 +1233,7 @@ pub(super) fn update(
                 && (crate::frontend_scene::building_objectives_probe()
                     || crate::frontend_scene::objective_interaction_probe()
                     || Controller::campaign_probe())
-                && let Some(defense_axes) = ripper_probe::objective_defense(
+                && let Some(defense) = ripper_probe::objective_defense(
                     &mut controller.state,
                     &mut runtime,
                     defense_ticket,
@@ -1258,8 +1241,8 @@ pub(super) fn update(
                 )
                 .expect("ordinary mission defense input failed")
             {
-                axes = defense_axes;
-                thrust = false;
+                axes = defense.axes;
+                thrust = defense.thrust;
                 boost = false;
                 objective_defense_fire = true;
             }
