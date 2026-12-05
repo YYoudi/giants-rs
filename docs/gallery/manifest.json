@@ -4279,9 +4279,16 @@
     "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
     "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
     "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262",
-    "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp": "fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c"
+    "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp": "fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c",
+    "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp": "4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77"
   },
   "screenshots": [
+    {
+      "title": "Kabuto terrain camera synchronization repair",
+      "image": "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp",
+      "commit": "6f60783ad52193e4b2cd86acaa97af4c421fa3d8",
+      "caption": "Actual common-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source fixes reversed side bindings and terrain retaining its entry camera while objects moved. Actual terrain clip and both UV uploads match the published camera throughout both sessions. First entry retires all entities/audio owners before re-entry. Key/mouse resources and offscreen focus are supplied; sustained Windows input remains unverified. Lower-leg cropping remains visible. Combat, feeding, growth, full initialization and fidelity remain open. Source build only; no new public download. Exact executable SHA256: 8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201."
+    },
     {
       "title": "Kabuto menu movement with current main contacts retained",
       "image": "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp",

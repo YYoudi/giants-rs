@@ -895,5 +895,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # exact manifest bytes/path, VP8-only WebP without ancillary metadata.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
 
+# Inspected Kabuto terrain-camera repair display copy; receipt-bound source build.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp'] = '4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77'
+
 if __name__ == '__main__':
     main()

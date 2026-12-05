@@ -419,14 +419,24 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Owner-reported ordinary input/rendering defects take priority: the Kabuto host
+now resolves left/right to their actual screen directions and publishes the
+camera to terrain clip/UV, sky, underside and water materials, alongside the
+existing object view. The directional regression covers saved bindings and five
+headings; the graphical control checks actual terrain uploads. Exact replacement
+build and rendered acceptance are recorded in OWNED_KABUTO.md.
+
 The earned first Ripper hit now completes its bounded CPU/runtime path: actual
 strength50/limit40, death mode94, shared impact/death-context/audio requests,
 independent one-shot world score40 and unchanged objective counter0. Two fresh
-menu-owned entries pass the contact, 240 released continuation cycles and clean
+menu-owned entries pass the contact, 241 real corpse frames, released continuation and clean
 retirement/re-entry. The callback reuses common Ripper services with the actual
 state1 source, not a Mecc projectile or supplied completed AI. Native controls
 retain their supplied effect/callback boundaries; see OWNED_KABUTO.md.
-Next connect and inspect the actual death-effect/corpse feedback and remaining
+Corpse perception, animation and world finalization now use the shared services;
+the native hidden-body flag remains intact. Actual fragment/spray initialization
+and individual expired-corpse retirement remain open.
+Next connect and inspect the actual death-effect feedback and remaining
 ordinary attack profiles, then validate real controls before enabling combat.
 Marked mission completion, capture, feeding and growth remain open. The existing
 graphical movement build and download receipt are unchanged.

@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Kabuto keyboard and terrain camera repair - source build, 5 December 2026
+
+Source `6f60783ad52193e4b2cd86acaa97af4c421fa3d8`, GNU executable SHA256
+`8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201`, fixes
+reversed named side movement and the terrain retaining its entry camera while
+objects moved. Two rendered menu entries pass supplied movement/look/jump/
+landing/recovery/release with clean intervening retirement and actual terrain
+clip/UV upload checks. Sustained Windows input remains separate. Ordinary
+attacks, feeding, growth, full native initialization and fidelity remain open.
+The existing public preview download is unchanged.
+
 ## Kabuto with current main state0 contacts retained - 5 December 2026
 
 Source `697fd8bc5c71b053bc0f765e70c807b153061295` includes main `7784017c`.

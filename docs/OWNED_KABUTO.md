@@ -9,7 +9,16 @@ unchanged. The normal and diagnostic camera publishers now update the common
 terrain clip/UV, sky, underside and water materials after publishing the camera;
 previously only the object view followed Kabuto. The graphical input control
 checks the actual terrain buffer uploads against the current published camera.
-Exact-build graphical acceptance is recorded separately below when available.
+Exact GNU build `6f60783ad52193e4b2cd86acaa97af4c421fa3d8`, executable
+SHA256 `8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201`,
+passes two rendered common-menu entries with supplied keyboard/mouse resources,
+movement, standing/running jump, natural landing/recovery, release and clean
+intervening retirement. Terrain clip and both UV uploads match the published
+camera throughout. The inspected capture shows the current terrain and objects
+after camera movement; lower-leg cropping remains. This is a source build, not a
+new public download or proof of sustained Windows input. Portable workspace
+1,172 tests, strict GNU Clippy, seven installed menu controls and 45 Python
+checks pass. Ordinary combat availability and full fidelity remain open.
 
 ## Corpse continuity - source dependency, 5 December 2026
 
