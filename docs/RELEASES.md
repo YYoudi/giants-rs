@@ -13,6 +13,17 @@ controlled. Other target-family owners and App consumers still block ordinary
 dash; no secondary/ANM, world scheduling, new render or Windows-input acceptance
 is implied. Prototype PS2 attribution remains unknown. No public package changes.
 
+Combined source `cb98e1bba5f1a2bcceaed9d8fd5359f2c0f10584`, GNU executable
+SHA256 `038f7d27404b2cb6b85a3375a510de9132ad33f82713d2a7219fa89b85c574f2`,
+includes main `e609f1c2`. Portable Rust tests (1,177), fifteen installed Delphi
+target/movement controls, three Delphi App and two Kabuto navigation controls,
+strict Clippy and 45 Python checks pass. The original-PC comparisons pass again
+on bit-identical post-merge observations. The same binary regresses Delphi's
+existing rendered slide and two live-descendant cancellation/re-entry cycles.
+The inspected partial endpoint establishes no new target/dust rendering or
+Windows input. Its private ten-member draft passes integrity verification with
+distribution assessment pending; the public preview keeps its separate receipt.
+
 ## Delphi retained resident bounds - 5 December 2026
 
 Pending selection now reads the completed resident environment's retained box

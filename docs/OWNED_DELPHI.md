@@ -28,8 +28,23 @@ Fresh prototype PS2 lookups retain unknown attribution and the previous aliases.
 Next connect actual mission selection/viewport, remaining target-family scalar
 and bounds owners, then linked/proxy, override/authority, notification, sequence
 transport and post-world consumers. Ordinary terrestrial dash remains unavailable.
-The exact rendered build below keeps its prior source receipt; this component
-follow-up creates no new public download or Windows-input acceptance.
+Combined source `cb98e1bba5f1a2bcceaed9d8fd5359f2c0f10584`, GNU executable
+SHA256 `038f7d27404b2cb6b85a3375a510de9132ad33f82713d2a7219fa89b85c574f2`,
+includes main `e609f1c2` and passes 1,177 portable Rust tests, fifteen installed
+target/movement controls, three Delphi App entry/water/re-entry and two Kabuto
+actual-target/navigation controls, strict Clippy and 45 Python checks. All four
+post-merge semantic observations remain bit-identical; the original-PC producer
+and selector controls pass again against those observations.
+
+That exact executable regresses the existing supplied-command rendered slide
+in 14.33s and two live-descendant cancellation/re-entry cycles in 24.38s. Actual
+muted voices and two draw owners per ticket retire, with 14/28 cumulative
+particle assets removed and none missing. The inspected final image remains
+a partial water/back view after retirement, not targeting, clear dust, ordinary
+dash, Windows events or fidelity acceptance. The private ten-member draft passes
+integrity verification; its receipt-bound distribution assessment remains pending.
+No public download changes. Older Kabuto graphical receipts below keep their
+separate builds; the new Kabuto controls above are CPU/ECS regressions.
 
 ## Retained resident bounds for pending selection - 5 December 2026
 

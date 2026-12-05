@@ -2556,6 +2556,14 @@ clock, absent contacts and caller window remain supplied; secondary/ANM and App
 admission remain separate. Other target families, mission selection/viewport and
 linked/proxy/downstream consumers still prevent ordinary dash. Preserve that
 boundary rather than treating this owned component as a completed player action.
+Combined source `cb98e1bb` / executable SHA256
+`038f7d27404b2cb6b85a3375a510de9132ad33f82713d2a7219fa89b85c574f2`
+includes main `e609f1c2`, preserving the shared Ripper path primary and house
+owners. Fifteen installed Delphi and combined portable/App/Clippy/Python checks
+pass; post-merge native comparison inputs remain identical. Its rendered Delphi
+slide/live-descendant re-entry regressions pass on that exact binary. The private
+draft passes integrity verification; these are not App targeting/dash, Windows
+events, a new public preview or the complete Delphi objective.
 
 5 December retained resident bounds: pending selection now defaults to the
 completed resident environment's cached box. Five installed caller cases check
