@@ -518,6 +518,19 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     'c97c0a11b8a46d397caf1e3a452bc9659086e82e419160ba398ad3ab717bfc37'
 )
 
+# Exact public navigation and mission-entry revisions reviewed after concurrent
+# publication. Probable/unknown identities and failed acceptance remain explicit;
+# this permits only these document blobs, not extracted research or other paths.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
+    'f223a1d2e2b3f2b2d26f26d182e9868353f18d29e6d03d8185dd3b51b2ed88fc',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    '451d56ef6c767dea3e2f7c6be8f6bb73b80a8130d60b5b627359a21a8fa7f5e4',
+    'c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db',
+})
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
