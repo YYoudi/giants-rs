@@ -452,6 +452,17 @@ RNG states, plus atomic refusal of an unknown late command. It does not compare
 sampled float results, active constructors, emitters, callbacks or graphics.
 Keep the control corpus outside Git.
 
+The ignored controls `installed_death_pieces_match_original_header_payload_emission_and_rng`
+and `installed_death_spray_constructor_matches_original_without_skipping_other_children`
+require `GIANTS_NPC_ROOT` plus private `GIANTS_RIPPER_PIECE_CONTROLS` and
+`GIANTS_RIPPER_SPRAY_CONTROLS`, respectively. With both corpora supplied, run
+`cargo test -p giants-game --target x86_64-pc-windows-gnu installed_death_ -- --ignored`.
+They compare twenty-eight piece and eight spray selected constructor snapshots
+and RNG states, using supplied parent/entry-state boundaries. They certify no
+live emission, relative-reference placement, full death graph, callbacks or GPU.
+The ordinary graph must retain its missing-service barrier until the complete
+piece consumers are connected.
+
 The NPC branch additionally provides the ignored game control
 `source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
 `GIANTS_NPC_ROOT` set to the compatible user installation. It constructs the

@@ -44,6 +44,31 @@ pass; 348 installed controls remain ignored by the portable suite. This is local
 NPC progress, without a new main integration, launcher or preview download.
 
 
+### Death-piece constructors: local source acquisition only
+
+`ripper_death_piece::Staged` now owns the acquired immediate medium/large head
+and arm construction, class/model resources, temporary parent binding, visual
+parameters and fixed position-emission descriptor. It preserves the native
+angular sample ordering and retains the actual descendant program. Twenty-eight
+installed comparisons agree with original-PC selected header/payload fields,
+fifteen initial channel words and RNG states. A separate eight-case comparison
+checks the death spray's selected constructor fields and RNG; that complete frame
+also passes the existing typed timed-owner constructor. These are related cases
+from one control family, not thirty-six independent attribution sources.
+
+Both controls supply the already-constructed parent boundary and observed entry
+RNG. They do not execute a native or Rust whole-world callback, relative-reference
+placement, descendant emission, drawing or retirement. The piece staging object
+is deliberately not Session admission or a callback-availability receipt. The
+ordinary mixed executor still stops at the preceding head constructor; it must
+not skip mandatory pieces to show the later spray alone. Connect the real fixed
+emitter and angular-update owners before admitting those pieces to the common
+schedule. No new executable, main integration or preview is certified by these
+constructor controls. Fresh prototype PS2 VM, factory, emission and callback
+lookups remain unknown; earlier PC aliases and exact identities stay private.
+The GNU workspace has 1,169 passing portable tests (350 installed controls
+ignored); both installed constructor controls and strict all-target Clippy pass.
+
 ### Held-player melee: local candidate, rendered case still unverified
 
 The NPC branch admits an actual current/retained owned Ripper grab parent in
