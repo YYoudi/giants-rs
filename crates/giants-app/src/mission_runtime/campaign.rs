@@ -15,6 +15,7 @@ pub(super) struct State {
     /// Only actual predicate consumption grants this receipt. Later witnessed
     /// core retirement may retain it; mere disappearance never supplies credit.
     consumed_deaths: std::collections::BTreeMap<giants_game::declared_residents::Key, Id>,
+    notice_catalog: Option<(std::path::PathBuf, String, giants_formats::gtext::Catalog)>,
 }
 impl State {
     pub fn prepare(
@@ -27,7 +28,40 @@ impl State {
             completed: false,
             queued: false,
             consumed_deaths: Default::default(),
+            notice_catalog: None,
         })
+    }
+    /// Maps without a Vimp collection component still own their ordinary
+    /// objective predicates and real localized notice catalog.
+    pub fn advance_without_collection(
+        &mut self,
+        session: &mut Session,
+        player: Id,
+        root: &std::path::Path,
+        language: &str,
+        now: f32,
+    ) -> Result<(), String> {
+        if self
+            .notice_catalog
+            .as_ref()
+            .is_some_and(|(previous, locale, _)| previous != root || locale != language)
+        {
+            return Err("objective notice resources changed within the live mission".into());
+        }
+        if self.notice_catalog.is_none() {
+            let catalog = giants_formats::gtext::Catalog::parse(
+                &std::fs::read(root.join("Bin").join(format!("GText{language}.bin")))
+                    .map_err(|e| e.to_string())?,
+            )
+            .map_err(|e| e.to_string())?;
+            self.notice_catalog = Some((root.to_owned(), language.to_owned(), catalog));
+        }
+        // Move the immutable catalog out during the mutable predicate step;
+        // restore it even if a reached notice or live-owner check fails.
+        let resources = self.notice_catalog.take().unwrap();
+        let result = self.advance(session, player, &resources.2, now);
+        self.notice_catalog = Some(resources);
+        result
     }
     pub fn advance(
         &mut self,

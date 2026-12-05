@@ -1394,6 +1394,7 @@ pub(super) fn update(
             controller.update_normal_jet(&mut runtime);
             if !controller.owned_motion_failed && !controller.npc_failed {
                 match runtime.collect_normal_meat(
+                    frontend.data_root(),
                     controller.ticket,
                     u64::from(controller.steps) + 1,
                     1. / 120.,
