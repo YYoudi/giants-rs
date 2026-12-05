@@ -224,6 +224,13 @@ route uses `GIANTS_DELPHI_LANDING_TURN_STEPS=20` and
 birth, source slide selection and full retirement. `ground-slide-visible` instead
 requests a live-particle capture after supplied look commands; its capture-ready
 marker and positive material alpha are not GPU pixel or Windows-input proof.
+`GIANTS_DELPHI_SLIDE_CYCLES=2` instead requests two common menu cancellation/
+fresh-entry cycles. `GIANTS_DELPHI_SLIDE_CANCEL_PHASE=emitter` waits for the exact
+live emitter/sink owner; `particles` waits for both canonical descendants and
+matching render objects after natural emitter release. Both require real muted
+transport and the exclusive ground-slide command probe. Release checks cover
+old mission entities, particle draw/assets and audio ownership. These controls
+do not establish Windows input or native cancellation order.
 Keep the required real-sink and fresh-entry acceptance separate. These are
 explicit inspection controls, not changes to ordinary gameplay thresholds.
 

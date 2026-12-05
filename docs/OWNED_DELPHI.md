@@ -1,37 +1,49 @@
 # Owned Delphi construction, physical state and animation
 
-## Retained slide runtime dependency — 5 December 2026
+## Retained slide runtime and cancellation - 5 December 2026
 
-The common menu-to-Delphi application now owns the retained slide context,
+The common menu-to-Delphi application owns the retained slide context,
 two-channel emitter, actual local loop voice, dust/rubble descendants, timed
-physics and canonical retirement. The source-owned attachment consumes the
-effect model's own sampled reference after its animation tail; the parent
-supplies its current affine and scale. The earlier parent-reference binding
-was incorrect and is covered by an installed ownership regression.
+physics and canonical retirement. The attachment consumes the effect's own
+sampled reference after its animation tail, with the actual parent affine and
+scale. The earlier parent-reference binding was incorrect and has an installed
+ownership regression.
 
-The supplied-command Rstory1 route earns the opposite bank, jumps and selects
-slide mode77 through ordinary controller commands. Build `6798db5`, GNU executable
-SHA256 `732a75e3428a6099a571db7b130c5c67c62203575c05c0c13831d75fb73caeac`,
-creates both descendants, starts an actual muted sink, releases the context and
-loop on slide exit, then expires both particles by step632. Geometry submission
-and material-alpha observations pass. The side capture shows a small rubble
-fragment left of Delphi; clear dust feedback remains visually unverified.
-Capture readiness is not pixel verification.
-Active-slide cancellation/fresh-entry and actual Windows-input acceptance remain
-open on this executable. Existing published previews retain their own receipts.
+The live-voice control exposed a second integration bug: generic transport
+retired the emitter's voice at birth because it lacked a presentation-position
+mirror. Transport now recognizes the actual ticket-owned slide emitter and its
+canonical constructor/callback position. This local lifetime lookup does not
+establish spatial routing or native instance-owner equivalence. Earlier sink
+start/exit-stop logs alone did not prove continuity; retain that counterevidence.
+
+Build `9611552`, GNU executable SHA256
+`e3f1918789fb3c2a352981a164f8807e88e8f0af4003b7188258d28cd33b9e90`, passes the
+supplied-command Rstory1 bank/jump/slide route, natural context/voice release and
+both particle retirements by step632. There is no premature generic voice stop.
+Two early-emitter cancellation/fresh-entry cycles observe the exact live sink
+owner. Two further cycles cancel with both source descendants and their render
+objects present, after natural emitter release. All four use common menu
+cancellation and fresh tickets, leaving no old mission entities, particle draw
+owners, audio owners or missing released assets. The same executable passes the
+water-jump/re-entry regression. These are supplied commands, not Windows input
+or complete native world/cancellation-order fidelity.
+
+The earlier `6798db5` side capture shows a small rubble fragment left of Delphi;
+clear dust feedback remains visually unverified. It predates the transport fix
+and is not sustained-audio evidence. Capture readiness is not pixel verification.
 
 Separate original-PC controls agree on 478 staged-constructor words, 334 child
 constructor words and four owner-selection frames / 32 fields. Constructor
-normalizations and the null-bank CPU sound boundary remain explicit; these do
-not compare a complete callback trajectory or establish original audio transport,
+normalizations and the CPU null-bank sound boundary remain explicit; these do
+not compare a complete callback trajectory or establish original transport,
 native world scheduling or pixel fidelity. The three installed slide controls,
-1,143 portable Rust tests, 45 Python tests, Rustfmt and strict Clippy pass on the
-attachment correction. Prototype PS2 attribution for these routes remains unknown.
+1,143 portable Rust tests, 45 Python tests, Rustfmt and strict Clippy pass in their
+stated scopes. Prototype PS2 attribution for these routes remains unknown.
 
-The next visible checks are particle feedback, active cancellation and fresh
-entry. Fall-damage authority/body/owner sound, actual target/display producers,
-ordinary dash, HUD, combat, spells and the complete campaign remain open. No new
-public Windows download or completed gameplay feature is claimed here.
+Next: clear dust feedback, earned hard-landing feedback and actual fall-damage
+consumers, then target/display producers, ordinary dash, HUD, combat, spells and
+campaign coverage. No new public Windows download or completed whole-game
+feature is claimed here; existing published previews retain their own receipts.
 
 ## Earlier landing selection and world consumers — 5 December 2026
 

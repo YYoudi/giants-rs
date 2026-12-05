@@ -2064,18 +2064,22 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 5 December retained slide follow-up: the common App owns the real context,
 two-channel emitter, local loop sink and dust/rubble descendants. Its binding
-now uses the effect's own sampled reference after ANM, with the actual parent
-world affine/scale. The receipt-bound supplied-command route creates both
-children, stops/releases the emitter and voice, then retires both particles.
-A side capture now shows a small rubble fragment, but geometry/material-alpha
-observations do not establish clear dust feedback. Next finish that visual
-acceptance and active-slide cancellation/fresh entry on the same build.
-Three installed slide controls, 1,143 portable Rust tests and 45 Python tests pass;
-constructor/selector PC comparisons are scoped in OWNED_DELPHI.md. Earlier landing
-selection retains its 160 cases / 196,000 words and required damage-entry guards.
-Fall-damage authority/body/owner sound, actual target/display producers, ordinary
-dash, HUD, combat and spells remain. Do not close this gameplay objective on
-constructor, geometry-submission or CPU evidence alone.
+uses the effect's own sampled reference after ANM, with the actual parent affine
+and scale. A live-owner control found premature generic voice retirement;
+transport now recognizes the actual canonical emitter independently of a
+presentation mirror. Build `9611552` passes natural slide/voice/particle retirement,
+two active-emitter menu cancellation/fresh-entry cycles, two further cycles with
+both source particles/render owners live, and water-jump/re-entry. All old
+mission, particle draw and audio owners release with no missing assets. These
+are supplied-command runtime controls, not Windows input or native global order.
+A side capture from the earlier `6798db5` shows a small rubble fragment; clear dust
+feedback remains unverified, and that image is not sustained-audio evidence.
+Three installed slide controls, 1,143 portable Rust tests and 45 Python tests pass
+in their stated scopes. Constructor/selector comparisons are in OWNED_DELPHI.md;
+earlier landing selection retains 160 cases / 196,000 words and required damage gates.
+Next finish clear dust and earned hard-landing feedback, fall-damage authority/
+body/owner sound, actual target/display producers, ordinary dash, HUD, combat
+and spells. Do not close this gameplay objective on these bounded controls.
 
 5 December owned terrestrial component: the explicit targeted entry now binds
 actual typed pending/active targets and shared sequence handles to physical,

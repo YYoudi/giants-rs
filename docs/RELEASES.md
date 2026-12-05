@@ -1,17 +1,23 @@
 # Preview releases and milestone integration
 
-## Delphi retained slide source follow-up - 5 December 2026
+## Delphi retained slide and voice ownership - 5 December 2026
 
-The common runtime now retains the slide emitter, two descendant channels and
-actual muted local loop transport. Build `6798db5`, executable SHA256
-`732a75e3428a6099a571db7b130c5c67c62203575c05c0c13831d75fb73caeac`,
-passes the earned supplied-command slide birth/exit/audio-stop/particle-retirement
-passage after correcting the effect's own reference binding. A side capture shows a small
-rubble fragment; clear dust feedback and active-slide cancellation/fresh-entry
-acceptance remain open. Geometry submission is not pixel proof or ordinary Windows input.
-See OWNED_DELPHI.md for comparison/test scope and remaining providers.
-This source dependency publishes no new Windows download and does not complete
-ordinary dash, fall damage, combat or Delphi's campaign.
+Source `9611552`, GNU executable SHA256
+`e3f1918789fb3c2a352981a164f8807e88e8f0af4003b7188258d28cd33b9e90`, retains the slide
+emitter, two descendant channels and actual muted local loop transport. It fixes
+the effect reference binding and premature generic voice retirement at birth.
+The receipt-bound supplied-command route passes natural slide/voice/particle
+retirement, two active-emitter cancellation/fresh-entry cycles, two additional
+cycles with live descendants/render owners, and water-jump/re-entry. All old
+mission/draw/audio owners release without missing assets. Earlier sink-start
+logs alone did not establish sustained voice ownership.
+
+The earlier side capture shows a small rubble fragment; clear dust feedback
+remains visually unverified. Its older build is not continuous-audio evidence.
+See OWNED_DELPHI.md for comparison/test scope and remaining consumers. Geometry
+submission is not pixel proof or ordinary Windows input. This source milestone
+publishes no new Windows download and does not complete dash, fall damage,
+combat or Delphi's campaign.
 
 ## Delphi landing dependency — 5 December 2026
 
