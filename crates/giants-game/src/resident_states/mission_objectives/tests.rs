@@ -149,7 +149,7 @@ fn installed_story1_objectives_use_current_owners_and_reject_stale_sessions() {
             .construction_fields
             .as_mut()
             .unwrap()
-            .current[0] += 1.;
+            .position[0] += 1.;
         assert!(
             session
                 .check_passive_mission_proximity(id, definition, player, &mut progress, context)
@@ -163,7 +163,7 @@ fn installed_story1_objectives_use_current_owners_and_reject_stale_sessions() {
             .construction_fields
             .as_mut()
             .unwrap()
-            .current[0] -= 1.;
+            .position[0] -= 1.;
         // A resource mark is outside this owner's admitted contract.
         session
             .residents
