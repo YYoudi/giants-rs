@@ -1,5 +1,52 @@
 # Owned Delphi construction, physical state and animation
 
+## Held boost through shore contact — 5 December 2026
+
+Launch source `cac290bc381e2bf3943ab4e83559c996be0ab688` with
+`giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER`.
+The receipt-bound MinGW executable SHA256 is
+`f692cec67e4d1333f9c6e68733bcd33469d1e0bab9f856839718521bbc5317c7`.
+Use Preview tools -> Browse all missions -> Delphi first world -> Yan, the
+Samurai Smartie; Escape skips the opening. Physical WASD maps to ZQSD on AZERTY,
+Alt jumps, the mouse looks and the configurable right-mouse Turbo binding boosts
+while swimming. Holding that request at shore now reaches ordinary ground
+movement without refusing the retained request-bookkeeping state. F6 toggles
+free inspection and Escape returns to the menu.
+
+The native physical reset reveals the actual held child, clears the wet boost
+marker/force flags and stops its sound, while retaining the request-bookkeeping
+bit. Only the prepared swimming-boost profile admits that precise dry state;
+other internal/force states and older profiles retain their guards. The bit is
+preserved, not cleared to force ordinary selection. This does not activate the
+terrestrial dash or certify the held object's attachment pose.
+
+An independent native/source sloping-grid sequence agrees across 128 complete
+compared cohort frames / 1,020,288 normalized words, shared RNG, requests and
+independently captured sound-stop frames. It includes first dry contact and wet
+re-entry, with initial pose/grid/time/commands supplied and a null native sound
+bank. Rust owns its trajectory; native outcomes are expected outputs only.
+The preceding three 256-frame boost/parameter/jump sequences are rechecked on
+the changed source. These component controls do not establish native full-world
+scheduling, rendering, audio or fidelity. Fresh prototype PS2 lookup assigns no
+new exact PC identity or layout.
+
+The receipt-bound common application then passes its actual mission-start and
+opening-skip route, 54 boost frames and 32 consecutive physical dry frames with
+the request still supplied. At step 405 it selects ordinary ground mode 5, the
+held object's hidden flag is clear and the actual looping owner voice has
+stopped. The normal camera and body continue; the image still shows the shallow
+shoreline and washed-out materials. Same-executable rendered regressions pass
+active boost, ordinary water-jump/re-entry and two active-boost/voice cancellation
+and fresh-entry cycles with no remaining mission/audio owners. These probes
+supply commands/menu requests and do not establish Windows input.
+
+Validation: 1,135 portable Rust tests, 45 Python tests, strict all-target Clippy
+and formatting pass. The new gallery image pins this build; earlier images keep
+their own receipts. Next connect actual terrestrial dash, reserve consumption
+and HUD feedback. Windows input, broader variants, held pose/full target/post/
+world scheduling, materials, combat, campaign readiness and native fidelity
+remain unfinished. This source candidate leaves .12.04.1 unchanged.
+
 ## Swimming boost in the common application — 5 December 2026
 
 Launch source `5f2f40878e61229747ca4dd6fbb9d5d8147ac87d` with

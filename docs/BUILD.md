@@ -1,5 +1,14 @@
 # Build on Windows with MinGW
 
+The Delphi swimming probe additionally accepts
+`GIANTS_DELPHI_WATER_CAPTURE=swim-boost-shore`. It keeps the supplied boost request
+held after the real water-entry route and requires 32 consecutive observed dry
+frames, ordinary ground selection, inactive boost and the actual canonical held
+visibility flag restored. The same camera/body/audio consumers run. This does
+not set pose/contact/readiness results or certify the held attachment pose,
+Windows input or native fidelity. Use the same explicit setup below; the separate
+boost-cycle flag still requires its active `swim-boost` capture.
+
 The Delphi swimming command probe also accepts
 `GIANTS_DELPHI_WATER_CAPTURE=swim-boost` (48 actual boost frames and sustained
 mode) or `swim-boost-release` (first released command and ordinary swim selection).

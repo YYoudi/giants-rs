@@ -2062,6 +2062,21 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December held-boost shore follow-up: exact `cac290b` source build passes the
+common source-start route, 54 boost frames and 32 consecutive physical dry frames
+with the request still held, ordinary ground selection, actual owner sound stop
+and restored held visibility flag. No bit is cleared to bypass the selector;
+only the prepared boost profile admits the acquired post-reset bookkeeping state.
+The new dashboard image and exact receipt are in OWNED_DELPHI.md. A 128-frame
+independent sloping-grid native/source comparison agrees on all compared cohort
+words/RNG/stops; the three prior boost/parameter/jump sequences are rechecked.
+Same-executable active boost, ordinary water-jump and two boost cancellation/
+fresh-entry rendered regressions pass. Supplied commands; Windows input and held
+attachment pose remain unverified. Next connect terrestrial dash/reserve/HUD,
+then combat while retaining the complete target/post/held/world/campaign scope.
+This is a source candidate; the .12.04.1 download remains unchanged.
+
+
 5 December swimming-boost source follow-up: exact `5f2f408` common build now
 passes active boost and actual looping owner sound, first release/stop, ordinary
 water-jump regression and two active-boost/voice cancellation/fresh-entry cycles.

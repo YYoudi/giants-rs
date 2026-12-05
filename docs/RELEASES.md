@@ -1,5 +1,22 @@
 # Preview releases and milestone integration
 
+## Delphi held-boost shore source follow-up — 5 December 2026
+
+Source `cac290bc381e2bf3943ab4e83559c996be0ab688`, MinGW executable SHA256
+`f692cec67e4d1333f9c6e68733bcd33469d1e0bab9f856839718521bbc5317c7`, continues ordinary ground
+movement after swimming boost without rejecting the acquired post-reset request
+bookkeeping. A rendered source-start route reaches 54 boost frames and 32
+consecutive physical dry frames while the request remains supplied, restores the
+held visibility flag and stops the actual looping owner voice. The new gallery
+image pins this build. A 128-frame sloping-grid native/source owned control and
+three earlier 256-frame controls agree on compared cohorts/RNG/stops. The same
+executable passes active boost, water-jump/re-entry and two live-boost/voice menu
+cancellation and fresh-entry regressions. Portable Rust tests (1,135), Python
+checks (45), strict Clippy and formatting pass. OWNED_DELPHI.md records launch,
+controls and scope. Windows input, held attachment pose, terrestrial dash/reserve/
+HUD, broader variants, materials, combat and complete scheduling/campaign/fidelity
+remain open. The .12.04.1 download is unchanged.
+
 ## Delphi swimming-boost source follow-up — 5 December 2026
 
 Source `5f2f40878e61229747ca4dd6fbb9d5d8147ac87d`, MinGW executable SHA256
