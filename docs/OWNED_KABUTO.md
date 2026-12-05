@@ -1,5 +1,16 @@
 # Owned cold Kabuto construction
 
+## Keyboard direction and terrain camera repair - 5 December 2026
+
+The Kabuto host maps named left/right actions to their actual screen direction,
+including saved bindings. A regression projects acquired movement targets through
+the source camera at five headings. Shared native channel/force kernels remain
+unchanged. The normal and diagnostic camera publishers now update the common
+terrain clip/UV, sky, underside and water materials after publishing the camera;
+previously only the object view followed Kabuto. The graphical input control
+checks the actual terrain buffer uploads against the current published camera.
+Exact-build graphical acceptance is recorded separately below when available.
+
 ## Corpse continuity - source dependency, 5 December 2026
 
 The earned lethal-contact control now advances 241 real corpse frames in each

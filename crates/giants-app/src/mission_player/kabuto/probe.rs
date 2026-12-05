@@ -39,6 +39,7 @@ pub(crate) fn inject_input(world: &mut World) {
     };
     let position = [body.matrix[3], body.matrix[7], body.matrix[11]];
     let candidate = runtime.environment_candidate().unwrap().unwrap();
+    assert_world_camera(world);
     let eye = candidate.eye;
     let jump = runtime.kabuto_jump_observation(ticket);
     let rotation: [f32; 12] = candidate.camera.view[..12].try_into().unwrap();
@@ -75,6 +76,52 @@ pub(crate) fn inject_input(world: &mut World) {
             println!("kabuto_menu_input_finished ticket={ticket} initial={initial:?} position={position:?} initial_eye={initial_eye:?} eye={eye:?} saved_map_keyboard=true mouse_resource=true jump_airborne_landing=true running_jump={} released=true supplied_input=true os_input=false native_initializer_ack=false ready=false",probe.entries.is_multiple_of(2));
         }
     });
+}
+
+/// Inspect the actual material uploads, not only the camera resource. Terrain
+/// owns separate clip/UV buffers from the object SourceView.
+fn assert_world_camera(world: &World) {
+    use bevy::render::storage::{ShaderBuffer, ShaderBufferData};
+    let scene = world.resource::<crate::world_scene::Scene>();
+    let camera = scene.validation_camera.as_ref().expect("published camera");
+    let buffers = world.resource::<Assets<ShaderBuffer>>();
+    let terrain = world.resource::<Assets<crate::world_scene::WorldColorMaterial>>();
+    let mut count = 0;
+    for (_, material) in terrain.iter() {
+        for (handle, expected) in [
+            (&material.clip_from_bevy, camera.clip_from_bevy()),
+            (
+                &material.uv_from_bevy,
+                camera.uv_from_bevy(material.class, material.reciprocal),
+            ),
+            (
+                &material.additional_uv_from_bevy,
+                camera.uv_from_bevy(material.class, material.additional_reciprocal),
+            ),
+        ] {
+            let ShaderBufferData::Initialized { data, .. } =
+                &buffers.get(handle).expect("terrain camera buffer").data
+            else {
+                panic!("terrain camera buffer uninitialized")
+            };
+            let values: Vec<_> = data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|v| f32::from_le_bytes(*v))
+                .collect();
+            assert_eq!(
+                values.as_slice(),
+                expected.to_cols_array(),
+                "terrain camera upload is stale"
+            );
+        }
+        count += 1;
+    }
+    assert!(
+        count > 0,
+        "graphical control requires actual terrain materials"
+    );
 }
 
 #[derive(Resource, Default)]
@@ -149,13 +196,5 @@ pub(super) fn update(world: &mut World) {
 }
 
 fn publish_camera(world: &mut World) {
-    let candidate = world
-        .resource::<crate::mission_runtime::Runtime>()
-        .environment_candidate()
-        .expect("current Kabuto camera")
-        .expect("Kabuto scene candidate");
-    let mut scene = world.resource_mut::<crate::world_scene::Scene>();
-    scene.validation_camera = Some(candidate.camera);
-    scene.camera_source = candidate.camera_source;
-    scene.camera_origin = Some(candidate.eye);
+    super::publish_camera(world);
 }
