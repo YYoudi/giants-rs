@@ -1,5 +1,46 @@
 # Build on Windows with MinGW
 
+Private positive-attack arithmetic controls use
+`GIANTS_KABUTO_ATTACK_SAMPLE_CONTROL` and `GIANTS_KABUTO_ATTACK_RANGE_CONTROL`:
+
+```powershell
+cargo test --locked -p giants-game kabuto_attack_ --target x86_64-pc-windows-gnu -- --include-ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_positive_attack --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-game source_kabuto_retained_node_shares_reference_epoch_cache --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The original-PC controls supply already-retained ANM nodes and current field
+inputs, then execute the complete sample and selector with their actual math
+callees. They check sample order and wide-versus-stored minimum arithmetic, not
+cache preparation or live combat. The App control uses the installed Kabuto roots
+and presses button4 after a genuine raw-only or accepted target. Its actual prefix
+consumes the shared ANM epoch/cache, real fields and bounds, and gameplay-stream
+side-mask draw. Raw-only and accepted targets outside melee reach now complete
+normally with ten released frames and clean retirement/re-entry. The closer
+held-input control commits its declared attack animation and actual typed target,
+then runs retained animation-window samples until the missing hit consumer. Rejected
+replay and whole-scope retirement must preserve that boundary. These are CPU/ECS
+controls, not hits, GPU or Windows input. The installed reference control checks raw-node cache reuse across
+changed ticks and epochs without publishing another current reference pose.
+
+The private complete pending-sampler comparison uses `GIANTS_KABUTO_PENDING_CONTROL`
+and `cargo test --locked -p giants-game installed_pending_sampler_matches_original --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies retained cache-hit nodes, affine/motion/bounds fields and animation
+intervals; trigger/state/sample-order agreement does not establish a hit.
+The portable `brief_configured_jump` App regression covers a released configured
+press across zero-step updates, one-time consumption and focus/menu cancellation.
+
+The separate original-PC mask-prefix control uses private
+`GIANTS_KABUTO_FLAG8_MASK_CONTROL` text and
+`cargo test --locked -p giants-game installed_flag8_mask_matches_original_prefix --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies existing TLS state and does not prove complete CRT initialization.
+
+The separate parent range-decision comparison uses private
+`GIANTS_KABUTO_RANGE_DECISION_CONTROL` and
+`cargo test --locked -p giants-game installed_flag8_decision_matches_original_parent --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies local resource bounds, initialized selector outputs and caller words;
+it does not execute target construction or the following action/hit consumers.
+
 The actual menu-owned target-roster/navigation controls use
 `GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:
 
@@ -331,6 +372,31 @@ checks changing body vertices and rejects stale/failed/wrong-family phases. It
 does not run a continuous controller, a render device or ordinary input.
 
 ## Build and launch the ordinary menu
+
+For a receipt-bound Kabuto source build, launch the same application with your
+installation and a separate writable profile directory:
+
+```powershell
+./tools/play_kabuto.ps1 -BuildDirectory '<build-folder>' -DataRoot '<game-folder>' -UserDataRoot '<profile-folder>' -CheckOnly
+./tools/play_kabuto.ps1 -BuildDirectory '<build-folder>' -DataRoot '<game-folder>' -UserDataRoot '<profile-folder>'
+```
+
+The build folder must contain `giants-rs.exe` and its `build-receipt.json`.
+`-MetadataExecutable '<compatible-PC-executable>'` overrides the read-only
+`Giants.exe` metadata input, which defaults to the supplied game folder.
+The launcher verifies the executable digest, clears inherited diagnostic input
+and replay flags during execution, uses muted audio and restores the shell's
+environment on exit. `-CheckOnly` verifies inputs without opening a window.
+
+Choose **Preview tools -> Browse all missions -> Kabuto first world -> Attack
+of the Evil Smarties**, then skip the partial opening. The source controller
+uses the saved Kabuto bindings: default physical **WASD** (**ZQSD** on AZERTY), **mouse** for turn/look,
+**Left Alt** for jump and **Escape** for the menu. F7 is unnecessary.
+This connected movement/camera/jump path has rendered supplied-input evidence;
+Windows device interaction remains unverified. Complete native initialization,
+campaign admission, combat, feeding and growth remain open. See
+[OWNED_KABUTO.md](OWNED_KABUTO.md) for the exact tested source and binary;
+this source launcher does not update an older downloaded preview.
 
 Start with the common application and a user-supplied compatible game folder.
 From the repository root, with Rust's GNU Windows toolchain and MinGW available:

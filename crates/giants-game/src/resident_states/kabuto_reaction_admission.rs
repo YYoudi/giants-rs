@@ -403,6 +403,14 @@ impl<W: reaction::Services> reaction::World<Id> for Adapter<'_, W> {
                 "Kabuto reaction requires an acquired typed related-target producer".into(),
             );
         }
-        Ok(None)
+        self.session
+            .kabuto_action_target(self.owner)?
+            .map(|target| {
+                self.session
+                    .get(target)
+                    .map(|a| a.class as u32)
+                    .ok_or_else(|| "Kabuto reaction action target retired".into())
+            })
+            .transpose()
     }
 }

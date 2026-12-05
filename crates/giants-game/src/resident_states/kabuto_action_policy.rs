@@ -67,6 +67,8 @@ impl Session {
             .action_policy;
         p.entered = Some(number);
         p.running = true;
+        p.range = None;
+        p.pending = None;
         p.caller = Some(caller);
         let result = match input {
             Some(input) => policy::advance(
@@ -217,7 +219,7 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
         &mut self,
         bit: u32,
         input: policy::Input,
-        _: &mut select::Scratch,
+        scratch: &mut select::Scratch,
     ) -> Result<Option<policy::Next>, String> {
         self.check()?;
         let required = policy::Next::Required(if bit == 8 {
@@ -236,7 +238,14 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
             .copy_from_slice(&10f32.to_le_bytes());
         // Nonzero relationship words need their distinct acquired consumers.
         // Do not reinterpret a native pointer word as an owned identity.
-        if self.word(0xc)? != 0 || (bit == 2 && self.word(8)? != 0) {
+        if self.word(0xc)? != 0
+            || self
+                .session
+                .kabuto_reference_state(self.owner)?
+                .reference
+                .is_some()
+            || (bit == 2 && self.word(8)? != 0)
+        {
             return Ok(Some(required));
         }
         let mask = if bit == 8 { 0x14f0 } else { 0x80f };
@@ -260,12 +269,111 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
                 return Ok(None);
             }
         }
-        let target = self.session.kabuto_query_target_state(self.owner)?.accepted;
+        // The acquired flagged caller consumes the raw query identity. Its
+        // separate visual acceptance filter must not suppress attack eligibility.
+        let target = self.session.kabuto_query_target_state(self.owner)?.raw;
         let eligible =
             self.session
                 .kabuto_target_status(self.owner, target, if bit == 8 { 2 } else { 1 })?;
         self.check()?;
-        // An eligible target still requires the actual action/range selector.
+        if eligible && bit == 8 {
+            let signal = f32::from_bits(self.word(0x130)?);
+            let flags = self.word(0)?;
+            // This distinct relationship still has no nonempty typed producer.
+            if signal <= 0. && flags & 0x40 != 0 && self.word(8)? != 0 {
+                return Ok(Some(required));
+            }
+            let mask = crate::kabuto_attack_range::flag8_mask(signal, flags, false, || {
+                self.world.attack_random(self.session, self.owner)
+            })?;
+            self.check()?;
+            let world = &mut self.world;
+            let selection = self.session.select_kabuto_attack_range(
+                self.owner,
+                self.resources,
+                self.number,
+                mask,
+                |session, target| world.attack_bounds(session, target),
+            )?;
+            self.check()?;
+            self.session
+                .residents
+                .get_mut(&self.owner.serial)
+                .unwrap()
+                .kabuto_group
+                .as_mut()
+                .unwrap()
+                .action_policy
+                .range = Some(policy::RangeView {
+                owner: self.owner,
+                number: self.number,
+                target: target.unwrap(),
+                mask,
+                selection,
+                decision: None,
+            });
+            let Some(selection) = selection else {
+                // The native unmatched selector leaves its score uninitialized.
+                return Ok(Some(policy::Next::Required(
+                    policy::Required::Flag8RangeDecision,
+                )));
+            };
+            let limit = f32::from_bits(self.word(0x198)?);
+            let dimensions = self
+                .world
+                .attack_local_bounds(self.session, target.unwrap())?;
+            self.check()?;
+            let decision = crate::kabuto_attack_range::flag8_decision(
+                dimensions,
+                limit,
+                selection.squared_distance,
+                i32::try_from(selection.index)
+                    .map_err(|_| "Kabuto attack index outside acquired profile")?,
+                mask,
+                self.word(0)?,
+            )?;
+            self.session
+                .residents
+                .get_mut(&self.owner.serial)
+                .unwrap()
+                .kabuto_group
+                .as_mut()
+                .unwrap()
+                .action_policy
+                .range
+                .as_mut()
+                .unwrap()
+                .decision = Some(decision);
+            if decision.flags != self.word(0)? {
+                self.set_flags(decision.flags)?;
+            }
+            let Some(maximum) = decision.maximum_squared else {
+                return Ok(None);
+            };
+            let slot = self
+                .session
+                .kabuto_group(self.owner)
+                .unwrap()
+                .cold_animation_cache
+                .as_ref()
+                .unwrap()
+                .entries()
+                .get(selection.index)
+                .ok_or("Kabuto selected attack row absent")?
+                .definition
+                .animation;
+            let actor = self.session.residents.get_mut(&self.owner.serial).unwrap();
+            let payload = actor.seed.storage.data_mut().unwrap();
+            payload[0x7c..0x80].copy_from_slice(&maximum.to_le_bytes());
+            payload[0x5c..0x60].copy_from_slice(&0u32.to_le_bytes());
+            actor.kabuto_group.as_mut().unwrap().charge.target = target;
+            payload[0x78..0x7c].copy_from_slice(&(-1f32).to_le_bytes());
+            scratch.definition = selection.index as u32;
+            scratch.behavior = 6;
+            scratch.slot = u32::from(slot);
+            return Ok(Some(policy::Next::Selection(select::Next::CheckSelection)));
+        }
+        // Other positive action families still require their acquired consumers.
         Ok(eligible.then_some(required))
     }
     fn position(&self) -> Result<[f32; 3], String> {
