@@ -5,6 +5,12 @@ use giants_game::player_input_channels::Commands;
 pub(crate) fn enabled() -> bool {
     std::env::var("GIANTS_DELPHI_WATER_PROBE").as_deref() == Ok("1")
 }
+pub(crate) fn landing_capture() -> bool {
+    matches!(
+        std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
+        Ok("ground-landing" | "ground-landing-visible")
+    )
+}
 pub(crate) fn fast_water() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
@@ -13,17 +19,24 @@ pub(crate) fn fast_water() -> bool {
             | "water-jump"
             | "swim-boost"
             | "swim-boost-release"
-            | "swim-boost-shore")
+            | "swim-boost-shore"
+            | "ground-landing"
+            | "ground-landing-visible")
     )
 }
 fn boost_capture() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-        Ok("swim-boost" | "swim-boost-release" | "swim-boost-shore")
+        Ok("swim-boost"
+            | "swim-boost-release"
+            | "swim-boost-shore"
+            | "ground-landing"
+            | "ground-landing-visible")
     )
 }
 pub(crate) fn shore_capture() -> bool {
     std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("swim-boost-shore")
+        || landing_capture()
 }
 #[derive(bevy::prelude::Resource, Default)]
 pub(crate) struct State {
@@ -38,6 +51,12 @@ pub(crate) struct State {
     jump_requested: bool,
     jump_dry_frames: u32,
     reentry_frames: u32,
+    ground_jump: bool,
+    ground_steps: u32,
+    ground_air: u32,
+    ground_animation: u32,
+    ground_visible: u32,
+    ground_settled: u32,
     pub done: bool,
 }
 impl State {
@@ -53,6 +72,20 @@ impl State {
         }
         if self.steps >= 992 {
             return Err("Delphi supplied shoreline route did not finish".into());
+        }
+        if landing_capture() && self.shore_dry_frames >= 32 {
+            let first = !self.ground_jump;
+            self.ground_jump = true;
+            if first {
+                println!(
+                    "delphi_ground_jump_requested ticket={ticket} step={} actual_prior_dry={} supplied_command=true os_input=false",
+                    self.steps, self.shore_dry_frames
+                );
+            }
+            return Ok(Some(Commands {
+                axes: [0; 4],
+                buttons: if self.ground_steps < 4 { 0x200 } else { 0 },
+            }));
         }
         if boost_capture() && self.wet_frames >= 32 {
             self.boost_started = true;
@@ -107,6 +140,17 @@ impl State {
         if splash {
             self.splash_frames += 1;
         }
+        if self.ground_jump {
+            self.ground_steps += 1;
+            self.ground_air += u32::from(matches!(mode, 21 | 25 | 28 | 29));
+            self.ground_animation += u32::from(matches!(mode, 30 | 32..=34));
+            self.ground_settled = if !wet && matches!(mode, 0..=5 | 8 | 35) {
+                self.ground_settled + 1
+            } else {
+                0
+            };
+            return;
+        }
         if self.boost_started {
             self.boost_steps += 1;
             if boost {
@@ -120,6 +164,9 @@ impl State {
                     && matches!(mode, 0..=5 | 8 | 35)
                     && self.boost_frames > 0
                 {
+                    if landing_capture() {
+                        return;
+                    }
                     self.done = true;
                     println!(
                         "delphi_boost_shore_finished ticket={} steps={} actual_boost_frames={} consecutive_dry_frames={} active={boost} mode={mode} held_visible={held_visible} supplied_boost_held=true os_input=false",
@@ -184,6 +231,42 @@ impl State {
                 self.steps,
                 self.wet_frames,
                 self.splash_frames
+            );
+        }
+    }
+    pub fn observe_landing(&mut self, visible: bool, has_work: bool) {
+        if !self.ground_jump {
+            return;
+        }
+        self.ground_visible += u32::from(visible);
+        if std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("ground-landing-visible")
+            && self.ground_air > 0
+            && self.ground_animation > 0
+            && self.ground_visible >= 12
+        {
+            self.done = true;
+            println!(
+                "delphi_ground_landing_visible ticket={} steps={} visible_frames={} supplied_commands=true os_input=false",
+                self.ticket.unwrap(),
+                self.steps,
+                self.ground_visible
+            );
+            return;
+        }
+        if self.ground_air > 0
+            && self.ground_animation > 0
+            && self.ground_visible > 0
+            && self.ground_settled >= 16
+            && !has_work
+        {
+            self.done = true;
+            println!(
+                "delphi_ground_landing_finished ticket={} steps={} air_frames={} landing_animation_frames={} visible_frames={} world_retired=true supplied_commands=true os_input=false",
+                self.ticket.unwrap(),
+                self.steps,
+                self.ground_air,
+                self.ground_animation,
+                self.ground_visible
             );
         }
     }

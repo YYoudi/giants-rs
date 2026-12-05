@@ -33,6 +33,7 @@ pub struct Context<'a> {
 pub struct Controlled<'a> {
     pub items: crate::delphi_items::Context<'a>,
     pub movement: Context<'a>,
+    pub landing: Option<&'a mut dyn DelphiLandingServices>,
 }
 pub(super) struct Reserve<'a> {
     pub global_seconds: f32,

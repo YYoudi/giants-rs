@@ -92,6 +92,13 @@ impl Definitions {
         }
         Ok(slot)
     }
+    pub fn sword_landing(&self) -> Result<crate::delphi_landing::Clips, String> {
+        let slots = [30, 32, 33, 34].map(|mode| self.entries[mode][0]);
+        if slots.into_iter().any(|slot| slot >= 254) {
+            return Err("required Delphi landing definition is inactive".into());
+        }
+        Ok(crate::delphi_landing::Clips { slots })
+    }
     pub fn sword_swimming(&self) -> Result<crate::delphi_swimming::Clips, String> {
         let slot = |mode: usize| -> Result<u8, String> {
             let value = self.entries[mode][0];

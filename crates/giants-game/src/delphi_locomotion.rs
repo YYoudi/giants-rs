@@ -120,6 +120,24 @@ pub struct Recovery {
     /// Actual current signed command bytes, distinct from model rates.
     pub controls: [i8; 2],
 }
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Continuation {
+    pub retained_boost: bool,
+    pub reset_boost: bool,
+    pub recovery: Option<Recovery>,
+}
+/// Mutable source-order landing composition. Completed controls/damage, RNG
+/// and required service effects survive refusal; its owner must quarantine replay.
+pub fn select_with_landing(
+    state: &mut State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    continuation: Continuation,
+    context: crate::delphi_landing::Context<'_>,
+) -> Result<Selection, String> {
+    select_mut_profile(state, p, clips, random, continuation, Some(context))
+}
 /// Enter only after the actual owned reserve consumer ended target movement.
 /// The previous target animation and retirement marker feed ordinary selection;
 /// landing and strike services are still required at their original branches.
@@ -141,6 +159,38 @@ fn select_profile(
     reset_boost: bool,
     recovery: Option<Recovery>,
 ) -> Result<Selection, String> {
+    let mut state = s;
+    let mut next = *random;
+    let result = select_mut_profile(
+        &mut state,
+        p,
+        clips,
+        &mut next,
+        Continuation {
+            retained_boost,
+            reset_boost,
+            recovery,
+        },
+        None,
+    );
+    if result.is_ok() {
+        *random = next;
+    }
+    result
+}
+fn select_mut_profile(
+    s: &mut State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    continuation: Continuation,
+    mut landing: Option<crate::delphi_landing::Context<'_>>,
+) -> Result<Selection, String> {
+    let Continuation {
+        retained_boost,
+        reset_boost,
+        recovery,
+    } = continuation;
     // On the first ordinary jump out of swimming, the held child remains
     // concealed until the following physical dry reset. Preserve that bit
     // through this selection; other internal states still need their producers.
@@ -151,7 +201,10 @@ fn select_profile(
     // that remains aquatic still refuses at the final resource lookup.
     if !(matches!(s.mode, 37 | 38 | 41..=43)
         || (retained_boost || reset_boost) && matches!(s.mode, 39 | 40 | 44..=46)
-        || recovery.is_some() && matches!(s.mode, 6 | 7 | 78))
+        || recovery.is_some() && matches!(s.mode, 6 | 7 | 78)
+        || landing
+            .as_ref()
+            .is_some_and(|c| c.clips.slot(s.mode).is_some()))
     {
         clips.slot(s.mode)?;
     }
@@ -190,11 +243,18 @@ fn select_profile(
     {
         return Err("Delphi secondary outside the acquired living dry sword profile".into());
     }
-    let mut next_random = *random;
+    if landing.as_ref().is_some_and(|c| {
+        c.parameters.threshold.to_bits() != p.impact.to_bits()
+            || !c.variant.is_finite()
+            || c.clips.slots.into_iter().any(|slot| slot >= 254)
+    }) {
+        return Err("Delphi landing context differs from its acquired profile".into());
+    }
     // The original range helper uses the shared thread's actual 15-bit draw.
-    let mut draw = || (next_random.next_15() * 100) >> 15;
+    let draw = |random: &mut Random| (random.next_15() * 100) >> 15;
     let mut mode = s.mode;
     let mut controls = s.controls & !0x4000000;
+    s.controls = controls;
     let mut internal = s.internal;
     let mut looping = false;
     let mut speed_source = 0;
@@ -227,10 +287,17 @@ fn select_profile(
         }
     } else if s.active & 0x80000 == 0 {
         fallback = true;
+    } else if landing
+        .as_ref()
+        .is_some_and(|c| c.clips.slot(mode).is_some())
+    {
+        // Grounded unwrapped landings preempt ordinary model-rate selection
+        // and even the impact classifier. The fallback handles airborne cases.
+        fallback = s.wrapped;
     } else if s.model[1] != 0. {
         if mode == 35 && !s.wrapped { /* Retain the current variant. */
         } else {
-            mode = if mode == 5 && s.wrapped && draw() < 10 {
+            mode = if mode == 5 && s.wrapped && draw(random) < 10 {
                 35
             } else {
                 5
@@ -250,75 +317,93 @@ fn select_profile(
         speed_source = 3;
         looping = true;
     } else if matches!(mode, 1 | 2) && !s.wrapped { /* Preserve the idle until it wraps. */
-    } else if mode == 0 && s.wrapped && draw() >= 96 {
-        mode = if draw() >= 50 { 2 } else { 1 };
+    } else if mode == 0 && s.wrapped && draw(random) >= 96 {
+        mode = if draw(random) >= 50 { 2 } else { 1 };
     } else {
         fallback = true;
     }
 
     if fallback {
-        let delta: [f32; 3] = std::array::from_fn(|i| {
-            (f64::from(s.velocity[i]) - f64::from(s.previous_velocity[i])) as f32
-        });
-        let length = |v: [f32; 3]| {
-            v.into_iter()
-                .map(|x| f64::from(x) * f64::from(x))
-                .sum::<f64>()
-                .sqrt()
+        let landed = if let Some(context) = landing.as_mut() {
+            let result = crate::delphi_landing::resolve(
+                s,
+                context,
+                random,
+                [p.slide_speed, p.slide_fall_speed],
+            );
+            controls = s.controls;
+            result?
+        } else {
+            let delta: [f32; 3] = std::array::from_fn(|i| {
+                (f64::from(s.velocity[i]) - f64::from(s.previous_velocity[i])) as f32
+            });
+            let length = |v: [f32; 3]| {
+                v.into_iter()
+                    .map(|x| f64::from(x) * f64::from(x))
+                    .sum::<f64>()
+                    .sqrt()
+            };
+            if length(delta) >= f64::from(p.impact)
+                && length(s.velocity) < f64::from(length(s.previous_velocity) as f32)
+            {
+                return Err("Delphi impact requires its landing effect/damage producer".into());
+            }
+            if (s.active & 0x80000 != 0 || s.physics & 2 != 0)
+                && (s.velocity[2] < -p.slide_speed
+                    || (s.mode == 29 && s.velocity[2] < -p.slide_fall_speed))
+            {
+                return Err("Delphi slide requires its acquired effect producer".into());
+            }
+            None
         };
-        if length(delta) >= f64::from(p.impact)
-            && length(s.velocity) < f64::from(length(s.previous_velocity) as f32)
-        {
-            return Err("Delphi impact requires its landing effect/damage producer".into());
-        }
-        if (s.active & 0x80000 != 0 || s.physics & 2 != 0)
-            && (s.velocity[2] < -p.slide_speed
-                || (s.mode == 29 && s.velocity[2] < -p.slide_fall_speed))
-        {
-            return Err("Delphi slide requires its acquired effect producer".into());
-        }
-        controls &= !0x800;
-        if let Some(recovery) = recovery.filter(|_| s.mode == 78 || internal & 0x10 != 0) {
-            let [forward, side] = recovery.controls;
-            if forward != 0 {
+        if let Some(landing_mode) = landed {
+            mode = landing_mode;
+        } else {
+            controls &= !0x800;
+            if let Some(recovery) = recovery.filter(|_| s.mode == 78 || internal & 0x10 != 0) {
+                let [forward, side] = recovery.controls;
+                if forward != 0 {
+                    mode = 5;
+                    reference = 30.;
+                    speed_source = 1;
+                    looping = true;
+                } else if side != 0 {
+                    mode = if side > 0 { 3 } else { 4 };
+                    reference = if side > 0 { 30. } else { -30. };
+                    speed_source = 2;
+                    looping = true;
+                } else if s.mode == 78 && s.wrapped {
+                    mode = 0;
+                    looping = true;
+                } else {
+                    mode = 78;
+                }
+            } else if s.model[1] != 0. {
                 mode = 5;
                 reference = 30.;
                 speed_source = 1;
                 looping = true;
-            } else if side != 0 {
-                mode = if side > 0 { 3 } else { 4 };
-                reference = if side > 0 { 30. } else { -30. };
+            } else if s.model[2] != 0. {
+                mode = if s.model[2] > 0. { 3 } else { 4 };
+                reference = if s.model[2] > 0. { 30. } else { -30. };
                 speed_source = 2;
                 looping = true;
-            } else if s.mode == 78 && s.wrapped {
-                mode = 0;
+            } else if s.model[3] != 0. {
+                mode = 8;
+                reference = 200.;
+                speed_source = 3;
                 looping = true;
             } else {
-                mode = 78;
+                mode = 0;
+                looping = true;
             }
-        } else if s.model[1] != 0. {
-            mode = 5;
-            reference = 30.;
-            speed_source = 1;
-            looping = true;
-        } else if s.model[2] != 0. {
-            mode = if s.model[2] > 0. { 3 } else { 4 };
-            reference = if s.model[2] > 0. { 30. } else { -30. };
-            speed_source = 2;
-            looping = true;
-        } else if s.model[3] != 0. {
-            mode = 8;
-            reference = 200.;
-            speed_source = 3;
-            looping = true;
-        } else {
-            mode = 0;
-            looping = true;
+            internal &= !0x10;
         }
-        internal &= !0x10;
     }
     internal &= !0x110;
-    let slot = if mode == 78 {
+    let slot = if let Some(slot) = landing.as_ref().and_then(|c| c.clips.slot(mode)) {
+        slot
+    } else if mode == 78 {
         recovery
             .ok_or("Delphi target recovery consumer absent")?
             .slot
@@ -333,13 +418,16 @@ fn select_profile(
         reference_speed: (f64::from(reference) * f64::from(s.scale)) as f32,
         blend_seconds: f32::from_bits(0x3e2aaaab),
     });
-    *random = next_random;
-    Ok(Selection {
+    let selection = Selection {
         mode: if request.is_some() { mode } else { s.mode },
         internal,
         controls,
         request,
-    })
+    };
+    s.mode = selection.mode;
+    s.internal = selection.internal;
+    s.controls = selection.controls;
+    Ok(selection)
 }
 
 #[cfg(test)]

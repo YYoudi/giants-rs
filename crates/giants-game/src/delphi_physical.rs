@@ -21,6 +21,7 @@ pub struct Resources {
     pub(crate) local_target_phase: bool,
     pub(crate) target_movement: Option<crate::delphi_target_selection::Clips>,
     pub(crate) target_recovery: Option<u8>,
+    pub(crate) landing: Option<crate::delphi_landing::Clips>,
 }
 impl std::fmt::Debug for Resources {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -39,6 +40,7 @@ impl std::fmt::Debug for Resources {
             .field("local_target_phase", &self.local_target_phase)
             .field("target_movement", &self.target_movement)
             .field("target_recovery", &self.target_recovery)
+            .field("landing", &self.landing)
             .finish()
     }
 }
@@ -81,6 +83,7 @@ impl Resources {
             local_target_phase: false,
             target_movement: None,
             target_recovery: None,
+            landing: None,
             radius: crate::player_collision_radius::Bounds {
                 primary: bounds.primary,
                 animation_one: bounds.radius_auxiliary,
@@ -234,6 +237,18 @@ impl Resources {
         }
         self.target_movement = Some(clips);
         self.target_recovery = Some(recovery);
+        Ok(self)
+    }
+    pub fn with_landing(mut self, clips: crate::delphi_landing::Clips) -> Result<Self, String> {
+        if self.locomotion.is_none()
+            || clips
+                .slots
+                .into_iter()
+                .any(|slot| slot >= 254 || !self.specification.animations.contains_key(&slot))
+        {
+            return Err("Delphi landing requires actual locomotion and landing descriptors".into());
+        }
+        self.landing = Some(clips);
         Ok(self)
     }
 }

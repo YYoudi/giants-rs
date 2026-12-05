@@ -1,5 +1,7 @@
 //! Mission-owned controlled physical component. Full primary admission is separate.
 use super::*;
+#[path = "delphi_motion/landing.rs"]
+mod landing;
 #[path = "delphi_motion/splash.rs"]
 mod splash;
 
@@ -15,6 +17,7 @@ pub(super) struct Driver {
     sounds: Vec<crate::mission_audio::Event>,
     effects: splash::Effects,
     swim_controls: giants_game::delphi_post_physical::World,
+    landing: landing::Effects,
 }
 impl Driver {
     pub fn prepare(active: &mut Active, root: &std::path::Path) -> Result<Self, String> {
@@ -102,6 +105,10 @@ impl Driver {
         .with_swim_boost(
             giants_game::delphi_animation_definitions::Definitions::read(&executable)?
                 .sword_swim_boost()?,
+        )?
+        .with_landing(
+            giants_game::delphi_animation_definitions::Definitions::read(&executable)?
+                .sword_landing()?,
         )?;
         let contexts = giants_game::attached_effect_context::Pool::from_active_resources(
             active.ticket,
@@ -130,10 +137,38 @@ impl Driver {
             sounds: Vec::new(),
             effects,
             swim_controls: Default::default(),
+            landing: Default::default(),
         })
     }
     pub fn take_sounds(&mut self) -> Vec<crate::mission_audio::Event> {
         std::mem::take(&mut self.sounds)
+    }
+    pub fn landing_has_work(&self) -> bool {
+        self.landing.has_work()
+    }
+    pub fn landing_contains(&self, id: ActorId) -> bool {
+        self.landing.contains(id)
+    }
+    pub fn advance_landing(
+        &mut self,
+        active: &mut Active,
+        seconds: f32,
+        backend: &mut (
+                 impl giants_game::positional_impact::Cue
+                 + giants_game::positional_impact::Stop
+                 + giants_game::actor_retirement::Services
+             ),
+    ) -> Result<(), String> {
+        if self.failure.is_some() {
+            return Err("Delphi motion driver is quarantined".into());
+        }
+        let result =
+            self.landing
+                .advance(active, &mut self.contexts, self.number, seconds, backend);
+        if let Err(error) = &result {
+            self.failure = Some(error.clone());
+        }
+        result
     }
     pub fn advance(
         &mut self,
@@ -176,7 +211,8 @@ impl Driver {
         let sounds = &mut self.sounds;
         let mut request_sounds = vec![];
         let mut splash = self.effects.requests(&mut request_sounds);
-        let result = active.resident_states.advance_delphi_water(
+        let mut landing = self.landing.requests();
+        let result = active.resident_states.advance_delphi_water_landing(
             self.owner,
             giants_game::delphi_physical::Environment {
                 number,
@@ -193,18 +229,22 @@ impl Driver {
                 local_owner: true,
                 paused: false,
             }),
-            giants_game::delphi_water::Context {
-                controls: Some(&mut self.swim_controls),
-                reset: giants_game::delphi_dry_reset::Context {
-                    // Living owned health makes visibility independent of the
-                    // unbound opaque shared mode. The service refuses otherwise.
-                    view_mode: None,
-                    stop_sound: &mut |sound| {
-                        sounds.push(crate::mission_audio::Event::StopActorSound { owner, sound });
-                        Ok(())
+            giants_game::resident_states::DelphiLandingWater {
+                landing: &mut landing,
+                water: giants_game::delphi_water::Context {
+                    controls: Some(&mut self.swim_controls),
+                    reset: giants_game::delphi_dry_reset::Context {
+                        // Living owned health makes visibility independent of the
+                        // unbound opaque shared mode. The service refuses otherwise.
+                        view_mode: None,
+                        stop_sound: &mut |sound| {
+                            sounds
+                                .push(crate::mission_audio::Event::StopActorSound { owner, sound });
+                            Ok(())
+                        },
                     },
+                    splash: &mut splash,
                 },
-                splash: &mut splash,
             },
             |xy| {
                 giants_game::physical_ground::Ground::from_sample(

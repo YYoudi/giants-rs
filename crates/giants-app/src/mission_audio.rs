@@ -1311,10 +1311,13 @@ fn update(world: &mut World) {
             release(world, mounted);
             return;
         }
-        if (owned::requested()
-            || world
-                .resource::<crate::mission_runtime::Runtime>()
-                .normal_landing_supported(mounted.ticket))
+        let ordinary_impact = world
+            .resource::<crate::mission_runtime::Runtime>()
+            .normal_landing_supported(mounted.ticket);
+        let delphi_impact = world
+            .resource::<crate::mission_runtime::Runtime>()
+            .delphi_landing_supported(mounted.ticket);
+        if (owned::requested() || ordinary_impact || delphi_impact)
             && let Err(error) = (|| -> Result<(), String> {
                 let cues = world
                     .resource::<crate::mission_runtime::Runtime>()
@@ -1322,7 +1325,9 @@ fn update(world: &mut World) {
                 // The ordinary partial Mecc consumes the same real local pain
                 // transport as the owned primary; preparation is not an
                 // inspection-backend feature or a playback acknowledgment.
-                owned::reserve_damage(world, &mut mounted)?;
+                if owned::requested() || ordinary_impact {
+                    owned::reserve_damage(world, &mut mounted)?;
+                }
                 owned::impact::reserve(world, &mut mounted, &cues)
             })()
         {

@@ -111,6 +111,7 @@ impl Runtime {
                 paused: false,
             },
             DelphiTargetedContext {
+                landing: None,
                 items: crate::delphi_items::Context {
                     reserve: crate::delphi_reserve::Context {
                         post: crate::delphi_post_physical::Context {

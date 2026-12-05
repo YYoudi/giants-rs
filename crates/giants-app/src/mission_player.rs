@@ -199,7 +199,7 @@ fn delphi_motion(
     frontend: Res<crate::frontend_scene::Scene>,
     mut showcase: ResMut<crate::mission_showcase::State>,
     mut environment: ResMut<crate::mission_environment::State>,
-    mut audio: MessageWriter<crate::mission_audio::Request>,
+    mut audio: controller::AudioRequests,
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     delta: Res<bevy::input::mouse::AccumulatedMouseMotion>,
@@ -306,6 +306,40 @@ fn delphi_motion(
             &view,
             &mut materials.buffers,
         )?;
+        if let Some(ticket) = runtime
+            .active_ticket()
+            .filter(|ticket| runtime.delphi_landing_has_work(*ticket))
+        {
+            let owner = runtime
+                .delphi_landing_owner(ticket)
+                .ok_or("Delphi landing owner absent")?;
+            let cues = runtime.owned_impact_cues(ticket)?;
+            if !audio.owned.impact_ready(ticket, &cues) {
+                return Err("Delphi landing requires actual reserved impact sinks".into());
+            }
+            let listener = scene
+                .validation_camera
+                .as_ref()
+                .ok_or("Delphi landing camera absent")?
+                .view;
+            audio.owned.with_impact(
+                ticket,
+                frontend.feedback_volume(),
+                listener,
+                owner,
+                |device| {
+                    runtime.advance_delphi_landing_world(
+                        ticket,
+                        if probe_commands.is_some() {
+                            1. / 60.
+                        } else {
+                            time.delta_secs()
+                        },
+                        device,
+                    )
+                },
+            )?;
+        }
         crate::world_scene::apply_camera(&scene, &mut materials);
         if let Some(eye) = scene.camera_origin {
             environment.follow(runtime.active_ticket().ok_or("Delphi ticket absent")?, eye);
@@ -336,6 +370,22 @@ fn delphi_motion(
                 mode,
                 held_visible,
             );
+            if delphi_probe::landing_capture() {
+                let ticket = runtime
+                    .active_ticket()
+                    .ok_or("Delphi landing probe ticket absent")?;
+                let camera = scene
+                    .validation_camera
+                    .as_ref()
+                    .ok_or("Delphi landing probe camera absent")?;
+                let visible = runtime.smoke_draws(camera.view)?.is_some_and(|(_, draws)| {
+                    draws.iter().any(|draw| {
+                        runtime.delphi_landing_contains(ticket, draw.id)
+                            && draw.frame.colors.iter().any(|c| c[3] > 0.)
+                    })
+                });
+                probe.observe_landing(visible, runtime.delphi_landing_has_work(ticket));
+            }
         }
         Ok(())
     })();
@@ -343,7 +393,9 @@ fn delphi_motion(
     // secondary service refuses. Ticket/owner routing uses the common engine.
     if let Some(ticket) = runtime.active_ticket() {
         for event in runtime.take_delphi_sounds(ticket) {
-            audio.write(crate::mission_audio::Request { ticket, event });
+            audio
+                .local
+                .write(crate::mission_audio::Request { ticket, event });
         }
     }
     if let Err(error) = result {

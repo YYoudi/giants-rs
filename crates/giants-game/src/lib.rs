@@ -170,6 +170,7 @@ pub mod delphi_camera_floor;
 pub mod delphi_copy_history;
 pub mod delphi_initial;
 pub mod delphi_jump;
+pub mod delphi_landing;
 pub mod delphi_local_target;
 pub mod delphi_locomotion;
 pub mod delphi_pending_target;

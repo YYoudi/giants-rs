@@ -11,6 +11,7 @@ enum Entry<'a> {
     Water {
         manual: Option<crate::delphi_physical::ManualRotation>,
         context: crate::delphi_water::Context<'a>,
+        landing: Option<&'a mut dyn DelphiLandingServices>,
     },
     Controlled {
         manual: crate::delphi_physical::ManualRotation,
@@ -19,6 +20,7 @@ enum Entry<'a> {
         reserve: Option<ReserveEntry<'a>>,
         primary_tail: Option<TailEntry<'a>>,
         movement: Option<DelphiMovementContext<'a>>,
+        landing: Option<&'a mut dyn DelphiLandingServices>,
     },
 }
 struct TailEntry<'a> {
@@ -359,7 +361,38 @@ impl Session {
         ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
         services: &mut crate::actor_animation_phase::Services<'_>,
     ) -> Result<crate::delphi_physical::View, String> {
-        self.advance_delphi_phases(id, e, ground, services, Entry::Water { manual, context })
+        self.advance_delphi_phases(
+            id,
+            e,
+            ground,
+            services,
+            Entry::Water {
+                manual,
+                context,
+                landing: None,
+            },
+        )
+    }
+    pub fn advance_delphi_water_landing(
+        &mut self,
+        id: Id,
+        e: crate::delphi_physical::Environment<'_>,
+        manual: Option<crate::delphi_physical::ManualRotation>,
+        context: DelphiLandingWater<'_>,
+        ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+    ) -> Result<crate::delphi_physical::View, String> {
+        self.advance_delphi_phases(
+            id,
+            e,
+            ground,
+            services,
+            Entry::Water {
+                manual,
+                context: context.water,
+                landing: Some(context.landing),
+            },
+        )
     }
     /// Entered prefix -> manual heading/look -> jump/body alignment/physical/history ->
     /// dry sword secondary -> zero-time ANM. Full primary remains separate.
@@ -383,6 +416,7 @@ impl Session {
                 reserve: None,
                 primary_tail: None,
                 movement: None,
+                landing: None,
             },
         )
     }
@@ -409,6 +443,7 @@ impl Session {
                 reserve: None,
                 primary_tail: None,
                 movement: None,
+                landing: None,
             },
         )
     }
@@ -436,6 +471,7 @@ impl Session {
                 reserve: None,
                 primary_tail: None,
                 movement: None,
+                landing: None,
             },
         )
     }
@@ -466,6 +502,7 @@ impl Session {
                 }),
                 primary_tail: None,
                 movement: None,
+                landing: None,
             },
         )
     }
@@ -539,12 +576,17 @@ impl Session {
         ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
         services: &mut crate::actor_animation_phase::Services<'_>,
     ) -> Result<crate::delphi_physical::View, String> {
-        let (context, proximity, movement) = match profile {
-            TailProfile::Items(items) => (items, None, None),
-            TailProfile::Proximity(context) => {
-                (context.items, Some(context.squared_distance_limit), None)
+        let (context, proximity, movement, landing) = match profile {
+            TailProfile::Items(items) => (items, None, None, None),
+            TailProfile::Proximity(context) => (
+                context.items,
+                Some(context.squared_distance_limit),
+                None,
+                None,
+            ),
+            TailProfile::Targeted(context) => {
+                (context.items, None, Some(context.movement), context.landing)
             }
-            TailProfile::Targeted(context) => (context.items, None, Some(context.movement)),
         };
         self.advance_delphi_phases(
             id,
@@ -567,6 +609,7 @@ impl Session {
                     proximity,
                 }),
                 movement,
+                landing,
             },
         )
     }
@@ -583,6 +626,7 @@ impl Session {
         }
         let mut swim_controls = None;
         let mut movement = None;
+        let mut landing = None;
         let (
             locomotion,
             manual,
@@ -598,7 +642,12 @@ impl Session {
             Entry::Swimming { manual, reset } => {
                 (true, manual, None, None, None, None, Some(reset), None)
             }
-            Entry::Water { manual, context } => {
+            Entry::Water {
+                manual,
+                context,
+                landing: owned_landing,
+            } => {
+                landing = owned_landing;
                 swim_controls = context.controls;
                 (
                     true,
@@ -618,8 +667,10 @@ impl Session {
                 reserve,
                 primary_tail,
                 movement: owned_movement,
+                landing: owned_landing,
             } => {
                 movement = owned_movement;
+                landing = owned_landing;
                 (
                     true,
                     Some(manual),
@@ -662,6 +713,7 @@ impl Session {
             || cycle.resources.reserve != reserve.is_some()
             || cycle.resources.primary_tail != primary_tail.is_some()
             || cycle.resources.target_movement.is_some() != movement.is_some()
+            || cycle.resources.landing.is_some() != landing.is_some()
             || cycle.resources.proximity_continuation
                 != primary_tail.as_ref().is_some_and(|v| v.proximity.is_some())
         {
@@ -1152,8 +1204,8 @@ impl Session {
                                 "Delphi secondary equipment/context/effect producer pending".into(),
                             );
                         }
-                        let view = &cycle.view;
-                        let state = crate::delphi_locomotion::State {
+                        let view = &mut cycle.view;
+                        let mut state = crate::delphi_locomotion::State {
                             mode: word(&out.payload, 0x5c) as i32,
                             internal: word(&out.payload, 0),
                             active: out.fields.object_flags,
@@ -1236,6 +1288,61 @@ impl Session {
                                 out.payload[4..8].fill(0);
                             }
                             selected.selection
+                        } else if let Some(services) = landing.as_deref_mut() {
+                            let retained_boost = cycle.resources.swim_boost.is_some()
+                                && word(&out.payload, 0xf24) == 1
+                                && state.controls & 0x8000 != 0;
+                            let reset_boost = cycle.resources.swim_boost.is_some()
+                                && word(&out.payload, 0xf24) == 0
+                                && state.internal == 8
+                                && state.controls & 0xc000 == 0;
+                            let recovery = if cycle.resources.target_movement.is_some()
+                                && matches!(state.mode, 6 | 7 | 78)
+                                && self.delphi_movement(id).is_some_and(|owned| {
+                                    owned.sequence.is_none() && owned.failure.is_none()
+                                }) {
+                                Some(crate::delphi_locomotion::Recovery {
+                                    slot: cycle
+                                        .resources
+                                        .target_recovery
+                                        .ok_or("Delphi recovery definition absent")?,
+                                    controls: [commands[2] as i8, commands[3] as i8],
+                                })
+                            } else {
+                                None
+                            };
+                            let result = crate::delphi_locomotion::select_with_landing(
+                                &mut state,
+                                crate::delphi_locomotion::Parameters::from_globals(globals)?,
+                                clips,
+                                &mut pipeline.random,
+                                crate::delphi_locomotion::Continuation {
+                                    retained_boost,
+                                    reset_boost,
+                                    recovery,
+                                },
+                                crate::delphi_landing::Context {
+                                    parameters: crate::delphi_landing::parameters(globals)?,
+                                    clips: cycle
+                                        .resources
+                                        .landing
+                                        .ok_or("Delphi landing descriptors absent")?,
+                                    variant: f32::from_bits(word(&out.payload, 0xdb8)),
+                                    world: &mut super::delphi_landing::World {
+                                        session: self,
+                                        owner: id,
+                                        position: out.fields.position,
+                                        contexts: &mut pipeline.contexts,
+                                        services,
+                                    },
+                                },
+                            );
+                            out.fields.control_flags = state.controls;
+                            out.payload[..4].copy_from_slice(&state.internal.to_le_bytes());
+                            out.payload[0x5c..0x60]
+                                .copy_from_slice(&(state.mode as u32).to_le_bytes());
+                            view.accumulated_damage = state.damage;
+                            result?
                         } else if cycle.resources.target_movement.is_some()
                             && matches!(state.mode, 6 | 7 | 78)
                             && self.delphi_movement(id).is_some_and(|owned| {

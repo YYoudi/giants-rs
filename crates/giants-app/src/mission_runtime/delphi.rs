@@ -231,6 +231,55 @@ impl Runtime {
         }
         state.audio_view
     }
+    pub(crate) fn delphi_landing_owner(&self, ticket: u64) -> Option<ActorId> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        active.payload.delphi_entry.as_ref()?.motion.as_ref()?;
+        active.player_owner().ok()
+    }
+    pub(crate) fn delphi_landing_supported(&self, ticket: u64) -> bool {
+        self.delphi_landing_owner(ticket).is_some()
+    }
+    pub(crate) fn delphi_landing_has_work(&self, ticket: u64) -> bool {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.delphi_entry.as_ref())
+            .and_then(|entry| entry.motion.as_ref())
+            .is_some_and(|driver| driver.landing_has_work())
+    }
+    pub(crate) fn delphi_landing_contains(&self, ticket: u64, id: ActorId) -> bool {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.delphi_entry.as_ref())
+            .and_then(|entry| entry.motion.as_ref())
+            .is_some_and(|driver| driver.landing_contains(id))
+    }
+    pub(crate) fn advance_delphi_landing_world(
+        &mut self,
+        ticket: u64,
+        seconds: f32,
+        backend: &mut (
+                 impl giants_game::positional_impact::Cue
+                 + giants_game::positional_impact::Stop
+                 + giants_game::actor_retirement::Services
+             ),
+    ) -> Result<(), String> {
+        self.delphi_landing_owner(ticket)
+            .ok_or("Delphi landing owner absent or foreign")?;
+        let active = self.active.as_mut().unwrap();
+        let mut entry = active.payload.delphi_entry.take().unwrap();
+        let result = entry
+            .motion
+            .as_mut()
+            .unwrap()
+            .advance_landing(active, seconds, backend);
+        if let Err(error) = &result {
+            entry.motion_failure = Some(error.clone());
+        }
+        active.payload.delphi_entry = Some(entry);
+        result
+    }
     pub(crate) fn delphi_swim_boost_state(&self) -> Result<(bool, i32), String> {
         let active = self.active.as_ref().ok_or("Delphi mission absent")?;
         let owner = active.player_owner()?;
