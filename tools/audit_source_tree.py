@@ -877,5 +877,16 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182
 # shared source-effect consumer link and explicit missing recipient only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('74b658c2db5a9f28f7a0f57fb1c90e1b9813ea9bf238394d0284e8eafc1ceeea')
 
+# Exact concurrent Delphi camera navigation and independent Rust point reader;
+# only qualified unknown aliases, external scalar metadata and adapter links.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/delphi_target_camera.rs', set()).add('1ebce0019b5e2bbef9c27f9ac2752a1d14e39caa598588c6074321e1a622f3b8')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'f707ed900b3c1ed0e81a6c3f6a5b26f4ec2649ed3c5e31aa187e994fb91875c6',
+    '614f926f7de130c8c5ff338f64ee86d12efbc3e82515dd1e8e5d4596fde094bb',
+})
+# Inspected partial Bevy water/back display copy and receipt-bound caption;
+# exact manifest bytes/path, VP8-only WebP without ancillary metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
+
 if __name__ == '__main__':
     main()
