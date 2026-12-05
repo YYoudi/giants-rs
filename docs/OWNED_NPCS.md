@@ -9,6 +9,27 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Grab-selector dependency and main recheck, 5 December 2026
+
+`ripper_grab_query` implements the independently acquired PC grab-candidate and
+held-target selection helpers. Twenty-six cases execute both original helper
+bodies and agree with Rust, with an explicitly supplied reference point and
+ordered cohort. The control also executes the original state classifiers and
+distance helper. Three portable regressions and strict workspace/all-target
+Clippy pass. This is a dependency: no ordinary hold, throw, player/controller
+binding or mode 69/70 availability is established. Prototype PS2 `ripper_move`
+and `object_lock_logic` remain unknown attribution routes; old PC aliases are
+retained privately.
+
+A fresh rendered supplied-command run on the exact main executable identified
+below observes changing Ripper positions and completed ordinary motion frames,
+but reaches the 24000-step navigation assertion in 218.9 seconds while following
+retreat. It establishes neither a new melee/death acceptance nor a successful
+complete encounter. The separate Windows check observes the normal main menu;
+input and one fresh-window activation recovery both fail with
+`failed to activate captured window`. The owned test process is stopped. No new
+Windows gameplay-input result, main change or downloadable preview is claimed.
+
 ### Local failure-loop follow-up, 5 December 2026
 
 The failure continuation and source-menu/retry wiring are implemented in the

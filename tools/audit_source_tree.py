@@ -215,6 +215,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('bab1a95dbc653b862c
 
 # Reviewed merged minimal symbol index; both lanes and unknown statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('57a6c15df729acf8c5d6c12c9cc91c3f3ce7bbb49f25eef3af0c41c8893280c3')
+# Reviewed minimal grab-selector navigation only; unknown attribution and the
+# missing ordinary hold/throw consumer stay explicit. Exact blob and sole path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('192ec1b8302dedf7a3578474cdbab8cc439ef9bafa4bea5b1589d1bfd084204c')
 # Concurrent minimal index adds process/configuration guard search routes only;
 # the existing unknown attribution and no-layout-import qualifications remain.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e')

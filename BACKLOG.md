@@ -6,6 +6,15 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+5 December resumed work: the grab/held selectors agree with 26 original-PC
+control cases, with supplied reference/cohort boundaries. Their Rust kernel is
+not ordinary mode 69/70 availability. Next connect actual Session contact data,
+typed binding and the controlled Mecc hold/throw consumer; keep this ahead of
+failure-menu refinements and fragment work. A fresh exact-main rendered check
+observes real movement but reaches its navigation bound without the requested
+melee/death endpoint; Windows menu input still fails activation. See
+OWNED_NPCS.md. No new main integration or preview is established by these checks.
+
 Local failure-loop follow-up, 5 December: the sourced failure menu renders and
 an initial ordinary retry releases the old Session and constructs health 100
 again. The final candidate is `90a57b5`; full rendered death/retry/death/quit

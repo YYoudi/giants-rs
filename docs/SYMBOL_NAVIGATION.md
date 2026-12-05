@@ -135,6 +135,11 @@ The classic mode41/mode43 helper is distinct from its enclosing primary: source
 marker-before-personality ordering, its own cue and buried-speed restoration
 remain separate from the variant's mode71 contract. Their `ripper_move`
 navigation relationship remains unknown; see [OWNED_NPCS.md](OWNED_NPCS.md).
+The acquired grab-candidate and held-target selectors are separately searchable
+in [`ripper_grab_query`](../crates/giants-game/src/ripper_grab_query.rs), through
+`ripper_move` and `object_lock_logic`. Both relationships remain **unknown**.
+The selectors do not establish an ordinary contact census, a held Mecc/controller
+consumer or completed mode 69/70 integration.
 The same route reaches the classic stored-angle close pursuit and horizontal
 attack selection, without establishing its subsequent melee or world guards.
 
