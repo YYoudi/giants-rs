@@ -899,5 +899,9 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/delphi_target_cam
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp'] = 'a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea'
 
+# Exact concurrent Kabuto/Ripper consumer prose: unchanged unknown route,
+# explicit CPU-only scope and required marked-objective owners; parent diff reviewed.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c525dca67999c8fd5bd08e4ea8461d8292866f23de2f01695bbe81ef213506c5')
+
 if __name__ == '__main__':
     main()
