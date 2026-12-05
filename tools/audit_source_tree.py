@@ -933,5 +933,11 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686
 # bounded caller controls and command-only CPU contact, no new attribution.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7207344ecc818e148b84468fbfbc79c6a26eb229e8ee68e70ec1bf8666377f33')
 
+# Exact concurrent public clock-navigation addition: qualified unknown route,
+# seven prose lines against the previously reviewed Delphi document.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4da36c4b90df85e2cd228883984df8733b8d55f681c80fff61518655c7e0ece2')
+# Visually inspected Delphi Bevy display copy: a single VP8L chunk, no metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp'] = '7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca'
+
 if __name__ == '__main__':
     main()
