@@ -109,10 +109,15 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
-This lane now combines main `83624b4` on its own branch, preserving the current
+This lane now combines main `50e6af0` on its own branch, preserving the current
 Ripper/building work and the pinned .12.04.1 preview. The bounded Kabuto controls
 and Mecc pub/Delphi entry regressions pass again on that combined source; this is
 not a merge back to main, a new preview or ordinary input/GPU acceptance.
+
+Combined validation passes 1,133 portable Rust tests (311 ignored), strict
+workspace Clippy, 45 Python tests, eight installed Kabuto App controls and the
+ordinary Mecc pub/Delphi entry regressions. Retain the main failure/retry work;
+this Kabuto checkpoint does not replace its graphical acceptance or build.
 
 
 The mission owner now retains the ordered source driver, real slow-area inputs,

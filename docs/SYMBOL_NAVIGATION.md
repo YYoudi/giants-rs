@@ -22,6 +22,14 @@ They retain acquired caller locals and the consumed query clock. This assigns
 no prototype routine identity, ABI or complete controller implementation; its
 signature interpretation remains unassigned.
 
+The source foot-contact continuation is in
+[`kabuto_step_contact`](../crates/giants-game/src/kabuto_step_contact.rs), with
+ticket-owned diagnostic projection assets in
+[`mission_player/kabuto_steps`](../crates/giants-app/src/mission_player/kabuto_steps.rs).
+Their prototype PS2 correspondence remains **unknown**. Positive-mode PC controls
+and CPU assets do not establish impact creation, native retained drawing or
+ordinary gameplay; no additional routine identity or ABI is assigned here.
+
 Kabuto navigation candidate: the literal prototype PS2 name `kabuto_init` is
 searchable in [`kabuto_animation_cache`](../crates/giants-game/src/kabuto_animation_cache.rs).
 Its relationship to the acquired PC cold cache prefix remains **unknown**. This

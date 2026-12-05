@@ -435,6 +435,14 @@ for _reviewed_delphi_contact_image in (
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_delphi_contact_image}.webp'] = _reviewed_delphi_contact_image
 
 
+# Reviewed combined main navigation and bounded foot-contact source links.
+# Existing aliases/statuses retained; no new symbols, attribution, corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'b7d4012cc2d7d0223de1652ab291f206a37633f8de447cb2b1d9ee7a3e764a77',
+    'a3ca9815ba2b343503f6d9963653f11b66a1ca8566b380ce1cddff963c765533',
+})
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

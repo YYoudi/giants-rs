@@ -27,6 +27,12 @@ failure state, replay quarantine and asset retirement. Native queue/fading,
 dynamic GPU output, ordinary input and startup admission remain unverified.
 This checkpoint does not change the preview, gallery or main build.
 
+The subsequent combination with main `50e6af0` preserves its Ripper missed-grab
+and failure/retry work. It passes 1,133 portable Rust tests (311 ignored), strict
+workspace Clippy, 45 Python tests, eight installed Kabuto App controls and the
+ordinary Mecc pub/Delphi entry regressions. This remains source-only work on the
+Kabuto branch; ordinary Kabuto controls and a new preview are not delivered.
+
 The menu-owned source driver now resolves the actual no-target continuation after
 held-reference handling before completing an idle frame. Bounded installed
 controls run idle, turn/look/walk, release, completed-owner cleanup and fresh
