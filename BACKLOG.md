@@ -6,32 +6,29 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-5 December resumed work: the grab/held selectors agree with 26 original-PC
-control cases, with supplied reference/cohort boundaries. Their Rust kernel is
-not ordinary mode 69/70 availability. Next connect actual Session contact data,
-typed binding and the controlled Mecc hold/throw consumer; keep this ahead of
-failure-menu refinements and fragment work. A fresh exact-main rendered check
-observes real movement but reaches its navigation bound without the requested
-melee/death endpoint; Windows menu input still fails activation. See
-OWNED_NPCS.md. No new main integration or preview is established by these checks.
-The local mode69 caller now uses the ordinary controller's actual radius and
-current Session contact geometry, with the original animation/target gates.
-Six original-primary controls pass at explicit service boundaries; positive
-grabs still require the real held-player pose/controller and throw consumer.
-Do not treat wind-up or a missed grab as complete attack acceptance.
+Current local candidate `c399276`, 5 December: ordinary class230 mode69 uses
+the actual Session reference point, ordered actors and current partial-controller
+contact geometry/radius. A rendered The Wife encounter passes through missed
+grabs and three actual35-point melee hits to Mecc death and the sourced failure
+menu. A separate complete rendered death/retry/death/quit cycle passes, with
+both session returns releasing audio assets and the endpoint idle with zero
+entities. OWNED_NPCS.md pins the exact executable and supplied-input boundaries.
+The reciprocal NPC-death/menu re-entry regression also passes twice on this
+same binary, with zero remaining entities/audio assets and no pending audio.
+Integrate these validated bounded paths independently of positive hold/throw;
+no new preview has been published.
 
-Local failure-loop follow-up, 5 December: the sourced failure menu renders and
-an initial ordinary retry releases the old Session and constructs health 100
-again. The final candidate is `90a57b5`; full rendered death/retry/death/quit
-acceptance is **not established**. One class 73 navigation control reaches its
-step bound while following retreat; a class 230 control reaches unacquired
-mode 69 and quarantines that actor. OWNED_NPCS.md pins both positive and failed
-receipts. Keep this follow-up off main/preview until the complete loop passes.
+Earlier candidate `90a57b5` failed the selected graphical controls (navigation
+bound for class73; unacquired mode69 for class230). Retain those receipts as
+history; they do not describe the later c399276 result. Portable checks and
+original-PC controls remain dependencies, not replacements for rendered evidence.
 
-**Next ordinary blocker:** acquire class 230 modes 69/70's real contact selection,
-held-target ownership and throw continuation, with the shared Session/controller
-and actual animation/frame services. Do not substitute empty contacts, force
-mode 68, alter RNG or acknowledge a missing grab/throw consumer. Class 73 close
+**Next ordinary blocker after integrating this bounded delivery:** positive
+class230 grab ownership, held-player pose/controller and mode70 throw continuation.
+The selector and wind-up are acquired; an actual positive hold still refuses
+its missing consumer before creating a parent relationship. Do not substitute
+empty contacts, force mode68, alter RNG or acknowledge a missing grab/throw
+consumer. Keep this ahead of failure-menu refinements and fragment work. Class73 close
 encounter/retreat reliability and active radial/peer-hit consumers also remain
 open. Finish that playable interaction before returning to fragment refinements.
 
