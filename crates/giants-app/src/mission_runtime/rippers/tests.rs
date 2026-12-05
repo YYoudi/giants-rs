@@ -357,6 +357,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
                     ticket,
                     number,
                     viewer.enemy_hit_frame().unwrap(),
+                    &mut Vec::new(),
                     &mut MissingCombatDevice,
                 )
             } else {
@@ -375,6 +376,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
                         ticket,
                         number,
                         viewer.enemy_hit_frame().unwrap(),
+                        &mut Vec::new(),
                         &mut MissingCombatDevice,
                     )
                     .expect("presentation can read a completed shared sample twice");

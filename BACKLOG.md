@@ -71,6 +71,24 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Current NPC delivery `3698af3` connects enemy declared-house impacts to the
+existing house damage/FX/audio and common projectile retirement. The exact
+GNU receipt is in OWNED_NPCS.md. Story1 now observes 41 completed house contacts,
+source health geometry/effect retirement, two moving large-Ripper deaths/core
+retirements and clean menu/re-entry. Its strict full verdict remains false:
+player injuries observed there come from class90, with no class230/232 injury.
+Five shots remain refused on the actual class509/state0 declaration outside the
+house owner. Reuse its existing source no-shot owner/descriptor after a fresh
+prototype PS2 lookup; do not invent house health or a successful callback.
+The same binary passes two The Wife free-large reciprocal damage/death/menu
+encounters, and a separate inspected Story1 pistol/blood capture. Full death
+FX/items, other maps/recipients, Windows input and native fidelity remain open.
+The collision declaration indices remain distinct from drawing byte offsets;
+the installed real-owner/collider census checks this. Preserve the failed first
+candidate. No mission flow is replaced and no competing preview is published.
+
+The following earlier receipts remain historical, separately identified evidence.
+
 Current concrete delivery: runtime `9fbc24b` includes current main `04292648` and
 connects authored large-Ripper path movement and attack selection in ordinary
 A Boy Called Timmy. The exact GNU build and menu/controls are pinned in

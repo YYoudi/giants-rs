@@ -23,7 +23,7 @@ pub struct Metadata {
     pub(crate) source_reference_cleared: bool,
     pub failure: Option<String>,
     pub ground_impact: Option<GroundImpact>,
-    pub object_impact: Option<ObjectImpact>,
+    pub object_impact: Option<ObjectImpactReceipt>,
     pub expiry_impact: Option<ExpiryImpact>,
     pub(crate) expiry_attempt: Option<std::sync::Arc<()>>,
     pub(crate) mecc_receiver: Option<crate::mecc_enemy_hit::Phase>,
@@ -257,6 +257,63 @@ pub struct ObjectImpact {
     pub point: [f32; 3],
     pub tag: u32,
     pub amount: f32,
+}
+#[derive(Clone, Copy, Debug)]
+pub enum ObjectImpactReceipt {
+    Actor(ObjectImpact),
+    Declaration(DeclaredImpact),
+}
+#[derive(Clone, Copy, Debug)]
+pub struct DeclaredImpact {
+    pub source: crate::resident_states::Id,
+    pub target: crate::static_geometry::SourceKey,
+    pub point: [f32; 3],
+    pub tag: u32,
+    pub amount: f32,
+}
+/// A current read from the existing static house owner, not a Resident or a
+/// second mutable health authority. Other declaration families remain unbound.
+pub struct DeclaredTarget {
+    pub fields: Fields,
+    pub health: crate::building_damage::House,
+}
+impl DeclaredTarget {
+    pub fn terminal_no_effect(&self) -> Result<bool, String> {
+        if self.fields.object_flags & 0x400 != 0 {
+            return Ok(false);
+        }
+        if self.fields.response_flags & 15 != 2 {
+            return Ok(true);
+        }
+        if self.fields.object_flags & 0x8000 != 0 {
+            return Ok(false);
+        }
+        if ![self.health.damage, self.health.limit]
+            .into_iter()
+            .all(f32::is_finite)
+        {
+            return Err("declared terminal requires actual finite house health".into());
+        }
+        Ok(self.health.damage < self.health.limit)
+    }
+}
+pub trait DeclaredImpactServices {
+    fn world_suppressed(
+        &mut self,
+        session: &crate::resident_states::Session,
+    ) -> Result<bool, String>;
+    fn target(&mut self, key: crate::static_geometry::SourceKey) -> Result<DeclaredTarget, String>;
+    fn hurt(
+        &mut self,
+        session: &mut crate::resident_states::Session,
+        request: DeclaredImpact,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<(), String>;
+    fn terminal(
+        &mut self,
+        session: &crate::resident_states::Session,
+        request: DeclaredImpact,
+    ) -> Result<(), String>;
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ObjectContactOutcome {
