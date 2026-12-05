@@ -72,6 +72,13 @@ impl View {
         }
         Ok(())
     }
+    pub(super) fn check_movement_physical(&self, number: u64) -> Result<(), String> {
+        let mut link_free = self.clone();
+        // The acquired movement consumer resolves this exact typed pending link.
+        // Other target/proxy consumers remain outside this component profile.
+        link_free.state.pending = None;
+        link_free.check_physical(number)
+    }
 }
 
 fn indexed(body: &[u8], base: i64, index: i32, stride: i64) -> Result<u32, String> {

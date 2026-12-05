@@ -2062,6 +2062,19 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned terrestrial component: the explicit targeted entry now binds
+actual typed pending/active targets and shared sequence handles to physical,
+copy, post/reserve, item activation and secondary/zero-ANM phases. Native/source
+owner prefix: three frames / 2,781 selected words agree, including the first
+active physical step. Recovery animation/command selection: 80 isolated cases /
+97,800 words agree. Source controls cover linked reserve movement, foreign-pool
+refusal, retirement, retained late failure and cleanup. These use supplied
+query/display/notification/audio boundaries and do not deliver ordinary dash.
+Next connect actual landing effects/damage and display/target/authority producers
+to the common App driver, then combined water/HUD/real input/render/audio/cleanup.
+Do not replace missing providers with successful requests or close the gameplay
+objective on these component controls. Existing Windows/gallery receipts remain.
+
 5 December movement metadata dependency: immutable terrestrial movement constants
 now come from the supplied debug-reference executable's checked read-only data
 section, with no supplied probe constants or bundled fallback. Fresh native/Rust

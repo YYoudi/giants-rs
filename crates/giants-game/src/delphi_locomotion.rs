@@ -89,7 +89,7 @@ pub fn select(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    select_profile(s, p, clips, random, false, false)
+    select_profile(s, p, clips, random, false, false, None)
 }
 /// The owned caller must establish the retained swimming boost marker. This
 /// preserves its concealed held state through the dry jump until actual reset;
@@ -100,7 +100,7 @@ pub fn select_after_swim_boost(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    select_profile(s, p, clips, random, true, false)
+    select_profile(s, p, clips, random, true, false, None)
 }
 /// Enter only after the owned physical reset cleared the wet boost marker and
 /// force flags. The request-bookkeeping bit remains set through ordinary dry
@@ -112,7 +112,25 @@ pub fn select_after_swim_reset(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    select_profile(s, p, clips, random, false, true)
+    select_profile(s, p, clips, random, false, true, None)
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Recovery {
+    pub slot: u8,
+    /// Actual current signed command bytes, distinct from model rates.
+    pub controls: [i8; 2],
+}
+/// Enter only after the actual owned reserve consumer ended target movement.
+/// The previous target animation and retirement marker feed ordinary selection;
+/// landing and strike services are still required at their original branches.
+pub fn select_after_target_movement(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    recovery: Recovery,
+) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, false, false, Some(recovery))
 }
 fn select_profile(
     s: State,
@@ -121,6 +139,7 @@ fn select_profile(
     random: &mut Random,
     retained_boost: bool,
     reset_boost: bool,
+    recovery: Option<Recovery>,
 ) -> Result<Selection, String> {
     // On the first ordinary jump out of swimming, the held child remains
     // concealed until the following physical dry reset. Preserve that bit
@@ -131,7 +150,8 @@ fn select_profile(
     // contact with a shore. It must select a supported dry clip below; a mode
     // that remains aquatic still refuses at the final resource lookup.
     if !(matches!(s.mode, 37 | 38 | 41..=43)
-        || (retained_boost || reset_boost) && matches!(s.mode, 39 | 40 | 44..=46))
+        || (retained_boost || reset_boost) && matches!(s.mode, 39 | 40 | 44..=46)
+        || recovery.is_some() && matches!(s.mode, 6 | 7 | 78))
     {
         clips.slot(s.mode)?;
     }
@@ -161,10 +181,12 @@ fn select_profile(
         || (s.internal != 0
             && !leaving_water
             && !(retained_boost && s.internal == 10)
-            && !(reset_boost && s.internal == 8))
+            && !(reset_boost && s.internal == 8)
+            && !(recovery.is_some() && s.internal == 0x10))
         || s.active & 0x800 != 0
         || s.controls & !(0x4 | 0x800 | 0x4000000 | if retained_boost { 0x8000 } else { 0 }) != 0
         || clips.slots().any(|slot| slot >= 254)
+        || recovery.is_some_and(|r| r.slot >= 254)
     {
         return Err("Delphi secondary outside the acquired living dry sword profile".into());
     }
@@ -256,7 +278,25 @@ fn select_profile(
             return Err("Delphi slide requires its acquired effect producer".into());
         }
         controls &= !0x800;
-        if s.model[1] != 0. {
+        if let Some(recovery) = recovery.filter(|_| s.mode == 78 || internal & 0x10 != 0) {
+            let [forward, side] = recovery.controls;
+            if forward != 0 {
+                mode = 5;
+                reference = 30.;
+                speed_source = 1;
+                looping = true;
+            } else if side != 0 {
+                mode = if side > 0 { 3 } else { 4 };
+                reference = if side > 0 { 30. } else { -30. };
+                speed_source = 2;
+                looping = true;
+            } else if s.mode == 78 && s.wrapped {
+                mode = 0;
+                looping = true;
+            } else {
+                mode = 78;
+            }
+        } else if s.model[1] != 0. {
             mode = 5;
             reference = 30.;
             speed_source = 1;
@@ -278,7 +318,13 @@ fn select_profile(
         internal &= !0x10;
     }
     internal &= !0x110;
-    let slot = clips.slot(mode)?;
+    let slot = if mode == 78 {
+        recovery
+            .ok_or("Delphi target recovery consumer absent")?
+            .slot
+    } else {
+        clips.slot(mode)?
+    };
     // A shared mapped clip can retain the old mode; compare clips, not mode IDs.
     let request = (u32::from(slot) != s.clip).then_some(Request {
         slot,

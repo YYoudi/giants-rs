@@ -409,6 +409,10 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].update({
 # attribution remains unknown, without corpus, ABI or ordinary-play claims.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("192ec1b8302dedf7a3578474cdbab8cc439ef9bafa4bea5b1589d1bfd084204c")
 
+# Reviewed owned Delphi consumer link; existing aliases/statuses retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f223a1d2e2b3f2b2d26f26d182e9868353f18d29e6d03d8185dd3b51b2ed88fc')
+
+
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
     manifest = Path(root)/'docs/gallery/manifest.json'

@@ -85,6 +85,13 @@ impl Definitions {
         }
         Ok(clips)
     }
+    pub fn sword_target_recovery(&self) -> Result<u8, String> {
+        let slot = self.entries[78][0];
+        if slot >= 254 {
+            return Err("required Delphi target recovery definition is inactive".into());
+        }
+        Ok(slot)
+    }
     pub fn sword_swimming(&self) -> Result<crate::delphi_swimming::Clips, String> {
         let slot = |mode: usize| -> Result<u8, String> {
             let value = self.entries[mode][0];
@@ -155,6 +162,18 @@ mod tests {
                 Definitions::decode(&bytes)
                     .unwrap()
                     .sword_target_movement()
+                    .is_err()
+            );
+            let recovery = Definitions::decode(&bytes)
+                .unwrap()
+                .sword_target_recovery()
+                .unwrap();
+            assert_eq!(u32::from(recovery), word(&bytes, at + 78 * 8).unwrap());
+            bytes[at + 78 * 8..at + 78 * 8 + 4].copy_from_slice(&254u32.to_le_bytes());
+            assert!(
+                Definitions::decode(&bytes)
+                    .unwrap()
+                    .sword_target_recovery()
                     .is_err()
             );
         }

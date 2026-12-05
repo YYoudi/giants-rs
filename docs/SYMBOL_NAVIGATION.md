@@ -5,6 +5,10 @@ navigation route to the required sound constructor in
 [`delphi_movement_activation`](../crates/giants-game/src/delphi_movement_activation.rs)
 and the shared pending-sequence owner in
 [`mecc_jet_owned`](../crates/giants-game/src/mecc_jet_owned.rs).
+The explicit owned target/reserve consumer is in
+[`resident_states::delphi_movement`](../crates/giants-game/src/resident_states/delphi_movement.rs).
+Its typed identities and component-frame controls assign no additional routine
+identity or ordinary mission admission.
 CPU composition controls cover new pending sequences and duplicate retirement;
 they do not establish ordinary dash availability, playback or prototype ABI.
 

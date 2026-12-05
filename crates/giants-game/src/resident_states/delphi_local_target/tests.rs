@@ -1,4 +1,6 @@
 use super::*;
+#[path = "movement_tests.rs"]
+mod movement_tests;
 
 #[test]
 fn phase_checks_frame_consumption_and_all_typed_reference_slots() {
@@ -73,6 +75,18 @@ fn setup(
     giants_formats::global_data::GlobalData,
     crate::delphi_special::Factory,
 ) {
+    setup_profile(ticket, false)
+}
+fn setup_profile(
+    ticket: u64,
+    movement: bool,
+) -> (
+    Session,
+    Id,
+    crate::scene_resources::SceneResources,
+    giants_formats::global_data::GlobalData,
+    crate::delphi_special::Factory,
+) {
     let root = std::path::PathBuf::from(std::env::var("GIANTS_DELPHI_ROOT").unwrap());
     let source =
         crate::scene_resources::SceneResources::load(&root, "w_Rstory1.bin", "English").unwrap();
@@ -87,7 +101,7 @@ fn setup(
     let factory = crate::delphi_special::Factory::load(&source, &globals, &weapons).unwrap();
     let mut session = Session::new(ticket);
     let owner = make(&mut session, &factory);
-    prepare(&mut session, owner, &source, &globals);
+    prepare_profile(&mut session, owner, &source, &globals, movement);
     (session, owner, source, globals, factory)
 }
 fn make(session: &mut Session, factory: &crate::delphi_special::Factory) -> Id {
@@ -110,6 +124,15 @@ fn prepare(
     owner: Id,
     source: &crate::scene_resources::SceneResources,
     g: &giants_formats::global_data::GlobalData,
+) {
+    prepare_profile(session, owner, source, g, false);
+}
+fn prepare_profile(
+    session: &mut Session,
+    owner: Id,
+    source: &crate::scene_resources::SceneResources,
+    g: &giants_formats::global_data::GlobalData,
+    movement: bool,
 ) {
     session.initialize_delphi_physics(owner, g).unwrap();
     let root = std::path::PathBuf::from(std::env::var("GIANTS_DELPHI_ROOT").unwrap());
@@ -135,6 +158,22 @@ fn prepare(
     .unwrap()
     .with_local_target_phase()
     .unwrap();
+    let resources = if movement {
+        resources
+            .with_target_movement(
+                crate::delphi_animation_definitions::Definitions::read(&exe)
+                    .unwrap()
+                    .sword_target_movement()
+                    .unwrap(),
+                crate::delphi_animation_definitions::Definitions::read(&exe)
+                    .unwrap()
+                    .sword_target_recovery()
+                    .unwrap(),
+            )
+            .unwrap()
+    } else {
+        resources
+    };
     session.prepare_delphi_physical(owner, resources).unwrap();
 }
 fn context(owner: Id, number: u64, g: &giants_formats::global_data::GlobalData) -> Context<'_> {
@@ -153,6 +192,8 @@ fn word(s: &Session, id: Id, at: usize) -> u32 {
 #[derive(Default)]
 struct Plan {
     target: Option<Id>,
+    pending: Option<Id>,
+    reject_pending: bool,
     fail: Option<&'static str>,
     clear: bool,
     binds: usize,
@@ -301,7 +342,7 @@ impl target::World<Id, Id> for Bound<'_> {
     }
     fn eligible(&mut self, _: Id) -> Result<bool, String> {
         self.event("eligible")?;
-        Ok(true)
+        Ok(!self.plan.reject_pending)
     }
     fn personality(&mut self, id: Id) -> Result<u32, String> {
         self.event("personality")?;
@@ -320,7 +361,7 @@ impl target::World<Id, Id> for Bound<'_> {
     }
     fn pending(&mut self) -> Result<Option<Id>, String> {
         self.event("pending")?;
-        Ok(None)
+        Ok(self.plan.pending)
     }
     fn item_eligible(&mut self, _: i32) -> Result<bool, String> {
         self.event("item-eligible")?;

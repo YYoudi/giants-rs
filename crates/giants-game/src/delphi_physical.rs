@@ -19,6 +19,8 @@ pub struct Resources {
     pub(crate) primary_tail: bool,
     pub(crate) proximity_continuation: bool,
     pub(crate) local_target_phase: bool,
+    pub(crate) target_movement: Option<crate::delphi_target_selection::Clips>,
+    pub(crate) target_recovery: Option<u8>,
 }
 impl std::fmt::Debug for Resources {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -35,6 +37,8 @@ impl std::fmt::Debug for Resources {
             .field("reserve", &self.reserve)
             .field("primary_tail", &self.primary_tail)
             .field("local_target_phase", &self.local_target_phase)
+            .field("target_movement", &self.target_movement)
+            .field("target_recovery", &self.target_recovery)
             .finish()
     }
 }
@@ -75,6 +79,8 @@ impl Resources {
             primary_tail: false,
             proximity_continuation: false,
             local_target_phase: false,
+            target_movement: None,
+            target_recovery: None,
             radius: crate::player_collision_radius::Bounds {
                 primary: bounds.primary,
                 animation_one: bounds.radius_auxiliary,
@@ -206,6 +212,28 @@ impl Resources {
             return Err("Delphi local target phase requires its item-tail consumer profile".into());
         }
         self.local_target_phase = true;
+        Ok(self)
+    }
+    /// Require typed movement, sequence and copy-display consumers in the
+    /// explicit component entry. Landing/strike branches still require theirs.
+    pub fn with_target_movement(
+        mut self,
+        clips: crate::delphi_target_selection::Clips,
+        recovery: u8,
+    ) -> Result<Self, String> {
+        if !self.local_target_phase
+            || clips
+                .slots()
+                .chain([recovery])
+                .any(|slot| slot >= 254 || !self.specification.animations.contains_key(&slot))
+        {
+            return Err(
+                "Delphi target movement requires owned target phases and animation resources"
+                    .into(),
+            );
+        }
+        self.target_movement = Some(clips);
+        self.target_recovery = Some(recovery);
         Ok(self)
     }
 }
@@ -368,7 +396,7 @@ impl Owned {
             || !e.global_seconds.is_finite()
             || e.global_seconds < 0.
             || fields.object_flags & 0x1c000 != 0
-            || fields.control_flags & 0x100 != 0
+            || self.resources.target_movement.is_none() && fields.control_flags & 0x100 != 0
             || self.resources.swim_boost.is_none() && fields.control_flags & 0x8000 != 0
             || self.resources.swimming.is_none() && fields.control_flags & 0x2000000 != 0
             || word(payload, 0xe2c) != 0
@@ -693,27 +721,31 @@ impl Owned {
             },
             Precision::Double53,
         )?;
-        let speed = if let Some(water) = water {
-            if let Some(request) = water.splash {
-                consume(Phase::Splash(request))?;
-            }
-            water.force.speed
+        let target = if water.is_none() && f.control_flags & 0x100 != 0 {
+            None
         } else {
-            e.globals.scalar(0x728).map_err(|e| e.to_string())?
+            let speed = if let Some(water) = water {
+                if let Some(request) = water.splash {
+                    consume(Phase::Splash(request))?;
+                }
+                water.force.speed
+            } else {
+                e.globals.scalar(0x728).map_err(|e| e.to_string())?
+            };
+            crate::mecc_control_target::apply(
+                crate::mecc_control_target::Input {
+                    matrix: affine.matrix,
+                    scale: f.scale,
+                    controls: [e.commands[2] as i8, e.commands[3] as i8],
+                    speeds: [speed; 2],
+                    normal: c.plane[..3].try_into().unwrap(),
+                    physics_flags: c.physics_flags,
+                    eligible: c.support != 0,
+                    override_contact: water.is_some() || f.object_flags & 0x10 != 0,
+                },
+                Precision::Double53,
+            )?
         };
-        let target = crate::mecc_control_target::apply(
-            crate::mecc_control_target::Input {
-                matrix: affine.matrix,
-                scale: f.scale,
-                controls: [e.commands[2] as i8, e.commands[3] as i8],
-                speeds: [speed; 2],
-                normal: c.plane[..3].try_into().unwrap(),
-                physics_flags: c.physics_flags,
-                eligible: c.support != 0,
-                override_contact: water.is_some() || f.object_flags & 0x10 != 0,
-            },
-            Precision::Double53,
-        )?;
         let (force, cap) = if let Some(desired_velocity) = target {
             let output = crate::mecc_control_force::apply(
                 crate::mecc_control_force::Input {

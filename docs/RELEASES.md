@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Delphi owned terrestrial movement component — 5 December 2026
+
+The explicit source component now connects typed target/sequence ownership to
+active physical/history/copies, common post/reserve, item activation and sword
+animation. It retains prefix effects on refusal and interrupts the actual shared
+sequence on retirement. External recovery definitions and current command bytes
+replace an incorrect ordinary-idle assumption. Native comparisons cover three
+owner frames / 2,781 selected words and 80 isolated recovery cases / 97,800 words.
+These are component boundaries with supplied query/display/notification/audio
+services, not an ordinary dash or complete trajectory. The App driver still
+needs actual producers and landing/world/HUD consumers. No new rendered build,
+public download or native-fidelity acceptance accompanies this source milestone.
+
 ## Delphi terrestrial movement metadata dependency — 5 December 2026
 
 The source movement service can now read its immutable constants directly from

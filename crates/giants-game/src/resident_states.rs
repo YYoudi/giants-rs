@@ -20,6 +20,12 @@ mod delphi_camera;
 mod delphi_copies;
 mod delphi_held;
 mod delphi_local_target;
+mod delphi_movement;
+pub use delphi_movement::{
+    Context as DelphiMovementContext, Controlled as DelphiTargetedContext,
+    Services as DelphiMovementServices, View as DelphiMovementView,
+};
+use delphi_movement::{Frame as DelphiMovementFrame, Reserve as DelphiMovementReserve};
 mod ordinary_building;
 mod player_shell;
 mod radial_damage;
@@ -465,6 +471,7 @@ pub struct Resident {
     delphi_copy_parameter: Option<f32>,
     delphi_held_pose: Option<delphi_held::Owned>,
     delphi_local_target: Option<DelphiLocalTargetView>,
+    delphi_movement: Option<delphi_movement::View>,
     delphi_physics_present: bool,
     delphi_physical: Option<crate::delphi_physical::Owned>,
     mecc_special_child: Option<crate::mecc_special::Child>,
@@ -751,6 +758,7 @@ impl Session {
                 delphi_copy_parameter: None,
                 delphi_held_pose: None,
                 delphi_local_target: None,
+                delphi_movement: None,
                 delphi_physics_present: false,
                 delphi_physical: None,
                 mecc_special_child: None,
@@ -8953,6 +8961,9 @@ impl Session {
             }
             if let Some(target) = &actor.delphi_local_target {
                 refers |= target.references(id);
+            }
+            if let Some(movement) = &actor.delphi_movement {
+                refers |= movement.active_target == Some(id);
             }
             if let Some(proxy) = actor.vimp_death_proxy {
                 refers |= proxy.ghost == Some(id);

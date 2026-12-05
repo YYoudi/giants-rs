@@ -1,5 +1,23 @@
 # Build on Windows with MinGW
 
+For the explicit Delphi target-movement component controls, set the compatible
+`GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` as for the other installed
+controls, then run:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_owned_movement_connects --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-game source_delphi_owned_movement_late_stop --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These construct owned actors, run real source target/physical/post/reserve/item/
+secondary components and check typed links, shared sequence processing, ordered
+copy display, late refusal and cleanup. Geometry/query, notification and audio
+boundaries remain supplied. The separate `source_delphi_owned_movement_matches_native_owner_prefix`
+control requires `GIANTS_DELPHI_ACTIVE_CONTROL` as an absolute path to the private
+three-frame original-PC semantic observation file. Its observations are expected
+outputs only. These controls do not establish native perception/global scheduling,
+an ordinary dash, complete landing, OS input or rendered fidelity.
+
 The Delphi swimming probe additionally accepts
 `GIANTS_DELPHI_WATER_CAPTURE=swim-boost-shore`. It keeps the supplied boost request
 held after the real water-entry route and requires 32 consecutive observed dry

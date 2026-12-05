@@ -1,5 +1,45 @@
 # Owned Delphi construction, physical state and animation
 
+## Owned terrestrial movement component — 5 December 2026
+
+`Session::advance_delphi_targeted_controlled` now composes the prepared local
+target phase, active physical/history/copy tail, common post, typed reserve,
+item activation, sword selection and zero-time ANM. It requires a distinct frozen
+resource profile and actual display, notification and audio providers. Other
+profiles keep their active-movement refusal. Only the consumed pending target
+link is admitted; other candidate/highlight/item/proxy consumers remain guarded.
+
+The actor retains its active target as a ticket-owned identity and its sound
+sequence as a shared-pool handle. Raw target/sequence pointer slots remain zero.
+Incoming-reference tracking includes the active target. Activation writes actual
+velocity/force/cache, resolves current target and held fields, creates the pending
+sequence and calls the required positional stop. Reserve resolves that retained
+target on each movement call and interrupts the real shared sequence on retirement.
+Completed prefix writes and held mutations survive a late refusal; replay is
+quarantined. Active dry physics skips ordinary control-force production after
+model/gravity, while keeping integration, placement, ANM and history.
+
+Recovery uses an external sword animation definition and current command bytes,
+including the nonlooping recovery animation, retained clip/mode and wrapped return.
+The ordinary idle fallback was disproved for the retirement marker and corrected.
+Eighty isolated native/Rust recovery cases agree on 97,800 complete header/payload/
+request/RNG words. A separately constructed three-frame source trajectory agrees
+on 2,781 selected owner motion, history, affine, animation, reserve, activation and
+RNG words, including activation and the following active physical step. Native
+observations remain expected outputs only. Its target/readiness, flat-world,
+clock and command boundaries are supplied; it does not execute native perception,
+global audio/world scheduling or a complete dash/landing trajectory.
+
+Installed source controls also cover a real second actor, pending/active links,
+the next reserve movement, copy-display ordering, a foreign pool, exhausted-reserve
+retirement, retained late-stop effects and cleanup. Audio/display/notification
+services are supplied CPU boundaries. The shared sequence update remains an
+explicit separate pass. This component is not called by the ordinary App driver
+yet. Landing effects/damage, real display/target/authority producers, combined
+water scheduling, HUD and ordinary input/render/audio/cleanup acceptance remain
+required. The checked Windows build below keeps its own receipt; no new public
+download or ordinary dash availability is claimed.
+
 ## External terrestrial movement constants — 5 December 2026
 
 `delphi_target_movement::Constants::read` now reads the immutable movement
@@ -34,8 +74,8 @@ Three isolated original-PC/Rust matrices agree on 96 complete selector cases and
 animations, wrapped strike completion with and without a new animation, and an
 object flag ignored by this branch. Original cold actor state is restored before
 each supplied controls/mode/wrap/current-clip case. These are selector boundaries,
-not an owned full-frame trajectory or ordinary dash availability. The physical
-entry remains closed to active terrestrial movement, and the checked common
+not an owned full-frame trajectory or ordinary dash availability. The ordinary
+mission entry remains closed to active terrestrial movement, and the checked common
 Windows build below retains its own receipt. Landing effects/damage, real target/
 sequence ownership and active physical/secondary/reserve/copy/HUD scheduling
 remain required.
