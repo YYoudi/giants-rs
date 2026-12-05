@@ -85,6 +85,36 @@ struct Services<'a> {
     contexts: &'a mut Pool<Id>,
     sounds: &'a mut Vec<crate::mission_audio::Event>,
 }
+struct GuardSecondary<'a, 's> {
+    primary: &'a mut Services<'s>,
+    factory: &'a mut giants_game::primary_enemy_fire::Factory<'static>,
+}
+impl giants_game::resident_states::State23AnimationServices for GuardSecondary<'_, '_> {
+    fn fire(
+        &mut self,
+        session: &mut Session,
+        owner: Id,
+        state: &giants_game::state23_animation::State,
+        target: [f32; 3],
+        spread: f32,
+        random: &mut Random,
+    ) -> Result<giants_game::state23_animation::FireOutcome, String> {
+        if self.primary.owner != owner {
+            return Err("guard secondary service belongs to another actor".into());
+        }
+        let mut bridge = giants_game::primary_enemy_fire::Bridge::<
+            giants_game::attached_effect_context::Id,
+            _,
+        >::new(
+            session,
+            self.factory,
+            owner,
+            giants_game::primary_enemy_fire::Scope::OwnedGuardSecondary,
+            self.primary,
+        );
+        bridge.fire_guard_secondary(state, target, spread, random)
+    }
+}
 struct Melee<'a, 's> {
     primary: &'a mut Services<'s>,
     combat: &'a mut dyn super::combat::Services,
@@ -471,6 +501,22 @@ impl ActorWorldServices for Callbacks<'_, '_> {
         let subset = session.perception_subset(&[self.frame.controlled])?;
         let perception = subset.frame()?;
         let class = session.get(id).unwrap().class;
+        let source_fields = session
+            .get(id)
+            .unwrap()
+            .construction_fields
+            .as_ref()
+            .unwrap();
+        let action = source_fields.action;
+        let guard_seconds = giants_game::object_time::seconds(
+            self.frame.seconds,
+            Some(giants_game::object_time::Sample {
+                owner: source_fields.dispatch_context,
+                position: source_fields.position,
+            }),
+            None,
+            self.frame.areas,
+        );
         let mode = session
             .state23_combat(id)
             .map_or(session.ripper_primary(id)?.state().entry.mode, |combat| {
@@ -495,6 +541,17 @@ impl ActorWorldServices for Callbacks<'_, '_> {
             giants_game::arithmetic::Precision::Double53,
         )?;
         match (class, mode) {
+            (73, 0 | 85 | 86) if action == 2 => session.update_ripper_guard(
+                id,
+                input,
+                giants_game::ripper_guard::Parameters {
+                    range: scalar(0xfc)?,
+                    retry: [scalar(0xd0c)?, scalar(0xd10)?],
+                    seconds: guard_seconds,
+                },
+                self.random,
+                &mut services,
+            )?,
             (73 | 230, 94) => session.update_ripper_corpse_without_mana(
                 id,
                 input,
@@ -771,13 +828,31 @@ impl ActorWorldServices for Callbacks<'_, '_> {
         let selection = self.effect_selection(session, id)?;
         let combat = session.state23_combat(id).ok_or("Ripper combat absent")?;
         let class = session.get(id).unwrap().class;
-        if !matches!((class, combat.mode), (73, 31..=39 | 41..=45 | 94) | (230, 61..=71 | 94)) {
+        let guard = class == 73
+            && matches!(combat.mode, 85 | 86)
+            && session
+                .get(id)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .action
+                == 2;
+        if !guard
+            && !matches!((class, combat.mode), (73, 31..=39 | 41..=45 | 94) | (230, 61..=71 | 94))
+        {
             return Err(format!(
                 "Ripper class{class} mode{} secondary requires an acquired ordinary selection",
                 combat.mode
             ));
         }
         let scalar = |offset| self.globals.scalar(offset).map_err(|e| e.to_string());
+        let mut services = Services {
+            owner: id,
+            selection,
+            contexts: self.contexts,
+            sounds: self.sounds,
+        };
         session.update_state23_animation(
             id,
             giants_game::state23_animation::Context {
@@ -792,11 +867,9 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                 blending: giants_game::animation_channels::Blending::Disabled,
             },
             self.random,
-            &mut Services {
-                owner: id,
-                selection,
-                contexts: self.contexts,
-                sounds: self.sounds,
+            &mut GuardSecondary {
+                primary: &mut services,
+                factory: self.projectile_factory,
             },
         )
     }

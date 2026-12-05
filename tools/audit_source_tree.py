@@ -585,6 +585,14 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
 })
 
 
+# Reviewed concurrent public Delphi display copy at 5dc403d4: exact content hash,
+# visually inspected VP8-only WebP, no embedded metadata. Preserve its historical
+# auditability without importing another lane's runtime or gallery entries.
+REVIEWED_HISTORICAL_IMAGES[
+    'docs/gallery/media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp'
+] = '0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe'
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

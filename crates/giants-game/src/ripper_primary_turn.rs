@@ -17,6 +17,7 @@ pub use classic_orbit::ClassicOrbitParameters;
 mod classic_melee;
 pub use classic_melee::ClassicMeleeContext;
 mod cooldown;
+mod guard;
 pub use cooldown::VariantCooldownContext;
 #[derive(Clone, Debug)]
 pub struct State<K, E> {
@@ -1477,6 +1478,7 @@ pub enum Outcome {
     CompletedClassicOrbit,
     CompletedClassicMelee,
     CompletedCorpse,
+    CompletedGuard,
 }
 #[derive(Clone, Debug)]
 pub struct Machine<K, E> {
@@ -1642,6 +1644,7 @@ impl<K: Copy, E: Copy, S: Services<K, E>> crate::ripper_emergence::Services<K, E
 }
 #[derive(Clone, Copy)]
 enum Branch<'a, K> {
+    GuardTail,
     Awakening(AwakeningContext),
     VariantAwakening(VariantAwakeningContext<'a>),
     VariantTurn,
@@ -2200,6 +2203,12 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         }
         let original = &self.state;
         let mode = match branch {
+            Branch::GuardTail => {
+                if !matches!(original.entry.mode, 0 | 86) {
+                    return Err("guard common tail requires mode0/86".into());
+                }
+                original.entry.mode
+            }
             Branch::VariantAwakening(_) => {
                 if !matches!(original.entry.mode, 0 | 61) {
                     return Err("variant awakening primary requires mode0/61".into());
@@ -2262,7 +2271,11 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         };
         if original.entry.class != class
             || original.entry.mode != mode
-            || !state23_entry::ordinary_action(original.entry.action)
+            || if matches!(branch, Branch::GuardTail) {
+                original.entry.action != 2
+            } else {
+                !state23_entry::ordinary_action(original.entry.action)
+            }
         {
             return Err(
                 "complete primary requires the matching acquired class/ordinary-action continuation".into(),
@@ -2286,6 +2299,10 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         state.entry = prefix;
         state.steering.flags = prefix.flags;
         state.steering.commands[..4].copy_from_slice(&prefix.packed.to_le_bytes());
+        if matches!(branch, Branch::GuardTail) && mode == 0 {
+            state.entry = crate::ripper_guard::initialize(original.entry, context)?
+                .ok_or("guard initial prefix unexpectedly skipped")?;
+        }
         let initializing =
             matches!(branch, Branch::Awakening(_) | Branch::VariantAwakening(_)) && mode == 0;
         if initializing {
@@ -2942,7 +2959,9 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         }
         self.state = state;
         self.completed = true;
-        Ok(if matches!(branch, Branch::VariantAwakening(_)) {
+        Ok(if matches!(branch, Branch::GuardTail) {
+            Outcome::CompletedGuard
+        } else if matches!(branch, Branch::VariantAwakening(_)) {
             Outcome::CompletedVariantAwakening
         } else if matches!(branch, Branch::VariantTurn) {
             Outcome::CompletedVariantTurn

@@ -9,6 +9,54 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Authored action2 guard connected, 5 December 2026
+
+Runtime `56d84d8d3aa30ab8b9fa9a0e511b80b49e8bb552`, GNU executable SHA256
+`5c030dc3cb59dbbb6d4cdf75516309e7d375f1aa0839b5f1f1f90b680ca3472d`,
+combines the current main's Kabuto work with the distinct class73/action2 guard.
+Story1's declared guard now initializes, selects targets, faces the player and
+fires through canonical Session ownership and the ordinary projectile factory.
+It remains stationary as declared; it is not substituted with action3 pursuit.
+The mobile action3 actors retain ordinary movement and attacks. No activation
+variable is required on the normal menu path described below.
+
+The actual order is primary, secondary, object time, ANM, finalization. Guard
+secondary fire consumes its real active selector and previous completed muzzle
+cache before this frame's ANM; it must not require future ANM completion. Current
+owner, channels, epoch and one-shot guards remain enforced. Cold/foreign sources
+are refused before projectile, effect, audio or random allocation.
+
+The combined build's rendered Story1 control runs219.250 seconds: three mobile
+actors move and20 enemy projectiles launch. A shot owned by the selected guard
+is independently observed reaching the existing radial-consumer refusal. Actual
+classic melee removes player health. Only the distinct action1 large actor is
+quarantined. The player then dies: **the two-cycle encounter control fails**, with
+no NPC death, corpse retirement or final capture on this receipt. The Wife's
+separate153.969-second control also fails by player death before its surviving
+throw endpoint. Do not transfer earlier successful controls to this binary.
+
+Earlier runtime `f59bbcb721c59d9d6a239c65077d5a7cea46fee4`, executable
+`da6e68654b700e4657f216d86c05779f8147777452b15a696537556dfd025c2f`,
+observes the guard's own shot, actual pistol death, source1/4 credit, corpse
+retirement, clean menu return and re-entry. Its second encounter fails by player
+death, so the complete two-cycle result also remains failed. The earlier guard
+build's secondary-phase refusal is preserved as a failed intermediate result.
+
+Strict workspace Clippy and synthetic workspace controls pass:1,140 tests pass,
+323 installed-data controls remain ignored. Two separate32-case original-PC
+comparisons cover guard mode85 and initial/common mode0/86; these are supplied
+CPU fixtures, not complete native-world or graphical fidelity. Fresh prototype
+PS2 lookups for primary, selector, launch and reference helpers remain **unknown**;
+no new attribution is confirmed, no old PC alias is removed and no PS2 ABI or
+memory layout is imported. Raw symbols and detailed controls remain private.
+
+This is a partial runtime integration, not full acceptance: action1, active
+radial/peer-hit consumers, complete death effects/items, other map prerequisites
+and actual Windows-input combat remain open. The guard firing observation does
+not acknowledge damage from a refused radial blast. Rendered controls supply
+normal player/menu commands, without actor/health/clock/RNG overrides. No new
+downloadable preview is published by this NPC milestone.
+
 ### Story1 combat and real objective owners, 5 December 2026
 
 Runtime `136ce6947d701c6716d6c5c149e6c5d430c01cfa`, GNU executable SHA256

@@ -161,6 +161,7 @@ impl<'a> Factory<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
     OwnedPrimary,
+    OwnedGuardSecondary,
     /// Explicit differential fixture: constructed pose/channels, no owned
     /// motion/finalization has begun. This does not certify a full actor tick.
     IsolatedCallback,
@@ -277,6 +278,9 @@ impl<E, S: Dependencies<E>> enemy_projectile::Services for ShotDependencies<'_, 
         session.update_current_references(source)?;
         match self.scope {
             Scope::OwnedPrimary => session.current_primary_reference_point(source, index),
+            Scope::OwnedGuardSecondary => {
+                session.current_guard_secondary_reference_point(source, index)
+            }
             Scope::IsolatedCallback => {
                 session.prepare_actor_affine(source)?;
                 session.current_reference_point(source, index)
@@ -310,6 +314,9 @@ impl<E: Copy, S: Dependencies<E>> ripper_primary_turn::Services<Id, E> for Bridg
         spread: f32,
         random: &mut Random,
     ) -> Result<FireOutcome, String> {
+        if self.scope == Scope::OwnedGuardSecondary {
+            return Err("guard secondary cannot substitute a primary firing snapshot".into());
+        }
         if self.attempt.is_some() {
             return Err("primary shot attempt already consumed".into());
         }
@@ -322,13 +329,56 @@ impl<E: Copy, S: Dependencies<E>> ripper_primary_turn::Services<Id, E> for Bridg
             target,
             self.scope == Scope::OwnedPrimary,
         )?;
+        self.launch(
+            state.entry.class,
+            state.entry.context,
+            target,
+            spread,
+            random,
+        )
+    }
+}
+
+impl<E: Copy, S: Dependencies<E>> Bridge<'_, '_, E, S> {
+    pub fn fire_guard_secondary(
+        &mut self,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+        spread: f32,
+        random: &mut Random,
+    ) -> Result<FireOutcome, String> {
+        if self.scope != Scope::OwnedGuardSecondary || self.attempt.is_some() || !spread.is_finite()
+        {
+            return Err("guard secondary firing scope consumed or invalid".into());
+        }
+        self.session
+            .begin_guard_secondary_shot(self.source, state, target)?;
+        let context = self
+            .session
+            .get(self.source)
+            .unwrap()
+            .construction_fields
+            .as_ref()
+            .unwrap()
+            .dispatch_context;
+        self.launch(state.class, context, target, spread, random)
+    }
+
+    fn launch(
+        &mut self,
+        source_class: i32,
+        dispatch_context: u32,
+        target: [f32; 3],
+        spread: f32,
+        random: &mut Random,
+    ) -> Result<FireOutcome, String> {
         self.attempt = Some(Attempt {
             phase: Phase::Started,
             projectile: None,
             failure: None,
         });
         let result: Result<FireOutcome, String> = (|| {
-            let class = crate::enemy_ballistic::resource_class(state.entry.class)?;
+            let class = crate::enemy_ballistic::resource_class(source_class)?;
             let Some(id) = self.factory.construct(self.session, class)? else {
                 self.attempt.as_mut().unwrap().phase = Phase::ResourceUnavailable;
                 return Ok(FireOutcome::ResourceUnavailable);
@@ -340,7 +390,7 @@ impl<E: Copy, S: Dependencies<E>> ripper_primary_turn::Services<Id, E> for Bridg
                     source: self.source,
                     target,
                     vertical_spread_percent: spread,
-                    dispatch_context: state.entry.context,
+                    dispatch_context,
                 },
                 random,
                 &mut ShotDependencies {

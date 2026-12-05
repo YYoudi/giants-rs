@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Ripper action2 ordinary runtime integration - 5 December 2026
+
+Runtime `56d84d8` connects Story1's declared stationary guard to real target
+selection, facing and secondary fire in the combined main runtime. The rendered
+build observes guard-owned fire, moving classic actors and actual player damage,
+but the player dies before its two-cycle endpoint. The Wife regression also
+fails by player death. This is partial integration, not a passed full encounter
+or a new preview download. OWNED_NPCS.md pins both failed combined controls,
+the earlier single completed guard cycle, exact executable hashes and limits.
+Action1 and active radial/peer-hit consumers remain open. No new prototype PS2
+attribution is confirmed. The existing normal menu and controls activate NPCs;
+no dedicated script is needed to play.
+
 ## Kabuto menu movement/camera integration - 5 December 2026
 
 Source `2763ed5`, GNU executable
