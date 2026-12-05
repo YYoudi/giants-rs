@@ -103,7 +103,7 @@ impl State {
                 std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("swim-boost-release");
             if !release && self.boost_steps >= 48 && boost && mode == 40
                 || release
-                    && self.boost_steps >= 80
+                    && self.boost_steps >= 49
                     && !boost
                     && mode == 37
                     && self.boost_frames > 0
