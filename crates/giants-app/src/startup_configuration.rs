@@ -8,6 +8,7 @@ pub(crate) struct Configuration {
     playback: Playback,
     combat_process: Option<giants_game::mission_guard_state::Process>,
     spell_access: Option<giants_game::spell_access::Process>,
+    input_context: Option<giants_game::input_context::Process>,
 }
 
 impl Configuration {
@@ -25,6 +26,7 @@ impl Configuration {
             playback,
             combat_process: Some(combat_process),
             spell_access: Some(giants_game::spell_access::Process::start_process()),
+            input_context: Some(giants_game::input_context::Process::start_process()),
         }
     }
 
@@ -38,5 +40,8 @@ impl Configuration {
     }
     pub(crate) fn take_spell_access(&mut self) -> Option<giants_game::spell_access::Process> {
         self.spell_access.take()
+    }
+    pub(crate) fn take_input_context(&mut self) -> Option<giants_game::input_context::Process> {
+        self.input_context.take()
     }
 }

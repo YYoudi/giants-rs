@@ -44,6 +44,7 @@ pub mod facing_direction;
 pub mod ground_contact;
 pub mod held_weapon;
 pub mod hit_routing;
+pub mod input_context;
 pub mod instances;
 pub mod kabuto_action_charge;
 pub mod kabuto_action_policy;

@@ -31,6 +31,7 @@ mod campaign;
 mod combat_globals;
 mod delphi;
 mod failure;
+mod input_context;
 pub(crate) mod kabuto;
 mod landing;
 mod mecc_hit_clock;
@@ -72,6 +73,11 @@ impl bevy::app::Plugin for Plugin {
             .get_resource_mut::<crate::startup_configuration::Configuration>()
             .and_then(|mut config| config.take_spell_access());
         app.world_mut().resource_mut::<Runtime>().spell_access = spell_access;
+        input_context::install_owner(app.world_mut()).expect("input context installed once");
+        app.add_systems(
+            Update,
+            input_context::collect.before(crate::frontend_scene::input),
+        );
         app.add_systems(
             Update,
             failure::update
@@ -229,6 +235,7 @@ impl Active {
 #[derive(Resource, Default)]
 pub struct Runtime {
     spell_access: Option<giants_game::spell_access::Process>,
+    input_context: Option<giants_game::input_context::Process>,
     normal_combat_globals: Option<giants_game::mission_guard_state::Process>,
     normal_mecc_hit_clock: giants_game::controlled_mecc_hit_clock::Clock,
     normal_failure_sample: Option<(u64, u64)>,

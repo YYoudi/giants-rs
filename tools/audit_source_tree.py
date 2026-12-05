@@ -1216,5 +1216,9 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b11184604
 # unknown attribution and explicit reference/startup/dispatch limitations only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('220b96ca26e2b226f9d92966f4ffc1623efc35c75253a573d3058acf52eaa19e')
 
+# Reviewed minimal input-context navigation: no selected prototype identity,
+# source ownership link and explicit device/query/UI/clock limitations only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('0b8c03b3b8543ce205c80f536607f277c1cedd3b627a976a6c6b511024896057')
+
 if __name__ == '__main__':
     main()

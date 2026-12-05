@@ -1,5 +1,39 @@
 # Preview releases and milestone integration
 
+## Process-owned input context for Delphi dialogs - 5 December 2026
+
+The context publication consumer now owns its acquired character-history reset,
+with one actual launch owner moved from Configuration into the common Runtime.
+The ordinary application records ASCII character and Backspace messages in that
+same history before frontend handling. Mission retirement retains it. Context
+publication resets the real 32-byte history, cursor and count while preserving
+the pending word; it does not clear held keys, mouse axes or profile edit text.
+
+The signed character filter, low-byte store, independent wrapping count and
+context/reset order match 1,536 original-PC operations in 96 supplied programs.
+Those leaf bodies execute without substituted consumers. Loader-image words are
+checked separately; the source initializer is not complete native device/UI
+startup. A portable non-ASCII text message leaves history explicitly unknown
+until the actual reset overwrites all uncertain history fields. No ANSI/code-page
+or native Windows message equivalence is inferred from Bevy text.
+
+The App message control checks launch ownership, pressed characters/Backspace versus release,
+unknown translation, retained context/history on retirement and independent held
+buttons. The Delphi installed controls retain the same owner across their real
+entry/menu/re-entry cycles. These are source message/command controls, not OS
+input or a new rendered receipt. String query helpers, original input mapping,
+the dialog UI lifecycle and actual process-clock reset adapter still need their
+own consumers. The pre-heading camera and targeted dash remain unavailable in
+the ordinary driver; the full Delphi goal and current public preview stay separate.
+Fresh prototype PS2 searches select no character/context routine correspondence.
+
+Validation: 1,195 portable Rust tests, the separate original input-context
+comparison, all three installed Delphi App entry/water/re-entry controls and the
+owned Delphi composition pass. Strict all-target workspace Clippy, formatting,
+48 Python checks and dashboard export/JavaScript syntax checks pass. No new
+executable, OS-input test, Pages deployment or preview download is certified.
+
+
 ## Canonical Delphi camera fields - 5 December 2026
 
 The common Delphi entry now retains one camera override owner for both the

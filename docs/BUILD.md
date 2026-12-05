@@ -1424,6 +1424,16 @@ body, initial words and mode/force/profile inputs remain declared boundaries.
 Run it alongside `source_mecc_preworld_camera_prepares_or_retires_actual_display`;
 both are silent CPU compositions, not App input or complete world-order checks.
 
+The portable `input_context` controls cover actual character reset/context
+publication, unknown text translation and the independent pending word. With
+`GIANTS_INPUT_CONTEXT_CONTROL` pointing to the private original-control fixture,
+run `cargo test --locked -p giants-game input_context --target x86_64-pc-windows-gnu -- --include-ignored`.
+The fixture covers 96 supplied programs / 1,536 original leaf operations, without
+consumer substitutions. `cargo test --locked -p giants-app mission_runtime::input_context --target x86_64-pc-windows-gnu`
+checks the actual Bevy message collector and launch-owner installation. These
+supplied-message controls establish no original device mapping, native UI/clock
+lifecycle, OS input or rendered acceptance.
+
 The Delphi App keeps override writers and the selected camera owner/status in
 one canonical `camera_override::State`. Portable `camera_override` controls cover
 raw-status preservation, late owner-prefix failure and refusal of subsequent

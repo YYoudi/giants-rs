@@ -853,9 +853,11 @@ mod tests {
         let mut config = crate::startup_configuration::Configuration::begin();
         let mut runtime = Runtime {
             spell_access: config.take_spell_access(),
+            input_context: config.take_input_context(),
             ..Default::default()
         };
         assert!(config.take_spell_access().is_none());
+        assert!(config.take_input_context().is_none());
         let baseline = ecs.query::<Entity>().iter(&ecs).count();
         assert!(
             !runtime
@@ -863,6 +865,9 @@ mod tests {
                 .unwrap()
         );
         for ticket in [1201, 1202, 1203, 1204] {
+            let characters = runtime.input_context.as_mut().unwrap();
+            characters.append(65);
+            assert_eq!(characters.snapshot().unwrap().count, (ticket - 1200) as u32);
             if ticket == 1202 {
                 assert_eq!(
                     runtime

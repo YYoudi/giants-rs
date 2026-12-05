@@ -2594,7 +2594,13 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 ### Delphi next steps
 
 5 December dialog-backed camera gate: the authored camera's legacy `mode` is the
-actual dialog level, distinct from camera mode/view/reference. The common App
+actual dialog level, distinct from camera mode/view/reference. Its context
+publication now has a real process-owned character-history backend and an ASCII /
+Backspace Bevy message producer. Original reset/append/context bodies match 96
+supplied programs with no substituted consumer. Held controls are independent;
+unbound text translation cannot become a complete history before actual reset.
+The native dialog UI hooks, process-clock reset adapter and pre-heading camera
+phase remain required before targeted App admission. The common App
 now retains canonical override/owner/status fields through a temporary prefix
 borrow, preserves partial failed writes, and reads actual force/reference values
 instead of independent constants. The explicit inspection lifecycle invokes the

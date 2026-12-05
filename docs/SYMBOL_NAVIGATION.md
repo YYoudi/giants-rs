@@ -57,6 +57,12 @@ identities. The viewport predicate retains **unknown** attribution after fresh
 prototype PS2 lookup; the new reader assigns no additional native identity and
 supplies no override route, query result or ordinary dash admission.
 
+Fresh prototype PS2 input/character/buffer searches select no correspondence for
+[`input_context`](../crates/giants-game/src/input_context.rs), whose acquired PC
+reset/append/context service now has an actual App launch owner and portable
+character-message producer. This **unknown** attribution and its typed ring
+position imply no native device translation, string query or UI/clock admission.
+
 The literal prototype PS2 `camera_set_camera` is an **unknown** navigation route
 for the acquired override writers and shared owner-selection prefix in
 [`camera_override`](../crates/giants-game/src/camera_override.rs). The common
