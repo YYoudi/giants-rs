@@ -16,6 +16,12 @@ actual initialized resident environments and explicit geometry refresh. It check
 initial/moving/primary bounds and missing/stale refusals without query-time
 refresh. Viewport, scalar, eligibility and caller window remain supplied; other
 target families and App admission remain separate.
+The separate `source_delphi_pending_reads_primary_scalar_` control runs an owned
+class73 primary, then the actual near-case motion/terrain-finalization/geometry
+producers before searching with both default readers. Its far case rejects before
+unfinished bounds; missing/failed owners and unfinished accepted geometry remain
+errors. Camera/perception/clock, absent contacts and caller window are controlled.
+Secondary/ANM, App admission, native world scheduling and Windows input stay separate.
 
 For the owned candidate reader control, use the compatible Delphi root/executable
 setup below and run:

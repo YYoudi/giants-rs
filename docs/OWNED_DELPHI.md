@@ -1,5 +1,36 @@
 # Owned Delphi construction, physical state and animation
 
+## Owned Ripper scalar and retained bounds - 5 December 2026
+
+Pending selection now defaults to the independent scalar retained by the real
+Ripper primary. It reuses that owner's acquired updates; absent, uncommitted
+or failed producers remain errors. Neither class speed nor rendered opacity
+is substituted. Other target families still require their own scalar owners.
+
+The installed caller control executes class73's actual mode0/31 primary with
+controlled camera/perception/clock and suppressed sound transport. A nearby
+case completes real common motion, terrain finalization and explicit geometry
+refresh, then publishes its typed pending identity from both default readers.
+A far case produces the rejecting scalar and never requests its deliberately
+unfinished bounds. Missing primary, failed prefix and unfinished accepted
+geometry preserve failure/no replay and cleanup. No primary scalar or current
+box is injected; the optional exports are observation copies only.
+
+Two complete original-PC primary/ordinary-body executions agree on scalar,
+context, mode and RNG. Two full original selectors over the actual 23-actor
+source population agree on chosen identity, selected-player reads and lazy
+scalar/bounds order; all native headers remain unchanged and no modeled actor
+read reaches an unspecified field. Inputs still control camera/perception,
+clock, absent contacts/FX/audio and caller window. Secondary/ANM advancement,
+native world scheduling and App targeting are not acknowledged by these controls.
+Fresh prototype PS2 lookups retain unknown attribution and the previous aliases.
+
+Next connect actual mission selection/viewport, remaining target-family scalar
+and bounds owners, then linked/proxy, override/authority, notification, sequence
+transport and post-world consumers. Ordinary terrestrial dash remains unavailable.
+The exact rendered build below keeps its prior source receipt; this component
+follow-up creates no new public download or Windows-input acceptance.
+
 ## Retained resident bounds for pending selection - 5 December 2026
 
 The pending-world boundary now reads the actual completed resident environment

@@ -2492,6 +2492,18 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned Ripper scalar: pending selection now reads the actual primary's
+independent retained field by default, with no speed/opacity/zero fallback. An
+installed near case runs the primary and real motion/terrain-finalization/bounds
+producers before typed pending publication; the far primary rejects without
+asking for unfinished geometry. Missing/failed primary and unfinished accepted
+geometry retain failure/no replay. Two complete PC primary controls and two
+23-actor selectors agree on compared outputs and lazy order. Camera/perception,
+clock, absent contacts and caller window remain supplied; secondary/ANM and App
+admission remain separate. Other target families, mission selection/viewport and
+linked/proxy/downstream consumers still prevent ordinary dash. Preserve that
+boundary rather than treating this owned component as a completed player action.
+
 5 December retained resident bounds: pending selection now defaults to the
 completed resident environment's cached box. Five installed caller cases check
 initial/moving/primary geometry, stale/missing refusal and cleanup; three valid

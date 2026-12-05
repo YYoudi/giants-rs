@@ -1,7 +1,7 @@
 //! Pre-physical pending selection over the actual common list and owned
 //! eligibility readers. Prototype PS2 attribution remains unknown. Viewport,
-//! selection and scalar producers remain required world services. Cached bounds
-//! default to the completed resident environment owner.
+//! selection remain required world services. Scalar and cached bounds default
+//! to the acquired Ripper primary and completed resident environment owners.
 use super::*;
 use crate::{delphi_pending_target as pending, volume_queries::Bounds};
 
@@ -18,7 +18,18 @@ pub struct Input {
 /// default values, freshly computed collider bounds or gameplay acknowledgments.
 pub trait World {
     fn selected_player(&mut self, session: &Session) -> Result<Option<Id>, String>;
-    fn threshold_value(&mut self, session: &Session, target: Id) -> Result<f32, String>;
+    /// Read the independent scalar retained by the acquired Ripper primary.
+    /// Never substitute its class speed, rendered opacity or a missing owner's
+    /// constructor default. Other actor families require their own real owner.
+    fn threshold_value(&mut self, session: &Session, target: Id) -> Result<f32, String> {
+        session.delphi_readiness_header(target)?;
+        session.ordinary_frame_actor(target)?;
+        let primary = session.ripper_primary(target)?;
+        if primary.failure().is_some() {
+            return Err("Delphi pending scalar owner failed".into());
+        }
+        Ok(primary.state().parameter_184)
+    }
     /// Read the retained output of the explicit environment geometry phase.
     /// Never refresh geometry during selection. Missing, stale or unfinished
     /// owners remain errors; other actor families require their own real owner.

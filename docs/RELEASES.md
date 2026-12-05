@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Delphi owned Ripper scalar - 5 December 2026
+
+The pending-world default now reads the actual Ripper primary's retained scalar
+alongside the completed environment box. An installed near case runs the real
+primary, motion, terrain finalization and geometry producers before typed pending
+publication; a far case rejects before its unfinished box. Missing/failed primary
+and unfinished accepted geometry retain failure/no replay. Two full original-PC
+primary controls and two 23-actor selectors agree on the compared outputs and
+service order. Camera/perception/clock, absent contacts and caller window remain
+controlled. Other target-family owners and App consumers still block ordinary
+dash; no secondary/ANM, world scheduling, new render or Windows-input acceptance
+is implied. Prototype PS2 attribution remains unknown. No public package changes.
+
 ## Delphi retained resident bounds - 5 December 2026
 
 Pending selection now reads the completed resident environment's retained box
