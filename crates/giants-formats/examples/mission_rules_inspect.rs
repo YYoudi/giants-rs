@@ -70,8 +70,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 {
                     println!(
                         "  text {:?}={:?}",
-                        String::from_utf8_lossy(&key),
-                        String::from_utf8_lossy(&value)
+                        String::from_utf8_lossy(key),
+                        String::from_utf8_lossy(value)
                     );
                 }
             }

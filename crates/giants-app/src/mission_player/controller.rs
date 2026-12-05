@@ -1062,6 +1062,7 @@ pub(super) fn update(
                             let obstacles = if std::env::var("GIANTS_MISSION_BUILDING_CLASS")
                                 .as_deref()
                                 == Ok("53")
+                                || crate::frontend_scene::building_objectives_probe()
                             {
                                 controller
                                     .state

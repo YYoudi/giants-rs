@@ -291,6 +291,23 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('924148ccebcd12d6c3
 # and bounded PC controls do not establish ABI or complete gameplay fidelity.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('715eeba5c09c251e28aa754842b406c88cd8a7146c26adaf2bb1290758439468')
 
+# Reviewed exact mission-death source/comment and methodology revisions. The
+# sole added PC alias identifies the independently controlled death predicate;
+# these contain no native listing, byte signature or private research payload.
+# Concurrent navigation revisions preserve the existing minimal alias lines
+# while retaining explicit unknown/probable attribution and fidelity limits.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add(
+    'd8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).update({
+    'afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c',
+    '28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'b950e4f5955f11349c3dab304117716ca766230e9af71db53114884f88701a17',
+    '6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67',
+    '70fa82a4652d958acd47ceb239829770c1e95a06ac8b894db48d5089d988f498',
+})
+
 REVIEWED_HISTORICAL_IMAGES = {
     # Reviewed .12.04.1 receipt-bound Bevy display copies; VP8-only bytes.
     'docs/gallery/media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp': '0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632',
