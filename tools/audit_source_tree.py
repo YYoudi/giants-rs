@@ -767,5 +767,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # Visually inspected exact-build Bevy pistol-contact display copy; VP8-only.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp'] = 'f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd'
 
+# Reviewed concurrent public Kabuto display copy: exact VP8-only bytes and
+# inspected post-recovery image, with supplied-input/fidelity limits retained.
+# This admits no corpus, executable or other image/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp'] = '35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa'
+
 if __name__ == '__main__':
     main()
