@@ -94,7 +94,8 @@ impl Session {
         Ok(())
     }
     /// Exact single-player passive case of the direct-hit wrapper. State0 has
-    /// no hurt callback; class219/state48 uses the empty shared callback. With
+    /// no hurt callback; class53/state7 also has no hurt callback, while
+    /// class219/state48 uses the empty shared callback. With
     /// a living, unmarked recipient, neither callback, kill-credit nor terminal
     /// counter tail can change the actor. This result is invariant under the
     /// wrapper's global guards, so no unknown guard value is supplied here.
@@ -165,6 +166,7 @@ impl Session {
             return Err("passive radial recipient construction not acquired".into());
         }
         if !(target.seed.storage.state() == 0
+            || target.class == 53 && target.seed.storage.state() == 7
             || target.class == 219 && target.seed.storage.state() == 48)
         {
             return Ok(false);
@@ -199,7 +201,7 @@ impl Session {
             (8, 21) => actor
                 .vimp
                 .map(|v| [v.damage, f32::from_bits(fields.configuration[12])]),
-            (_, 0) | (219, 48) => actor
+            (_, 0) | (219, 48) | (53, 7) => actor
                 .passive_damage
                 .map(|damage| [damage, f32::from_bits(fields.configuration[12])]),
             _ => None,

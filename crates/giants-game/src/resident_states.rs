@@ -10340,9 +10340,10 @@ impl Session {
         }
         let actor = staged.residents.get_mut(&id.serial).expect("staged actor");
         actor.acquired_construction = true;
-        if actor.seed.storage.state() == 0 {
+        if actor.seed.storage.state() == 0 || (actor.class == 53 && actor.seed.storage.state() == 7)
+        {
             // Actual pool construction clears this independent header word;
-            // neither the class header nor the state0 copy replaces it.
+            // neither the class header nor the state0/state7 copy replaces it.
             // This runs once before publication, never on a health read/tick.
             actor.passive_damage = Some(0.);
         }
