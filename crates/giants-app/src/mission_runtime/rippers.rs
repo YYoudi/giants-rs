@@ -58,6 +58,11 @@ pub(super) struct View {
     pub class230: usize,
 }
 impl State {
+    pub(super) fn player_contact_for_probe(
+        &self,
+    ) -> Option<&giants_game::controlled_mecc_contacts::Snapshot> {
+        self.controlled_contact.as_ref()
+    }
     pub(in crate::mission_runtime) fn retain_sounds(
         &mut self,
         events: Vec<crate::mission_audio::Event>,

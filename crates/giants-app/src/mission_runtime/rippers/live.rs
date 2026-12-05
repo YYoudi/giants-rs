@@ -88,9 +88,17 @@ struct Services<'a> {
 struct Melee<'a, 's> {
     primary: &'a mut Services<'s>,
     combat: &'a mut dyn super::combat::Services,
+    throw: Option<(giants_game::resident_states::ThrowParameters, u64)>,
 }
 type PrimaryState = primary::State<Id, giants_game::attached_effect_context::Id>;
 impl primary::Services<Id, giants_game::attached_effect_context::Id> for Melee<'_, '_> {
+    fn grab_position_sound(
+        &mut self,
+        state: &PrimaryState,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        primary::Services::grab_position_sound(self.primary, state, random)
+    }
     fn owner_sound(
         &mut self,
         state: &PrimaryState,
@@ -114,6 +122,43 @@ impl primary::Services<Id, giants_game::attached_effect_context::Id> for Melee<'
         random: &mut Random,
     ) -> Result<(), String> {
         primary::Services::remove_effect(self.primary, state, effect, random)
+    }
+}
+impl giants_game::resident_states::RipperHeldServices for Melee<'_, '_> {
+    fn throw_held_player(
+        &mut self,
+        session: &mut Session,
+        source: Id,
+        target: Id,
+        state: &PrimaryState,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        let (parameters, step) = self.throw.ok_or("actual throw globals/step absent")?;
+        session.throw_ripper_held_player(source, target, state, parameters, step, random, self)
+    }
+    fn release_held_player(
+        &mut self,
+        session: &Session,
+        release: giants_game::resident_states::HoldRelease,
+    ) -> Result<(), String> {
+        self.combat.release_held_player(session, release)
+    }
+    fn preflight_held_player(
+        &mut self,
+        session: &Session,
+        source: Id,
+        target: Id,
+        step: u64,
+    ) -> Result<(), String> {
+        self.combat
+            .preflight_held_player(session, source, target, step)
+    }
+    fn start_held_player(
+        &mut self,
+        session: &Session,
+        start: giants_game::resident_states::HoldStart,
+    ) -> Result<(), String> {
+        self.combat.start_held_player(session, start)
     }
 }
 impl giants_game::resident_states::MeccEnemyHitServices for Melee<'_, '_> {
@@ -609,6 +654,7 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                 &mut Melee {
                     primary: &mut services,
                     combat: self.combat,
+                    throw: None,
                 },
             )?,
             (230, 69) => session.update_ripper_variant_grab(
@@ -616,7 +662,28 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                 input,
                 self.controlled_contact,
                 self.random,
-                &mut services,
+                &mut Melee {
+                    primary: &mut services,
+                    combat: self.combat,
+                    throw: None,
+                },
+            )?,
+            (230, 70) => session.update_ripper_variant_throw(
+                id,
+                input,
+                self.random,
+                &mut Melee {
+                    primary: &mut services,
+                    combat: self.combat,
+                    throw: Some((
+                        giants_game::resident_states::ThrowParameters {
+                            horizontal: scalar(0x12c)?,
+                            vertical: scalar(0x130)?,
+                            damage: scalar(0x3e8)?,
+                        },
+                        self.frame.step,
+                    )),
+                },
             )?,
             (230, 68) => session.update_ripper_variant_melee_with_mecc(
                 id,
@@ -630,6 +697,7 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                 &mut Melee {
                     primary: &mut services,
                     combat: self.combat,
+                    throw: None,
                 },
             )?,
             (230, 62) => {
@@ -685,8 +753,7 @@ impl ActorWorldServices for Callbacks<'_, '_> {
         let selection = self.effect_selection(session, id)?;
         let combat = session.state23_combat(id).ok_or("Ripper combat absent")?;
         let class = session.get(id).unwrap().class;
-        if !matches!((class, combat.mode), (73, 31..=39 | 41..=45 | 94) | (230, 61..=69 | 71 | 94))
-        {
+        if !matches!((class, combat.mode), (73, 31..=39 | 41..=45 | 94) | (230, 61..=71 | 94)) {
             return Err(format!(
                 "Ripper class{class} mode{} secondary requires an acquired ordinary selection",
                 combat.mode
@@ -965,6 +1032,23 @@ impl State {
                     session.state23_combat(owner.id).map(|state| state.mode)
                 );
             }
+        }
+        if session.ripper_held_player(frame.controlled).is_some() {
+            let packet = self
+                .controlled_contact
+                .as_ref()
+                .ok_or("held player contact packet absent")?;
+            let pose = session.advance_ripper_held_player_pose(frame.controlled, packet)?;
+            device.apply_held_pose(session, pose)?;
+            let updated = session.controlled_mecc_contact_snapshot(
+                frame.controlled,
+                frame.step,
+                self.controlled_contact_resources
+                    .as_ref()
+                    .ok_or("held contact resources absent")?,
+                packet.sample()?,
+            )?;
+            self.controlled_contact = Some(updated);
         }
         self.advance_markers(session, frame, random, device)?;
         self.advance_projectile_flight(session, frame, random, sounds, device)?;

@@ -51,4 +51,68 @@ pub struct Snapshot {
     /// independently selected from the dedicated triangle mesh and its AABB.
     pub radial_center: [f32; 3],
     pub mesh: crate::object_segment::Mesh,
+    /// Actual selected body descriptor reference4 at this packet's tick.
+    /// Kept as a failure until a hold needs it; unrelated contacts do not
+    /// acknowledge a missing reference or use an identity substitute.
+    pub(crate) grab_reference: Result<crate::procedural_aim::Matrix, String>,
+    pub(crate) pose: crate::controlled_mecc::HitPose,
+    pub(crate) specification: Arc<crate::specification::Prepared>,
+    pub(crate) seconds: f32,
+}
+
+impl Snapshot {
+    pub fn sample(&self) -> Result<Sample<'_>, String> {
+        let descriptor = self
+            .specification
+            .animations
+            .get(&self.slot)
+            .ok_or("Mecc packet descriptor absent")?;
+        let tree = descriptor
+            .animation
+            .trees
+            .iter()
+            .find(|t| t.offset == descriptor.animation.default_tree)
+            .ok_or("Mecc packet default tree absent")?;
+        Ok(Sample {
+            slot: self.slot,
+            name: &descriptor.name,
+            tree: &tree.name,
+            seconds: self.seconds,
+            radius: self.radius,
+        })
+    }
+    pub fn grab_child_reference(&self) -> Result<crate::procedural_aim::Matrix, String> {
+        self.grab_reference.clone()
+    }
+    /// Validate the canonical resource/pose producer, independently of health.
+    /// An actual earlier injury can change velocity without changing geometry.
+    pub fn validate_current(
+        &self,
+        session: &crate::resident_states::Session,
+        owner: crate::resident_states::Id,
+        step: u64,
+    ) -> Result<(), String> {
+        let frame = &session.controlled_mecc_motion(owner, step)?.frame;
+        let fields = session
+            .get(owner)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Mecc packet canonical fields absent")?;
+        if self.owner != owner
+            || self.step != step
+            || self.active != fields.object_flags
+            || self.personality != fields.configuration[14]
+            || self.pose.position.map(f32::to_bits) != frame.position.map(f32::to_bits)
+            || self.pose.angles.map(f32::to_bits) != frame.angles.map(f32::to_bits)
+            || self.pose.scale.to_bits() != frame.scale.to_bits()
+            || !Arc::ptr_eq(
+                &self.specification,
+                session
+                    .specification(owner)
+                    .ok_or("Mecc packet canonical specification absent")?,
+            )
+        {
+            return Err("Mecc packet is stale or belongs to another resource/pose owner".into());
+        }
+        Ok(())
+    }
 }

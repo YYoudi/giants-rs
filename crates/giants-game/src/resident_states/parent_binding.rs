@@ -38,6 +38,9 @@ impl Session {
     pub fn clear_actor_parent(&mut self, id: Id) -> Result<(), &'static str> {
         self.get(id)
             .ok_or("parent binding actor absent or foreign")?;
+        if self.ripper_held_player(id).is_some() {
+            return Err("Ripper-held player requires its actual controller release consumer");
+        }
         let actor = self.residents.get_mut(&id.serial).unwrap();
         if let Some(binding) = actor.attachment.take() {
             actor.retained_attachment_words = Some(binding.into());
