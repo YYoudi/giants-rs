@@ -443,6 +443,17 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 })
 
 
+# Reviewed concurrent Delphi source navigation and public Bevy display copies.
+# Manifest31c48c5 pins all three VP8-only images; no metadata or corpus imported.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d09f529b98909cc014ac10a840013a923e085a0fa833a90f9d526cab5b5dd886')
+for _reviewed_delphi_boost_image in (
+    '1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f',
+    'ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97',
+    'e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a',
+):
+    REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_delphi_boost_image}.webp'] = _reviewed_delphi_boost_image
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
