@@ -433,6 +433,12 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objective
 REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add('44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553')
 # The current-owner method paragraph retains the reviewed mission aliases.
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('df7faebabecca47a7ca3deae03da0c4d8d1015981984603a1112814f293c098b')
+# Exact public concurrent method/receipt prose: existing aliases are unchanged;
+# only handwritten dependency, provider and bounded encounter reports were added.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    '8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a',
+    '6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109',
+})
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db')

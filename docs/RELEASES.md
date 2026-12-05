@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Story1 Ripper combat and source objective owners - 5 December 2026
+
+Runtime `136ce69`, executable
+`8cfc716c028668ce821aaf035120f567f099bcb7dd6f5d93db45f757a87e7e83`,
+passes two bounded Story1 action3 movement/launch/pistol-death/actual1-of4-credit/
+core-retirement/menu cycles in349.703 seconds. Both returns release every entity
+and audio asset, with no pending audio. The same binary passes The Wife's actual
+hold/throw/release and25-point player damage in105.140 seconds. OWNED_NPCS.md
+records controls, inspected images and remaining action1/2, radial-hit, full FX,
+native fidelity and Windows-input limits. Full Story1 combat acceptance stays
+false. This milestone supplies source and a local build, not a competing preview;
+the .12.04.1 download remains a distinct older receipt. No new prototype PS2
+attribution is confirmed.
+
 ## Authored Ripper action3 and wider-map observations - 5 December 2026
 
 Runtime `823aed7` retains source action3 through the acquired ordinary Ripper

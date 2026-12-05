@@ -6,6 +6,23 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Runtime `136ce69`, 5 December: Story1 now passes two bounded action3 movement/
+enemy-launch/pistol-death/core-retirement/menu-re-entry encounters, with an
+actual fresh1/4 objective credit after each kill. Both returns release every
+entity/audio asset with no pending audio. The same binary passes The Wife's
+actual hold/throw/release with25-point player damage. OWNED_NPCS.md pins the
+source, executable, supplied-input scope, inspected images and earlier failures.
+Canonical objective owners, the no-Vimp objective tick and cold-peer retaliation
+publication remove concrete encounter blockers. No new preview is published.
+
+**Next NPC acceptance:** retain this testable common build while connecting the
+distinct authored actions1/2 and active radial/peer-hit consumers. Story1 still
+refuses two authored actors per entry and19 radial attempts on the pinned
+two-session receipt; do not label it whole-map combat or mission completion.
+Story4 still requires its real building health owner and Grandpa retains its
+player-entry prerequisite. These remain separate from this delivered encounter.
+Keep full death FX/items, native fidelity and actual Windows combat open.
+
 Runtime `33d6c83`, 5 December: the ordinary positive class230 hold/throw is now
 connected to the real partial Mecc controller, current references, canonical
 parent/step/epoch checks, source impulse and existing kind3 hurt/death guards.
