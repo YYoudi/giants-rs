@@ -1018,6 +1018,9 @@ impl ActorWorldServices for Callbacks<'_, '_> {
     }
 }
 impl State {
+    pub(in crate::mission_runtime) fn completed_sample(&self, sample: u64) -> bool {
+        self.driver.sample == Some(sample)
+    }
     pub(in crate::mission_runtime) fn quarantine_step(&self) -> Option<u64> {
         self.driver.first_quarantine_step
     }
