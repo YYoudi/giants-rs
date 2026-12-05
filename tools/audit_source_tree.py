@@ -411,6 +411,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("192ec1b8302dedf7a3
 
 # Reviewed owned Delphi consumer link; existing aliases/statuses retained.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f223a1d2e2b3f2b2d26f26d182e9868353f18d29e6d03d8185dd3b51b2ed88fc')
+# Reviewed exact mission-method revision against its reviewed parent: explicit
+# pose/platform-provider scope and unknown routes, without corpus or raw inputs.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db')
 
 
 def approved_images(root):
