@@ -260,7 +260,9 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
                 return Ok(None);
             }
         }
-        let target = self.session.kabuto_query_target_state(self.owner)?.accepted;
+        // The acquired flagged caller consumes the raw query identity. Its
+        // separate visual acceptance filter must not suppress attack eligibility.
+        let target = self.session.kabuto_query_target_state(self.owner)?.raw;
         let eligible =
             self.session
                 .kabuto_target_status(self.owner, target, if bit == 8 { 2 } else { 1 })?;

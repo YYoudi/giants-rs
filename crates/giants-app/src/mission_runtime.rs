@@ -4325,6 +4325,34 @@ mod tests {
     fn source_kabuto_menu_target_navigation_retains_body_camera_and_reenters() {
         check_source_kabuto_menu_entry_with_targets(false, false, true, true);
     }
+    #[test]
+    #[ignore = "Requires installed Kabuto roots; actual positive-target attack refusal, retained prefix/quarantine and fresh entry; no combat availability claim"]
+    fn source_kabuto_menu_positive_attack_keeps_required_continuation_explicit() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::AcceptedAttack,
+        );
+    }
+    #[test]
+    #[ignore = "Requires installed Kabuto roots; flagged attack must consume a genuine raw query before visual acceptance; no supplied target or combat claim"]
+    fn source_kabuto_menu_positive_attack_uses_raw_query_before_acceptance() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::RawAttack,
+        );
+    }
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum KabutoTargetProbe {
+        Navigation,
+        RawAttack,
+        AcceptedAttack,
+    }
     fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         check_source_kabuto_menu_entry_with_targets(camera, missing_definitions, drive, false);
     }
@@ -4334,6 +4362,22 @@ mod tests {
         drive: bool,
         targets: bool,
     ) {
+        check_source_kabuto_menu_entry_with_target_attack(
+            camera,
+            missing_definitions,
+            drive,
+            targets,
+            KabutoTargetProbe::Navigation,
+        );
+    }
+    fn check_source_kabuto_menu_entry_with_target_attack(
+        camera: bool,
+        missing_definitions: bool,
+        drive: bool,
+        targets: bool,
+        probe: KabutoTargetProbe,
+    ) {
+        let attack = probe != KabutoTargetProbe::Navigation;
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -4748,6 +4792,8 @@ mod tests {
                                 }).expect("ordinary mission must supply an eligible attack-intention target");
                             let mut raw_frames=0;
                             let mut accepted_frames=0;
+                            let mut attack_requested=false;
+                            let mut attack_refused=false;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -4757,10 +4803,33 @@ mod tests {
                                 let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
                                 let turn=error.clamp(-32.,32.) as i8;
                                 let forward=if error.abs()<25. && dx*dx+dy*dy>3600. {32} else {0};
+                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::AcceptedAttack=>accepted_frames>0};
+                                let buttons=if due && !attack_requested {
+                                    attack_requested=true;
+                                    eprintln!("Actual menu attack request ticket={ticket} frame={} query={:?}; button4 only, no target/pose/action/hit supplied",step+1,session.kabuto_query_target_state(owner)?);
+                                    4
+                                } else {0};
                                 projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                                 let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
-                                    axes:[turn,0,forward,0],buttons:0,
+                                    axes:[turn,0,forward,0],buttons,
                                 },1./120.,1.,false,&mut sound,&mut events);
+                                if attack && buttons==4 {
+                                    let error=result.expect_err("positive action is still an explicit native continuation requirement");
+                                    assert!(error.contains("Kabuto action policy requires acquired Flag8 continuation"),"{error}");
+                                    let active=runtime.active.as_ref().unwrap();
+                                    let state=active.resident_states.kabuto_query_target_state(owner)?;
+                                    let actual=state.raw.expect("source query must retain its actual raw target");
+                                    assert_eq!(state.accepted.is_some(),probe==KabutoTargetProbe::AcceptedAttack,"raw and visually accepted paths must remain distinct");
+                                    assert!(active.resident_states.kabuto_target_status(owner,Some(actual),2)?);
+                                    let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
+                                    let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed source owner must quarantine replay");
+                                    assert!(replay.starts_with("Kabuto source driver quarantined:"));
+                                    let active=runtime.active.as_ref().unwrap();
+                                    assert_eq!((active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts()),before);
+                                    eprintln!("Actual positive-target attack frontier ticket={ticket} frame={}: {error}; replay quarantined, no invented action or hit",step+1);
+                                    attack_refused=true;
+                                    break;
+                                }
                                 result.unwrap_or_else(|error| panic!("actual target navigation ticket={ticket} frame={} raw_frames={raw_frames} accepted_frames={accepted_frames}: {error}",step+1));
                                 let active=runtime.active.as_ref().unwrap();
                                 let state=active.resident_states.kabuto_query_target_state(owner)?;
@@ -4772,9 +4841,12 @@ mod tests {
                                 assert_eq!(camera.camera_source,"kabuto_entry_world");
                                 assert!(camera.eye.into_iter().all(f32::is_finite));
                             }
-                            assert!(raw_frames>0 && accepted_frames>0,"actual target query must be exercised");
-                            assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),Some(owner));
-                            eprintln!("Actual menu target navigation ticket={ticket}:3600 completed source frames, raw={raw_frames}, accepted={accepted_frames}, current body/camera; commands only, no target/pose/action/Ready supplied");
+                            assert!(raw_frames>0,"actual raw target query must be exercised");
+                            if probe==KabutoTargetProbe::RawAttack {assert_eq!(accepted_frames,0);} else {assert!(accepted_frames>0,"actual visual acceptance must be exercised");}
+                            assert!(!attack || attack_requested,"the requested real query stage must precede the attack request");
+                            assert!(!attack || attack_refused,"positive action refusal remains explicit");
+                            assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),(probe!=KabutoTargetProbe::RawAttack).then_some(owner));
+                            eprintln!("Actual menu target navigation ticket={ticket}: raw={raw_frames}, accepted={accepted_frames}, attack_refused={attack_refused}; commands only, no target/pose/action/Ready supplied");
                             return Ok(());
                         }
                         for step in 0..1200 {
@@ -4882,10 +4954,26 @@ mod tests {
                     );
                     kabuto::release(active);
                     let entry = active.kabuto_resources.as_ref().unwrap().as_ref().unwrap();
-                    assert!(entry.registry.is_empty());
-                    assert!(entry.registry.texture().is_none());
-                    assert!(texture.upgrade().is_none());
-                    kabuto::release(active); // Exact owner already retired; no replay.
+                    if attack {
+                        // The acquired native destructor refuses partial frames.
+                        // Normal scope cancellation still drops its real owners.
+                        assert_eq!(entry.registry.len(), 1);
+                        assert!(
+                            !active
+                                .resident_states
+                                .kabuto_group(owner)
+                                .unwrap()
+                                .cleaned_up()
+                        );
+                        active.resident_states.clear();
+                        drop(active.kabuto_resources.take());
+                        assert!(texture.upgrade().is_none());
+                    } else {
+                        assert!(entry.registry.is_empty());
+                        assert!(entry.registry.texture().is_none());
+                        assert!(texture.upgrade().is_none());
+                        kabuto::release(active); // Exact owner already retired; no replay.
+                    }
                 }
                 active.resident_states.clear();
                 if camera {

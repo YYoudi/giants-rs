@@ -1,5 +1,20 @@
 # Build on Windows with MinGW
 
+Private positive-attack arithmetic controls use
+`GIANTS_KABUTO_ATTACK_SAMPLE_CONTROL` and `GIANTS_KABUTO_ATTACK_RANGE_CONTROL`:
+
+```powershell
+cargo test --locked -p giants-game kabuto_attack_ --target x86_64-pc-windows-gnu -- --include-ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_positive_attack --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The original-PC controls supply already-retained ANM nodes and current field
+inputs, then execute the complete sample and selector with their actual math
+callees. They check sample order and wide-versus-stored minimum arithmetic, not
+cache preparation or live combat. The App control uses the installed Kabuto roots
+and presses button4 only after a genuine target is accepted; the missing Flag8
+continuation must remain explicit, with quarantine and fresh-entry cleanup.
+
 The actual menu-owned target-roster/navigation controls use
 `GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:
 

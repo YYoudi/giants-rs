@@ -8,6 +8,11 @@ fields and owner masks through the shared eligibility predicate.
 Its common Session adapter and unmatched flagged continuation are connected;
 positive target/action selection and impacts remain required. This assigns no
 prototype function identity, signature or ABI and enables no ordinary attack.
+The same unknown route leads to the acquired CPU range dependencies in
+[`kabuto_attack_range`](../crates/giants-game/src/kabuto_attack_range.rs) and
+[`kabuto_attack_sample`](../crates/giants-game/src/kabuto_attack_sample.rs).
+Complete PC controls use supplied retained nodes and field inputs; common ANM
+cache production, the positive parent action and live impacts remain separate.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
 navigation route to the acquired PC request and animation continuations in

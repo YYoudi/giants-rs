@@ -318,6 +318,26 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Positive attack frontier: after actual menu-owned navigation accepts its real
+Ripper, a button4 request at source frame1856 reaches the required Flag8 action
+continuation. Two fresh entries preserve that refusal, completed prefix effects,
+quarantined replay and full scope retirement without inventing a completed frame.
+The flagged policy now correctly consumes the raw query identity, separately
+from visual acceptance. A second two-entry control reaches the same explicit
+requirement at frame823 with a genuine raw target and no accepted target or
+selection indication; the former accepted-only adapter incorrectly suppressed it.
+The ordered attack-range selector and sample arithmetic are now ported as CPU
+dependencies, reusing the shared matrix transform: 256 complete original-PC
+sample comparisons and 32 full selectors agree, including 2,144 ordered sample
+inputs. These controls supply already-retained nodes, affine/motion/bounds fields
+and math context; they do not prove ANM cache production or delivered attacks.
+
+Next connect the actual common ANM epoch/cache, current actor motion and bounds
+to that selector, then acquire the reached parent transition, typed target and
+impact consumers. Preserve cache reuse when sample ticks change within an epoch;
+do not replace it with independently evaluated poses or a missing-node default.
+Ordinary attack input remains disabled and the full gameplay objective stays open.
+
 Current movement dependency: actual menu-owned Rippers exposed an incorrect
 target adapter (actor class/personality were used in place of state/category).
 The adapter now shares the existing acquired predicate and consumes the actual
