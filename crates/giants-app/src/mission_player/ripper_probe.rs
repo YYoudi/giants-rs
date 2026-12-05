@@ -114,6 +114,9 @@ pub(super) struct Input {
 #[derive(Default)]
 pub(super) struct Navigation {
     inspection_reported: bool,
+    departure: Option<(u32, giants_game::volume_queries::Bounds)>,
+    departure_finished: bool,
+    route_departing: bool,
     grab_seen: bool,
     held_source: Option<giants_game::resident_states::Id>,
     throw_seen: Option<u32>,
@@ -409,15 +412,50 @@ pub(super) fn input(
                 snapshot.pistol_hit.is_none()
             }
             && distance < 180.;
-        let waypoint = if routed && !navigation.approach_done && distance > 250. {
-            if navigation.route_actor != snapshot.target_actor {
+        // A terrain-only chase from inside a support building can point into
+        // its underside. The supplied player first follows the actual authored
+        // return destination until outside that support's bounds. This changes
+        // commands only, never the collider, carried actor or mission state.
+        let mut departure_goal = None;
+        if routed && state.carried_load().0 && !navigation.departure_finished {
+            if navigation.departure.is_none() {
+                let support = state.mission_physical_snapshot().1;
+                navigation.departure = state
+                    .mission_colliders()
+                    .iter()
+                    .find(|o| o.fields.id == support)
+                    .map(|o| (support, o.fields.bounds));
+            }
+            if let Some((support, bounds)) = navigation.departure {
+                if (0..2).any(|i| position[i] < bounds.min[i] || position[i] > bounds.max[i]) {
+                    navigation.departure_finished = true;
+                    navigation.route = None;
+                    navigation.route_actor = None;
+                    println!(
+                        "mission_ripper_departure_observed ticket={ticket} step={step} support={support} position={position:?} outside_actual_bounds=true supplied_player_commands=true forced_pose=false"
+                    );
+                } else {
+                    departure_goal = Some(runtime.campaign_return_target(ticket).ok_or(
+                        "carried-player departure pilot requires the actual authored return target",
+                    )?);
+                }
+            }
+        }
+        input.fire &= departure_goal.is_none();
+        let waypoint = if routed
+            && (departure_goal.is_some() || !navigation.approach_done && distance > 250.)
+        {
+            if navigation.route_actor != snapshot.target_actor
+                || navigation.route_departing != departure_goal.is_some()
+            {
                 navigation.route = Some(super::route_probe::Route::prepare(
                     terrain,
                     position,
-                    snapshot.target_position.unwrap_or(target),
+                    departure_goal.unwrap_or(snapshot.target_position.unwrap_or(target)),
                     0.35,
                 )?);
                 navigation.route_actor = snapshot.target_actor;
+                navigation.route_departing = departure_goal.is_some();
             }
             navigation
                 .route
