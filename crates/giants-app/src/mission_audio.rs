@@ -1404,6 +1404,9 @@ fn update(world: &mut World) {
     let paused = !(world
         .resource::<crate::mission_showcase::State>()
         .controls(frontend.flow.phase)
+        || world
+            .resource::<crate::mission_showcase::State>()
+            .kabuto_controls(frontend.flow.phase)
         || owned::requested()
             && std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("owned-player-inspection")
         || kabuto_motion);

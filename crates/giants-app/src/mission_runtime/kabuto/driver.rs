@@ -40,6 +40,9 @@ pub(super) struct Frame<'a> {
     pub global_request: bool,
 }
 impl Driver {
+    pub(super) fn available(&self) -> bool {
+        self.failure.is_none()
+    }
     pub fn prepare(ticket: u64, plan: &Plan, executable: &std::path::Path) -> Result<Self, String> {
         Ok(Self {
             number: 0,

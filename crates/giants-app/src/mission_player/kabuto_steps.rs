@@ -1,8 +1,8 @@
 //! Ticket-owned projected foot draw assets. A successful submission updates the
 //! actual common unlit mesh; it is not a GPU/pixel or startup acknowledgement.
-//! The current-frame batch is a diagnostic adapter: the native retained queue,
-//! fading and submission schedule are not acquired. Ordinary admission remains
-//! refused until those consumers and the impact world lifecycle are connected.
+//! The current-frame batch is a source presentation adapter: native submission
+//! lifetime, fading and schedule remain unverified. Bounded source movement is
+//! separate from full native initializer and campaign admission.
 //! Prototype PS2 FootDust remains an unknown navigation route.
 use bevy::{
     asset::RenderAssetUsages,
@@ -189,6 +189,13 @@ impl Mounted {
     }
 }
 impl State {
+    pub(crate) fn resident(&self, ticket: u64, owner: Id) -> bool {
+        self.failure.is_none()
+            && self
+                .mounted
+                .as_ref()
+                .is_some_and(|m| m.ticket == ticket && m.owner == owner)
+    }
     #[cfg(test)]
     pub(crate) fn impact_families(&self) -> &[giants_game::kabuto_step_impact::Family] {
         self.mounted

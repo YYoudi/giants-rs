@@ -21,6 +21,7 @@ enum Mode {
     Loading,
     Opening,
     Mecc,
+    Kabuto,
     Free,
     Unavailable,
 }
@@ -53,6 +54,13 @@ impl Default for State {
     }
 }
 impl State {
+    pub(crate) fn is_kabuto_preview(&self) -> bool {
+        self.enabled && self.mode == Mode::Kabuto
+    }
+    pub(crate) fn kabuto_controls(&self, phase: Phase) -> bool {
+        phase == Phase::Gameplay && !self.is_free()
+            || phase == Phase::AwaitingRuntime && self.is_kabuto_preview()
+    }
     pub(crate) fn is_mecc_preview(&self) -> bool {
         self.enabled && self.mode == Mode::Mecc
     }
@@ -87,6 +95,11 @@ pub(crate) fn mecc_preview(world: &World) -> bool {
     world
         .get_resource::<State>()
         .is_some_and(State::is_mecc_preview)
+}
+pub(crate) fn kabuto_preview(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(State::is_kabuto_preview)
 }
 fn preview_opening(world: &World) -> bool {
     world
@@ -182,6 +195,24 @@ fn enter_free(world: &mut World, ticket: u64, reason: &str) {
     );
 }
 fn finish_preview(world: &mut World, ticket: u64, reason: &str) {
+    // Body, profile and projection assets can finish after the opening. Keep
+    // waiting for the real source capability instead of entering free camera.
+    if world
+        .resource::<crate::mission_runtime::Runtime>()
+        .kabuto_movement_candidate(ticket)
+        && !crate::mission_player::kabuto::resident(world, ticket)
+    {
+        return;
+    }
+    if crate::mission_player::kabuto::resident(world, ticket) {
+        world.resource_mut::<State>().mode = Mode::Kabuto;
+        crate::mission_opening::stop_preview(world);
+        crate::mission_player::kabuto::publish_camera(world);
+        println!(
+            "showcase_kabuto_control ticket={ticket} reason={reason:?} source_movement_camera=true native_initializer_ack=false campaign_ready=false actions_complete=false"
+        );
+        return;
+    }
     let carried_resident = crate::mission_carry::resident(world, ticket);
     if world
         .resource::<crate::mission_runtime::Runtime>()
@@ -239,7 +270,11 @@ pub(crate) fn update(world: &mut World) {
     }
     if phase == Phase::Failed {
         world.resource_mut::<State>().mode = Mode::Unavailable;
-    } else if phase == Phase::AwaitingRuntime && !free(world) && !mecc_preview(world) {
+    } else if phase == Phase::AwaitingRuntime
+        && !free(world)
+        && !mecc_preview(world)
+        && !kabuto_preview(world)
+    {
         let runtime = world.resource::<crate::mission_runtime::Runtime>();
         let staging_failed = runtime.failed_ticket() == Some(ticket);
         let needs = world
@@ -495,6 +530,9 @@ fn overlay(world: &mut World) {
             Mode::Free => "FREE CAMERA - scene preview",
             Mode::Opening => "CINEMATIC PREVIEW - mission admission incomplete",
             Mode::Mecc => "MECC PREVIEW - mission rules incomplete",
+            Mode::Kabuto => {
+                "KABUTO - movement / mouse camera; actions and mission rules incomplete"
+            }
             Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
             Mode::Loading => match frontend.flow.phase {
                 Phase::Cinematic => "CINEMATIC",
@@ -522,6 +560,8 @@ fn overlay(world: &mut World) {
             },
             if mode == Mode::Free {
                 "\nZQSD / WASD or arrows: move | RMB: look | Space / Ctrl: up / down | Shift: faster | R: reset | F7: focus initial body"
+            } else if mode == Mode::Kabuto {
+                "\nConfigured Kabuto movement keys / mouse: turn and look | Jump / attacks / feeding / growth: unavailable"
             } else {
                 ""
             },
@@ -551,6 +591,32 @@ fn overlay(world: &mut World) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn kabuto_movement_gates_do_not_enable_mecc_or_menu_input() {
+        let state = State {
+            enabled: true,
+            mode: Mode::Kabuto,
+            ..Default::default()
+        };
+        assert!(state.kabuto_controls(Phase::AwaitingRuntime));
+        assert!(!state.controls(Phase::AwaitingRuntime));
+        for phase in [
+            Phase::Menu,
+            Phase::Splash,
+            Phase::Loading,
+            Phase::Cinematic,
+            Phase::Objectives,
+            Phase::MissionFailure,
+        ] {
+            assert!(!state.kabuto_controls(phase));
+        }
+        let free = State {
+            mode: Mode::Free,
+            ..state
+        };
+        assert!(!free.kabuto_controls(Phase::Gameplay));
+        assert!(!free.kabuto_controls(Phase::AwaitingRuntime));
+    }
     #[test]
     fn mecc_preview_control_is_separate_from_loading_and_campaign_readiness() {
         let mut state = State::default();

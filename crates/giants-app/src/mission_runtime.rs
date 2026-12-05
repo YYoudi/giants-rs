@@ -4407,6 +4407,11 @@ mod tests {
                     ..Default::default()
                 };
                 runtime.initialize_kabuto_resources(ticket);
+                assert_eq!(
+                    runtime.kabuto_movement_candidate(ticket),
+                    !missing_definitions
+                );
+                assert!(!runtime.kabuto_movement_candidate(ticket + 1));
                 let active = runtime.active.as_ref().unwrap();
                 if missing_definitions {
                     assert!(active.kabuto_resources.as_ref().unwrap().is_err());
@@ -4535,6 +4540,7 @@ mod tests {
                             let (_, body) = runtime.kabuto_body().ok_or("menu-owned source body absent")?;
                             assert_eq!(body.owner,owner);
                             assert!(body.current(&runtime.active.as_ref().unwrap().resident_states));
+                            assert!(runtime.kabuto_movement_candidate(ticket));
                             let actual=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
                             assert_eq!(runtime.actor_audio_position(ticket,owner),Some(actual),
                                 "real actor audio must follow the current canonical Kabuto pose");

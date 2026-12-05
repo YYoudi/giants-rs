@@ -332,6 +332,38 @@ impl Camera {
 }
 
 impl Runtime {
+    /// Bounded source locomotion capability, separate from native initialization
+    /// and campaign admission. No pending requirement is acknowledged here.
+    pub(crate) fn kabuto_movement_candidate(&self, ticket: u64) -> bool {
+        (|| -> Option<()> {
+            let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+            if !active.payload.packet.needs.is_empty()
+                || active.payload.kabuto_camera_inspection.is_some()
+            {
+                return None;
+            }
+            let (body_ticket, body) = self.kabuto_body()?;
+            if body_ticket != ticket {
+                return None;
+            }
+            let group = active.resident_states.kabuto_group(body.owner)?;
+            let entry = active.kabuto_resources.as_ref()?.as_ref().ok()?;
+            entry.validate_world().ok()?;
+            if group.cleaned_up()
+                || !entry.camera.as_ref().ok()?.current(&active.resident_states)
+                || !entry.driver.as_ref().ok()?.available()
+                || entry
+                    .registry
+                    .owner(group.geometry_registration.as_ref()?)
+                    .ok()?
+                    != body.owner
+            {
+                return None;
+            }
+            Some(())
+        })()
+        .is_some()
+    }
     /// Actual current source listener, without the Mecc controller's mirror or
     /// an inspection-camera/default-matrix substitution.
     pub(crate) fn kabuto_audio_view(&self, ticket: u64) -> Option<[f32; 16]> {

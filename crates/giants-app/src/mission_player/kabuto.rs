@@ -45,6 +45,42 @@ fn held(
     crate::mecc_input::physical_pressed(physical, keys, mouse, false)
 }
 pub(crate) mod probe;
+pub(crate) fn resident(world: &mut World, ticket: u64) -> bool {
+    let runtime = world.resource::<crate::mission_runtime::Runtime>();
+    let Some((source_ticket, owner, _)) = runtime.kabuto_input_source() else {
+        return false;
+    };
+    if source_ticket != ticket
+        || !runtime.kabuto_movement_candidate(ticket)
+        || !world
+            .resource::<super::kabuto_steps::State>()
+            .resident(ticket, owner)
+        || world.resource::<Input>().failure.is_some()
+        || !matches!(world.resource::<Input>().profile, Some(Ok(_)))
+    {
+        return false;
+    }
+    world
+        .query::<&super::DrawnPlayer>()
+        .iter(world)
+        .any(|p| p.ticket == ticket)
+}
+pub(crate) fn publish_camera(world: &mut World) {
+    let Ok(Some(candidate)) = world
+        .resource::<crate::mission_runtime::Runtime>()
+        .environment_candidate()
+    else {
+        return;
+    };
+    let ticket = candidate.ticket;
+    let mut scene = world.resource_mut::<crate::world_scene::Scene>();
+    scene.validation_camera = Some(candidate.camera);
+    scene.camera_source = candidate.camera_source;
+    scene.camera_origin = Some(candidate.eye);
+    world
+        .resource_mut::<crate::mission_environment::State>()
+        .inspect(ticket, candidate.eye);
+}
 /// Common source step for real input and the explicitly isolated graphical
 /// control. Neither caller can acknowledge native startup requirements.
 pub(super) fn advance_source(
@@ -123,7 +159,9 @@ pub(super) fn update(world: &mut World) {
     let enabled = source
         .as_ref()
         .is_some_and(|(ticket, _, _)| *ticket == frontend.flow.ticket)
-        && frontend.flow.phase == giants_game::mission_loading::Phase::Gameplay
+        && world
+            .resource::<crate::mission_showcase::State>()
+            .kabuto_controls(frontend.flow.phase)
         && !crate::mission_showcase::free(world)
         && !world.contains_resource::<crate::cinematic_camera::Cinematic>()
         && world.contains_resource::<crate::world_scene::Scene>();
@@ -193,6 +231,7 @@ pub(super) fn update(world: &mut World) {
             }
             input.remainder-=step;
         }
+        if input.failure.is_none() { publish_camera(world); }
     });
 }
 
