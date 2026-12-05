@@ -37,6 +37,21 @@ pub struct Icon {
     /// Explicit debug opcode0x36 admission family. None preserves an absent write
     /// or an unacquired profile; it is not a fabricated native default.
     pub player_type: Option<i32>,
+    /// Only explicit declaration writes. Missing values are not native defaults.
+    pub shop: IconFields,
+}
+/// Shared icon metadata consumed by shops and equipment, not purchase rules.
+/// Prototype PS2 IconDef* names are navigation candidates, not an attribution
+/// of the PC command dispatcher or permission to import a prototype layout.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct IconFields {
+    pub style: Option<i32>,
+    pub wield_class: Option<i32>,
+    pub pickup_class: Option<i32>,
+    pub ammo_icon: Option<i32>,
+    pub max_ammo: Option<i32>,
+    pub give_ammo: Option<i32>,
+    pub menu_type: Option<i32>,
 }
 #[derive(Clone, Debug)]
 pub struct Catalog {
@@ -176,6 +191,7 @@ pub fn parse_with_profile(data: &[u8], profile: Profile) -> Result<Catalog, Erro
                         projectile: -1,
                         weight: 0,
                         player_type: None,
+                        shop: IconFields::default(),
                     },
                 );
                 icon = Some(id);
@@ -194,7 +210,21 @@ pub fn parse_with_profile(data: &[u8], profile: Profile) -> Result<Catalog, Erro
                     } else if r.opcode == 0x36 && profile == Profile::Debug {
                         i.player_type = Some(r.args[0] as i32);
                     } else {
-                        out.unprojected_records += 1;
+                        let field = match r.opcode {
+                            0x26 => Some(&mut i.shop.style),
+                            0x27 => Some(&mut i.shop.wield_class),
+                            0x29 => Some(&mut i.shop.pickup_class),
+                            0x2a => Some(&mut i.shop.ammo_icon),
+                            0x2d => Some(&mut i.shop.max_ammo),
+                            0x2e => Some(&mut i.shop.give_ammo),
+                            0x2f => Some(&mut i.shop.menu_type),
+                            _ => None,
+                        };
+                        if let Some(field) = field {
+                            *field = Some(r.args[0] as i32);
+                        } else {
+                            out.unprojected_records += 1;
+                        }
                     }
                 } else {
                     out.inactive_records += 1;

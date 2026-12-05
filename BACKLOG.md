@@ -25,6 +25,16 @@ actual Mecc/Delphi crosshair/weapon/slot/equipment textures in an installed cont
 The resource inventory stays private. This is not shop, weapon or HUD gameplay
 acceptance and does not change the .12.05.1 download.
 
+Further acquired components now cover explicit source item metadata, offline
+mini-shop availability/use notices, the dedicated base plus three additional
+weapon slots, capacity/refill admission and ammunition-backed grant stores.
+The admission result preserves conversion of an owned weapon into its ammunition
+icon. Private original-PC comparisons pass; no prototype correspondence is newly
+confirmed. These services still require real shop access/transaction, carried
+person/wield consumers and one inventory shared by shots and the HUD. Detailed
+component scope and counts are in SHOPS_AND_ARSENAL.md; they do not finish the
+ordinary gameplay acceptance or alter the published preview.
+
 Scope order: a complete usable weapons shop and a useful acquired weapon against
 barracks first; inventory HUD and source range-sensitive reticle are part of that
 path. Inspect mines/grenades and shield/bush/repair/healing/pop-up-bomb equipment;

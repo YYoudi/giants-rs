@@ -59,3 +59,36 @@ resources without assigning behavior from filenames. An installed-data control
 passes sixteen actual crosshair, weapon, slot and equipment textures. This is
 decoding/resource evidence only: shop transactions, weapon consumers and a
 rendered inventory/reticle remain required by the active acceptance.
+
+## Inventory and stock component checkpoint
+
+The weapon catalog now exposes explicit style, wield/pickup class, ammunition
+link, maximum/give quantity and menu-family writes. An absent write stays
+unknown; no native default table is bundled. Source and reordered/reset/signed
+synthetic programs match the PC dispatcher in 2,033 explicit field comparisons.
+
+`minishop` reads the real two-family stock payload, tests the first matching
+cooldown against actual current shop selections, and applies the first matching
+use-notice store. Offline native comparisons cover 336 availability cases and
+32 use-notice contexts. These operations are not inventory grants or purchases.
+
+`mecc_weapon_inventory` distinguishes the dedicated base slot and three
+additional weapon slots. Its ammunition-backed capacity/refill admission keeps
+the native output icon: a permitted refill changes the requested weapon into
+its ammunition icon. The transaction must consume that output, since weapon and
+ammunition declarations can have different give quantities. The separate grant
+component stages actual slot/selection/reserve stores; an existing weapon is
+selected rather than duplicated. It acknowledges no carried-person release,
+wield replacement, network operation or sound. The existing six-weight mass
+projection remains a separate acquired service; do not reinterpret its array
+as the complete four-slot weapon inventory.
+
+Original-PC comparisons pass 2,940 finite offline uncarried-player admission /
+grant cases across the seven ammunition-backed weapon profiles, including full
+slots, explicit destinations, existing ownership and source-default quantities.
+The separate ammunition-only component passes 448 comparisons, retaining the
+machinegun's floating reserve and integer overflow/capping behavior elsewhere.
+These are intermediate components, not rendered gameplay acceptance. No new
+prototype PS2 attribution is confirmed. The next integration must bind actual
+shop entry/exit and the complete transaction, then the same player inventory to
+wield, shots and HUD. The public download remains unchanged.

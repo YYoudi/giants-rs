@@ -722,6 +722,7 @@ pub mod mecc_inventory;
 pub mod mecc_location_dispatch;
 pub mod mecc_locomotion;
 pub mod mecc_model_motion;
+pub mod mecc_weapon_inventory;
 
 pub mod actor_primary_gate;
 pub mod actor_session_predicates;
@@ -770,6 +771,7 @@ pub mod mecc_subjective;
 pub mod mecc_world;
 pub mod mecc_world_camera;
 pub mod menu_art;
+pub mod minishop;
 pub mod positional_effect_audio;
 pub mod primary_enemy_fire;
 pub mod primary_surface_marker;

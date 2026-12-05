@@ -1,5 +1,25 @@
 # Original symbol navigation
 
+## Shops and weapon inventory
+
+The literal prototype PS2 `minishop_icon_is_available` and
+`minishop_use_icon__FP6OBJECTii` are **unknown** navigation routes to the acquired
+PC stock predicates/stores in [`minishop`](../crates/giants-game/src/minishop.rs).
+The current-customer shop choices remain separate from player item admission.
+`WeaponIdGetSlot__FP6OBJECT`, `WeaponIdCheck__FP6OBJECT` and
+`item_get_ammo` are **unknown** routes for
+[`mecc_weapon_inventory`](../crates/giants-game/src/mecc_weapon_inventory.rs)
+and the ammunition-only stores in
+[`mecc_ammunition`](../crates/giants-game/src/mecc_ammunition.rs).
+Literal IconDef* names also guide the explicit catalog metadata projection in
+[`weapons`](../crates/giants-formats/src/weapons.rs). These are search routes,
+not confirmed original function identities, prototype signatures or ABI imports.
+Private PC comparisons cover bounded stock, capacity, slot and ammunition
+components. Ordinary shop access/purchase, wield changes, firing and the rendered
+inventory/reticle remain required by [the active method](SHOPS_AND_ARSENAL.md).
+
+## Other acquired services
+
 The literal prototype PS2 `kabuto_attack_or_eat__FRC10CntrlInputif` is an
 **unknown** navigation route to the acquired PC predicate in
 [`kabuto_target_status`](../crates/giants-game/src/kabuto_target_status.rs).

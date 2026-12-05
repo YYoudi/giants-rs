@@ -248,6 +248,7 @@ mod tests {
                     projectile: 17,
                     weight: 1,
                     player_type: None,
+                    shop: Default::default(),
                 },
             )]
             .into_iter()

@@ -85,3 +85,62 @@ pub fn consume_base_pistol(icon: i32) -> Result<(), &'static str> {
         Err("other weapon depletion requires its actual producer")
     }
 }
+
+/// Acquired ammunition-only stores from the debug PC item-grant helper.
+/// Prototype PS2 `item_get_ammo` is a navigation candidate; its attribution is
+/// unknown. This component grants no weapon, slot, effect or pickup notice.
+/// Negative quantity selects the explicit source give amount. Missing source
+/// metadata and other item families remain errors rather than guessed defaults.
+pub fn add_declared(
+    state: u8,
+    payload: &mut [u8],
+    icon: i32,
+    quantity: i32,
+    catalog: &giants_formats::weapons::Catalog,
+) -> Result<(), &'static str> {
+    if state != 2 {
+        return Err("ammunition grant requires normal debug Mecc state");
+    }
+    let offset = match icon {
+        37 => 0x14c,
+        38 => 0x15c,
+        39 => 0x160,
+        40 => 0x164,
+        41 => 0x168,
+        42 => 0x16c,
+        43 => 0x170,
+        _ => return Err("item grant outside acquired ammunition-only family"),
+    };
+    let fields = catalog
+        .icons
+        .get(&icon)
+        .ok_or("ammunition icon absent")?
+        .shop;
+    let maximum = fields.max_ammo.ok_or("ammunition maximum not declared")?;
+    let quantity = if quantity < 0 {
+        fields
+            .give_ammo
+            .ok_or("ammunition give amount not declared")?
+    } else {
+        quantity
+    };
+    let previous = word(payload, offset)?;
+    let result = if icon == 38 {
+        let previous = f32::from_bits(previous);
+        if !previous.is_finite() {
+            return Err("floating ammunition outside acquired finite profile");
+        }
+        // Native signed-integer load and extended addition precede its f32
+        // store; do not round the supplied integer to f32 before the addition.
+        let sum = (f64::from(previous) + f64::from(quantity)) as f32;
+        if f64::from(sum) > f64::from(maximum) {
+            (maximum as f32).to_bits()
+        } else {
+            sum.to_bits()
+        }
+    } else {
+        (previous as i32).wrapping_add(quantity).min(maximum) as u32
+    };
+    payload[offset..offset + 4].copy_from_slice(&result.to_le_bytes());
+    Ok(())
+}

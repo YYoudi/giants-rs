@@ -828,5 +828,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac',
 })
 
+# Reviewed shop/inventory navigation delta: literal ELF names, unknown
+# attributions and bounded component links only. Existing aliases preserved;
+# no native listings, raw tables, assets or new ABI claim. Exact blob/path only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4e2fa8826e29a708924d686fe422b2e0c4ce18a1cf1bdb43a196ed8752254f1e')
+
 if __name__ == '__main__':
     main()
