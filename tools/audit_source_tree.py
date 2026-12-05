@@ -459,6 +459,15 @@ for _reviewed_delphi_boost_image in (
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('82f09231496d1471e46b03eb2530eb456b1fbae6e1ae60868b294726ab2771c2')
 
 
+# Reviewed concurrent Delphi unknown source routes and public Bevy shore copy.
+# Exact minimal documents and manifest4fd0fa29 VP8-only display image.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '8df60652cf9bb472d9053e4dceb1898575818848bf273ab172fc4eae8c8cacd2',
+    '0c63059b6579e15d4d9a265d1a74958164aacbae8ac373f41b7344ea6f783a4c',
+})
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp'] = 'ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74'
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
