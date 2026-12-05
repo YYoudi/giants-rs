@@ -70,6 +70,45 @@ pub enum Request {
         anchor: Anchor,
     },
 }
+/// Current source ANM/actor data at the event boundary. These are owned Rust
+/// values, not a native object or prototype PS2 memory layout.
+pub struct Actor<'a> {
+    pub owner: crate::resident_states::Id,
+    pub fields: &'a crate::actor_fields::Fields,
+    pub references: &'a [crate::procedural_aim::Matrix],
+    pub affine: Option<crate::actor_affine::Cache>,
+    /// Actual current ANM model rates when supplied by the owning phase.
+    pub model: Option<[f32; 4]>,
+}
+/// Ordered world effects. Successful handling acknowledges the requested
+/// service only; queued audio is not device playback. Required effects refuse
+/// at their exact boundary and previously completed effects remain retained.
+pub trait Services {
+    fn execute(&mut self, actor: Actor<'_>, request: Request) -> Result<(), String>;
+    /// The ANM owner lends its actual shared allocator to nested animation.
+    fn execute_with_epoch(
+        &mut self,
+        actor: Actor<'_>,
+        request: Request,
+        _epoch: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.execute(actor, request)
+    }
+    /// An owning phase can expose its actual session for synchronous births.
+    /// The default preserves existing backends; it supplies no new effect.
+    fn execute_in_session(
+        &mut self,
+        _session: &mut crate::resident_states::Session,
+        actor: Actor<'_>,
+        request: Request,
+        _epoch: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.execute(actor, request)
+    }
+    /// Sample lazily after ContactBegin, as in the acquired PC caller. The
+    /// pure request kernel's supplied scalar is not a live actor producer.
+    fn contact_scalar(&mut self, owner: crate::resident_states::Id) -> Result<f32, String>;
+}
 #[derive(Debug)]
 pub struct Dispatch {
     pub fired: bool,

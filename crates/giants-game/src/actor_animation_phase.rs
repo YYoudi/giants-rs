@@ -53,6 +53,15 @@ impl Pipeline<'_> {
         sample: Sample,
         seconds: f32,
     ) -> Result<Pass, String> {
+        self.advance_sample_with_events(fields, sample, seconds, None)
+    }
+    pub fn advance_sample_with_events(
+        &mut self,
+        fields: &Fields,
+        sample: Sample,
+        seconds: f32,
+        events: Option<&mut dyn crate::animation_event_dispatch::Services>,
+    ) -> Result<Pass, String> {
         let mut durations = vec![None; 256];
         for (&slot, descriptor) in &self.specification.animations {
             durations[usize::from(slot)] = Some(descriptor.template.duration);
@@ -79,7 +88,7 @@ impl Pipeline<'_> {
             self.references
                 .update_current(&self.channels, self.last_stamp)?;
             let matrices = self.references.matrices();
-            visits = self.bank.dispatch(
+            visits = self.bank.dispatch_with_events(
                 mecc_animation_events::Input {
                     owner: self.owner,
                     fields,
@@ -95,6 +104,12 @@ impl Pipeline<'_> {
                 },
                 &mut self.contexts,
                 &mut self.random,
+                events,
+                mecc_animation_events::EventFrame {
+                    affine: sample.affine,
+                    model: Some(sample.model),
+                    epoch: Some(&mut *self.stamp),
+                },
             )?;
             references = Some(matrices.to_vec());
         }

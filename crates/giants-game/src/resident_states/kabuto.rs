@@ -96,14 +96,38 @@ mod reference_query_tests;
 mod resources_phase;
 
 impl Session {
-    /// Common history entry before the bounded Kabuto motion prefix. No complete
-    /// primary is acknowledged; a completed prefix cannot start another frame
-    /// until the remaining native phases have a real consumer.
+    /// Primary rate history before the bounded motion prefix. Position history
+    /// is supplied externally; the live outer caller uses `begin_kabuto_world_frame`.
+    /// No complete primary is acknowledged, and no completion marker is reset.
     pub fn begin_kabuto_motion_history(
         &mut self,
         owner: Id,
         number: u64,
         commands: [u8; 8],
+    ) -> Result<bool, String> {
+        self.begin_kabuto_history(owner, number, commands, false)
+    }
+
+    /// Outer live frame: copy the actual preceding pose before the primary
+    /// rate-history wrapper. Component controls can instead supply their
+    /// already prepared history to `begin_kabuto_motion_history`.
+    /// The same earned-frame guard rejects duplicate or failed-frame entry;
+    /// no completion marker is reset or manufactured here.
+    pub fn begin_kabuto_world_frame(
+        &mut self,
+        owner: Id,
+        number: u64,
+        commands: [u8; 8],
+    ) -> Result<bool, String> {
+        self.begin_kabuto_history(owner, number, commands, true)
+    }
+
+    fn begin_kabuto_history(
+        &mut self,
+        owner: Id,
+        number: u64,
+        commands: [u8; 8],
+        position_history: bool,
     ) -> Result<bool, String> {
         let actor = self
             .get(owner)
@@ -147,6 +171,13 @@ impl Session {
         let group = actor.kabuto_group.as_mut().unwrap();
         group.motion.commands = commands;
         if entry.invoke {
+            if position_history {
+                actor
+                    .construction_fields
+                    .as_mut()
+                    .unwrap()
+                    .advance_position_history();
+            }
             group.motion.previous_model = entry.previous_rates.map(f32::from_bits);
             group.motion_history = Some(number);
             group.primary_started = true;
@@ -919,9 +950,10 @@ impl Session {
         group.procedural_texture = Some(texture);
         Ok(())
     }
-    /// Acquired custom destructor phase for a registered cold group. Marking
-    /// retains actors/lists. The common state transition and GPU release remain
-    /// separate; this does not retire the owner or admit another player.
+    /// Acquired custom destructor for a registered cold group or an earned,
+    /// completed ordinary source frame. Its empty-extra-reference profile does
+    /// not depend on physical pose/channel values. Marking retains actors/lists;
+    /// the common owner transition and GPU release remain separate.
     pub fn cleanup_registered_kabuto(
         &mut self,
         owner: Id,
@@ -937,7 +969,10 @@ impl Session {
         if actor.class != 1
             || actor.seed.storage.state() != 1
             || group.cleaned_up
-            || group.primary_started
+            || (group.primary_started
+                && !group
+                    .completed_frame
+                    .is_some_and(|receipt| receipt.current(self)))
             || group.extra.is_some()
             || actor.world_tick.is_some()
             || actor.controlled_motion.is_some()
@@ -948,7 +983,7 @@ impl Session {
                 .is_none_or(|p| p.len() != 844 || p[0x32c..0x330] != [0; 4])
         {
             return Err(
-                "Kabuto cleanup outside acquired cold/empty-extra-reference profile".into(),
+                "Kabuto cleanup requires cold or completed source frame and empty-extra-reference profile".into(),
             );
         }
         let handle = group

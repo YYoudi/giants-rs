@@ -4,9 +4,42 @@ use crate::{
     resident_states::{Id, Session},
     scene_resources::{ModelAsset, SceneResources},
 };
+use std::sync::Arc;
+
+/// Immutable upload inputs owned by one actor and resource context. Animation,
+/// positions, normals, affine matrices and phase receipts are never cached here.
+pub struct ModelCache {
+    owner: Id,
+    class: i32,
+    specification: Arc<crate::specification::Prepared>,
+    resources: Arc<SceneResources>,
+    model: Arc<ModelAsset>,
+}
+impl ModelCache {
+    fn for_owner(
+        &self,
+        resources: &Arc<SceneResources>,
+        session: &Session,
+        owner: Id,
+    ) -> Result<Arc<ModelAsset>, String> {
+        if self.owner != owner
+            || !Arc::ptr_eq(resources, &self.resources)
+            || session.get(owner).is_none_or(|a| a.class != self.class)
+            || session
+                .specification(owner)
+                .is_none_or(|s| !Arc::ptr_eq(s, &self.specification))
+        {
+            return Err(
+                "body model cache belongs to another actor, specification or resource context"
+                    .into(),
+            );
+        }
+        Ok(self.model.clone())
+    }
+}
 
 pub struct Prepared {
-    pub model: ModelAsset,
+    pub model: Arc<ModelAsset>,
     pub positions: Vec<[f32; 3]>,
     /// Known absence follows the acquired no-normal draw route. Preparation
     /// errors on a model declaring normals remain errors.
@@ -104,7 +137,7 @@ impl Prepared {
         owner: Id,
         number: u64,
     ) -> Result<Self, String> {
-        Self::from_frame(resources, session, owner, number, Phase::Delphi)
+        Self::from_frame(resources, session, owner, number, Phase::Delphi, None)
     }
     /// Consume Kabuto's actual completed ANM/gravity phase and its shared model
     /// buffers. This advances neither native primary/history nor initializer
@@ -115,7 +148,33 @@ impl Prepared {
         owner: Id,
         number: u64,
     ) -> Result<Self, String> {
-        Self::from_frame(resources, session, owner, number, Phase::Kabuto)
+        Self::from_frame(resources, session, owner, number, Phase::Kabuto, None)
+    }
+    /// Reuse only immutable source assets, while consuming the same real
+    /// current ANM/deformation/normal/affine providers as the uncached path.
+    /// A foreign or replaced owner/context is an error, never a cache reset.
+    pub fn from_kabuto_frame_cached(
+        resources: &Arc<SceneResources>,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        cache: &mut Option<ModelCache>,
+    ) -> Result<Self, String> {
+        let model = cache
+            .as_ref()
+            .map(|c| c.for_owner(resources, session, owner))
+            .transpose()?;
+        let prepared = Self::from_frame(resources, session, owner, number, Phase::Kabuto, model)?;
+        if cache.is_none() {
+            *cache = Some(ModelCache {
+                owner,
+                class: prepared.class,
+                specification: prepared.specification.clone(),
+                resources: resources.clone(),
+                model: prepared.model.clone(),
+            });
+        }
+        Ok(prepared)
     }
     fn from_frame(
         resources: &SceneResources,
@@ -123,6 +182,7 @@ impl Prepared {
         owner: Id,
         number: u64,
         phase: Phase,
+        model: Option<Arc<ModelAsset>>,
     ) -> Result<Self, String> {
         let epoch = phase.completed_epoch(session, owner, number)?;
         session.prepare_actor_positions(owner, 0, epoch, false)?;
@@ -149,6 +209,7 @@ impl Prepared {
                     phase,
                 },
             )),
+            model,
         )
     }
     pub fn from_session(
@@ -156,13 +217,14 @@ impl Prepared {
         session: &Session,
         owner: Id,
     ) -> Result<Self, String> {
-        Self::snapshot(resources, session, owner, None)
+        Self::snapshot(resources, session, owner, None, None)
     }
     fn snapshot(
         resources: &SceneResources,
         session: &Session,
         owner: Id,
         evaluated: Option<(Vec<[f32; 3]>, Evaluated)>,
+        model: Option<Arc<ModelAsset>>,
     ) -> Result<Self, String> {
         let actor = session
             .get(owner)
@@ -186,14 +248,20 @@ impl Prepared {
             .first()
             .and_then(Option::as_ref)
             .ok_or("initial body model absent")?;
-        let model = resources
-            .model_slot_for_body(
-                actor.class,
-                0,
-                crate::scene_resources::TextureEncoding::Rgb565OrArgb4444,
+        let model = if let Some(model) = model {
+            model
+        } else {
+            Arc::new(
+                resources
+                    .model_slot_for_body(
+                        actor.class,
+                        0,
+                        crate::scene_resources::TextureEncoding::Rgb565OrArgb4444,
+                    )
+                    .map_err(|e| e.to_string())?
+                    .ok_or("initial body asset absent")?,
             )
-            .map_err(|e| e.to_string())?
-            .ok_or("initial body asset absent")?;
+        };
         if model.name != source.name {
             return Err("initial body asset differs from owned specification".into());
         }

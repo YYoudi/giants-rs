@@ -219,6 +219,145 @@ The owner's active main-lane objective remains ordinary building collision and
 damage below. Concurrent Kabuto dependency notes retain their separate source
 and acceptance scope; they do not replace that objective or update the download.
 
+## Kabuto source integration in progress - 5 December 2026
+
+Current combined source includes main `a6cb658`, preserving its Ripper objective
+and combat work. The exact `2763ed5` build now passes two menu-owned input-
+resource movement/camera sessions, cancellation and fresh entry, with a final
+inspected common-renderer image. See OWNED_KABUTO.md for the receipt and controls.
+The source controller is reached from the existing partial opening path; native
+Ready and campaign admission are not supplied. Windows device interaction is
+still unverified after the activation helper failed twice. Keep that next check
+explicit, alongside native initialization and the remaining basic character
+actions. The full Kabuto goal stays active; no new downloadable preview is made.
+
+Combined validation: 1,139 portable Rust tests, 321 external controls ignored,
+nine installed Kabuto App controls, four component-frame controls and the four
+shared NPC-render/Delphi-entry/Mecc-pub regressions pass. Strict Clippy and the
+45 Python/dashboard checks pass; source tests do not establish native fidelity.
+
+Earlier source movement checkpoint `432890d` passes 900 supplied idle/walk-turn/
+released cycles in the real common renderer. Inspected cold/moved images show
+Kabuto and its following source camera; 16 real muted sinks start with no false
+owner cancellation or audio backlog failure. The gallery pins those display
+copies. This is supplied-input graphical evidence, not Windows input acceptance.
+
+Correct actual per-frame position history supersedes the earlier inflated walk
+cadence: 900 flat forward cycles now produce 15 foot projections and no positive
+impact family. Positive renderer-family checks use an explicit CPU birth fixture
+through the same actual mission factory, then real callbacks and retirement.
+Earlier counts are retained only as a diagnosed failure, not live cadence proof.
+
+Next deliver the menu's bounded Kabuto movement/camera controller with real
+saved-map keyboard/mouse input, release, cancellation and re-entry. Source
+`c4c7d8f` connects this capability separately from native/campaign admission; its
+exact build and Windows interaction acceptance are in progress. Preserve all
+four native Pending requirements, real source providers and explicit unsupported
+actions. Native initialization, jump/attacks/feeding/growth and full fidelity
+remain open. No new main/Pages delivery or Windows preview is implied.
+
+An earlier combined checkpoint used main `50e6af0` on its own branch, preserving the current
+Ripper/building work and the pinned .12.04.1 preview. The bounded Kabuto controls
+and Mecc pub/Delphi entry regressions pass again on that combined source; this is
+not a merge back to main, a new preview or ordinary input/GPU acceptance.
+
+Combined validation passes 1,133 portable Rust tests (313 ignored), strict
+workspace Clippy, 45 Python tests, eight installed Kabuto App controls and the
+ordinary Mecc pub/Delphi entry regressions. Retain the main failure/retry work;
+this Kabuto checkpoint does not replace its graphical acceptance or build.
+
+
+The mission owner now retains the ordered source driver, real slow-area inputs,
+shared mission RNG/animation epochs and current body/camera results. Ordinary
+keyboard/mouse scheduling reads the saved Kabuto movement map and mouse settings;
+it remains behind the actual gameplay/film/menu gates and supplies no Ready event.
+The common snapshot renderer refreshes deformation and the current entry camera;
+this new dynamic rendering path has not yet been visually validated.
+
+Bounded installed controls run twenty supplied forward-input source cycles on
+the common menu-owned actor, retire its registration/material at a completed
+frame, and enter a fresh mission owner. They also retain the first step sound
+request before refusing an unavailable footprint renderer. The original-PC step
+frame builder agrees with 256 finite supplied matrix cases; its graphics endpoints
+are recording providers, not device/world-rendering proof. The actual registered
+footprint image decodes and projects through the shared static terrain consumer.
+
+The following no-target caller policy now resolves the real held-reference exit
+before selection/commit and frame completion. It matches 1,024 bounded original-PC
+controls, including unchanged caller words and direct-commit versus gate exits.
+The common menu owner completes twenty idle cycles, four supplied turn/look/walk
+cycles and twenty released-input cycles, then retires and enters a fresh owner;
+this bounded 44-cycle sequence passes on both tickets. The replay guard preserves
+the earned idle-frame receipt. These are source controls, not OS input or GPU proof.
+
+The current source checkpoint resolves actual contact-impact creation through
+the owning Session during ANM, without a deferred-success queue. One center and
+six children use their registered state63 resources and typed parent links;
+their bounded source birth agrees with the complete original resource-backed
+caller. The growth-fit kernel matches 64 original controls and the callback's
+scalar/mark decisions match 96 controls with supplied clock/mark endpoints.
+
+Historical superseded control: the earlier 900-cycle walk used stale spawn
+position history, inflating model rates, projections and impact births. Its old
+counts are not valid ordinary-walk cadence evidence. Common list-order callbacks, real source-area
+clocks, ANM/shared epoch and guarded children-first retirement are connected.
+A fifty-frame original-PC control agrees on callback/ANM/affine state and expiry;
+its host traversal/history and no-area clock are supplied. A separate source
+negative control protects the whole family while an outside owner refers to it.
+The earlier frame275 creation refusal is resolved; its failed receipt is retained.
+These are source actors and CPU assets, not an ordinary input/rendered session.
+
+The former idle refusal at cycle 237 is resolved through the actual following
+caller and mission-owned random, sound and static-terrain services. Sixteen PC
+caller controls match local state and ordered service requests with supplied
+endpoints; five actual post-orientation prefix controls match the retained
+forward vector. No helper-name, native RNG/audio interleaving or readiness follows.
+The installed driver completes 1,200 idle cycles. The common menu owner completes
+400 idle/400 turn-look-walk/400 released cycles, retires, and repeats on a fresh
+ticket. Both source sequences pass with current body/camera and released draw
+assets; these are supplied CPU controls, not graphical/hardware acceptance.
+
+The earlier source checkpoint connects actual installed footprint texture, Bevy
+mesh/material assets and static terrain projection to the existing owner. The
+contact continuation reads current animation model rates, reference matrices and
+the owner's size gain instead of a supplied constant. Its positive-mode kernel
+matches 256 original-PC controls with supplied ground/impact endpoints.
+
+A longer installed source control completes 274 supplied forward-input cycles
+with current body/camera and 121 projection submissions. Cycle 275 requires real
+contact impact creation and is refused, retaining its prefix and quarantining
+replay. Owned projection assets are released after the control. This is CPU asset
+evidence only: the current-frame diagnostic batch does not establish the native
+retained queue, fading, device output or ordinary controls. The failed initial
+600-cycle attempt remains private evidence of this boundary.
+
+The source body consumer now reuses immutable model/texture assets instead of
+reparsing them each fixed step. It remains scoped to the real actor/class/spec
+and resource context; foreign/replaced ownership refuses, while pose/normal/
+matrix outputs agree with fresh source loads. This addresses a frame-budget
+dependency for the common renderer, not hardware acceptance or initializer
+readiness. Actual current deformation and camera ownership are unchanged.
+
+The current impact draw consumer now connects class671/672 to the common mission
+renderer using current source ANM vertices, affine, camera personality and fade.
+It requires the finished current callback and rejects foreign/stale contexts;
+its cached geometry retains exact specification ownership. The 900-cycle source
+walk checks current draws and camera-facing separation. Two menu-owned tickets
+each pass 1,200 supplied cycles plus ten further released cycles through actual
+shared renderer assets, including current mesh/material updates, expiry and
+complete asset release. This is CPU/ECS integration, not GPU/input acceptance.
+The child specification modifier remains retained with its native meaning open.
+
+**Next ordinary blocker:** actual projection submission/material/device and
+initializer consumers plus graphical validation. Submission lifetime remains
+unverified; a retained queue is a hypothesis, not an established requirement.
+Reuse the common current ANM/model/camera and renderer services; do not make a
+separate character executable or force Ready. Then validate menu -> mission,
+hardware walk/look/release, pause, return
+and re-entry on an exact common build. Unsupported special-action/target paths
+remain open. All four native initializer requirements stay pending; no new
+playable preview or fidelity is claimed.
+
 ## Kabuto ordinary entry ownership - 4 December 2026
 
 The common mission completion path now gives its actual Kabuto owner a scoped

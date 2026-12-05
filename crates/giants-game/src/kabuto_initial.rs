@@ -58,6 +58,9 @@ pub struct Group {
     pub(crate) held_reference_entered: Option<u64>,
     pub(crate) held_reference_running: bool,
     pub(crate) held_reference_completed: Option<u64>,
+    pub(crate) held_reference_next: Option<crate::kabuto_held_reference::Next>,
+    pub(crate) idle_continuation_entered: Option<u64>,
+    pub(crate) idle_continuation_completed: Option<u64>,
     pub(crate) animation_commit_entered: Option<u64>,
     pub(crate) animation_commit_running: bool,
     pub(crate) animation_commit_completed: Option<u64>,
@@ -125,6 +128,12 @@ pub struct Factory {
     procedural_texture: Option<Arc<crate::kabuto_texture::Texture>>,
 }
 impl Factory {
+    /// The actual mission owner's configuration; no synthetic effect defaults.
+    pub fn contact_impact_parameters(
+        &self,
+    ) -> Result<crate::kabuto_step_impact::Parameters, String> {
+        crate::kabuto_step_impact::Parameters::from_globals(&self.globals)
+    }
     pub fn declared_start(&self) -> &crate::player_start::Declared {
         &self.resources.start
     }
@@ -165,7 +174,8 @@ impl Factory {
         session.publish_kabuto_tail_links(owner, &self.resources, number, links, transient_slot)
     }
     /// Actual owned post-selection component; consumes the retained commit or
-    /// skipped counter, and refuses the still-unacquired held-reference route.
+    /// skipped counter. Held handoffs require their actual following caller
+    /// and resolved selection before this component can run.
     pub fn advance_primary_tail(
         &self,
         session: &mut Session,
@@ -276,6 +286,27 @@ impl Factory {
     ) -> Result<crate::kabuto_held_reference::Next, String> {
         let input = self.captured_held_reference_input(session, owner, number)?;
         session.advance_kabuto_held_references(owner, &self.resources, number, input, world)
+    }
+
+    /// Execute the acquired following no-target caller policy, then resolve
+    /// its real selection gate. A handoff alone never acknowledges a frame.
+    pub fn continue_held_actions(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        session.continue_kabuto_held_actions(owner, &self.resources, number)
+    }
+    /// Same guarded caller, with actual shared random, terrain and sound owners.
+    pub fn continue_held_actions_with_idle(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut crate::kabuto_idle_continuation::Services<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        session.continue_kabuto_held_actions_with_idle(owner, &self.resources, number, services)
     }
 
     /// Publish an already selected reference and its acquired scale. Selection,
@@ -518,6 +549,27 @@ impl Factory {
         services: &mut crate::actor_animation_phase::Services<'_>,
     ) -> Result<crate::kabuto_animation_gravity::View, String> {
         session.advance_kabuto_animation_gravity(owner, &self.resources, number, frame, services)
+    }
+    /// Same guarded phase, with the caller's real ordered event effects. The
+    /// ordinary no-backend API retains its explicit unsupported boundaries.
+    #[allow(clippy::too_many_arguments)]
+    pub fn advance_animation_gravity_with_events(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        frame: crate::kabuto_animation_gravity::Frame<'_>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+        events: &mut dyn crate::animation_event_dispatch::Services,
+    ) -> Result<crate::kabuto_animation_gravity::View, String> {
+        session.advance_kabuto_animation_gravity_with_events(
+            owner,
+            &self.resources,
+            number,
+            frame,
+            services,
+            Some(events),
+        )
     }
     /// Displacement-derived model rates after the owned additional contacts.
     /// Animation, force production and the primary remainder stay pending.
@@ -880,6 +932,9 @@ impl Factory {
             held_reference_entered: None,
             held_reference_running: false,
             held_reference_completed: None,
+            held_reference_next: None,
+            idle_continuation_entered: None,
+            idle_continuation_completed: None,
             animation_commit_entered: None,
             animation_commit_running: false,
             animation_commit_completed: None,

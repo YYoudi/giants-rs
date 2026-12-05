@@ -16,8 +16,8 @@ use giants_game::{
 pub(crate) use replay::{
     building_interaction_probe, capture_allowed as mission_capture_allowed,
     initial_body_inspection_present, initial_body_inspection_replay,
-    install as install_mission_replay, objective_interaction_probe, owned_inspection_replay,
-    vimp_interaction_probe,
+    install as install_mission_replay, kabuto_motion_probe, objective_interaction_probe,
+    owned_inspection_replay, vimp_interaction_probe,
 };
 impl Scene {
     // Prototype PS2 `mission_init_failure__Fv` / `draw_mission_failure__Fv`

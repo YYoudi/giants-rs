@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Not playable. The ordinary App entry now owns Kabuto geometry registration and generated CPU texture on the mission random stream, prepares its external-profile camera over actual terrain and the shared declared static mesh cohort, and releases cold resources on exit/re-entry. Unknown mesh families remain explicit omissions. Camera mode and motion now share the current look-angle producer. The completed component-frame/ANM/tail chain remains a dependency: continuous App input/physical scheduling and device material routing are not connected. All four native initializer requirements remain pending; no new gameplay, full collision or fidelity claim. F7 remains a separate static initial-body inspection; current preview .21.1 is unchanged."
+      "detail": "Growth is not playable. The ordinary mission owns source Kabuto, geometry registration, shared-random CPU texture, current physical/ANM driver and following camera over actual world terrain/static collision. Source movement is graphically verified with supplied commands; the menu-owned source controller also passes two graphical key/mouse-resource sessions and fresh entry, with supplied offscreen focus rather than Windows events. Native initialization/campaign admission and all four Pending requirements remain separate. Jump, combat, feeding, growth and native fidelity remain open. No new downloadable preview."
     },
     {
       "id": "kabuto-feeding",
@@ -583,7 +583,7 @@
       "title": "Controlled Kabuto construction, growth and physical subphases",
       "status": "partial",
       "scope": "CPU phases + body inspection; gameplay pending",
-      "detail": "Acquired cold owner, shared profile-camera kernel, current body references and size/look providers are retained. Download .11.1 exposes normal F7 static inspection and R reset, verified across two actual OS mission entries. Four native startup requirements remain pending; live primary/input and growth/gameplay are not admitted. CPU construction is an intermediate dependency. See OWNED_KABUTO.md and BACKLOG.md for preserved evidence and actual missing contracts."
+      "detail": "The menu-owned source driver uses actual per-frame position history, terrain, shared mission RNG/animation epochs, ANM, projected-foot assets, impact callbacks and current body/camera. The corrected 900-cycle flat walk produces 15 projections and no positive impact family; earlier inflated cadence is superseded. Positive renderer checks explicitly supply a birth fixture through the real mission factory. An exact common-renderer build completes 900 supplied idle/walk-turn/released cycles with inspected images and 16 real muted audio sinks, without false owner cancellation or backlog failure. The gallery pins the display copies. The menu-owned source controller now passes two graphical key/mouse-resource sessions, cancellation and fresh entry on an exact common build, with a pinned inspected image; offscreen focus and input are supplied, not Windows events. Four native initializer requirements and campaign admission remain separate; no ordinary Windows-input, complete actions, fidelity or new preview claim. See OWNED_KABUTO.md and BACKLOG.md."
     },
     {
       "id": "vimp-cpu",
