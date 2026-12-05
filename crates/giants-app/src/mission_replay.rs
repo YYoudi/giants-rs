@@ -246,10 +246,14 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(value) = std::env::var("GIANTS_MISSION_RIPPER_CYCLES") {
         if value != "2"
             || !crate::mission_player::ripper_probe::enabled()
-            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+            || (std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+                && !matches!(
+                    std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").as_deref(),
+                    Ok("1" | "hold")
+                ))
             || building_interaction_probe()
         {
-            return Err("Ripper cancellation cycles require the exclusive lethal supplied-input diagnostic and value2".into());
+            return Err("Ripper cancellation cycles require the exclusive death or grab supplied-input diagnostic and value2".into());
         }
         cycles = 2;
     }
@@ -919,12 +923,13 @@ fn drive(
                 && environment.presentation_ready()
                 && pipelines.0
             {
-                // The endpoint consumes a real lethal/corpse/core-retirement
-                // receipt. Cancel/re-enter through the existing menu owners;
+                // The selected endpoint consumes a real death/core-retirement
+                // or held/throw receipt. Cancel/re-enter through menu owners;
                 // never supply actor removal, readiness or successful cleanup.
                 println!(
-                    "mission_ripper_cancel_requested ticket={} corpse_retirement_observed=true supplied_menu_requests=true os_input=false",
-                    frontend.flow.ticket
+                    "mission_ripper_cancel_requested ticket={} corpse_retirement_observed={} supplied_menu_requests=true os_input=false",
+                    frontend.flow.ticket,
+                    std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1")
                 );
                 cancel_mission(&mut frontend, &mut cancelled);
                 replay.stage = 2;

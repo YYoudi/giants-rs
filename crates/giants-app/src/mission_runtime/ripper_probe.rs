@@ -1,6 +1,12 @@
 //! Read-only input-diagnostic view of the same ordinary draw submissions.
 use super::*;
 pub(crate) struct RipperInputSnapshot {
+    pub target_attack_range: Option<f32>,
+    pub grab_point: Option<[f32; 3]>,
+    pub player_center: Option<[f32; 3]>,
+    pub player_vertical_speed: Option<f32>,
+    pub player_held: bool,
+    pub player_throw: Option<(giants_game::resident_states::Id, u64)>,
     pub target: Option<[f32; 3]>,
     pub target_actor: Option<giants_game::resident_states::Id>,
     pub target_position: Option<[f32; 3]>,
@@ -87,6 +93,23 @@ impl Runtime {
         let pistol = component.and_then(|c| c.pistol_hit_snapshot());
         let pistol_hit = pistol.map(|(id, serial, step, _)| (id, serial, step));
         Ok(RipperInputSnapshot {
+            target_attack_range: component
+                .map(|c| c.variant_attack_range_for_probe())
+                .transpose()?,
+            grab_point: target_actor.and_then(|id| session.current_reference_point(id, 0).ok()),
+            player_center: component
+                .and_then(|c| c.player_contact_for_probe())
+                .map(|p| std::array::from_fn(|i| (p.bounds.min[i] + p.bounds.max[i]) * 0.5)),
+            player_vertical_speed: component
+                .and_then(|c| c.player_contact_for_probe())
+                .and_then(|p| session.controlled_mecc_motion(p.owner, p.step).ok())
+                .map(|m| m.frame.velocity[2]),
+            player_held: active
+                .controlled_mecc_owner
+                .is_some_and(|id| session.ripper_held_player(id).is_some()),
+            player_throw: active
+                .controlled_mecc_owner
+                .and_then(|id| session.ripper_player_throw(id)),
             player_death: active
                 .controlled_mecc_owner
                 .and_then(|id| session.controlled_mecc_death(id)),

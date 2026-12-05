@@ -50,6 +50,13 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
         return Ok(());
     }
     target_class()?;
+    if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
+        && (!matches!(mode.as_str(), "1" | "hold") || target_class()? != Some(230))
+    {
+        return Err(
+            "grab capture requires actual class230 and hold or completed-throw endpoint".into(),
+        );
+    }
     if std::env::var_os("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").is_some()
         && (!wait_failed_shot()
             || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1"))
@@ -95,6 +102,8 @@ pub(super) struct Input {
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    grab_seen: bool,
+    throw_seen: Option<u32>,
     player_death_reported: bool,
     recharging: bool,
     climbing: bool,
@@ -137,12 +146,27 @@ pub(super) fn input(
 ) -> Result<Input, String> {
     let position = state.mission_snapshot().0;
     let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
+    let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
+    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold"));
+    navigation.grab_seen |= snapshot.player_held;
+    if grab
+        && navigation.grab_seen
+        && snapshot.player_throw.is_some()
+        && navigation.throw_seen.is_none()
+    {
+        navigation.throw_seen = Some(step);
+        println!(
+            "mission_ripper_throw_observed ticket={ticket} step={step} receipt={:?} actual_hold_seen=true supplied_player_commands=true forced_pose=false",
+            snapshot.player_throw
+        );
+    }
     let retreat = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_RETREAT").as_deref() == Ok("1");
     let close = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CLASSIC_CLOSE").as_deref() == Ok("1");
     let player_death =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH").as_deref() == Ok("1");
-    let hit =
-        player_death || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
+    let hit = grab
+        || player_death
+        || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
     let pistol = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PISTOL").as_deref() == Ok("1");
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
@@ -228,7 +252,17 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if player_death && failure_probe().is_some() {
+        capture: if grab {
+            if grab_mode.as_deref() == Some("hold") {
+                snapshot.player_held
+            } else {
+                navigation.throw_seen.is_some_and(|at| step >= at + 120)
+                    && snapshot.mecc_damage.is_some_and(|v| v > 0.)
+                    && snapshot
+                        .mecc_remaining
+                        .is_some_and(|v| v > 0. && v == state.remaining_health())
+            }
+        } else if player_death && failure_probe().is_some() {
             false // The real sourced failure menu, not a supplied flag, ends this control.
         } else if player_death {
             snapshot
@@ -316,6 +350,14 @@ pub(super) fn input(
         );
     }
     if let Some(target) = snapshot.target {
+        let target = if grab
+            && matches!(snapshot.target_mode, Some(69 | 70))
+            && (target[0] - position[0]).hypot(target[1] - position[1]) < 150.
+        {
+            snapshot.grab_point.unwrap_or(target)
+        } else {
+            target
+        };
         let dx = target[0] - position[0];
         let dy = target[1] - position[1];
         let distance = dx.hypot(dy);
@@ -407,6 +449,46 @@ pub(super) fn input(
         } else {
             input.thrust = navigation.thrust(distance, clearance, fuel);
             input.boost = input.thrust && step.is_multiple_of(360);
+        }
+        if grab
+            && distance < 150.
+            && waypoint.is_none()
+            && let (Some(point), Some(center), Some(vz)) = (
+                snapshot.grab_point,
+                snapshot.player_center,
+                snapshot.player_vertical_speed,
+            )
+        {
+            // Supplied RMB feedback from real reference/bounds/velocity only.
+            // No actor position, mode, RNG, clock or health is overridden.
+            input.thrust = distance < 40.
+                && matches!(snapshot.target_mode, Some(62..=69))
+                && center[2] + vz * 0.2 < point[2] + 3.
+                && fuel > 10.
+                && !navigation.recharging;
+            input.boost = false;
+            if distance < 6. || snapshot.player_held {
+                input.axes = Vec2::ZERO;
+            }
+            if matches!(snapshot.target_mode, Some(61..=67))
+                && let Some(range) = snapshot.target_attack_range
+            {
+                let feet_distance = snapshot.target_position.map_or(distance, |p| {
+                    Vec3::from_array(position).distance(Vec3::from_array(p))
+                });
+                if feet_distance < range * 0.7 {
+                    input.axes = Vec2::NEG_Y;
+                } else if feet_distance < range * 0.9 {
+                    input.axes = Vec2::ZERO;
+                }
+            }
+            if snapshot.target_mode == Some(68) {
+                input.axes = Vec2::NEG_Y;
+                input.thrust = !navigation.recharging;
+            }
+            if navigation.recharging && !snapshot.player_held {
+                input.axes = Vec2::NEG_Y;
+            }
         }
         if previous != (navigation.recharging, navigation.climbing) || step.is_multiple_of(240) {
             println!(

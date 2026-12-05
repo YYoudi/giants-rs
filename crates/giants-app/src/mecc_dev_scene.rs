@@ -68,6 +68,8 @@ pub struct State {
     pub(crate) body: giants_game::cast::Body,
     positions: Vec<[f32; 3]>,
     owned_pose: Option<giants_game::mecc_presentation::Frame>,
+    ripper_held: Option<giants_game::resident_states::HeldPlayer>,
+    animation_rate: f64,
     pub(crate) scale: f32,
     pub(crate) start: Motion,
     motion: Motion,
@@ -842,6 +844,8 @@ impl State {
             body,
             positions,
             owned_pose: None,
+            ripper_held: None,
+            animation_rate: 1.,
             scale,
             start,
             motion: start,
@@ -1014,18 +1018,31 @@ impl State {
             scale: self.scale,
             supported: self.support != 0,
         };
-        let ordinary =
-            giants_game::mecc_locomotion::select(input, self.locomotion, Precision::Double53)?;
-        let request = self
-            .descent
-            .request(input, self.motion.velocity[2])?
-            .unwrap_or(ordinary);
-        let selected = request.clip;
-        let rate = request.rate(self.model_motion.model, Precision::Double53)?;
+        // The acquired Ripper-parent secondary retains the current descriptor;
+        // it does not select ordinary ground/air locomotion again. Its clock
+        // still advances with the rate actually produced before attachment.
+        let request = if self.ripper_held.is_some() {
+            None
+        } else {
+            let ordinary =
+                giants_game::mecc_locomotion::select(input, self.locomotion, Precision::Double53)?;
+            Some(
+                self.descent
+                    .request(input, self.motion.velocity[2])?
+                    .unwrap_or(ordinary),
+            )
+        };
+        let selected = request.map_or(self.active_clip, |r| r.clip);
+        let rate = request.map_or(Ok(self.animation_rate), |r| {
+            r.rate(self.model_motion.model, Precision::Double53)
+        })?;
+        self.animation_rate = rate;
         if selected != self.active_clip {
             println!(
                 "mecc_dev_animation_transition from={} to={selected} native_selector=normal_style_zero rate={rate} source={} reference={} special_states_pending=true",
-                self.active_clip, request.speed_source, request.reference_speed
+                self.active_clip,
+                request.unwrap().speed_source,
+                request.unwrap().reference_speed
             );
             self.active_clip = selected;
             self.clock = Default::default();
@@ -1326,6 +1343,9 @@ impl State {
     fn object_matrix(&self) -> [f32; 16] {
         if let Some(frame) = &self.owned_pose {
             return frame.affine;
+        }
+        if let Some(matrix) = self.ripper_held.and_then(|h| h.matrix()) {
+            return matrix;
         }
         giants_game::object_transform::euler(
             self.motion.position,
@@ -1630,6 +1650,22 @@ impl State {
         // Ordinary player path: integrate prior forces, resolve contact, then
         // prepare gravity/controls and jet force for the following step.
         self.landing_impact = None;
+        if self.ripper_held.is_some() {
+            self.animate(dt)?;
+            // Actual reference-lock publication owns the late world pose.
+            // This partial controller retains forces/velocity until release;
+            // its unparented contact/jet phase cannot own a locked world pose.
+            // This is not a complete native parented Mecc primary callback.
+            return Ok(giants_game::controlled_mecc::Frame {
+                before: self.motion.position,
+                position: self.motion.position,
+                contact_previous: self.motion.position,
+                angles: [self.yaw.to_degrees(), 0., 0.],
+                scale: self.scale,
+                velocity: self.motion.velocity,
+                model_rates: self.model_motion.model,
+            });
+        }
         let was_grounded = self.grounded;
         let axes = if self.alive() { axes } else { Vec2::ZERO };
         let thrust = thrust && self.alive();

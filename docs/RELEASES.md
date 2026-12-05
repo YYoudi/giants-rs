@@ -1,6 +1,29 @@
 # Preview releases and milestone integration
 
+## Ripper positive hold/throw source milestone - 5 December 2026
+
+Runtime `33d6c83` connects the ordinary held Mecc pose/controller and source
+detach/impulse/kind3 continuation. Its exact MinGW executable
+`648cbc31cbd20699b5765db3f5903e4e7ef95e5f4bcfef40b8aaa4ca5a273387`
+passes a rendered The Wife hold/throw with real25-point damage and a separate
+complete two-session hold/throw/cancel/re-entry control. Both returns leave zero
+entities/audio assets and no pending audio. OWNED_NPCS.md records the exact
+receipt, controls, supplied-input boundaries, original-PC controls and remaining
+camera/physics/impact/death limitations. No new prototype PS2 identity or
+Windows-input encounter is established. This source milestone does not publish
+a competing preview or change the .12.04.1 download.
+The identical executable also passes two actual pistol/NPC-death/retirement/menu
+re-entry cycles. Both returns release all entities/assets; the second retains a
+pending audio request, unlike the two hold/throw returns. Preserve that boundary.
+
 ## Ripper missed-grab and failure/retry source milestone - 5 December 2026
+
+Merged through [PR #39](https://github.com/YYoudi/giants-rs/pull/39) into main
+`50e6af047f1ce15045aa0f7aa601207f2b577277`. The exact local main executable
+is byte-identical to the rendered runtime below. The corresponding
+[Windows workflow](https://github.com/YYoudi/giants-rs/actions/runs/47456567664)
+and Pages deployment completed successfully. This confirms source/build/dashboard
+integration, not a new preview download or additional gameplay acceptance.
 
 Runtime `c399276` passes a rendered class230 The Wife encounter through the real
 mode69 wind-up/missed-grab path, three35-point melee hits, Mecc death and sourced
@@ -11,9 +34,10 @@ scope. The reciprocal pistol/Ripper-death/menu re-entry regression also passes
 twice on the identical executable, with both corpse cores and all session-owned
 entities/audio assets released and no pending audio after either return.
 
-Positive grab/throw still requires its actual held-player consumer and remains
-explicitly refused. No new prototype PS2 identity, Windows-input acceptance or
-complete native fidelity is established. This source/local candidate does not
+At this earlier runtime, positive grab/throw still requires its held-player
+consumer and remains refused; see the later source milestone above. No new
+prototype PS2 identity, Windows-input acceptance or
+complete native fidelity is established. This integrated source/local build does not
 change the .12.04.1 download or create a competing preview.
 
 ## Ripper lethal-hit source follow-up - 4 December 2026
