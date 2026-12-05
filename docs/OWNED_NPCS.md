@@ -9,6 +9,103 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Ordinary radial projectile damage, 5 December 2026
+
+Runtime `4e287ef43b3f563a329f0e5b44eaaf143bf649b0`, GNU executable SHA256
+`cc44dd67dfdb43709aa985fdd81444659a83007d57d4b49924636835508ed1cd`,
+passes a 123.094-second rendered Story1 player-injury control. Three classic
+actors move and six enemy projectiles launch. All six ground reactions complete
+the actual radial traversal, effect/audio submission and source retirement, with
+zero projectile quarantines or missing-health refusals on this receipt. One
+actual kind2 hit removes 11.0416765 player health and changes current velocity;
+three subsequent classic melee hits remove25 each. The inspected image shows
+Mecc, a cropped nearby Ripper and HUD health14. Pose/camera fidelity is incomplete.
+
+The traversal reads the actual additional Session list and live health, not a
+scene census. Its context decision belongs to the persistent process owner;
+the actual shared elapsed clock supplies Vimp signal writes. Mecc damage uses
+the current controller's ANM auxiliary center, canonical source attribution,
+existing injury/impulse/audio/death services and a consumed callback scope.
+Each distinct native ground/expiry request can execute once; the same callback
+cannot replay. A late refusal preserves already executed health/RNG/effect
+prefixes and is not reported as full reaction completion.
+
+Class53/state7 pub health was the concrete traversal blocker, even outside the
+blast radius. Its actual source constructor now owns zero accumulated damage
+and its configured limit. Two exact original-PC controls start from poisoned
+free/template storage and then execute the real kind2 dispatcher and wrapper:
+the constructed health is zero and the complete header stays unchanged by the
+hit. The Rust bridge preserves this callbackless behavior, adding no damage,
+destruction or building readiness. No general missing-health default is supplied.
+
+Earlier source `e01b3f6` observed two real radial injuries but failed later in
+each affected traversal on the pub health dependency. Source `3d7b795` identifies
+that class/state, but its bounded graphical control fails to observe radial
+injury before a melee injury triggers capture. Neither receipt substitutes for
+the successful runtime above. A corrected per-callback consumption latch also
+preserves distinct legitimate ground and expiry requests.
+
+Strict Clippy and 1,142 workspace tests pass, with 323 installed controls ignored.
+Fresh prototype PS2 constructor/dispatch/context/hurt lookups remain **unknown**;
+no new name attribution is confirmed. Original aliases, raw symbols, detailed
+controls and source inputs stay private. No PS2 ABI or memory layout is imported.
+
+This verifies ordinary Mecc radial injury, not complete NPC combat: action1
+remains quarantined, other active radial recipients and declared-object impact
+branches still require their real consumers. No NPC death, full effect expiry,
+menu/re-entry or Windows-input acceptance is claimed by this control. Earlier
+receipts for those paths remain distinct. The normal menu and controls below
+activate NPCs without a script or environment selector; the diagnostic supplies
+ordinary player/menu commands only. No competing preview download is published.
+
+### Authored action2 guard connected, 5 December 2026
+
+Runtime `56d84d8d3aa30ab8b9fa9a0e511b80b49e8bb552`, GNU executable SHA256
+`5c030dc3cb59dbbb6d4cdf75516309e7d375f1aa0839b5f1f1f90b680ca3472d`,
+combines the current main's Kabuto work with the distinct class73/action2 guard.
+Story1's declared guard now initializes, selects targets, faces the player and
+fires through canonical Session ownership and the ordinary projectile factory.
+It remains stationary as declared; it is not substituted with action3 pursuit.
+The mobile action3 actors retain ordinary movement and attacks. No activation
+variable is required on the normal menu path described below.
+
+The actual order is primary, secondary, object time, ANM, finalization. Guard
+secondary fire consumes its real active selector and previous completed muzzle
+cache before this frame's ANM; it must not require future ANM completion. Current
+owner, channels, epoch and one-shot guards remain enforced. Cold/foreign sources
+are refused before projectile, effect, audio or random allocation.
+
+The combined build's rendered Story1 control runs219.250 seconds: three mobile
+actors move and20 enemy projectiles launch. A shot owned by the selected guard
+is independently observed reaching the existing radial-consumer refusal. Actual
+classic melee removes player health. Only the distinct action1 large actor is
+quarantined. The player then dies: **the two-cycle encounter control fails**, with
+no NPC death, corpse retirement or final capture on this receipt. The Wife's
+separate153.969-second control also fails by player death before its surviving
+throw endpoint. Do not transfer earlier successful controls to this binary.
+
+Earlier runtime `f59bbcb721c59d9d6a239c65077d5a7cea46fee4`, executable
+`da6e68654b700e4657f216d86c05779f8147777452b15a696537556dfd025c2f`,
+observes the guard's own shot, actual pistol death, source1/4 credit, corpse
+retirement, clean menu return and re-entry. Its second encounter fails by player
+death, so the complete two-cycle result also remains failed. The earlier guard
+build's secondary-phase refusal is preserved as a failed intermediate result.
+
+Strict workspace Clippy and synthetic workspace controls pass:1,140 tests pass,
+323 installed-data controls remain ignored. Two separate32-case original-PC
+comparisons cover guard mode85 and initial/common mode0/86; these are supplied
+CPU fixtures, not complete native-world or graphical fidelity. Fresh prototype
+PS2 lookups for primary, selector, launch and reference helpers remain **unknown**;
+no new attribution is confirmed, no old PC alias is removed and no PS2 ABI or
+memory layout is imported. Raw symbols and detailed controls remain private.
+
+This is a partial runtime integration, not full acceptance: action1, active
+radial/peer-hit consumers, complete death effects/items, other map prerequisites
+and actual Windows-input combat remain open. The guard firing observation does
+not acknowledge damage from a refused radial blast. Rendered controls supply
+normal player/menu commands, without actor/health/clock/RNG overrides. No new
+downloadable preview is published by this NPC milestone.
+
 ### Story1 combat and real objective owners, 5 December 2026
 
 Runtime `136ce6947d701c6716d6c5c149e6c5d430c01cfa`, GNU executable SHA256

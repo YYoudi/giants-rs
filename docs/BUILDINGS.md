@@ -1,5 +1,40 @@
 # Ordinary building collision and damage integration
 
+## Shared authored mission-death producer
+
+The mission runtime retains command8 marks on real constructed owners and can
+evaluate the separate common death predicate on the canonical health/retirement
+state of admitted class1226 selector4/5 barracks. This is separate from the stock
+counter excluded by their normal hit callback. It consumes each mission mark
+once and shares the objective counter/notice/completion transport with other
+acquired producers. It does not infer a target from a model name or count a
+Ripper NPC death as a barracks objective.
+
+See [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md) for the current rendered
+High Village proof, prototype PS2 attribution limits and explicit player-entry
+providers. Other building families, stock/spawn callbacks, death producers and
+full native world persistence retain their own prerequisites in BACKLOG.md.
+The constructor, health geometry, hit, audio and effect services below remain
+separate owners.
+
+The same-build .12.05.1 preview reaches all five High Village death credits,
+its drawn source notice and following ordinary Grandpa Borjoyzee. This is a
+mission-producer integration in addition to the earlier building hit/stage/FX
+owners, not complete building AI. Its platform dependency uses the same acquired
+Bounds1/Pair2-versus-Raster3 cohort as preparation: damaged non-raster solids
+retain their current collision geometry without being invented platform surfaces.
+Actual pubs retain their separate canonical Session current-body provider.
+Other changed raster candidates and unresolved footprints still refuse service.
+
+## Current main radial pub header (separate source receipt)
+
+The Ripper radial bridge now reads class53/state7 pub health from its actual
+constructor: zero accumulated damage and the configured limit. Exact PC
+constructor, kind2 dispatcher and wrapper controls retain the callbackless
+header unchanged. This supplies no destruction, body readiness or successful
+NPC projectile object-contact consumer. See [OWNED_NPCS.md](OWNED_NPCS.md) for
+the rendered radial player-injury receipt and remaining boundaries.
+
 ## Guard barracks in preview .12.04.1
 
 The declared Story4 mission2 class686 shares the canonical constructor, first

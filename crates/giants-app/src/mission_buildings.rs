@@ -170,6 +170,7 @@ impl World {
         &self,
         position: [f32; 3],
         selected: Option<u32>,
+        objectives: Option<&[giants_game::declared_residents::Key]>,
     ) -> Option<(u32, [f32; 3])> {
         if std::env::var("GIANTS_MISSION_BUILDING_CAPTURE").as_deref() == Ok("unchanged") {
             return self.no_shot.target(position, selected);
@@ -181,6 +182,8 @@ impl World {
                 .iter()
                 .filter(|(_, o)| {
                     o.damage.limit > 0.
+                        && o.fields.object_flags & 0x8000 == 0
+                        && objectives.is_none_or(|keys| keys.contains(&o.declaration))
                         && std::env::var("GIANTS_MISSION_BUILDING_CLASS")
                             .ok()
                             .and_then(|c| c.parse::<i32>().ok())
@@ -197,7 +200,9 @@ impl World {
                     d(a).total_cmp(&d(b))
                 })?
         };
-        if owner.fields.object_flags & 0x8000 != 0 {
+        if owner.fields.object_flags & 0x8000 != 0
+            || objectives.is_some_and(|keys| !keys.contains(&owner.declaration))
+        {
             return None;
         }
         let stage = owner.class.stages.get(&owner.fraction)?;

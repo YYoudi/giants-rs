@@ -28,6 +28,7 @@ pub struct Prepared {
     pub weapon_matrix: [f32; 16],
     pub lights: Vec<crate::lighting::Directional>,
 }
+
 impl Prepared {
     pub fn load(
         root: &Path,
@@ -35,7 +36,16 @@ impl Prepared {
         world: &WorldConfig,
         mission: &Mission,
     ) -> Result<Self, Box<dyn std::error::Error>> {
-        let start = player_start::declared(plan, world, mission)?;
+        Self::load_in_context(root, plan, world, mission, player_start::Context::NewWorld)
+    }
+    pub fn load_in_context(
+        root: &Path,
+        plan: &Plan,
+        world: &WorldConfig,
+        mission: &Mission,
+        context: player_start::Context,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        let start = player_start::for_entry(plan, world, mission, context)?;
         let command = mission
             .starts
             .iter()
@@ -179,5 +189,58 @@ impl Prepared {
                 [s[0], s[2], -s[1]]
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod entry_tests {
+    use super::*;
+    #[test]
+    #[ignore = "requires GIANTS_BUILDING_ROOT; real source player resources, supplied continuation pose; no camera/controls/GPU or native full-continuity proof"]
+    fn installed_mecc_entry_respects_no_marker_and_requested_marker_sources() {
+        use player_start::{Context, Continuation, Origin};
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            crate::mission_loading::prepare(&root, menu.request("Story2", 4).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let world = packet.world.as_ref().unwrap();
+        let mission = packet.mission.as_ref().unwrap();
+        assert_eq!(mission.starts[0].words, [2, 1, 0, 0]);
+        let cold = Prepared::load(&root, &plan, world, mission).unwrap();
+        assert!(matches!(cold.start.origin, Origin::World { index: 0, .. }));
+        let current = Continuation {
+            ticket: 11,
+            kind: 2,
+            position: [10., 20., 30.],
+            angles: [90., 0., 0.],
+        };
+        let inherited =
+            Prepared::load_in_context(&root, &plan, world, mission, Context::Continue(current))
+                .unwrap();
+        assert_eq!(inherited.start.position, current.position);
+        assert_eq!(inherited.start.origin, Origin::Continuation { ticket: 11 });
+        assert!(
+            Prepared::load_in_context(&root, &plan, world, mission, Context::MissingContinuation)
+                .is_err()
+        );
+        let marker_packet =
+            crate::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap()).unwrap();
+        let marker_plan = marker_packet.instance_plan(&root, "English").unwrap();
+        let relocated = Prepared::load_in_context(
+            &root,
+            &marker_plan,
+            marker_packet.world.as_ref().unwrap(),
+            marker_packet.mission.as_ref().unwrap(),
+            Context::Continue(current),
+        )
+        .unwrap();
+        assert!(matches!(relocated.start.origin, Origin::Marker { .. }));
+        assert_ne!(relocated.start.position, current.position);
     }
 }

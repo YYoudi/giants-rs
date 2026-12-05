@@ -159,6 +159,67 @@ impl Session {
         result
     }
 
+    /// Kind2 from the currently executing canonical radial traversal only.
+    /// A finite amount or matching source identity alone grants no callback.
+    pub fn damage_mecc_from_enemy_radial(
+        &mut self,
+        hit: crate::radial_damage::Hit<Id>,
+        packet: &crate::controlled_mecc_contacts::Snapshot,
+        step: u64,
+        random: &mut Random,
+        services: &mut impl Services,
+    ) -> Result<(), String> {
+        self.validate_active_enemy_radial_hit(hit)?;
+        packet.validate_current(self, hit.target, step)?;
+        self.enemy_projectile_mecc_source(hit.target, hit.source)?;
+        let meta = self.enemy_projectile(hit.source).unwrap();
+        if !matches!(
+            meta.phase,
+            enemy_projectile::Phase::ImpactServices | enemy_projectile::Phase::ExpiryServices
+        ) || !hit.amount.is_finite()
+        {
+            return Err(
+                "radial Mecc receiver already consumed or outside its real reaction".into(),
+            );
+        }
+        let fields = self
+            .get(hit.target)
+            .unwrap()
+            .construction_fields
+            .as_ref()
+            .unwrap();
+        if fields.configuration[15] & 0x4000000 != 0 {
+            return Ok(());
+        }
+        if fields.configuration[14] & 0x4000000 != 0 {
+            return if self.post_hurt_target_no_effect(hit.target)? {
+                Ok(())
+            } else {
+                Err("radial Mecc finalization requires its real terminal owner".into())
+            };
+        }
+        self.begin_active_enemy_radial_hit(hit)?;
+        let result = self.damage_mecc_from_source_inner(
+            Hit {
+                source: hit.source,
+                target: hit.target,
+                amount: hit.amount,
+                point: Some(hit.point),
+                origin: crate::controlled_mecc::HitOrigin::RadialProjectile {
+                    center: packet.radial_center,
+                },
+            },
+            step,
+            random,
+            services,
+        );
+        result?;
+        if !self.post_hurt_target_no_effect(hit.target)? {
+            return Err("radial Mecc hit requires its real terminal/credit owner".into());
+        }
+        Ok(())
+    }
+
     pub(super) fn damage_mecc_from_source_inner(
         &mut self,
         request: Hit,
@@ -199,7 +260,8 @@ impl Session {
         let source = self.get(request.source).unwrap();
         let source_fields = source.construction_fields.as_ref().unwrap();
         let owner = match request.origin {
-            crate::controlled_mecc::HitOrigin::Projectile => {
+            crate::controlled_mecc::HitOrigin::Projectile
+            | crate::controlled_mecc::HitOrigin::RadialProjectile { .. } => {
                 let id = source
                     .enemy_projectile
                     .as_ref()
@@ -263,13 +325,10 @@ impl Session {
                 recipient,
                 source: source_identity,
                 associated_player: None,
-                kind: if matches!(
-                    request.origin,
-                    crate::controlled_mecc::HitOrigin::Projectile
-                ) {
-                    0
-                } else {
-                    3
+                kind: match request.origin {
+                    crate::controlled_mecc::HitOrigin::Projectile => 0,
+                    crate::controlled_mecc::HitOrigin::RadialProjectile { .. } => 2,
+                    _ => 3,
                 },
                 amount: request.amount,
                 globally_disabled: false,
@@ -279,8 +338,11 @@ impl Session {
                 recipient_motion,
                 source_motion,
                 impact: request.point,
-                // Kind0 consumes source motion; the radial center is not read.
-                radial_center: recipient_motion.current,
+                // Kind2 consumes the actual current controller ANM auxiliary center.
+                radial_center: match request.origin {
+                    crate::controlled_mecc::HitOrigin::RadialProjectile { center } => center,
+                    _ => recipient_motion.current,
+                },
             },
             random,
             &mut bridge,

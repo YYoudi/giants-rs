@@ -1,54 +1,77 @@
-# Windows preview — guard barracks
+# Windows preview — High Village mission progression
 
-Preview tag: `preview-2026.12.04.1`.
-Runtime source: `012bd7ebeead04050822d0e0debe7f696543aff0`.
-Executable SHA256: `f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4`.
+Preview tag: `preview-2026.12.05.1`.
+Runtime source: `dfda8d9f26f8404bdf18d3eb72a5e70545a79486`.
+Executable SHA256: `b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
 
 Supply your own compatible PC installation. The package contains the independent
 Rust + Bevy runtime, its receipt and technical notices.
 
-## Try the guard barracks
+## Play High Village
 
-Supply a compatible PC installation and open Preview tools → Browse all missions
-→ Mecc Story 4 → Gordon & Bennett's Dilemma. Approach the declared guard barracks
-and shoot with the normal pistol. Its current health pose feeds the visible body
-and collision geometry. Normal damage drives the source health poses, hit sounds,
-terminal explosion, removal and effect cleanup. Leaving and entering the mission
-again creates a fresh declaration owner. Gameplay uses the normal application
-and controls.
+Open Preview tools → Browse all missions → Mecc Story 2 → High Village.
+Destroy the five Ripper barracks with the ordinary pistol. Actual damage and
+retirement consume each objective once, and the HUD shows the current count.
+After five credits, the ordinary campaign enters Grandpa Borjoyzee and saves
+the reached record. High Village declares no completion film; none is inserted.
+The following player consumes the outgoing Mecc position and angles.
 
 WASD and mouse move and aim. Left mouse fires, right mouse holds jet thrust,
 Space adds nitro, R changes view and Escape returns to the menu or skips a film.
+These mission features work in ordinary gameplay without diagnostic flags.
 
-## Current validation
+## Checked scope
 
-The receipt-bound settled control observes actual player floor support, 84 pistol
-hits and all five source health fractions. The building's 46 draw parts retire
-and all 60 emitted effects expire. Audio uses real muted sinks. The two-entry
-live-effect cancellation control also passes, with fresh tickets and zero
-remaining entities/draw owners after each cancellation. The same executable passes pub contact/unchanged-hit cycles, palm/stump damage
-and cleanup, the miniature and Ripper barracks, Starving, The Wife and the carried
-RoadHome return. Offscreen menu cycles and selected cinematic transport are
-checked in their separately stated scopes.
+This exact Windows GNU executable passes High Village's complete five-target
+rendered path, drawn source notice, actual profile write, exact outgoing pose
+handoff and next ordinary player. Old mission entities, audio assets and message
+labels are released. The captured next scene is rendered by this executable.
 
-Combined source checks pass 1,124 portable Rust tests with 298 ignored controls,
-strict Clippy and 45 Python tests. The dependency review accounts for 338 packages,
-11 toolchain notice entries and 29 imported DLLs.
+Starving also passes on this executable: ordinary hunt, actual twenty-meat
+collection, declared return destination, real 2/2 completion, next source sequence
+through its natural end and following ordinary The Wife entry with profile save.
+The Wife passes its actual rescue, six-director natural completion and next
+ordinary RoadHome wife pickup/load/notice/audio. RoadHome passes the actual carried
+return, natural source film and following High Village entry at 0/5. Each
+campaign-changing control bootstraps the normal menu/profile and checks the real
+progression write.
+
+A separate High Village control destroys one target and remains incomplete at
+1/5. Two live-effect cancellations release the old mission, draw and audio owners;
+re-entry recreates the same authored target with a fresh 1/5 counter. Fresh Grandpa
+entry separately consumes the explicit authored world start. These are bounded
+negative/lifecycle controls, not completion of Grandpa's objectives.
+
+The controls supply player movement/look/fire/jet commands and wait for actual
+services. They grant no health, damage, actor poses, resource amounts, counters,
+readiness or cinematic endings. They are separate from sustained Windows input
+and complete native fidelity.
 
 ## Remaining work
 
-Validation supplies ordinary gameplay commands with rendering and audio sinks.
-Sustained Windows keyboard/mouse acceptance remains open. Complete encounters,
-the player's lethal continuation, NPC projectile impact/retirement consumers,
-later barracks spawning/AI, restricted building
-callbacks, objective credit, generic platform footprints, other building/tree
-families and complete native visual/audio fidelity remain open. The initial
-state98 branch and damage service have bounded acquired contracts. A health pose
-does not certify full native primary/secondary/world scheduling.
+Grandpa Borjoyzee completion and the remaining campaign, moving/child/equipment
+and other death producers still need their acquired owners and end-to-end
+acceptance. The shared counter and completion transport are not a general script VM.
 
-Prototype PS2 names remain navigation aids with unknown attribution for these
-PC functions. No new confirmed attribution is claimed. Private research inputs
-and original game data stay outside the package.
+The supported same-world no-film continuation transports the actual Mecc pose.
+Full native world persistence, health/inventory restoration, checkpoint and
+save-game behavior, post-film no-marker and cross-world continuity remain open.
+The next scene still constructs fresh runtime owners.
 
-The owner's approximate 99% AI-generated estimate is retained. Comprehensive
-human review has not taken place. This estimate is separate from feature progress.
+Enemy blast eligibility/damage near the Mecc or other actors, and Vimp alert
+consumers, remain unbound. Starving retains 20 such projectile requests without
+success acknowledgement until mission retirement; the High Village control
+retains none. Direct impacts, melee and player pistol hits are separate services.
+These mission results do not establish complete NPC combat or death effects.
+Native world scheduling, building spawning/AI, remaining footprint profiles and
+complete visual/audio fidelity remain open. Current pub queries use the canonical
+body; non-raster solids retain their actual health geometry without becoming
+invented platform surfaces.
+
+Sustained OS keyboard/mouse acceptance on this exact executable is separate from
+these rendered supplied-command controls. No new prototype PS2 correspondence
+is confirmed: the common death-predicate attribution remains probable, and the
+entry/continuity/platform navigation routes remain unknown.
+
+The owner estimates approximately 99% AI-generated code and documentation.
+Comprehensive human review has not occurred; that estimate is not a completion metric.

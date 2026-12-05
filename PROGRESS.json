@@ -10,7 +10,7 @@
       "title": "Complete Mecc campaign",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .12.04.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common guard-barracks executable. High Village completion, remaining missions and complete native campaign fidelity remain unverified."
+      "detail": "High Village joins the playable Starving / The Wife / The Road Home chain in preview .12.05.1: five actual marked barracks deaths, source notice and ordinary Grandpa Borjoyzee entry. Remaining missions and complete native campaign fidelity remain unverified; the published download identity is tracked separately."
     },
     {
       "id": "campaign-delphi",
@@ -37,7 +37,7 @@
       "title": "Mission objectives and scripts",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 checks admitted source collection/stationary proximity producers, Starving twenty-meat quota, The Wife rescue and the RoadHome carried-wife return, with real counters/notices and source-film/next-ticket continuation. Moving, death, equipment and other predicates still need their actual owners; no general mission VM or complete campaign claim."
+      "detail": "Shared source declarations, live producers, one-shot counters/notices and completion transport cover collection/quota, stationary proximity and marked barracks deaths. High Village reaches five unique credits and the actual next record on the rendered preview executable. Canonical NPC-death and eventless-proximity owners have separate source/CPU evidence; moving, child, equipment and other producer families remain open. No general mission VM or complete campaign claim."
     },
     {
       "id": "mission-continuity",
@@ -46,7 +46,7 @@
       "title": "Chapter and mission continuity",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 rechecks the actual carried RoadHome return, natural completion film and next ordinary Mecc. Native equipment, generic footprints, named construction, persistent world and full saves remain incomplete."
+      "detail": "The same-world no-film continuation binds the actual outgoing Mecc pose to the exact next request; fresh no-marker entry requires an explicit authored world pose. Rendered High Village enters Grandpa Borjoyzee. New scenes still construct fresh owners: native health/inventory, persistent world, post-film no-marker starts, checkpoints and full save-game behavior remain incomplete."
     },
     {
       "id": "cinematics",
@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw and held pistol kill/release. Runtime 136ce69 additionally passes two bounded Story1 action3 movement/launch/pistol-death/core-retirement/menu cycles with actual fresh1/4 credits and no remaining entities/audio or pending audio. The same executable passes The Wife hold/throw/release with25-point player damage. Story1 actions1/2 and active radial blasts remain refused; whole-map combat and mission completion are not claimed. Story4 health and Grandpa entry prerequisites, complete death FX/items, native fidelity and Windows combat remain open. The .12.04.1 download remains older; see OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw, held pistol kill and the stationary action2 guard. Runtime 4e287ef additionally passes rendered Story1 radial player injury/recoil: six ground reactions complete traversal/effect/audio/projectile retirement without projectile quarantine; one 11.0416765 radial hit and three 25-point melee hits leave HUD health14. Three classic actors move. The pub retains real constructor health and its callbackless damage behavior. This control does not validate NPC death/menu/re-entry or Windows input. Action1, other active radial/peer-hit recipients, declared-object impacts, full effects/items, other map prerequisites and native fidelity remain open. The .12.04.1 download remains older; see OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",

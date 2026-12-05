@@ -73,6 +73,14 @@ pub(crate) fn commands(
     (axes, thrust, thrust)
 }
 
+/// Re-express navigation commands while looking elsewhere. The partial
+/// controller's positive side input is minus object columnX (native SideLeft
+/// has the opposite byte sign), so this is navigation-minus-look rotation.
+pub(crate) fn look_relative_axes(axes: [f32; 2], navigation_yaw: f32, look_yaw: f32) -> [f32; 2] {
+    let (sin, cos) = (navigation_yaw - look_yaw).sin_cos();
+    [axes[0] * cos - axes[1] * sin, axes[0] * sin + axes[1] * cos]
+}
+
 pub(crate) struct Route {
     points: Vec<[f32; 3]>,
     cursor: usize,
@@ -291,7 +299,7 @@ impl Route {
         Ok(Self { points, cursor: 0 })
     }
     pub fn next(&mut self, position: [f32; 3]) -> Option<[f32; 3]> {
-        while self.cursor + 1 < self.points.len()
+        while self.cursor < self.points.len()
             && (self.points[self.cursor][0] - position[0])
                 .hypot(self.points[self.cursor][1] - position[1])
                 < 6.
@@ -355,6 +363,47 @@ mod tests {
         assert_eq!(crossing.points.first(), Some(&start));
         assert_eq!(crossing.points.last(), Some(&goal));
         assert!(crossing.points.iter().all(|p| p[2] == 8.));
+    }
+
+    #[test]
+    fn supplied_route_consumes_its_destination_for_live_target_replanning() {
+        let mut route = super::Route {
+            points: vec![[0., 0., 8.], [40., 0., 8.], [80., 0., 8.]],
+            cursor: 0,
+        };
+        assert_eq!(route.next([0., 0., 8.]), Some([40., 0., 8.]));
+        assert_eq!(route.next([40., 0., 8.]), Some([80., 0., 8.]));
+        assert_eq!(route.next([80., 0., 8.]), None);
+        assert_eq!(route.next([0., 0., 8.]), None);
+    }
+
+    #[test]
+    fn independent_look_preserves_existing_signed_control_target_direction() {
+        use giants_game::{arithmetic::Precision, mecc_control_target, object_transform};
+        let target = |yaw: f32, axes: [f32; 2]| {
+            mecc_control_target::direct(
+                object_transform::euler([0.; 3], [yaw.to_degrees(), 0., 0.], 1.).unwrap(),
+                1.,
+                [(axes[1] * 32.) as i8, (-axes[0] * 32.) as i8],
+                [1.; 2],
+                Precision::Double53,
+            )
+            .unwrap()
+        };
+        for nav in [-2.7_f32, -1.5, 0., 1.5, 2.7] {
+            for look in [-2.7_f32, -1.5, 0., 1.5, 2.7] {
+                for axes in [[0., 1.], [1., 0.], [0., -1.]] {
+                    let expected = target(nav, axes);
+                    let actual = target(look, super::look_relative_axes(axes, nav, look));
+                    for i in 0..3 {
+                        assert!(
+                            (actual[i] - expected[i]).abs() < 0.07,
+                            "nav={nav} look={look} expected={expected:?} actual={actual:?}"
+                        );
+                    }
+                }
+            }
+        }
     }
 
     #[test]

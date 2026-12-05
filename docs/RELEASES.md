@@ -1,5 +1,68 @@
 # Preview releases and milestone integration
 
+## High Village and modular Mecc progression — preview .12.05.1
+
+Receipt source `dfda8d9f26f8404bdf18d3eb72a5e70545a79486`, Windows GNU
+executable SHA256
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+The source-backed shared death predicate now connects the five marked High Village
+barracks to actual pistol damage/retirement, unique objective credits, a drawn
+notice and the following ordinary Grandpa Borjoyzee record. The no-film transition
+binds the actual outgoing Mecc pose to the exact next request; fresh no-marker
+entry requires the explicit authored world start. No synthetic film, death,
+counter, health or readiness is supplied.
+
+The same executable passes rendered Starving twenty-meat return, The Wife rescue /
+six-director completion / next carried wife, and RoadHome return / natural film /
+High Village entry. It also checks incomplete1/5, two live-effect cancellations
+with fresh target/counter on re-entry, and fresh Borjoyzee entry. Campaign-changing
+controls check actual profile writes. Old mission/draw/audio/message owners are
+released. These are supplied ordinary commands, not sustained Windows-input or
+complete native-fidelity acceptance.
+
+The runtime includes the reviewed main NPC/Kabuto services through `7ff0dca`;
+newer main-only Ripper action2 work is a separate source receipt and is not claimed
+as tested in this download. Current pub projections reuse the canonical Session
+provider. The non-raster house health-geometry correction shares the acquired
+candidate criterion with preparation and preserves real solids and unknown raster
+barriers. Workspace synthetic checks and strict GNU all-target Clippy pass;
+installed house/current-platform/one-shot re-entry controls pass separately.
+
+Twenty unsupported enemy radial/Vimp-alert requests are retained, unacknowledged,
+in Starving; zero occur in the High Village control. Target eligibility/damage,
+complete combat/FX, native health/inventory/world persistence, checkpoint/save
+continuity and remaining missions stay open. No new prototype PS2 attribution is
+confirmed: death-predicate naming remains probable; start/continuity/platform
+routes remain unknown. PREVIEW_NOTES.md, public-preview.json and the receipt-bound
+package give the exact downloadable scope. Main may contain later source work.
+
+
+## Ripper radial player injury - 5 December 2026
+
+Source `4e287ef`, executable SHA256
+`cc44dd67dfdb43709aa985fdd81444659a83007d57d4b49924636835508ed1cd`,
+passes rendered Story1 radial injury/recoil followed by classic melee. Six
+ground reactions finish traversal, effect/audio submission and projectile
+retirement without a projectile quarantine. The current controller receives
+11.0416765 radial damage and three 25-point melee hits, leaving HUD health14.
+OWNED_NPCS.md pins the exact scope, pub health blocker, native controls and
+earlier partial/failed receipts. The gallery includes the inspected display copy.
+Action1, other active radial recipients, declared-object impacts, full death/
+effect/menu acceptance and Windows input remain open. No new preview download.
+
+## Ripper action2 ordinary runtime integration - 5 December 2026
+
+Runtime `56d84d8` connects Story1's declared stationary guard to real target
+selection, facing and secondary fire in the combined main runtime. The rendered
+build observes guard-owned fire, moving classic actors and actual player damage,
+but the player dies before its two-cycle endpoint. The Wife regression also
+fails by player death. This is partial integration, not a passed full encounter
+or a new preview download. OWNED_NPCS.md pins both failed combined controls,
+the earlier single completed guard cycle, exact executable hashes and limits.
+Action1 and active radial/peer-hit consumers remain open. No new prototype PS2
+attribution is confirmed. The existing normal menu and controls activate NPCs;
+no dedicated script is needed to play.
+
 ## Kabuto menu movement/camera integration - 5 December 2026
 
 Source `2763ed5`, GNU executable
