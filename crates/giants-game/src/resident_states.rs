@@ -500,6 +500,9 @@ pub struct Resident {
     /// Distinct from attachment/presentation parents. Future writers must
     /// invalidate this projection rather than treating an absent link as zero.
     kabuto_hit_owner_cleared: bool,
+    /// Acquired cold class1 header damage, independent of its state payload.
+    /// Registration supplies no value; no live Kabuto hurt writer is implied.
+    kabuto_damage: Option<f32>,
     mecc_death: Option<mecc_death::Attempt>,
     /// Generic header damage retained from acquired state0/state48 construction.
     /// Historical private name: state0_damage. Registration supplies no value;
@@ -788,6 +791,7 @@ impl Session {
                 mecc_special: None,
                 mecc_hit_relations_cleared: false,
                 kabuto_hit_owner_cleared: false,
+                kabuto_damage: None,
                 mecc_death: None,
                 delphi_special: None,
                 delphi_copy_source: None,
@@ -2712,6 +2716,19 @@ impl Session {
                 health.limit,
                 actor.presentation_parent.is_some(),
             )
+        } else if actor.class == 1 && actor.seed.storage.state() == 1 {
+            let damage = actor
+                .kabuto_damage
+                .ok_or("Kabuto header damage owner absent")?;
+            let limit = f32::from_bits(fields.configuration[12]);
+            if !damage.is_finite() || !limit.is_finite() || limit <= 0. {
+                return Err("Kabuto perception health outside actual finite header profile".into());
+            }
+            (
+                damage,
+                limit,
+                actor.presentation_parent.is_some() || actor.attachment.is_some(),
+            )
         } else {
             let combat = self.state23_snapshot(id)?;
             (
@@ -2827,6 +2844,16 @@ impl Session {
         {
             return Err("initial primary requires a fresh admitted owned class73/230 frame".into());
         }
+        self.ripper_primary_constructor_state(id)
+    }
+    fn ripper_primary_constructor_state<E>(
+        &self,
+        id: Id,
+    ) -> Result<crate::ripper_primary_turn::State<Id, E>, String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        if actor.state23_combat.is_some() || actor.surface_link.is_some() {
+            return Err("primary constructor fields already changed by live callbacks".into());
+        }
         let combat = self.state23_snapshot(id)?;
         let f = actor
             .construction_fields
@@ -2934,6 +2961,27 @@ impl Session {
             return Err("resident primary already prepared".into());
         }
         let state = self.initial_ripper_primary(id)?;
+        self.residents.get_mut(&id.serial).unwrap().ripper_primary =
+            Some(crate::ripper_primary_turn::Machine::new(state));
+        Ok(())
+    }
+    /// Preserve real constructor-owned primary fields before a damage callback.
+    /// This begins no history, motion, primary, animation or world frame.
+    pub fn prepare_cold_ripper_primary(&mut self, id: Id) -> Result<(), String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let motion = self.actor_motion(id)?;
+        if actor.ripper_primary.is_some()
+            || actor.ripper_primary_epoch != 0
+            || motion.awaiting_motion()
+            || motion.commands() != [0; 8]
+            || motion.rates() != [0.; 4]
+            || motion.previous_rates() != [0.; 4]
+            || motion.look_pitch() != 0.
+            || self.actor_finalization(id)?.phase() != crate::resident_finalization::Phase::Idle
+        {
+            return Err("cold primary requires unchanged acquired constructor owners".into());
+        }
+        let state = self.ripper_primary_constructor_state(id)?;
         self.residents.get_mut(&id.serial).unwrap().ripper_primary =
             Some(crate::ripper_primary_turn::Machine::new(state));
         Ok(())
@@ -10460,6 +10508,7 @@ impl Session {
         actor.acquired_construction = true;
         if actor.class == 1 && actor.seed.storage.state() == 1 {
             actor.kabuto_hit_owner_cleared = true;
+            actor.kabuto_damage = Some(0.);
         }
         if actor.seed.storage.state() == 0 || (actor.class == 53 && actor.seed.storage.state() == 7)
         {

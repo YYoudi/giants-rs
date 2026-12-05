@@ -3,6 +3,7 @@
 //! and continuous ordinary combat remain required.
 use super::*;
 use giants_game::{audio_parameters::Random, state23_damage};
+mod corpses;
 
 struct Services<'a> {
     blood: &'a mut giants_game::blood_particles::Pool,
@@ -86,6 +87,9 @@ impl State {
                 .any(|o| o.id == view.target)
         {
             return Err("Kabuto damage requires the actual prepared Ripper owner".into());
+        }
+        if session.ripper_primary(view.target).is_err() {
+            session.prepare_cold_ripper_primary(view.target)?;
         }
         let context = state23_damage::Context {
             player_is_state1: true,

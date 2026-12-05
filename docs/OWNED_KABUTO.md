@@ -1,5 +1,20 @@
 # Owned cold Kabuto construction
 
+## Corpse continuity - source dependency, 5 December 2026
+
+The earned lethal-contact control now advances 241 real corpse frames in each
+of two menu-owned entries, including current world geometry, perception,
+primary/motion/secondary, animation and finalization. The original dead body is
+hidden by its actual draw flags; it is not forced visible. The shared death
+effect executor retains its real fragment/spray initialization refusal. Visible
+death effects and individual expired-corpse retirement remain open.
+
+The cold state1 player's actual constructor health header is owned separately
+from Mecc movement rates. Native controls show that corpse perception precedes
+the countdown and can update retaliation; the runtime preserves that query.
+Portable tests and the seven installed menu controls pass. This remains a
+dependency: ordinary attacks, feeding and growth are unavailable.
+
 ## First earned Ripper death - source integration, 5 December 2026
 
 The installed normal-menu CPU pilot now completes the actual first contact:

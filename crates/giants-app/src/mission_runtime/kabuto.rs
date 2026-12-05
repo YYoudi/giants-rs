@@ -703,6 +703,23 @@ impl Runtime {
             events,
         )?;
         active.payload.kabuto_body = Some(std::sync::Arc::new(body));
+        if let Ok(Some(rippers)) = rippers {
+            rippers.advance_kabuto_corpses(
+                &mut active.resident_states,
+                owner,
+                active.payload.world.as_ref().map_err(Clone::clone)?,
+                seconds,
+                &areas,
+                &mut active.variant_random,
+            )?;
+            rippers.advance_death_effects_world(
+                &mut active.resident_states,
+                ticket,
+                active.payload.plan.resources(),
+                seconds,
+                &mut active.variant_random,
+            )?;
+        }
         Ok(())
     }
 }

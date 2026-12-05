@@ -4901,6 +4901,9 @@ mod tests {
                             let mut selected_frame=None;
                             let mut selected_range=None;
                             let mut hit_frame=None;
+                            let mut corpse_channels=None;
+                            let mut corpse_changed=false;
+                            let mut corpse_frames=0;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -5010,9 +5013,28 @@ mod tests {
                                 let camera=runtime.environment_candidate()?.ok_or("menu-owned source camera absent while approaching target")?;
                                 assert_eq!(camera.camera_source,"kabuto_entry_world");
                                 assert!(camera.eye.into_iter().all(f32::is_finite));
+                                if hit_frame.is_some() {
+                                    let draws=runtime.npc_draws(ticket)?;
+                                    assert!(!draws.iter().any(|draw|draw.id==NpcDrawOwner::Actor(target)),
+                                        "source death flag excludes the original body from ordinary drawing");
+                                    let session=&runtime.active.as_ref().unwrap().resident_states;
+                                    let fields=session.get(target).unwrap().construction_fields.as_ref().unwrap();
+                                    assert_ne!(fields.object_flags&0x40000000,0);
+                                    assert_eq!(fields.channels[0][0],44,"actual corpse secondary selects source slot44");
+                                    assert_eq!(session.actor_world_tick(target)?.phase(),giants_game::actor_world_tick::Phase::Finished);
+                                    assert_eq!(session.actor_finalization(target)?.phase(),giants_game::resident_finalization::Phase::Idle);
+                                    if let Some(previous)=&corpse_channels {
+                                        corpse_changed |= previous!=&fields.channels[0];
+                                    }
+                                    corpse_channels=Some(fields.channels[0]);
+                                    corpse_frames+=1;
+                                }
                                 if hit_frame.is_some_and(|hit|step+1>=hit+240) {
+                                    let active=runtime.active.as_ref().unwrap();
                                     let progress=&active.kabuto_resources.as_ref().unwrap().as_ref().unwrap().progress.as_ref().unwrap();
                                     assert_eq!((progress.hit_score(),progress.counter),(40,0),"released continuation must not replay hit credit");
+                                    assert!(corpse_frames>1 && corpse_changed,"actual corpse world/ANM must advance without fabricated completed frames");
+                                    eprintln!("Actual Kabuto corpse world ticket={ticket} frames={corpse_frames} channels_changed={corpse_changed} ordinary_body_hidden_by_source=true supplied_commands=true gpu=false");
                                     break;
                                 }
                             }

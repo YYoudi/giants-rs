@@ -127,7 +127,7 @@ impl Session {
             services,
             |_, machine, input, random, services| {
                 machine.advance_corpse(
-                    input.context,
+                    input,
                     &mut corpse,
                     global_seconds,
                     parameters,

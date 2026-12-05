@@ -96,6 +96,14 @@ fn same_static_platform_projection(
 }
 
 impl Effects {
+    pub(super) fn world_inputs(
+        &self,
+    ) -> (
+        &[giants_game::actor_environment::Collider],
+        &giants_game::declared_platform_scene::Prepared,
+    ) {
+        (&self.world.objects, &self.platforms)
+    }
     pub(super) fn load(
         ticket: u64,
         plan: &Plan,

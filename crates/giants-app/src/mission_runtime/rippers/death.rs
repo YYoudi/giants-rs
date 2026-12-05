@@ -292,26 +292,50 @@ impl State {
         session: &mut Session,
         frame: &live::Frame<'_>,
         random: &mut Random,
-    ) {
-        let Some(contexts) = self.contexts.as_mut() else {
-            return;
-        };
+    ) -> Result<(), String> {
+        self.advance_death_effects_world(
+            session,
+            frame.ticket,
+            frame.resources,
+            frame.seconds,
+            random,
+        )
+    }
+
+    /// Actual common-world inputs; this executor needs no controlled Mecc,
+    /// completed NPC primary or synthetic live-frame receipt.
+    pub(in crate::mission_runtime) fn advance_death_effects_world(
+        &mut self,
+        session: &mut Session,
+        ticket: u64,
+        resources: &giants_game::scene_resources::SceneResources,
+        seconds: f32,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        self.view(session, ticket)?;
+        if self.death_effects.is_empty() {
+            return Ok(());
+        }
+        let contexts = self
+            .contexts
+            .as_mut()
+            .ok_or("death execution context owner absent")?;
         for effect in &mut self.death_effects {
             if effect.failure.is_some() || effect.execution.complete() {
                 continue;
             }
-            if let Err(error) =
-                effect
-                    .execution
-                    .advance(contexts, session, frame.resources, frame.seconds, random)
+            if let Err(error) = effect
+                .execution
+                .advance(contexts, session, resources, seconds, random)
             {
                 eprintln!(
                     "mission_ripper_death_effect_held ticket={} error={error} actual_bodies={} full_effect_acknowledged=false",
-                    frame.ticket,
+                    ticket,
                     effect.execution.actors().len()
                 );
                 effect.failure = Some(error);
             }
         }
+        Ok(())
     }
 }
