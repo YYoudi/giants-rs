@@ -48,6 +48,9 @@ struct Owner {
     environment: bool,
     contacts: u64,
     key: (bool, usize),
+    // Collision records use declaration indices. Draw updates use source byte
+    // offsets in `key`; neither may stand in for the other's identity.
+    collision_key: Option<(bool, usize)>,
     declaration: giants_game::declared_residents::Key,
     fields: Fields,
     // Authority for house/scenery kernels. For barracks this is only the last
@@ -95,7 +98,10 @@ impl World {
         if let Some(error) = &self.failure {
             return Err(error.clone());
         }
-        let mut owners = self.owners.iter().filter(|(_, o)| o.key == key);
+        let mut owners = self
+            .owners
+            .iter()
+            .filter(|(_, o)| o.collision_key == Some(key));
         let (&id, owner) = owners
             .next()
             .ok_or("enemy contact has no actual building owner")?;
@@ -557,6 +563,7 @@ impl World {
                         .any(|o| o.fields.id == object.fields.id),
                     contacts: 0,
                     key: (record.key.0, source_offset),
+                    collision_key: Some(record.key),
                     declaration,
                     fields,
                     damage,
@@ -928,6 +935,33 @@ mod tests {
         let plan = packet.instance_plan(&root, "English").unwrap();
         let mut state =
             crate::mecc_dev_scene::State::load_prepared(&root, &world, &packet).unwrap();
+        let colliders =
+            giants_game::declared_mesh_scene::prepare_projectiles(&plan, &world.terrain);
+        let mut distinct_namespaces = false;
+        for (&object, owner) in &state.buildings.owners {
+            if !matches!(owner.class.policy, super::Policy::House) {
+                continue;
+            }
+            let record = colliders
+                .records
+                .iter()
+                .zip(&colliders.objects)
+                .find(|(_, o)| o.fields.id == object)
+                .unwrap();
+            let record = record.0;
+            assert_eq!(owner.collision_key, Some(record.key));
+            let current = state.buildings.enemy_house_target(record.key).unwrap();
+            assert_eq!(current.fields.class, record.class);
+            assert_eq!(
+                current.fields.position.map(f32::to_bits),
+                owner.fields.position.map(f32::to_bits)
+            );
+            distinct_namespaces |= owner.key != record.key;
+        }
+        assert!(
+            distinct_namespaces,
+            "installed control must distinguish indices from byte offsets"
+        );
         let mut session = Session::new(1221);
         giants_game::declared_residents::construct_acquired(&plan, &mut session);
         let counts = session.counts();

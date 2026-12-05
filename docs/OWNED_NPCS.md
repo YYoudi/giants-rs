@@ -31,6 +31,17 @@ This runtime connection still requires an identified rendered encounter; the
 current delivered build and its distinct receipts follow below. Whole-world
 ordering and same-frame static geometry/target publication remain unverified.
 
+The first declared-contact candidate `7a806cc`, executable SHA256
+`e9b6099acec44aa43218c59e6af4d24d7213a612a7e8d92c23fb01303acbbdcb`,
+fails its 136.891-second rendered Story1 control on actual player death, without
+NPC death or menu acceptance. Twenty-two shots refuse the owner lookup; the 30
+building-hit events are player pistol hits, not enemy-house acceptance. Collision
+records identify declaration indices, while building draw updates identify source
+byte offsets. The owner now retains these separately; the installed real-house
+control checks the complete admitted house/collider census and distinct identity
+namespaces. Dynamic replacements stay outside this static receipt. Repeat the
+rendered encounter before claiming this correction available.
+
 ### Ordinary authored Ripper path delivery, 5 December 2026
 
 Runtime `9fbc24becf68019105a7842cd58eccdc42a9d081` includes main `04292648`.
