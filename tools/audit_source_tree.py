@@ -898,5 +898,26 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22
 # Inspected Kabuto terrain-camera repair display copy; receipt-bound source build.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp'] = '4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77'
 
+# Exact concurrent public navigation/NPC prose reviewed against the prior
+# accepted documents: qualified aliases and bounded runtime receipts only.
+# Exact inspected Bevy death-display copies have VP8-only WebP payloads.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '0b8c03b3b8543ce205c80f536607f277c1cedd3b627a976a6c6b511024896057',
+    '220b96ca26e2b226f9d92966f4ffc1623efc35c75253a573d3058acf52eaa19e',
+    '89ce91801742514524130f12512f8c45e5eecfaa9ee6a00f7ac51fe3c2948d14',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
+    '388881a7e000c6f239b5522497982c7b08ae8f05b2683d84c87ed15aff16cf78',
+    '4ca5f71cf88112eac457afa44794fb73706f08c3b683747da3e9e066dae99e0c',
+    '5db69db9f69b7872c7a6526f7b706704c199575a74b734bad9a581fa7f0aa7ef',
+    '7469a396298939758403846d9886e9f10679dd00bd50f7774a57030960177c0d',
+    'bb2e10f0c4776bd44c0383e244d85a874b8c6bc2ecddee3e7c3854bd0cbb6784',
+    'd8f38d1139846cb5907a022085b388eeee435013a6f0c0af61e6360001630026',
+    'e1dd0f673b4a6441bee916e9e85602a3aa81391f5e9945645e68631d7f597419',
+    'f5a9646b1e413a307ed002fb5131660cb88d7ad4d75b65dc18762448241d3c1c',
+})
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp'] = 'db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0'
+
 if __name__ == '__main__':
     main()
