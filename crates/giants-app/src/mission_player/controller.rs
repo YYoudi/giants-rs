@@ -783,6 +783,7 @@ pub(super) fn update(
             let tick = controller.steps;
             let mut building_fire = false;
             let mut ripper_fire = false;
+            let mut objective_defense_fire = false;
             if replay_running {
                 let probe = std::env::var("GIANTS_SUBJECTIVE_PROBE").ok();
                 let toggle = match probe.as_deref() {
@@ -1246,19 +1247,21 @@ pub(super) fn update(
             }
             let defense_ticket = controller.ticket;
             if replay_running
-                && crate::frontend_scene::building_objectives_probe()
-                && let Some(defense_axes) = ripper_probe::building_defense(
+                && (crate::frontend_scene::building_objectives_probe()
+                    || crate::frontend_scene::objective_interaction_probe()
+                    || Controller::campaign_probe())
+                && let Some(defense_axes) = ripper_probe::objective_defense(
                     &mut controller.state,
                     &mut runtime,
                     defense_ticket,
                     tick,
                 )
-                .expect("ordinary building defense input failed")
+                .expect("ordinary mission defense input failed")
             {
                 axes = defense_axes;
                 thrust = false;
                 boost = false;
-                building_fire = true;
+                objective_defense_fire = true;
             }
             if controller.owned_backend {
                 let seconds = controller.remainder.min(0.1) as f32;
@@ -1471,7 +1474,9 @@ pub(super) fn update(
                     );
                 }
             }
-            let fire = if replay_running && ripper_probe::enabled() {
+            let fire = if replay_running && objective_defense_fire {
+                true
+            } else if replay_running && ripper_probe::enabled() {
                 ripper_fire
             } else if replay_running && crate::frontend_scene::building_interaction_probe() {
                 building_fire

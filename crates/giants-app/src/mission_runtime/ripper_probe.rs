@@ -34,9 +34,9 @@ pub(crate) struct RipperInputSnapshot {
     pub death: Option<(giants_game::resident_states::Id, u64, bool, bool, bool)>,
 }
 impl Runtime {
-    /// Read-only threat selection for the exclusive supplied building pilot.
+    /// Read-only threat selection for exclusive supplied mission-objective pilots.
     /// Corpse/retired/quarantined owners never become successful combat inputs.
-    pub(crate) fn building_probe_threat(
+    pub(crate) fn mission_probe_threat(
         &mut self,
         ticket: u64,
         position: [f32; 3],

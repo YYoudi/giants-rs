@@ -109,17 +109,33 @@ pub(super) struct Input {
     pub impact_step: Option<u64>,
 }
 /// Supplied look/fire/retreat only; ordinary gameplay has no automatic defense.
-pub(super) fn building_defense(
+pub(super) fn objective_defense(
     state: &mut crate::mecc_dev_scene::State,
     runtime: &mut Runtime,
     ticket: u64,
     step: u32,
 ) -> Result<Option<Vec2>, String> {
     let position = state.mission_snapshot().0;
-    let Some((owner, mut aim)) = runtime.building_probe_threat(ticket, position)? else {
+    let Some((owner, mut aim)) = runtime.mission_probe_threat(ticket, position)? else {
         return Ok(None);
     };
-    aim[2] += 8.;
+    // Let the authored-return pilot leave a real support before turning toward
+    // a threat; shooting through its roof is not a successful combat control.
+    let support = state.mission_physical_snapshot().1;
+    if state.carried_load().0
+        && support != 0
+        && state.mission_colliders().iter().any(|o| {
+            o.fields.id == support
+                && (0..2).all(|i| {
+                    position[i] >= o.fields.bounds.min[i] && position[i] <= o.fields.bounds.max[i]
+                })
+        })
+    {
+        return Ok(None);
+    }
+    if state.ripper_held_source().is_none() {
+        aim[2] += 8.;
+    }
     let camera = state.subjective_inputs().0;
     let desired = (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]));
     let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
@@ -135,7 +151,7 @@ pub(super) fn building_defense(
     );
     if step.is_multiple_of(240) {
         println!(
-            "mission_building_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
+            "mission_objective_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
         );
     }
     let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
