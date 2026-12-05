@@ -1,5 +1,33 @@
 # Owned cold Kabuto construction
 
+## Menu-owned Kabuto movement, camera and jump - 5 December 2026
+
+Runtime source `b21a505500de0b76e62d4f36289d608ed033f3de`, Windows GNU executable SHA256
+`2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62`, passes two rendered entries through
+Preview tools -> Browse all missions -> Kabuto first world -> Attack of the Evil
+Smarties. Skip the partial opening, then use configured movement (default WASD),
+mouse turn/look and configured jump (default Left Alt). Escape returns to the
+menu. This is the common source controller, without F7/free inspection.
+
+The exact-build diagnostic exercises standing then running jump requests,
+retained animation-clock launch, physical airborne motion, actual ground return,
+landing impact creation and recovery, movement, mouse camera and release.
+The intervening cancellation leaves zero entities/audio assets and no pending
+audio; a fresh ticket repeats the interaction. The second capture is the active
+mission after recovery, not an airborne image or a second cancellation receipt.
+Key/mouse resources and offscreen focus are supplied: Windows device interaction
+remains unverified. A separate fresh Windows attempt on precursor source
+`81be7cc` failed twice in the automation helper with
+`failed to activate captured window`, before any input was sent.
+
+Native/campaign admission and its four Pending requirements remain separate.
+Attack, capture, feeding, growth, complete initialization and visual fidelity
+remain open. Distant scenery omissions and lower-leg cropping are visible in the
+inspected image. This source milestone creates no new downloadable preview.
+Combined validation passes 1,153 portable Rust tests (328 external controls
+ignored), eleven installed Kabuto controls, four shared Delphi/NPC/Mecc building
+regressions, strict Clippy and 45 Python/dashboard checks.
+
 ## Menu-owned source movement and camera
 
 Source `2763ed5`, GNU executable

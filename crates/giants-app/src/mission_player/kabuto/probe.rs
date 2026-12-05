@@ -11,6 +11,9 @@ pub(crate) struct InputProbe {
     seconds: f32,
     initial: Option<([f32; 3], [f32; 3])>,
     before_look: Option<[u32; 12]>,
+    entries: u32,
+    saw_air: bool,
+    landed: bool,
     pub(crate) complete: bool,
 }
 /// Explicit physical-resource fixture. Uses the normal menu capability and real
@@ -22,6 +25,9 @@ pub(crate) fn inject_input(world: &mut World) {
     world
         .resource_mut::<ButtonInput<KeyCode>>()
         .release(KeyCode::KeyW);
+    world
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .release(KeyCode::AltLeft);
     if !crate::mission_showcase::kabuto_preview(world)
         || world.contains_resource::<crate::cinematic_camera::Cinematic>()
     {
@@ -34,29 +40,39 @@ pub(crate) fn inject_input(world: &mut World) {
     let position = [body.matrix[3], body.matrix[7], body.matrix[11]];
     let candidate = runtime.environment_candidate().unwrap().unwrap();
     let eye = candidate.eye;
+    let jump = runtime.kabuto_jump_observation(ticket);
     let rotation: [f32; 12] = candidate.camera.view[..12].try_into().unwrap();
     let rotation = rotation.map(f32::to_bits);
     let dt = world.resource::<Time>().delta_secs().min(0.1);
     world.resource_scope(|world, mut probe: Mut<InputProbe>| {
         if probe.ticket != Some(ticket) {
-            *probe = InputProbe { ticket: Some(ticket), initial: Some((position, eye)), ..Default::default() };
+            let entries=probe.entries+1;
+            *probe = InputProbe { ticket: Some(ticket), initial: Some((position, eye)), entries, ..Default::default() };
         }
         if probe.complete { return; }
         probe.seconds += dt;
-        if (0.5..2.).contains(&probe.seconds) {
+        if probe.seconds>=2.2 && let Some((height,floor,clip,grounded,effect))=jump {
+            probe.saw_air|=height>floor+1.;
+            probe.landed|=probe.saw_air && grounded && effect && !matches!(clip,154|155|157|162|166..=171|188);
+        }
+        if (2.25..2.45).contains(&probe.seconds) {
+            world.resource_mut::<ButtonInput<KeyCode>>().press(KeyCode::AltLeft);
+        }
+        if (0.5..2.).contains(&probe.seconds) || (probe.entries.is_multiple_of(2) && (2.2..3.).contains(&probe.seconds)) {
             world.resource_mut::<ButtonInput<KeyCode>>().press(KeyCode::KeyW);
-        } else if (2.5..3.5).contains(&probe.seconds) {
+        } else if (3.5..4.5).contains(&probe.seconds) {
             probe.before_look.get_or_insert(rotation);
             world.resource_mut::<bevy::input::mouse::AccumulatedMouseMotion>().delta = Vec2::new(1.5, 0.5);
-        } else if probe.seconds >= 4. {
+        } else if probe.seconds >= 6. {
             let (initial, initial_eye) = probe.initial.unwrap();
             assert_ne!(probe.before_look.expect("mouse fixture was not sampled"), rotation, "source camera did not consume mouse input");
             assert!(Vec3::from_array(position).distance(Vec3::from_array(initial)) > 1., "normal Kabuto input did not move the actor");
             assert!(Vec3::from_array(eye).distance(Vec3::from_array(initial_eye)) > 1., "normal Kabuto source camera did not follow");
             assert!(world.resource::<super::Input>().failure.is_none(), "normal source input quarantined");
             assert!(world.resource::<crate::mission_runtime::Runtime>().startup().is_err());
+            assert!(probe.saw_air && probe.landed,"normal jump input did not complete actual airborne/ground/effect/recovery path");
             probe.complete = true;
-            println!("kabuto_menu_input_finished ticket={ticket} initial={initial:?} position={position:?} initial_eye={initial_eye:?} eye={eye:?} saved_map_keyboard=true mouse_resource=true released=true supplied_input=true os_input=false native_initializer_ack=false ready=false");
+            println!("kabuto_menu_input_finished ticket={ticket} initial={initial:?} position={position:?} initial_eye={initial_eye:?} eye={eye:?} saved_map_keyboard=true mouse_resource=true jump_airborne_landing=true running_jump={} released=true supplied_input=true os_input=false native_initializer_ack=false ready=false",probe.entries.is_multiple_of(2));
         }
     });
 }

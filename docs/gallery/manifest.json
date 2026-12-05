@@ -3706,6 +3706,7 @@
     }
   ],
   "images": {
+    "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp": "35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa",
     "media/27b887b54f35db46486a42be395256937970c53699907f4373ce1cb79440971c.webp": "27b887b54f35db46486a42be395256937970c53699907f4373ce1cb79440971c",
     "media/8bdab617deca8f5d8de8994e8f848c6df64fb8e328f8783aaff648d000307737.webp": "8bdab617deca8f5d8de8994e8f848c6df64fb8e328f8783aaff648d000307737",
     "media/dc46d1bc48ed0ac4905532a88e190655cdbb13cd20d561d4ea5df85b46e48d94.webp": "dc46d1bc48ed0ac4905532a88e190655cdbb13cd20d561d4ea5df85b46e48d94",
@@ -4275,6 +4276,12 @@
     "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd"
   },
   "screenshots": [
+    {
+      "title": "Kabuto after menu-owned standing and running jump controls",
+      "image": "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp",
+      "commit": "b21a505500de0b76e62d4f36289d608ed033f3de",
+      "caption": "Actual common-renderer endpoint after two menu-owned movement, mouse-camera, standing/running jump, natural landing/recovery and release sessions. Intervening cancellation frees entities/audio assets before fresh entry. The image is after recovery, not airborne. Key/mouse resources and offscreen focus are supplied; Windows events, native/campaign admission and full fidelity remain unverified. Combat, feeding and growth remain incomplete; distant scenery omissions and lower-leg cropping are visible. No new preview download. Exact executable SHA256: 2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62."
+    },
     {
       "title": "One High Village barracks destroyed: objective 1/5",
       "image": "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp",

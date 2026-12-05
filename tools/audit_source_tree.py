@@ -45,7 +45,9 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'a0c4addf0a738b4bf910f9f730d85fd8410c09ffed60c7ba683fd7de201a868a',
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
- 'docs/SYMBOL_NAVIGATION.md': {'1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc',
+ 'docs/SYMBOL_NAVIGATION.md': {'e4b487aeac80461f60389159b981b43c7b7e5777b30af6731d27154041ae3631',
+                                '64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18',
+                                '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc',
                                 '8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
                                 '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
                                 '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
@@ -602,6 +604,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     '2f8e95c41d6c7ce9cb7e88d24ed1e1e09a3588ca4529fd9a980ec898277dedcd'
 )
+# Reviewed jump navigation summary: unknown correspondence, no implementation claim.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e'
+)
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
     '8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a',
     '6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109',
@@ -610,6 +616,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
     '11c9d5b7d58d4c9df2679cbed1cf714d6e51ee2bc4da0d02e7c88121948c8b51',
 })
 
+
+# Reviewed bounded jump integration summary; prototype attribution stays unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f29791931c1203c10e36f3aa779494159c90bdb5696adcaf9ebfbdf2752c24af')
 
 # Reviewed concurrent public Delphi display copy at 5dc403d4: exact content hash,
 # visually inspected VP8-only WebP, no embedded metadata. Preserve its historical
@@ -633,6 +642,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
     'b26fc444c044f18cad825828245f6dd9b70834f2893ecda6bedb3e055de7e7d6',
 })
 
+
+# Reviewed concurrent Delphi display navigation: unknown attribution, bounded
+# producer/consumer prose only; existing minimal aliases and all other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'db32f55bc58b482c0b7f1eb0c10248120667becb0c09653e9f8b86ccfa43862b',
+    'fbb49d51abb611a3ecb587075dfa1a879e0c99bdcd535b276d278de63028d27c',
+})
 
 def scan(root):
     approved = approved_images(root)

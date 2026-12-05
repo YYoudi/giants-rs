@@ -213,6 +213,41 @@ impl<W: policy::Services> Adapter<'_, W> {
     }
 }
 impl<W: policy::Services> policy::World for Adapter<'_, W> {
+    fn position(&self) -> Result<[f32; 3], String> {
+        self.check()?;
+        Ok(self
+            .session
+            .get(self.owner)
+            .unwrap()
+            .construction_fields
+            .as_ref()
+            .unwrap()
+            .position)
+    }
+    fn movement_controls(&self) -> Result<[i8; 2], String> {
+        self.check()?;
+        let commands = self
+            .session
+            .kabuto_group(self.owner)
+            .unwrap()
+            .motion
+            .commands;
+        Ok([commands[2] as i8, commands[3] as i8])
+    }
+    fn recovery_impact(&mut self, position: [f32; 3], amount: f32) -> Result<(), String> {
+        self.check()?;
+        let result = self
+            .world
+            .recovery_impact(self.session, self.owner, position, amount);
+        self.check()?;
+        result
+    }
+    fn notify_recovery(&mut self, packet: &mut u32) -> Result<(), String> {
+        self.check()?;
+        let result = self.world.notify_recovery(self.session, self.owner, packet);
+        self.check()?;
+        result
+    }
     fn flags(&self) -> Result<u32, String> {
         self.word(0)
     }
@@ -231,6 +266,14 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
         let g = a.kabuto_group.as_ref().unwrap();
         match f {
             policy::Scalar::VerticalVelocity => Ok(g.motion.velocity[2]),
+            policy::Scalar::PreviousVerticalVelocity => Ok(g.motion.previous_velocity[2]),
+            policy::Scalar::ImpactFactor => self.word(0x1d0).map(f32::from_bits),
+            policy::Scalar::LandingThresholdA => {
+                self.globals.scalar(0x6f0).map_err(|e| e.to_string())
+            }
+            policy::Scalar::LandingThresholdB => {
+                self.globals.scalar(0x6f4).map_err(|e| e.to_string())
+            }
             policy::Scalar::Height => Ok(a.construction_fields.as_ref().unwrap().position[2]),
             policy::Scalar::Floor => Ok(g.contact.floor),
             policy::Scalar::VelocityThreshold => {

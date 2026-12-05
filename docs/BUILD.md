@@ -1,5 +1,19 @@
 # Build on Windows with MinGW
 
+The installed source jump controls use the same installation and external
+metadata configuration as the source-driver controls:
+
+```powershell
+cargo test --locked -p giants-app source_kabuto_standing_jump_lands_and_recovers --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_running_jump_lands_and_recovers --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+Each completes 360 source frames through the actual request, animation clock,
+physical launch, airborne selection and recovery on installed static terrain.
+Both observe a natural landing impact family and return to normal movement.
+These are supplied-input CPU controls, not graphical, Windows-device or native
+initializer acceptance. No upward impulse or default ground plane is supplied.
+
 For read-only mission-rule inventory from a compatible supplied installation,
 run `mission_rules_inspect` in giants-formats with a game folder and one or more
 world identifiers; run `mission_objectives_inspect` in giants-game with a game

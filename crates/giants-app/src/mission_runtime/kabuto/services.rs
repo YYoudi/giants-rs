@@ -10,12 +10,74 @@ pub(in crate::mission_runtime) type OwnerSound<'a> = dyn FnMut(&Session, Id, gia
 
 pub(super) struct Offline<'a> {
     pub world: &'a mut World,
+    pub terrain: &'a giants_formats::gti::Terrain,
+    pub camera: giants_game::first_person::Camera,
     pub owner: Id,
     pub seconds: f32,
     pub areas: &'a [giants_game::object_time_precision::Area],
     pub global_request: bool,
     pub protocol_error: Option<String>,
     pub sound: &'a mut OwnerSound<'a>,
+}
+
+pub(super) struct Policy<'a, 'b> {
+    pub services: &'a mut Offline<'b>,
+    pub effects: &'a mut Option<giants_game::kabuto_step_impact::Factory>,
+    pub parameters: giants_game::kabuto_step_impact::Parameters,
+    pub resources: &'a giants_game::scene_resources::SceneResources,
+    pub epoch: &'a mut giants_game::animation_epoch::Stamp,
+}
+impl giants_game::kabuto_action_policy::Services for Policy<'_, '_> {
+    fn recovery_impact(
+        &mut self,
+        session: &mut Session,
+        owner: Id,
+        position: [f32; 3],
+        amount: f32,
+    ) -> Result<(), String> {
+        self.services.check(session, owner)?;
+        if self.effects.is_none() {
+            *self.effects = Some(giants_game::kabuto_step_impact::Factory::with_parameters(
+                self.resources,
+                self.parameters,
+            )?);
+        }
+        self.effects
+            .as_mut()
+            .unwrap()
+            .construct(session, position, amount, self.epoch)
+            .map_err(|failure| failure.error)?;
+        self.services.check(session, owner)
+    }
+    fn sound(
+        &mut self,
+        session: &mut Session,
+        owner: Id,
+        kind: giants_game::kabuto_action_select::Sound,
+        cue: u32,
+    ) -> Result<(), String> {
+        giants_game::kabuto_action_policy::Services::sound(self.services, session, owner, kind, cue)
+    }
+    fn network(&mut self, session: &Session, owner: Id) -> Result<resource::Network, String> {
+        giants_game::kabuto_action_policy::Services::network(self.services, session, owner)
+    }
+    fn notify(
+        &mut self,
+        session: &mut Session,
+        owner: Id,
+        kind: giants_game::kabuto_action_select::Sound,
+        alias: giants_game::kabuto_action_select::PacketWord,
+        packet: &mut u32,
+    ) -> Result<(), String> {
+        giants_game::kabuto_action_policy::Services::notify(
+            self.services,
+            session,
+            owner,
+            kind,
+            alias,
+            packet,
+        )
+    }
 }
 pub(super) fn idle(
     services: &mut Offline<'_>,
@@ -136,6 +198,58 @@ impl giants_game::kabuto_query_geometry::Services for Offline<'_> {
     }
 }
 impl giants_game::kabuto_reaction_admission::Services for Offline<'_> {
+    fn jump_surface(
+        &mut self,
+        session: &Session,
+        owner: Id,
+        point: [f32; 3],
+    ) -> Result<[f32; 4], String> {
+        self.check(session, owner)?;
+        Ok(giants_game::terrain_queries::StaticTerrainQuery::new(
+            self.terrain,
+            1. / self.terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )?
+        .sample([point[0], point[1]])?
+        .plane)
+    }
+    fn jump_target(
+        &mut self,
+        session: &Session,
+        owner: Id,
+    ) -> Result<giants_game::mecc_aim::TerrainTrace, String> {
+        self.check(session, owner)?;
+        let query = giants_game::terrain_queries::StaticTerrainQuery::new(
+            self.terrain,
+            1. / self.terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )?;
+        giants_game::kabuto_jump_destination::stationary(&query, self.camera)
+    }
+    fn jump_height(
+        &mut self,
+        session: &Session,
+        owner: Id,
+        point: [f32; 3],
+    ) -> Result<f32, String> {
+        self.check(session, owner)?;
+        Ok(giants_game::terrain_queries::StaticTerrainQuery::new(
+            self.terrain,
+            1. / self.terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )?
+        .sample([point[0], point[1]])?
+        .height)
+    }
+    fn start_sound(&mut self, session: &mut Session, owner: Id, cue: u32) -> Result<(), String> {
+        self.check(session, owner)?;
+        (self.sound)(
+            session,
+            owner,
+            giants_game::kabuto_action_select::Sound::Start,
+            cue,
+        )
+    }
     fn global_request(&mut self, session: &Session) -> Result<bool, String> {
         self.check(session, self.owner).map(|_| self.global_request)
     }

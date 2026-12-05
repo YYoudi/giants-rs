@@ -30,6 +30,7 @@ pub(super) struct Driver {
     impact_retired: usize,
     body_model: Option<player_body::ModelCache>,
     impact_draw: super::impact_draw::State,
+    landing_impacts: Option<giants_game::kabuto_step_impact::Factory>,
 }
 pub(super) struct Frame<'a> {
     pub commands: [u8; 8],
@@ -40,6 +41,9 @@ pub(super) struct Frame<'a> {
     pub global_request: bool,
 }
 impl Driver {
+    pub(super) fn landing_effects_initialized(&self) -> bool {
+        self.landing_impacts.is_some() && self.failure.is_none()
+    }
     pub(super) fn available(&self) -> bool {
         self.failure.is_none()
     }
@@ -58,6 +62,7 @@ impl Driver {
             impact_retired: 0,
             body_model: None,
             impact_draw: super::impact_draw::State::new(ticket, plan.resources()),
+            landing_impacts: None,
         })
     }
     pub(super) fn impact_draws(
@@ -183,6 +188,8 @@ impl Driver {
         session.prepare_actor_affine(owner)?;
         let mut services = services::Offline {
             world,
+            terrain,
+            camera: camera.output.camera,
             owner,
             seconds: frame.seconds,
             areas: frame.areas,
@@ -223,33 +230,48 @@ impl Driver {
             ));
         }
         let reaction = factory.advance_reaction_admission(session, owner, number, &mut services)?;
-        if reaction.next != giants_game::kabuto_reaction_admission::Next::ResourceCharge {
-            return Err(format!(
-                "Kabuto source reaction requires {:?}",
-                reaction.next
-            ));
-        }
-        factory.advance_action_charge(session, owner, number, &mut services)?;
-        let policy = factory.advance_action_policy(session, owner, number, &mut services)?;
-        let continuation = match policy.next {
-            kabuto_action_policy::Next::Locomotion => {
-                factory.select_admitted_actions(
+        let continuation = match reaction.next {
+            giants_game::kabuto_reaction_admission::Next::CheckSelection
+            | giants_game::kabuto_reaction_admission::Next::ChooseSelection
+            | giants_game::kabuto_reaction_admission::Next::CommitSelection => {
+                factory.resolve_reaction(session, owner, number)?
+            }
+            giants_game::kabuto_reaction_admission::Next::ResourceCharge => {
+                factory.advance_action_charge(session, owner, number, &mut services)?;
+                let policy = factory.advance_action_policy(
                     session,
                     owner,
                     number,
-                    &mut services::Selector {
+                    &mut services::Policy {
                         services: &mut services,
-                        random,
+                        effects: &mut self.landing_impacts,
+                        parameters: factory.contact_impact_parameters()?,
+                        resources: plan.resources(),
+                        epoch: stamp,
                     },
                 )?;
-                factory.resolve_actions(session, owner, number)?
+                match policy.next {
+                    kabuto_action_policy::Next::Locomotion => {
+                        factory.select_admitted_actions(
+                            session,
+                            owner,
+                            number,
+                            &mut services::Selector {
+                                services: &mut services,
+                                random,
+                            },
+                        )?;
+                        factory.resolve_actions(session, owner, number)?
+                    }
+                    kabuto_action_policy::Next::Selection(_) => {
+                        factory.resolve_action_policy(session, owner, number)?
+                    }
+                    kabuto_action_policy::Next::Required(required) => {
+                        return Err(format!("Kabuto source policy requires {required:?}"));
+                    }
+                }
             }
-            kabuto_action_policy::Next::Selection(_) => {
-                factory.resolve_action_policy(session, owner, number)?
-            }
-            kabuto_action_policy::Next::Required(required) => {
-                return Err(format!("Kabuto source policy requires {required:?}"));
-            }
+            next => return Err(format!("Kabuto source reaction requires {next:?}")),
         };
         let continuation = if continuation == kabuto_action_select::Continuation::HeldReferences {
             factory.advance_captured_held_references(session, owner, number, &mut services)?;
@@ -357,24 +379,36 @@ mod tests {
     #[test]
     #[ignore = "Requires supplied installation/metadata; real ordered source cycles, no device playback, ordinary input or gameplay claim."]
     fn source_kabuto_driver_retains_frames_and_quarantines_missing_event() {
-        check_source_driver(true, false, false);
+        check_source_driver(true, false, false, false);
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real bounded initial no-input cycles, no ordinary input or gameplay claim."]
     fn source_kabuto_driver_initial_idle_retains_completed_frames() {
-        check_source_driver(false, false, false);
+        check_source_driver(false, false, false, false);
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real foot texture/mesh assets and current scalar, no GPU/pixel or ordinary input acceptance"]
     fn source_kabuto_driver_walks_with_current_position_history() {
-        check_source_driver(true, true, false);
+        check_source_driver(true, true, false, false);
     }
     #[test]
     #[ignore = "Requires installation/metadata; continuous source idle with real shared random/terrain/sound providers, no graphical/input acceptance"]
     fn source_kabuto_driver_continuous_idle_uses_owned_variations() {
-        check_source_driver(false, true, true);
+        check_source_driver(false, true, true, false);
     }
-    fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool) {
+    #[test]
+    #[ignore = "Requires installation/metadata; source standing jump, landing and recovery, not OS-input/graphical acceptance."]
+    fn source_kabuto_standing_jump_lands_and_recovers() {
+        // Prototype PS2 kabuto_jump is an unknown navigation route. The PC
+        // input-mask association is independent evidence, not routine identity.
+        check_source_driver(false, true, false, true);
+    }
+    #[test]
+    #[ignore = "Requires installation/metadata; source running jump and landing, not OS-input/graphical acceptance."]
+    fn source_kabuto_running_jump_lands_and_recovers() {
+        check_source_driver(true, true, false, true);
+    }
+    fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool, jump: bool) {
         use bevy::prelude::{App, AssetApp, AssetPlugin, AudioSource, MinimalPlugins};
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
         let executable =
@@ -466,7 +500,7 @@ mod tests {
             &source.archives,
             &language,
             false,
-            [0x486, 0x472, 0x6dc, 0x6dd],
+            [0x486, 0x472, 0x6dc, 0x6dd, 0x442, 0x444],
         )
         .unwrap();
         crate::mission_audio::mount_actor_bank_for_test(app.world_mut(), 1997, bank).unwrap();
@@ -520,15 +554,49 @@ mod tests {
             }
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            let steps=if long_idle {1200} else if rendered_assets || forward {900} else {20};
+            let steps=if jump {360} else if long_idle {1200} else if rendered_assets || forward {900} else {20};
+            let mut highest_z=initial[2];
+            let mut saw_air=false;
+            let mut saw_landing_family=false;
             let started=std::time::Instant::now();
             let mut first_model=None;
             let mut first_foot_frame=None;
             for step in 1..=steps {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
-                let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
+                // PC input catalog binds InpKbJump to this command bit. This
+                // supplied request must expose its real missing consumer.
+                let commands = if jump && step==21 { [0,0,u8::from(forward),0,0,0x10,0,0] }
+                    else if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
                 let expected_gain=giants_game::kabuto_size::camera_gain(session.get(owner).unwrap().seed.storage.data().unwrap()).unwrap();
                 let history=session.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
+                if jump && step==21 {
+                    let group=session.kabuto_group(owner).unwrap();
+                    let physics=group.physics.expect("actual initialized physics").words()[0];
+                    assert!(history.object_flags & 0x80000 != 0 || physics & 8 != 0,
+                        "jump request must follow the actual standing contact producer");
+                    eprintln!("Source jump boundary: header={} physics={} plane={:?}; earned_frames=20, request_not_applied_yet=true",history.object_flags,physics,group.contact().plane);
+                    // This is the actual preceding published source camera.
+                    // Do not replace it with current actor heading/look input.
+                    assert!(camera.current(&session));
+                    let terrain_query = giants_game::terrain_queries::StaticTerrainQuery::new(
+                        &asset.terrain,
+                        1. / asset.terrain.spacing,
+                        giants_game::arithmetic::Precision::Double53,
+                    ).unwrap();
+                    let target = giants_game::kabuto_jump_destination::stationary(
+                        &terrain_query,
+                        camera.output.camera,
+                    ).unwrap();
+                    assert!(target.ray.point.is_some(), "installed source camera must reach its actual terrain destination");
+                    eprintln!("Source jump camera target: camera={:?} distance={} point={:?}; animation_not_committed=true",camera.output.camera,target.ray.distance,target.ray.point);
+                    let payload = session.get(owner).unwrap().seed.storage.data().unwrap();
+                    let scalar = |at: usize| f32::from_le_bytes(payload[at..at+4].try_into().unwrap());
+                    let selected = giants_game::kabuto_jump_destination::select_stationary(
+                        target, history.position, scalar(0x1a4), scalar(0x1a0), scalar(0x1b4),
+                    ).unwrap();
+                    assert!(matches!(selected.slot, Some(166 | 167)), "actual initial request must select its acquired source slot: {selected:?}");
+                    eprintln!("Source jump destination decision: {selected:?}; animation_not_committed=true");
+                }
                 let result = driver
                     .advance(
                         &factory,
@@ -569,6 +637,14 @@ mod tests {
                     break;
                 }
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
+                if jump && step==21 {
+                    assert_eq!(session.get(owner).unwrap().channels.unwrap()[0][0],if forward {170} else {167});
+                    assert!(factory.captured_completed_frame(&session,owner,step).is_ok());
+                    assert!(factory.captured_action_charge(&session,owner,step).is_err());
+                    assert!(factory.captured_action_policy(&session,owner,step).is_err());
+                    assert!(factory.resolve_reaction(&mut session,owner,step).is_err());
+                    eprintln!("Source jump request committed animation={}, completed_frame21=true; skipped phases not fabricated; launch waits for retained source clock",session.get(owner).unwrap().channels.unwrap()[0][0]);
+                }
                 if let Some(model)=&first_model {assert!(std::sync::Arc::ptr_eq(model,&body.model));}
                 else {first_model=Some(body.model.clone());}
                 if step==1 || step==237 || step==steps {
@@ -597,6 +673,12 @@ mod tests {
                     replaced.clear();
                 }
                 let current=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
+                highest_z=highest_z.max(current.position[2]);
+                if jump {
+                    let group=session.kabuto_group(owner).unwrap();
+                    saw_air|=current.position[2]>group.contact().floor+1.;
+                    saw_landing_family|=session.list(0).into_iter().any(|id|session.kabuto_step_impact(id).is_some());
+                }
                 assert_eq!(current.current.map(f32::to_bits),history.position.map(f32::to_bits),"model speed must use the actual preceding frame pose");
                 assert_eq!(current.previous.map(f32::to_bits),history.current.map(f32::to_bits));
                 if [1,237,steps].contains(&step) {
@@ -668,8 +750,22 @@ mod tests {
                     assert!(draw_calls.get()>2,"continuous source walk must submit both feet across animation cycles");
                     assert!(first_foot_frame.is_some(),"actual walk must reach its source foot callback");
                 }
-                assert_eq!(driver.number,if long_idle {1200} else {900});
-                assert_eq!(driver.impact_retired % 7,0);
+                if jump {
+                    assert_eq!(driver.number,steps);
+                    assert!(driver.failure.is_none());
+                    assert!(saw_air,"must earn actual terrain-relative airborne motion");
+                    assert!(saw_landing_family,"actual recovery must create the common source impact family");
+                    assert!(driver.landing_impacts.is_some());
+                    let actor=session.get(owner).unwrap();
+                    let physics=session.kabuto_group(owner).unwrap().physics.unwrap().words()[0];
+                    assert!(actor.construction_fields.as_ref().unwrap().object_flags&0x80000!=0 || physics&8!=0,"must regain actual ground contact");
+                    assert!(!matches!(actor.channels.unwrap()[0][0],154|155|157|162|166..=171|188),"must leave the jump/recovery animation through its actual continuation");
+                    assert!(highest_z>initial[2]+0.25,"actual source launch must produce a positive flight: initial={initial:?} highest={highest_z}");
+                    eprintln!("Source jump complete: running={forward} completed_frames={} highest_z={highest_z} final_clip={} actual_ground=true actual_impact_family=true; CPU source path only",driver.number,actor.channels.unwrap()[0][0]);
+                } else {
+                    assert_eq!(driver.number,if long_idle {1200} else {900});
+                    assert_eq!(driver.impact_retired % 7,0);
+                }
                 assert_eq!(driver.impact_report.as_ref().unwrap().number,driver.number);
                 let projection=projection.borrow();
                 let families=projection.as_ref().unwrap().impact_families();

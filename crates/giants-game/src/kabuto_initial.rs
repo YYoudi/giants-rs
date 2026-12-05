@@ -439,6 +439,16 @@ impl Factory {
     ) -> Result<crate::kabuto_reaction_admission::View, String> {
         session.captured_kabuto_reaction_admission(owner, &self.resources, number)
     }
+    /// Consume the reaction's real directed selection, without acknowledging
+    /// the resource-charge/policy/locomotion phases it skipped.
+    pub fn resolve_reaction(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        session.resolve_kabuto_reaction(owner, &self.resources, number)
+    }
     /// Resource-driven action prefix after actual common reaction admission.
     /// Following policies and selection remain separate continuations.
     pub fn advance_action_charge(

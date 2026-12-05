@@ -1,5 +1,22 @@
 # Original symbol navigation
 
+The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
+navigation route to the acquired PC request and animation continuations in
+[`kabuto_jump_request`](../crates/giants-game/src/resident_states/kabuto_jump_request.rs)
+and [`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs).
+The owned App driver connects stationary and moving destination producers,
+retained animation-clock launch guards, physical motion and landing recovery.
+Installed 360-frame standing and running controls pass; graphical menu/input
+validation remains separate. These results assign no prototype routine identity,
+signature, ABI or native initialization.
+The acquired target calculations are in
+[`kabuto_jump_destination`](../crates/giants-game/src/kabuto_jump_destination.rs),
+using the common static terrain ray and preceding published camera for stationary
+requests. Parent duration, launch calculation and animation guards are in
+[`kabuto_jump_launch`](../crates/giants-game/src/kabuto_jump_launch.rs).
+PC controls independently cover these bounded contracts; a recovered name alone
+establishes neither implementation nor fidelity.
+
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in
 [`kabuto_resource_timers`](../crates/giants-game/src/kabuto_resource_timers.rs)
