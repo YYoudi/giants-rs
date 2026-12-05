@@ -28,6 +28,7 @@ pub(super) struct Driver {
     ranges: CameraRanges,
     impact_report: Option<giants_game::kabuto_step_impact::WorldReport>,
     impact_retired: usize,
+    body_model: Option<player_body::ModelCache>,
 }
 pub(super) struct Frame<'a> {
     pub commands: [u8; 8],
@@ -51,6 +52,7 @@ impl Driver {
             ranges: CameraRanges::read(executable)?,
             impact_report: None,
             impact_retired: 0,
+            body_model: None,
         })
     }
     #[allow(clippy::too_many_arguments)] // Explicit mission-owned providers, no global replacements.
@@ -265,8 +267,13 @@ impl Driver {
                 return Err("Kabuto following caller did not resolve its held continuation".into());
             }
         }
-        let body =
-            player_body::Prepared::from_kabuto_frame(plan.resources(), session, owner, number)?;
+        let body = player_body::Prepared::from_kabuto_frame_cached(
+            plan.resources(),
+            session,
+            owner,
+            number,
+            &mut self.body_model,
+        )?;
         factory.complete_frame(
             session,
             owner,
@@ -308,6 +315,27 @@ impl Driver {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn same_body(a: &player_body::Prepared, b: &player_body::Prepared) {
+        let bits = |v: &[[f32; 3]]| v.iter().flatten().map(|f| f.to_bits()).collect::<Vec<_>>();
+        assert_eq!(a.owner, b.owner);
+        assert_eq!(a.matrix.map(f32::to_bits), b.matrix.map(f32::to_bits));
+        assert_eq!(bits(&a.positions), bits(&b.positions));
+        assert_eq!(
+            a.normals.as_deref().map(bits),
+            b.normals.as_deref().map(bits)
+        );
+        assert_eq!(a.model.name, b.model.name);
+        assert_eq!(a.model.mesh.indices, b.model.mesh.indices);
+        assert_eq!(a.model.alpha_textures, b.model.alpha_textures);
+        assert_eq!(a.model.mesh.subobjects.len(), b.model.mesh.subobjects.len());
+        assert_eq!(a.model.textures.len(), b.model.textures.len());
+        for (a, b) in a.model.textures.iter().zip(&b.model.textures) {
+            assert_eq!(
+                (&a.name, a.width, a.height, &a.words, &a.rgba),
+                (&b.name, b.width, b.height, &b.words, &b.rgba)
+            );
+        }
+    }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real ordered source cycles, no device playback, ordinary input or gameplay claim."]
     fn source_kabuto_driver_retains_frames_and_quarantines_missing_event() {
@@ -475,6 +503,8 @@ mod tests {
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
             let steps=if long_idle {1200} else if rendered_assets {900} else if forward {21} else {20};
+            let started=std::time::Instant::now();
+            let mut first_model=None;
             for step in 1..=steps {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
                 let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
@@ -519,6 +549,33 @@ mod tests {
                     break;
                 }
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
+                if let Some(model)=&first_model {assert!(std::sync::Arc::ptr_eq(model,&body.model));}
+                else {first_model=Some(body.model.clone());}
+                if step==1 || step==237 || step==steps {
+                    let loaded=player_body::Prepared::from_kabuto_frame(plan.resources(),&mut session,owner,step).unwrap();
+                    same_body(&body,&loaded);
+                }
+                if step==1 {
+                    let foreign_plan=packet.instance_plan(&root,"English").unwrap();
+                    assert!(!std::sync::Arc::ptr_eq(plan.resources(),foreign_plan.resources()));
+                    let error=player_body::Prepared::from_kabuto_frame_cached(foreign_plan.resources(),&mut session,owner,step,&mut driver.body_model).err().unwrap();
+                    assert!(error.contains("body model cache belongs to another"),"{error}");
+                    let mut other=Session::new(1998);
+                    let other_owner=factory.construct_declared(&mut other,Blending::Enabled,1).unwrap();
+                    let error=player_body::Prepared::from_kabuto_frame_cached(plan.resources(),&mut other,other_owner,step,&mut driver.body_model).err().unwrap();
+                    assert!(error.contains("body model cache belongs to another"),"{error}");
+                    other.clear();
+                    let different=Factory::load(&plan,packet.world.as_ref().unwrap(),packet.mission.as_ref().unwrap(),std::sync::Arc::new(
+                        giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap()).unwrap()
+                    )).unwrap();
+                    let mut replaced=Session::new(1997);
+                    let replacement=different.construct_declared(&mut replaced,Blending::Enabled,1).unwrap();
+                    assert_eq!(replacement,owner);
+                    assert!(!std::sync::Arc::ptr_eq(replaced.specification(replacement).unwrap(),session.specification(owner).unwrap()));
+                    let error=player_body::Prepared::from_kabuto_frame_cached(plan.resources(),&mut replaced,replacement,step,&mut driver.body_model).err().unwrap();
+                    assert!(error.contains("body model cache belongs to another"),"{error}");
+                    replaced.clear();
+                }
                 assert!(body.current(&session));
                 assert!(camera.current(&session));
                 if rendered_assets && forward && step==21 {
@@ -559,7 +616,7 @@ mod tests {
             } else {assert_eq!(draw_calls.get(),usize::from(forward));}
             let position = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
             if forward { assert_ne!(initial.map(f32::to_bits),position.map(f32::to_bits)); }
-            eprintln!("Source-only actor: forward={forward} initial={initial:?} completed_frames={} current={position:?}; no gameplay/device claim",driver.number);
+            eprintln!("Source-only actor: forward={forward} initial={initial:?} completed_frames={} current={position:?} elapsed_seconds={:.3} immutable_model_reused=true; no gameplay/device claim",driver.number,started.elapsed().as_secs_f64());
             Ok(())
         })).unwrap();
         if let Some(projection) = projection {

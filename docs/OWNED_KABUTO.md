@@ -1,5 +1,17 @@
 # Owned cold Kabuto construction
 
+The source driver now retains immutable model/texture inputs per actor, class,
+specification and resource context. Animation, positions, normals, affine matrices
+and real phase receipts still update every cycle. Comparisons against fresh source
+loads match pose/matrix/normal bits and texture bytes; foreign resource contexts,
+tickets and replacement specifications refuse before mutation. The existing
+menu-owner re-entry and resource-release checks remain intact.
+
+This removes repeated model parsing and image decoding from the fixed-step path.
+One installed CPU control's 1,200-cycle loop takes about 4 seconds locally; this is
+not a rendered frame-rate measurement. Source impact drawing, retained footprints
+and actual initializer/device consumers still block ordinary play.
+
 Current intermediate dependency: the menu-owned source driver now consumes actual
 contact-impact births through the shared world walk, ANM epoch, source callbacks
 and guarded children-first retirement. Birth consumes the actual shared animation

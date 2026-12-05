@@ -1,5 +1,12 @@
 # Build on Windows with MinGW
 
+The source driver controls also check immutable body-asset reuse across cycles,
+bit-identical poses/normals/matrices and texture bytes against fresh loads, and
+rejection of foreign tickets, resource contexts and replacement specifications.
+Only immutable upload inputs are reused; no deformation, history, clock, epoch
+or initializer result is substituted. Timing diagnostics are CPU controls,
+not graphical frame-rate measurements.
+
 The installed `source_kabuto_` App controls now include 1,200 continuous idle
 cycles and two common-menu-owned sequences of 400 idle/400 turn-look-walk/400
 released cycles, cleanup and fresh entry. They resolve the former cycle 237

@@ -64,6 +64,18 @@ change the .12.04.1 download or create a competing preview.
 
 ## Kabuto source continuation - 5 December 2026
 
+The source driver now retains immutable model/texture inputs per actor, class,
+specification and resource context. Animation, positions, normals, affine matrices
+and real phase receipts still update every cycle. Comparisons against fresh source
+loads match pose/matrix/normal bits and texture bytes; foreign resource contexts,
+tickets and replacement specifications refuse before mutation. The existing
+menu-owner re-entry and resource-release checks remain intact.
+
+This removes repeated model parsing and image decoding from the fixed-step path.
+One installed CPU control's 1,200-cycle loop takes about 4 seconds locally; this is
+not a rendered frame-rate measurement. Source impact drawing, retained footprints
+and actual initializer/device consumers still block ordinary play.
+
 Current source follow-up resolves the cycle 237 idle caller with the mission's
 shared random state, owned sound requests and actual static-terrain queries,
 using its retained post-heading direction. Sixteen original caller controls and

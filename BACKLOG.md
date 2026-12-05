@@ -224,6 +224,13 @@ evidence only: the current-frame diagnostic batch does not establish the native
 retained queue, fading, device output or ordinary controls. The failed initial
 600-cycle attempt remains private evidence of this boundary.
 
+The source body consumer now reuses immutable model/texture assets instead of
+reparsing them each fixed step. It remains scoped to the real actor/class/spec
+and resource context; foreign/replaced ownership refuses, while pose/normal/
+matrix outputs agree with fresh source loads. This addresses a frame-budget
+dependency for the common renderer, not hardware acceptance or initializer
+readiness. Actual current deformation and camera ownership are unchanged.
+
 **Next ordinary blocker:** connect the actual impact draw consumer and retained
 footprint submission/fading, with real device/initializer ownership. Reuse the
 common current ANM/model/camera and renderer services, including the retained
