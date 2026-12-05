@@ -356,7 +356,7 @@ impl State {
         world: &giants_game::WorldAsset,
         packet: &giants_game::mission_loading::PreparedMission,
     ) -> Result<Self, Box<dyn std::error::Error>> {
-        Self::load_profile(root, world, packet, None)
+        Self::load_profile(root, world, packet, None, None)
     }
     /// Shared cold controller using the selected mission's established equipment.
     /// Continuity/base loadouts require their own construction rules.
@@ -373,13 +373,20 @@ impl State {
                 "mission controller requires measured cold controlled Mecc equipment".into(),
             );
         }
-        Self::load_profile(root, world, packet, Some(initial.equipment))
+        Self::load_profile(
+            root,
+            world,
+            packet,
+            Some(initial.equipment),
+            Some(&initial.start),
+        )
     }
     fn load_profile(
         root: &Path,
         world: &giants_game::WorldAsset,
         packet: &giants_game::mission_loading::PreparedMission,
         equipment: Option<giants_game::player_equipment::Initial>,
+        prepared_start: Option<&giants_game::player_start::Declared>,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         let replay = if equipment.is_none() {
             std::env::var("GIANTS_MECC_DEV_REPLAY").ok()
@@ -396,11 +403,16 @@ impl State {
         let plan = packet.instance_plan(root, "English")?;
         let resources = std::sync::Arc::clone(plan.resources());
         let mission = packet.mission.as_ref().ok_or("prepared mission missing")?;
-        let anchor = giants_game::player_start::declared(
-            &plan,
-            packet.world.as_ref().ok_or("prepared world missing")?,
-            mission,
-        )?;
+        let anchor = if let Some(start) = prepared_start {
+            start.clone()
+        } else {
+            giants_game::player_start::for_entry(
+                &plan,
+                packet.world.as_ref().ok_or("prepared world missing")?,
+                mission,
+                giants_game::player_start::Context::NewWorld,
+            )?
+        };
         if anchor.angles[1..].iter().any(|angle| *angle != 0.) {
             return Err("development controller start pitch/roll outside admitted profile".into());
         }
@@ -702,13 +714,12 @@ impl State {
             stored_dt: 0.,
         };
         println!(
-            "mecc_dev_loaded class=2 model={} parts={} animation={} scale={} anchor_class={} anchor_offset={} position={:?} nominal_mass={} input_pipeline=preview start_selection=initial_marker continuity=false campaign_ready=false",
+            "mecc_dev_loaded class=2 model={} parts={} animation={} scale={} start_origin={:?} position={:?} nominal_mass={} input_pipeline=preview native_continuity=false campaign_ready=false",
             body.model,
             body.mesh.subobjects.len(),
             standing.name,
             scale,
-            679,
-            anchor.marker_offset,
+            anchor.origin,
             point,
             start.mass
         );

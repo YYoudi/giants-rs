@@ -113,6 +113,14 @@ impl Scene {
         {
             return Err("campaign transition is stale or not owned by ordinary gameplay".into());
         }
+        if completion.current.world != completion.next.world {
+            return Err("player continuation across worlds requires its actual entry owner".into());
+        }
+        if let giants_game::player_start::Context::Continue(pose) = completion.player_entry
+            && (pose.ticket != completion.ticket || pose.kind != 2)
+        {
+            return Err("player continuation does not belong to the completed Mecc ticket".into());
+        }
         begin_mission(
             self,
             Ok(completion.next.clone()),
@@ -122,6 +130,11 @@ impl Scene {
         if self.flow.ticket == completion.ticket {
             return Err("next campaign request did not start".into());
         }
+        self.player_entry = Some(PlayerEntry {
+            ticket: self.flow.ticket,
+            request: completion.next.clone(),
+            context: completion.player_entry,
+        });
         self.revision += 1;
         Ok(self.flow.ticket)
     }
@@ -184,6 +197,29 @@ impl Scene {
     }
 }
 
+struct PlayerEntry {
+    ticket: u64,
+    request: LoadRequest,
+    context: giants_game::player_start::Context,
+}
+impl PlayerEntry {
+    fn context_for(
+        &self,
+        ticket: u64,
+        current: u64,
+        request: &LoadRequest,
+        intent: LaunchIntent,
+    ) -> Result<giants_game::player_start::Context, String> {
+        if ticket != current
+            || self.ticket != ticket
+            || self.request != *request
+            || intent != LaunchIntent::SavedMission
+        {
+            return Err("player entry context is stale or belongs to another request".into());
+        }
+        Ok(self.context)
+    }
+}
 #[derive(Resource)]
 pub struct Scene {
     campaign: Campaign,
@@ -195,6 +231,7 @@ pub struct Scene {
     splash: Option<Handle<Image>>,
     worker: Option<std::sync::Mutex<std::sync::mpsc::Receiver<Result<PreparedMission, String>>>>,
     pub prepared_mission: Option<std::sync::Arc<PreparedMission>>,
+    player_entry: Option<PlayerEntry>,
     data: Frontend,
     font: Vec<u8>,
     screen: Screen,
@@ -270,6 +307,16 @@ impl Scene {
     pub(crate) fn launch_intent(&self) -> LaunchIntent {
         self.launch_intent
     }
+    pub(crate) fn player_entry_context(
+        &self,
+        ticket: u64,
+        request: &LoadRequest,
+    ) -> Result<giants_game::player_start::Context, String> {
+        let Some(entry) = &self.player_entry else {
+            return Ok(giants_game::player_start::Context::NewWorld);
+        };
+        entry.context_for(ticket, self.flow.ticket, request, self.launch_intent)
+    }
     pub(crate) fn music_volume(&self) -> f32 {
         if self.screen == Screen::Sound {
             self.audio.music
@@ -335,6 +382,7 @@ impl Scene {
             splash: None,
             worker: None,
             prepared_mission: None,
+            player_entry: None,
             data,
             font,
             screen: if preview.is_some() {
@@ -629,6 +677,7 @@ fn begin_mission(
     images: &mut Assets<Image>,
     intent: LaunchIntent,
 ) {
+    scene.player_entry = None;
     let result = (|| {
         let request = request?;
         let image = mission_loading::splash(scene.campaign.root(), &request)?;
@@ -677,6 +726,7 @@ fn begin_mission(
 }
 
 fn cancel_mission(scene: &mut Scene, cancelled: &mut MessageWriter<MissionCancelled>) {
+    scene.player_entry = None;
     let event = MissionCancelled(scene.flow.ticket);
     scene
         .feedback_actions
@@ -2032,4 +2082,61 @@ fn binding_label(physical: &str) -> String {
         other => other.strip_prefix("Arrow").unwrap_or(other),
     }
     .into()
+}
+#[cfg(test)]
+mod player_entry_tests {
+    use super::*;
+    #[test]
+    fn continuation_context_rejects_stale_ticket_request_and_menu_entry() {
+        let request = LoadRequest {
+            world: "Story2".into(),
+            menu_index: 4,
+            source_id: 4,
+            mission_name: "fixture".into(),
+            splash: giants_game::mission_selection::Splash::Mecc,
+        };
+        let entry = PlayerEntry {
+            ticket: 12,
+            request: request.clone(),
+            context: giants_game::player_start::Context::Continue(
+                giants_game::player_start::Continuation {
+                    ticket: 11,
+                    kind: 2,
+                    position: [1., 2., 3.],
+                    angles: [90., 0., 0.],
+                },
+            ),
+        };
+        assert!(
+            matches!(entry.context_for(12, 12, &request, LaunchIntent::SavedMission).unwrap(),
+            giants_game::player_start::Context::Continue(pose) if pose.ticket == 11)
+        );
+        assert!(
+            entry
+                .context_for(11, 12, &request, LaunchIntent::SavedMission)
+                .is_err()
+        );
+        assert!(
+            entry
+                .context_for(12, 13, &request, LaunchIntent::SavedMission)
+                .is_err()
+        );
+        let mut other = request.clone();
+        other.menu_index += 1;
+        assert!(
+            entry
+                .context_for(12, 12, &other, LaunchIntent::SavedMission)
+                .is_err()
+        );
+        assert!(
+            entry
+                .context_for(12, 12, &request, LaunchIntent::NewCampaign)
+                .is_err()
+        );
+        assert!(
+            entry
+                .context_for(12, 12, &request, LaunchIntent::CompletionReplay)
+                .is_err()
+        );
+    }
 }

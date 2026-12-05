@@ -25,6 +25,7 @@ pub struct PlatformSample {
 
 /// Bounds/flags from a real declared collider whose footprint is not prepared.
 /// They can exclude a point, never assert footprint membership or a surface.
+#[derive(Clone, Copy, Debug)]
 pub struct UnpreparedPlatform {
     pub id: u32,
     pub object_flags: u32,

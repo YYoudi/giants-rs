@@ -192,6 +192,42 @@ Do not grant next-player readiness or suppress that failure. Fresh world entry,
 ongoing player continuity and actual live platform projection are separate
 producers to acquire and connect before publication.
 
+### Explicit player entry and current platform providers
+
+The next local candidate distinguishes player start origins in
+`player_start::Origin`: a real mission marker, an ordered world command39/index0
+declaration, or the actual outgoing Mecc pose. Command11 still owns the character,
+team and relocation request. A nonzero relocation word retains the existing
+strict ordered-marker path; it cannot be replaced with a continuation pose.
+Fresh no-marker entry requires an explicit world pose. Ongoing no-film entry
+captures the current canonical Mecc position/angles and binds them to the exact
+next request/ticket. Menu requests and cancellation clear that context; stale
+requests refuse it. A no-marker continuation after a film remains unbound until
+its actual post-film pose producer is acquired. No marker ID or zero pose is
+invented. Resource/controller preparation consumes the same chosen start.
+
+A private original-PC control executes 72 command11-prefix contexts and the
+conditional marker helper without replacing executed callees. It verifies source
+slot writes, the relocation branch and unchanged current pose with an empty
+ordered marker list. It stops before continuity/type activation. The owned pose
+transport is a portable runtime integration, not complete native retyping,
+inventory, health, camera, saves or persistent-world fidelity. The prototype PS2
+`mission_start_at_marker__Fi` and `load_mission_continuity__Fii` remain unknown
+attribution routes. Detailed PC aliases/controls stay private.
+
+The effect failure is reproduced by actual ordinary pub initialization, without
+destroying a barracks: platform candidates and ordinary solids are different
+cohorts. Publishing class53/state7's body adds its real current geometry, flags
+and slightly different height. The candidate now binds its existing Raster3
+query profile to actual current triangles and re-rasterizes them, preserving XY
+shape/topology, identity, parent, model and collision profile. The binding receipt
+borrows that exact body cohort. Other platform mutations, absent/duplicate bodies,
+unresolved footprints and unknown profiles retain their barriers. Existing
+unresolved candidates and source query order remain intact. This is a current
+typed query projection, not full native footprint allocation, neighbor mutation
+or world scheduling. Installed source-owner controls and a real-height query
+regression pass; full rendered progression on the combined executable is pending.
+
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated
 collection credit is a different value. Proximity tests include the acquired

@@ -24,6 +24,16 @@ Also bind current platform projections after building changes: an active Ripper
 effect reaches the stale static-footprint barrier and suspends its actor.
 The recorded failed runs remain evidence; main and the preview are unchanged.
 
+Local follow-up connects distinct marker/world/continuation origins and a
+ticket/request-bound no-film pose handoff. Installed Borjoyzee resource entry
+and marker-override controls pass; post-film no-marker continuation and full
+native player/world state remain unbound. The Ripper-effect failure is isolated
+to the pub's real body publication, not barracks health geometry: a current
+Raster3 provider now consumes that actual body and preserves other platform
+barriers. Its installed High Village composition and real-height regression
+pass. Rebuild and rerun the full rendered path, cleanup/re-entry and same-build
+regressions before accepting or publishing this follow-up.
+
 Use the central method in docs/MISSION_PROGRESSION.md. Separate authored rules,
 live producers, one-shot credit/notices and completion transport. Acquire each
 missing producer from prototype PS2 navigation and the exact PC reference, then

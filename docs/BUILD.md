@@ -29,6 +29,18 @@ or completion. Mission credit is wired in normal gameplay without these flags;
 this option only drives and observes the acceptance run. Keep OS input and full
 native fidelity separate.
 
+Player-start checks use `cargo test --locked -p giants-game player_start
+--target x86_64-pc-windows-gnu`. With `GIANTS_BUILDING_ROOT` set, the ignored
+`installed_mecc_entry_respects_no_marker_and_requested_marker_sources` control
+uses actual Borjoyzee resources and a supplied continuation pose; it does not
+prove gameplay or complete native continuity. The synthetic
+`current_pub_query_uses_real_height_and_preserves_static_platform_guards` checks
+actual Raster3 sampling and late-body/current-receipt barriers. With
+`GIANTS_NPC_ROOT` set, the ignored App control
+`installed_high_village_effect_platforms_match_current_scene` constructs and
+advances the actual ordinary pub before binding its current platform geometry.
+That control supplies clock samples and has no GPU/OS acceptance.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 

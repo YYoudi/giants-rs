@@ -26,40 +26,6 @@ pub(super) struct Effects {
 /// Keep cached platform geometry exact while binding non-platform contacts to
 /// their actual current ordinary owner. No empty scene or guessed footprint is
 /// substituted, and source list order is retained among platform candidates.
-fn same_static_platform_projection(
-    initial: &[giants_game::actor_environment::Collider],
-    current: &[giants_game::actor_environment::Collider],
-) -> bool {
-    let mut initial = initial
-        .iter()
-        .filter(|a| a.mesh.fields.collision_flags & 8 != 0);
-    let mut current = current
-        .iter()
-        .filter(|a| a.mesh.fields.collision_flags & 8 != 0);
-    loop {
-        match (initial.next(), current.next()) {
-            (None, None) => return true,
-            (Some(a), Some(b)) => {
-                let (x, y) = (a.mesh.fields, b.mesh.fields);
-                if a.class != b.class
-                    || a.state != b.state
-                    || x.id != y.id
-                    || x.parent != y.parent
-                    || x.object_flags != y.object_flags
-                    || x.collision_flags != y.collision_flags
-                    || x.has_model != y.has_model
-                    || x.bounds.min != y.bounds.min
-                    || x.bounds.max != y.bounds.max
-                    || a.mesh.triangles != b.mesh.triangles
-                {
-                    return false;
-                }
-            }
-            _ => return false,
-        }
-    }
-}
-
 impl Effects {
     pub(super) fn load(
         ticket: u64,
@@ -271,7 +237,11 @@ impl State {
         // projection. Ordinary solids below use the actual current controller
         // meshes, including canonical barracks initialization and damage.
         // Retain exact platform guards and all unresolved source candidates.
-        if !same_static_platform_projection(&effects.world.objects, frame.objects) {
+        let current_platforms = effects.platforms.bind_current(frame.objects)?;
+        if !effects
+            .world
+            .matches_static_platforms(frame.objects, &current_platforms)
+        {
             return Err(
                 "Ripper effect declared platform changed; current footprint owner required".into(),
             );
@@ -280,7 +250,7 @@ impl State {
             &frame.world.terrain,
             frame.objects,
             &[],
-            &effects.world.unresolved,
+            current_platforms.inputs(),
             frame.seconds,
             frame.areas,
         )?
@@ -335,43 +305,101 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn collider(id: u32, collision_flags: u32) -> giants_game::actor_environment::Collider {
-        giants_game::actor_environment::Collider {
-            class: 1060,
-            state: 98,
-            volume: None,
-            mesh: giants_game::mecc_mesh_dispatch::MeshObject {
-                fields: giants_game::mecc_collision_candidates::Object {
-                    id,
-                    parent: 0,
-                    has_model: true,
-                    object_flags: 16,
-                    collision_flags,
-                    bounds: giants_game::volume_queries::Bounds {
-                        min: [0.; 3],
-                        max: [1.; 3],
-                    },
-                },
-                triangles: vec![[[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]]],
-            },
-        }
-    }
     #[test]
-    fn current_solid_changes_do_not_stale_platform_footprints_but_platform_changes_do() {
-        let initial = [collider(1, 0x21000), collider(2, 8)];
-        let mut current = [collider(1, 0x21000), collider(2, 8)];
-        current[0].mesh.fields.object_flags = 1072;
-        current[0].mesh.triangles[0][1][2] = 0.25;
-        assert!(same_static_platform_projection(&initial, &current));
-        assert!(same_static_platform_projection(&initial, &current[1..]));
-        current[1].mesh.triangles[0][1][2] = 0.25;
-        assert!(!same_static_platform_projection(&initial, &current));
-        current[1] = collider(2, 8);
-        current[1].mesh.fields.object_flags |= 0x8000;
-        assert!(!same_static_platform_projection(&initial, &current));
-        assert!(!same_static_platform_projection(&initial, &current[..1]));
-        current[1] = collider(2, 8);
-        current[0].mesh.fields.collision_flags |= 8;
-        assert!(!same_static_platform_projection(&initial, &current));
+    #[ignore = "requires GIANTS_NPC_ROOT; actual High Village cold/current geometry comparison only, not GPU or effect frame acceptance"]
+    fn installed_high_village_effect_platforms_match_current_scene() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet = std::sync::Arc::new(
+            giants_game::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap())
+                .unwrap(),
+        );
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let asset = std::sync::Arc::new(packet.world_asset(&root).unwrap());
+        let player = std::sync::Arc::new(
+            giants_game::player_initial::Prepared::load(
+                &root,
+                &plan,
+                packet.world.as_ref().unwrap(),
+                packet.mission.as_ref().unwrap(),
+            )
+            .unwrap(),
+        );
+        let mut viewer =
+            crate::mecc_dev_scene::State::load_mission(&root, &asset, &packet, &player).unwrap();
+        let cold =
+            giants_game::cinematic_timed::world::Prepared::load(&plan, &asset.terrain).unwrap();
+        let mut platforms =
+            giants_game::declared_platform_scene::Prepared::load(&plan, &asset.terrain).unwrap();
+        assert!(
+            platforms
+                .bind_current(viewer.mission_environment_colliders())
+                .is_err(),
+            "the pub's actual body publication is still required"
+        );
+        use crate::mission_runtime as runtime;
+        let mut payload = runtime::tests::payload();
+        payload.parameters = packet.slot_parameters(&root);
+        payload.player = Ok(player);
+        payload.world = Ok(asset.clone());
+        payload.packet = packet;
+        payload.models = std::sync::Arc::new(
+            giants_game::static_geometry::Scene::prepare_normal_initial_with_terrain(
+                &plan,
+                &Default::default(),
+                &asset.terrain,
+            ),
+        );
+        payload.plan = plan;
+        let mut ecs = bevy::prelude::World::new();
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        let (root_entity, actors, blocked, residents, bindings) = runtime::spawn(
+            &mut bevy::prelude::Commands::new(&mut queue, &ecs),
+            727,
+            &mut payload,
+        );
+        queue.apply(&mut ecs);
+        let mut runtime = runtime::Runtime {
+            active: Some(runtime::Active {
+                ticket: 727,
+                root: root_entity,
+                actors,
+                resident_states: residents,
+                blocked,
+                payload,
+                start: runtime::StartState {
+                    intent: giants_game::mission_loading::LaunchIntent::SavedMission,
+                    progress: giants_game::mission_selection::Progress::load(None, None).unwrap(),
+                },
+                reported: false,
+                pickup: None,
+                variant_random: Random(17),
+                cinematic_epoch: giants_game::animation_epoch::Stamp::default(),
+                audio_registry: None,
+                bindings,
+                controlled_mecc_owner: None,
+                owned_mecc: None,
+                kabuto_resources: None,
+                landing: None,
+                campaign: None,
+            }),
+            ..Default::default()
+        };
+        runtime.sample_world_clock(727, 1000).unwrap();
+        runtime
+            .initialize_normal_buildings(727, &mut viewer, &mut vec![], &mut vec![])
+            .unwrap();
+        runtime
+            .advance_normal_building_bodies(727, &mut viewer)
+            .unwrap();
+        let current = viewer.mission_environment_colliders();
+        let binding = platforms.bind_current(current).unwrap();
+        assert!(!binding.pub_ids().is_empty());
+        assert!(cold.matches_static_platforms(current, &binding));
     }
 }
