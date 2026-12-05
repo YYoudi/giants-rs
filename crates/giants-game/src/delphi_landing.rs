@@ -7,6 +7,8 @@ use crate::{audio_parameters::Random, delphi_locomotion::State, mecc_impact};
 pub struct Clips {
     /// External rows30,32,33,34, respectively.
     pub slots: [u8; 4],
+    /// External row77, absent until the retained slide consumer is supplied.
+    pub slide: Option<u8>,
 }
 impl Clips {
     pub(crate) fn slot(self, mode: i32) -> Option<u8> {
@@ -36,6 +38,7 @@ pub trait World {
     /// Prepare and retain the actual named context at the bound owner position.
     /// Later actor/world/audio/render completion remains a separate consumer.
     fn effect(&mut self, random: &mut Random) -> Result<(), String>;
+    fn clip_changed(&mut self, slide: bool, random: &mut Random) -> Result<(), String>;
 }
 pub struct Context<'a> {
     pub parameters: mecc_impact::Parameters,
@@ -69,7 +72,11 @@ pub(crate) fn resolve(
     if (s.active & 0x80000 != 0 || s.physics & 2 != 0)
         && (s.velocity[2] < -slide[0] || (s.mode == 29 && s.velocity[2] < -slide[1]))
     {
-        return Err("Delphi slide requires its acquired effect producer".into());
+        return c
+            .clips
+            .slide
+            .map(|_| Some(77))
+            .ok_or_else(|| "Delphi slide requires its acquired effect producer".into());
     }
     if impact.severity == 0 {
         return Ok((matches!(s.mode, 30 | 32..=34) && !s.wrapped).then_some(s.mode));
@@ -103,6 +110,13 @@ mod tests {
         effects: usize,
     }
     impl World for Failing {
+        fn clip_changed(&mut self, slide: bool, _: &mut Random) -> Result<(), String> {
+            if slide {
+                Err("slide owner absent in this fixture".into())
+            } else {
+                Ok(())
+            }
+        }
         fn authority(&mut self) -> Result<bool, String> {
             Err("unexpected damage authority".into())
         }
@@ -167,6 +181,7 @@ mod tests {
             },
             clips: Clips {
                 slots: [30, 32, 33, 34],
+                slide: None,
             },
             variant: 0.,
             world,

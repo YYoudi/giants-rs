@@ -1328,6 +1328,12 @@ fn update(world: &mut World) {
                 if owned::requested() || ordinary_impact {
                     owned::reserve_damage(world, &mut mounted)?;
                 }
+                if delphi_impact {
+                    let cues = world
+                        .resource::<crate::mission_runtime::Runtime>()
+                        .owned_slide_cues(mounted.ticket)?;
+                    owned::reserve_retained(world, &mut mounted, &cues)?;
+                }
                 owned::impact::reserve(world, &mut mounted, &cues)
             })()
         {

@@ -244,6 +244,7 @@ impl Resources {
             || clips
                 .slots
                 .into_iter()
+                .chain(clips.slide)
                 .any(|slot| slot >= 254 || !self.specification.animations.contains_key(&slot))
         {
             return Err("Delphi landing requires actual locomotion and landing descriptors".into());

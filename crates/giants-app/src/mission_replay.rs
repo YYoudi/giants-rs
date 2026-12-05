@@ -78,7 +78,9 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
                     | "swim-boost-release"
                     | "swim-boost-shore"
                     | "ground-landing"
-                    | "ground-landing-visible")
+                    | "ground-landing-visible"
+                    | "ground-slide"
+                    | "ground-slide-visible")
             ))
     {
         return Err(

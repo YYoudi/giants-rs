@@ -21,7 +21,8 @@ mod delphi_copies;
 mod delphi_held;
 mod delphi_landing;
 pub use delphi_landing::{
-    Damage as DelphiLandingDamage, Services as DelphiLandingServices, Water as DelphiLandingWater,
+    ClipChange as DelphiClipChange, Damage as DelphiLandingDamage,
+    Services as DelphiLandingServices, Water as DelphiLandingWater,
 };
 mod delphi_local_target;
 mod delphi_movement;

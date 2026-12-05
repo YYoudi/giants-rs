@@ -1332,6 +1332,7 @@ impl Session {
                                         session: self,
                                         owner: id,
                                         position: out.fields.position,
+                                        object_flags: out.fields.object_flags,
                                         contexts: &mut pipeline.contexts,
                                         services,
                                     },
@@ -1391,6 +1392,21 @@ impl Session {
                                 &mut pipeline.random,
                             )?
                         };
+                        if selection.request.is_some()
+                            && (state.physics & 0x40 != 0 || state.controls & 0x100 != 0)
+                            && let Some(services) = landing.as_deref_mut()
+                        {
+                            out.payload[..4].copy_from_slice(&selection.internal.to_le_bytes());
+                            out.fields.control_flags = selection.controls;
+                            services.clip_changed(super::delphi_landing::ClipChange {
+                                session: self,
+                                owner: id,
+                                object_flags: out.fields.object_flags,
+                                contexts: &mut pipeline.contexts,
+                                random: &mut pipeline.random,
+                                slide: false,
+                            })?;
+                        }
                         for (at, value) in [(0, selection.internal), (0x5c, selection.mode as u32)]
                         {
                             out.payload[at..at + 4].copy_from_slice(&value.to_le_bytes());

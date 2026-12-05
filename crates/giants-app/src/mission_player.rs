@@ -317,6 +317,10 @@ fn delphi_motion(
             if !audio.owned.impact_ready(ticket, &cues) {
                 return Err("Delphi landing requires actual reserved impact sinks".into());
             }
+            let retained_cues = runtime.owned_slide_cues(ticket)?;
+            if !audio.owned.retained_ready(ticket, &retained_cues) {
+                return Err("Delphi slide requires actual reserved local sinks".into());
+            }
             let listener = scene
                 .validation_camera
                 .as_ref()
@@ -380,8 +384,11 @@ fn delphi_motion(
                     .ok_or("Delphi landing probe camera absent")?;
                 let visible = runtime.smoke_draws(camera.view)?.is_some_and(|(_, draws)| {
                     draws.iter().any(|draw| {
-                        runtime.delphi_landing_contains(ticket, draw.id)
-                            && draw.frame.colors.iter().any(|c| c[3] > 0.)
+                        (if delphi_probe::slide_capture() {
+                            runtime.delphi_slide_contains(ticket, draw.id)
+                        } else {
+                            runtime.delphi_landing_contains(ticket, draw.id)
+                        }) && draw.frame.colors.iter().any(|c| c[3] > 0.)
                     })
                 });
                 probe.observe_landing(visible, runtime.delphi_landing_has_work(ticket));

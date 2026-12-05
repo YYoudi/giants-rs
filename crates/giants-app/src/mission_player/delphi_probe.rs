@@ -8,7 +8,13 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn landing_capture() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-        Ok("ground-landing" | "ground-landing-visible")
+        Ok("ground-landing" | "ground-landing-visible" | "ground-slide" | "ground-slide-visible")
+    )
+}
+pub(crate) fn slide_capture() -> bool {
+    matches!(
+        std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
+        Ok("ground-slide" | "ground-slide-visible")
     )
 }
 pub(crate) fn fast_water() -> bool {
@@ -21,7 +27,9 @@ pub(crate) fn fast_water() -> bool {
             | "swim-boost-release"
             | "swim-boost-shore"
             | "ground-landing"
-            | "ground-landing-visible")
+            | "ground-landing-visible"
+            | "ground-slide"
+            | "ground-slide-visible")
     )
 }
 fn boost_capture() -> bool {
@@ -31,7 +39,9 @@ fn boost_capture() -> bool {
             | "swim-boost-release"
             | "swim-boost-shore"
             | "ground-landing"
-            | "ground-landing-visible")
+            | "ground-landing-visible"
+            | "ground-slide"
+            | "ground-slide-visible")
     )
 }
 pub(crate) fn shore_capture() -> bool {
@@ -172,8 +182,14 @@ impl State {
         if self.ground_jump {
             self.ground_steps += 1;
             self.ground_air += u32::from(matches!(mode, 21 | 25 | 28 | 29));
-            self.ground_animation += u32::from(matches!(mode, 30 | 32..=34));
-            self.ground_settled = if !wet && matches!(mode, 0..=5 | 8 | 35) {
+            self.ground_animation += u32::from(if slide_capture() {
+                mode == 77
+            } else {
+                matches!(mode, 30 | 32..=34)
+            });
+            self.ground_settled = if !wet && matches!(mode, 0..=5 | 8 | 35)
+                || slide_capture() && wet && matches!(mode, 37 | 38)
+            {
                 self.ground_settled + 1
             } else {
                 0
@@ -274,14 +290,17 @@ impl State {
             return;
         }
         self.ground_visible += u32::from(visible);
-        if std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("ground-landing-visible")
-            && self.ground_air > 0
+        let phase = if slide_capture() { "slide" } else { "landing" };
+        if matches!(
+            std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
+            Ok("ground-landing-visible" | "ground-slide-visible")
+        ) && self.ground_air > 0
             && self.ground_animation > 0
             && self.ground_visible >= 12
         {
             self.done = true;
             println!(
-                "delphi_ground_landing_visible ticket={} steps={} visible_frames={} supplied_commands=true os_input=false",
+                "delphi_ground_{phase}_visible ticket={} steps={} visible_frames={} supplied_commands=true os_input=false",
                 self.ticket.unwrap(),
                 self.steps,
                 self.ground_visible
@@ -296,7 +315,7 @@ impl State {
         {
             self.done = true;
             println!(
-                "delphi_ground_landing_finished ticket={} steps={} air_frames={} landing_animation_frames={} visible_frames={} world_retired=true supplied_commands=true os_input=false",
+                "delphi_ground_{phase}_finished ticket={} steps={} air_frames={} landing_animation_frames={} visible_frames={} world_retired=true supplied_commands=true os_input=false",
                 self.ticket.unwrap(),
                 self.steps,
                 self.ground_air,

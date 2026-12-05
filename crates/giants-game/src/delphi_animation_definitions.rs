@@ -97,7 +97,14 @@ impl Definitions {
         if slots.into_iter().any(|slot| slot >= 254) {
             return Err("required Delphi landing definition is inactive".into());
         }
-        Ok(crate::delphi_landing::Clips { slots })
+        let slide = self.entries[77][0];
+        if slide >= 254 {
+            return Err("required Delphi slide definition is inactive".into());
+        }
+        Ok(crate::delphi_landing::Clips {
+            slots,
+            slide: Some(slide),
+        })
     }
     pub fn sword_swimming(&self) -> Result<crate::delphi_swimming::Clips, String> {
         let slot = |mode: usize| -> Result<u8, String> {

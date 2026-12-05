@@ -178,6 +178,7 @@ pub mod delphi_physical;
 pub mod delphi_player;
 pub mod delphi_proximity;
 pub mod delphi_resources;
+pub mod delphi_slide_effect;
 pub mod delphi_special;
 pub mod delphi_swim_turbo;
 pub mod delphi_swimming;

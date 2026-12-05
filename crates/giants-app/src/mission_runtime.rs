@@ -848,6 +848,22 @@ impl Runtime {
         }
         Ok((low..=high).collect())
     }
+    pub(crate) fn owned_slide_cues(&self, ticket: u64) -> Result<Vec<u32>, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("slide cue resource ticket absent or foreign")?;
+        let Some([low, high]) =
+            giants_game::delphi_slide_effect::cue_range(active.payload.plan.resources())?
+        else {
+            return Ok(vec![]);
+        };
+        if high - low >= 32 {
+            return Err("slide cue reservation exceeds source budget".into());
+        }
+        Ok((low..=high).collect())
+    }
     pub(crate) fn sound_bank(
         &self,
         ticket: u64,

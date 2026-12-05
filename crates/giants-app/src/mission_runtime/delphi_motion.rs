@@ -149,6 +149,9 @@ impl Driver {
     pub fn landing_contains(&self, id: ActorId) -> bool {
         self.landing.contains(id)
     }
+    pub fn slide_contains(&self, id: ActorId) -> bool {
+        self.landing.contains_slide(id)
+    }
     pub fn advance_landing(
         &mut self,
         active: &mut Active,
@@ -211,7 +214,7 @@ impl Driver {
         let sounds = &mut self.sounds;
         let mut request_sounds = vec![];
         let mut splash = self.effects.requests(&mut request_sounds);
-        let mut landing = self.landing.requests();
+        let mut landing = self.landing.requests(self.owner);
         let result = active.resident_states.advance_delphi_water_landing(
             self.owner,
             giants_game::delphi_physical::Environment {

@@ -255,6 +255,14 @@ impl Runtime {
             .and_then(|entry| entry.motion.as_ref())
             .is_some_and(|driver| driver.landing_contains(id))
     }
+    pub(crate) fn delphi_slide_contains(&self, ticket: u64, id: ActorId) -> bool {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.payload.delphi_entry.as_ref())
+            .and_then(|entry| entry.motion.as_ref())
+            .is_some_and(|driver| driver.slide_contains(id))
+    }
     pub(crate) fn advance_delphi_landing_world(
         &mut self,
         ticket: u64,

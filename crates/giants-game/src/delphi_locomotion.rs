@@ -202,9 +202,9 @@ fn select_mut_profile(
     if !(matches!(s.mode, 37 | 38 | 41..=43)
         || (retained_boost || reset_boost) && matches!(s.mode, 39 | 40 | 44..=46)
         || recovery.is_some() && matches!(s.mode, 6 | 7 | 78)
-        || landing
-            .as_ref()
-            .is_some_and(|c| c.clips.slot(s.mode).is_some()))
+        || landing.as_ref().is_some_and(|c| {
+            c.clips.slot(s.mode).is_some() || s.mode == 77 && c.clips.slide.is_some()
+        }))
     {
         clips.slot(s.mode)?;
     }
@@ -246,7 +246,11 @@ fn select_mut_profile(
     if landing.as_ref().is_some_and(|c| {
         c.parameters.threshold.to_bits() != p.impact.to_bits()
             || !c.variant.is_finite()
-            || c.clips.slots.into_iter().any(|slot| slot >= 254)
+            || c.clips
+                .slots
+                .into_iter()
+                .chain(c.clips.slide)
+                .any(|slot| slot >= 254)
     }) {
         return Err("Delphi landing context differs from its acquired profile".into());
     }
@@ -358,6 +362,9 @@ fn select_mut_profile(
         };
         if let Some(landing_mode) = landed {
             mode = landing_mode;
+            if mode == 77 {
+                looping = true;
+            }
         } else {
             controls &= !0x800;
             if let Some(recovery) = recovery.filter(|_| s.mode == 78 || internal & 0x10 != 0) {
@@ -401,7 +408,13 @@ fn select_mut_profile(
         }
     }
     internal &= !0x110;
-    let slot = if let Some(slot) = landing.as_ref().and_then(|c| c.clips.slot(mode)) {
+    let slot = if let Some(slot) = landing.as_ref().and_then(|c| {
+        if mode == 77 {
+            c.clips.slide
+        } else {
+            c.clips.slot(mode)
+        }
+    }) {
         slot
     } else if mode == 78 {
         recovery
@@ -418,6 +431,15 @@ fn select_mut_profile(
         reference_speed: (f64::from(reference) * f64::from(s.scale)) as f32,
         blend_seconds: f32::from_bits(0x3e2aaaab),
     });
+    // The acquired shared tail clears bookkeeping before retained-context
+    // creation/retirement, and publishes the new mode only after it succeeds.
+    s.internal = internal;
+    s.controls = controls;
+    if request.is_some()
+        && let Some(context) = landing.as_mut()
+    {
+        context.world.clip_changed(mode == 77, random)?;
+    }
     let selection = Selection {
         mode: if request.is_some() { mode } else { s.mode },
         internal,

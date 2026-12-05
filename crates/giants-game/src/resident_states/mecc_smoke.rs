@@ -11,7 +11,12 @@ pub(super) struct Metadata {
     pub tag: u32,
     pub render_flags: u32,
     pub matrix: crate::procedural_aim::Matrix,
+    world_matrix: Option<crate::procedural_aim::Matrix>,
     pub emission: crate::mecc_smoke_effect::Emission,
+    additional: Vec<Additional>,
+    sound: Option<u32>,
+    audio_stop_started: bool,
+    audio_stopped: bool,
     pub stopped: bool,
     pub callback_started: bool,
     pub failure: Option<String>,
@@ -20,8 +25,149 @@ pub(super) struct Metadata {
     pub phase: f32,
     pub durations: Vec<Option<f32>>,
 }
+#[derive(Debug)]
+struct Additional {
+    emission: crate::mecc_smoke_effect::Emission,
+    channel: crate::effect_reference_emission::Channel,
+    phase: f32,
+}
 
 impl Session {
+    /// Bind the actual current parent affine and sampled attachment reference.
+    /// The caller owns placement of this preparation in its world schedule.
+    pub fn prepare_retained_emitter(&mut self, id: Id) -> Result<(), String> {
+        let m = self
+            .get(id)
+            .and_then(|a| a.smoke_effect.as_ref())
+            .ok_or("retained attachment actor absent or foreign")?;
+        if m.failure.is_some() || m.stopped || !self.list(14).contains(&id) {
+            return Err("retained attachment requires its active registered owner".into());
+        }
+        let parent = m.parent;
+        let reference = m.reference;
+        let cache = self.actor_current_affine(parent)?;
+        let support = crate::procedural_aim::Matrix {
+            flags: cache.flags,
+            values: cache.matrix,
+        };
+        let support_scale = self
+            .get(parent)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("retained attachment parent fields absent")?
+            .scale;
+        let reference = self.reference_matrix(parent, reference as usize)?;
+        let actor = self.residents.get_mut(&id.serial).unwrap();
+        let fields = actor
+            .construction_fields
+            .as_mut()
+            .ok_or("retained attachment fields absent")?;
+        let matrix = crate::effect_actor::bind_parented(fields, support, support_scale, reference)?;
+        actor.smoke_effect.as_mut().unwrap().world_matrix = Some(matrix);
+        Ok(())
+    }
+    pub fn retained_emitter_world_matrix(
+        &self,
+        id: Id,
+    ) -> Result<crate::procedural_aim::Matrix, String> {
+        self.get(id)
+            .and_then(|a| a.smoke_effect.as_ref())
+            .and_then(|m| m.world_matrix)
+            .ok_or_else(|| "retained emitter world matrix has not been prepared".into())
+    }
+    pub(crate) fn set_retained_emitter_sound(&mut self, id: Id, cue: u32) -> Result<(), String> {
+        if id.ticket != self.ticket {
+            return Err("retained cue actor belongs to another Session".into());
+        }
+        let actor = self
+            .residents
+            .get_mut(&id.serial)
+            .ok_or("retained cue actor absent or foreign")?;
+        let m = actor
+            .smoke_effect
+            .as_mut()
+            .ok_or("retained cue ownership absent")?;
+        if m.additional.len() != 1 || m.sound.is_some() || m.failure.is_some() {
+            return Err("retained cue requires the uncompleted slide constructor".into());
+        }
+        actor
+            .seed
+            .storage
+            .data_mut()
+            .ok_or("retained cue payload absent")?[0x108..0x10c]
+            .copy_from_slice(&cue.to_le_bytes());
+        m.sound = Some(cue);
+        Ok(())
+    }
+    pub(crate) fn fail_retained_emitter(&mut self, id: Id, error: &str) {
+        if id.ticket != self.ticket {
+            return;
+        }
+        if let Some(m) = self
+            .residents
+            .get_mut(&id.serial)
+            .and_then(|a| a.smoke_effect.as_mut())
+        {
+            m.failure = Some(error.into());
+        }
+    }
+    pub(crate) fn register_retained_emitter(&mut self, id: Id) -> Result<(), String> {
+        let actor = self
+            .get(id)
+            .ok_or("retained registration actor absent or foreign")?;
+        let m = actor
+            .smoke_effect
+            .as_ref()
+            .ok_or("retained registration ownership absent")?;
+        if m.failure.is_some()
+            || m.stopped
+            || m.sound.is_none()
+            || self.list(14).contains(&id)
+            || !self.list(0).contains(&id)
+        {
+            return Err("retained registration requires completed cue prefix".into());
+        }
+        self.links
+            .insert(14, id.serial, crate::object_links::Position::Head);
+        Ok(())
+    }
+    pub fn retained_emitter_sound(&self, id: Id) -> Option<u32> {
+        self.get(id)?.smoke_effect.as_ref()?.sound
+    }
+    pub fn stop_retained_emitter_audio(
+        &mut self,
+        id: Id,
+        contexts: &crate::attached_effect_context::Pool<Id>,
+        backend: &mut impl crate::positional_impact::Stop,
+    ) -> Result<(), String> {
+        let m = self
+            .get(id)
+            .and_then(|a| a.smoke_effect.as_ref())
+            .ok_or("retained audio-stop actor absent or foreign")?;
+        if !m.stopped || !contexts.retired(m.origin) || m.failure.is_some() || m.audio_stop_started
+        {
+            return Err("retained audio-stop requires one actual stopped owner".into());
+        }
+        let cue = m.sound.ok_or("retained audio-stop cue absent")?;
+        self.residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .smoke_effect
+            .as_mut()
+            .unwrap()
+            .audio_stop_started = true;
+        if let Err(error) = backend.stop(self, id, cue) {
+            self.fail_retained_emitter(id, &error);
+            return Err(error);
+        }
+        self.residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .smoke_effect
+            .as_mut()
+            .unwrap()
+            .audio_stopped = true;
+        Ok(())
+    }
     /// Complete the acquired callback with a required actual guide resolver.
     /// Seconds are the supplied actor-local callback delta. Number is sequential
     /// per owner, not an inferred global frame or a fixed-rate viewer schedule.
@@ -34,6 +180,28 @@ impl Session {
         stamp: &mut crate::animation_epoch::Stamp,
         guide: &mut impl crate::mecc_smoke_effect::Guide,
     ) -> Result<crate::mecc_smoke_effect::Callback, String> {
+        if self
+            .get(id)
+            .and_then(|a| a.smoke_effect.as_ref())
+            .is_some_and(|m| !m.additional.is_empty())
+        {
+            return Err("multi-channel retained emitter requires the batch consumer".into());
+        }
+        let result = self.advance_retained_emitter(id, frame, contexts, random, stamp, guide)?;
+        Ok(crate::mecc_smoke_effect::Callback {
+            first: result.first,
+            child: result.children.into_iter().next(),
+        })
+    }
+    pub fn advance_retained_emitter(
+        &mut self,
+        id: Id,
+        frame: crate::mecc_smoke_effect::Frame,
+        contexts: &mut crate::attached_effect_context::Pool<Id>,
+        random: &mut crate::audio_parameters::Random,
+        stamp: &mut crate::animation_epoch::Stamp,
+        guide: &mut impl crate::mecc_smoke_effect::Guide,
+    ) -> Result<crate::mecc_smoke_effect::Callbacks, String> {
         let crate::mecc_smoke_effect::Frame { number, seconds } = frame;
         let actor = self
             .get(id)
@@ -56,13 +224,18 @@ impl Session {
             || m.number.checked_add(1) != Some(number)
             || m.failure.is_some()
             || m.stopped
+            || !self.list(14).contains(&id)
+            || contexts
+                .get(m.origin)
+                .is_none_or(|context| context.flags() != 0x60004)
             || contexts.damage_smoke_actor(m.origin) != Some(id)
             || contexts.get(m.origin).and_then(|c| c.recipient()) != Some(m.parent)
             || !contexts.uses_image(m.emission.source())
             || actor.seed.storage.profile() != Profile::Debug
             || actor.seed.storage.state() != 78
             || data.len() != 268
-            || data[0xf8..0x10c].iter().any(|b| *b != 0)
+            || data[0xf8..0x108].iter().any(|b| *b != 0)
+            || u32::from_le_bytes(data[0x108..0x10c].try_into().unwrap()) != m.sound.unwrap_or(0)
             || f.control_flags & !0x2020 != 0
             || f.control_flags & 0x2000 == 0
             || f.object_flags & 0x8000 != 0
@@ -88,57 +261,86 @@ impl Session {
                 m.render_flags,
             )
         };
-        let result: Result<crate::mecc_smoke_effect::Callback, String> = (|| {
-            let mut child = None;
+        let result: Result<crate::mecc_smoke_effect::Callbacks, String> = (|| {
+            let mut children = vec![];
             if !first {
-                let old = self.get(id).unwrap().smoke_effect.as_ref().unwrap().channel;
-                let remaining = (f64::from(old.remaining) - f64::from(seconds)) as f32;
-                if !remaining.is_finite() {
-                    return Err("smoke channel clock overflow".into());
-                }
-                // Clock storage precedes selection/guide/factory. A late failure
-                // must retain this negative clock rather than the success reset.
-                self.residents
-                    .get_mut(&id.serial)
+                let count = self
+                    .get(id)
                     .unwrap()
                     .smoke_effect
-                    .as_mut()
+                    .as_ref()
                     .unwrap()
-                    .channel
-                    .remaining = remaining;
-                let step = old.advance(seconds, &mut random.0).map_err(str::to_owned)?;
-                if let Some(selected) = step.request {
-                    let crate::effect_reference_emission::Selected::Single(reference) = selected
-                    else {
-                        return Err(
-                            "smoke paired guide callback is outside acquired profile".into()
-                        );
+                    .additional
+                    .len()
+                    + 1;
+                for index in 0..count {
+                    let m = self.get(id).unwrap().smoke_effect.as_ref().unwrap();
+                    let old = if index == 0 {
+                        m.channel
+                    } else {
+                        m.additional[index - 1].channel
                     };
-                    let position = guide.point(self, id, reference)?;
-                    let actor = self.get(id).unwrap();
-                    let m = actor.smoke_effect.as_ref().unwrap();
-                    let flags = actor.construction_fields.as_ref().unwrap().object_flags;
-                    let (creation, _) = contexts.prepare_retirement_offset_invariant(
-                        Some(m.emission.entry_offset),
-                        position,
-                        flags,
-                        m.render_flags,
-                        random,
-                    )?;
-                    child = match creation {
-                        crate::attached_effect_context::Creation::Prepared(id) => Some(id),
-                        crate::attached_effect_context::Creation::Absent => None,
-                    };
+                    let remaining = (f64::from(old.remaining) - f64::from(seconds)) as f32;
+                    if !remaining.is_finite() {
+                        return Err("smoke channel clock overflow".into());
+                    }
+                    // Clock storage precedes selection/guide/factory. A late failure
+                    // must retain this negative clock rather than the success reset.
+                    let m = self
+                        .residents
+                        .get_mut(&id.serial)
+                        .unwrap()
+                        .smoke_effect
+                        .as_mut()
+                        .unwrap();
+                    if index == 0 {
+                        m.channel.remaining = remaining;
+                    } else {
+                        m.additional[index - 1].channel.remaining = remaining;
+                    }
+                    let step = old.advance(seconds, &mut random.0).map_err(str::to_owned)?;
+                    if let Some(selected) = step.request {
+                        let crate::effect_reference_emission::Selected::Single(reference) =
+                            selected
+                        else {
+                            return Err(
+                                "smoke paired guide callback is outside acquired profile".into()
+                            );
+                        };
+                        let position = guide.point(self, id, reference)?;
+                        let actor = self.get(id).unwrap();
+                        let m = actor.smoke_effect.as_ref().unwrap();
+                        let flags = actor.construction_fields.as_ref().unwrap().object_flags;
+                        let (creation, _) = contexts.prepare_retirement_offset_invariant(
+                            Some(if index == 0 {
+                                m.emission.entry_offset
+                            } else {
+                                m.additional[index - 1].emission.entry_offset
+                            }),
+                            position,
+                            flags,
+                            m.render_flags,
+                            random,
+                        )?;
+                        if let crate::attached_effect_context::Creation::Prepared(id) = creation {
+                            children.push(id);
+                        }
+                    }
+                    let m = self
+                        .residents
+                        .get_mut(&id.serial)
+                        .unwrap()
+                        .smoke_effect
+                        .as_mut()
+                        .unwrap();
+                    if index == 0 {
+                        m.channel = step.state;
+                        m.phase = step.phase;
+                    } else {
+                        m.additional[index - 1].channel = step.state;
+                        m.additional[index - 1].phase = step.phase;
+                    }
                 }
-                let m = self
-                    .residents
-                    .get_mut(&id.serial)
-                    .unwrap()
-                    .smoke_effect
-                    .as_mut()
-                    .unwrap();
-                m.channel = step.state;
-                m.phase = step.phase;
             }
             // The callback emits using the preceding sampled references, then
             // advances its own ANM. The first callback performs only this tail.
@@ -165,7 +367,7 @@ impl Session {
                     .update_current(channels, epoch)?;
                 actor.mecc_animation_stamp = epoch;
             }
-            Ok(crate::mecc_smoke_effect::Callback { first, child })
+            Ok(crate::mecc_smoke_effect::Callbacks { first, children })
         })();
         if let Err(ref error) = result {
             self.residents
@@ -228,7 +430,10 @@ impl Session {
             || actor.seed.storage.profile() != Profile::Debug
             || actor.seed.storage.state() != 78
             || data.len() != 268
-            || data[0xf8..0x10c].iter().any(|b| *b != 0)
+            || data[0xf8..0x108].iter().any(|b| *b != 0)
+            || u32::from_le_bytes(data[0x108..0x10c].try_into().unwrap())
+                != metadata.sound.unwrap_or(0)
+            || metadata.sound.is_some() && !metadata.audio_stopped
             || fields.object_flags & 0x8000 == 0
             || fields.control_flags & 0x20 == 0 && !metadata.callback_started
             || fields.configuration[14] & 0x20 != 0
@@ -264,7 +469,7 @@ impl Session {
         }
         report.parent_invalidated = actor.presentation_parent.is_none();
         let metadata = actor.smoke_effect.take().unwrap();
-        let mut emission = Some(metadata.emission);
+        let mut emission = Some((metadata.emission, metadata.additional));
         // The acquired state destructor releases its emitter bank before the
         // payload. All other state-owned service variants were refused above.
         actor
@@ -294,6 +499,13 @@ impl Session {
     pub(crate) fn adopt_smoke(
         &mut self,
         staged: crate::mecc_smoke_effect::Staged<Id>,
+    ) -> Result<Id, String> {
+        self.adopt_retained_emitter(staged, true)
+    }
+    pub(crate) fn adopt_retained_emitter(
+        &mut self,
+        staged: crate::mecc_smoke_effect::Staged<Id>,
+        register: bool,
     ) -> Result<Id, String> {
         let Placement::Attached {
             recipient,
@@ -329,6 +541,16 @@ impl Session {
         let channel =
             crate::effect_reference_emission::Channel::new(&staged.emission.configuration)
                 .map_err(str::to_owned)?;
+        let mut additional = vec![];
+        for emission in staged.additional_emissions {
+            let channel = crate::effect_reference_emission::Channel::new(&emission.configuration)
+                .map_err(str::to_owned)?;
+            additional.push(Additional {
+                emission,
+                channel,
+                phase: 0.,
+            });
+        }
         let mut pending = Self::new(self.ticket);
         pending.next = self.next;
         let id = pending.register_with_mask(
@@ -357,7 +579,12 @@ impl Session {
             tag,
             render_flags: initial.render_flags,
             matrix: initial.matrix,
+            world_matrix: None,
             emission: staged.emission,
+            additional,
+            sound: None,
+            audio_stop_started: false,
+            audio_stopped: false,
             stopped: false,
             callback_started: false,
             failure: None,
@@ -368,8 +595,10 @@ impl Session {
         });
         let id = self.publish_staged(pending, id)?;
         // The VM adds this head registration after the constructor's common list.
-        self.links
-            .insert(14, id.serial, crate::object_links::Position::Head);
+        if register {
+            self.links
+                .insert(14, id.serial, crate::object_links::Position::Head);
+        }
         Ok(id)
     }
     pub fn smoke_effect_origin(&self, id: Id) -> Option<ContextId> {
@@ -421,7 +650,8 @@ impl Session {
             || fields.control_flags & 1 != 0
             || metadata.render_flags & 6 != 0
             || fields.action != 0
-            || payload[0x108..0x10c] != [0; 4]
+            || u32::from_le_bytes(payload[0x108..0x10c].try_into().unwrap())
+                != metadata.sound.unwrap_or(0)
             || !self.list(14).contains(&id)
         {
             return Err("retained smoke stop outside acquired unadvanced ownership profile".into());

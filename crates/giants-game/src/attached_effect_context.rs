@@ -60,6 +60,30 @@ struct RetainedSmoke {
     cursor: usize,
 }
 impl<K> Context<K> {
+    pub fn slide_phase(&self) -> Option<DamageSmokePhase> {
+        if !matches!(self.flags, 0x20004 | 0x60004)
+            || self
+                .program
+                .as_ref()
+                .ok()?
+                .records
+                .iter()
+                .map(|r| r.opcode)
+                .collect::<Vec<_>>()
+                != [
+                    0x24, 6, 0x1b, 0x17, 0x21, 0x28, 0x28, 0x83, 0x49, 7, 0x4a, 2,
+                ]
+        {
+            return None;
+        }
+        Some(if self.parent_lost {
+            DamageSmokePhase::ParentLost
+        } else if self.retained_smoke.is_some() {
+            DamageSmokePhase::Active
+        } else {
+            DamageSmokePhase::Prepared
+        })
+    }
     /// Bounded smoke state only. Other extended programs need their own owner.
     pub fn damage_smoke_phase(&self) -> Option<DamageSmokePhase> {
         if !matches!(self.flags, 0x20004 | 0x60004)
@@ -143,6 +167,96 @@ impl<K: Copy> Context<K> {
     }
 }
 impl Pool<crate::resident_states::Id> {
+    pub fn activate_slide_particle(
+        &mut self,
+        id: Id,
+        session: &mut crate::resident_states::Session,
+        resources: &crate::scene_resources::SceneResources,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<crate::resident_states::Id, String> {
+        self.check_prepared_release(id)?;
+        let context = self
+            .get(id)
+            .ok_or("slide particle context absent or foreign")?;
+        let mut staged = *random;
+        let owned = crate::timed_effect_object::Timed::slide_positioned(
+            resources,
+            id,
+            context,
+            &mut staged,
+        )?;
+        let actor = session.adopt_timed_positioned(owned)?;
+        self.release_prepared(id)?;
+        *random = staged;
+        Ok(actor)
+    }
+    /// Retain the actual actor before cue submission. A late cue failure keeps
+    /// its common-list prefix and context; registration is never acknowledged.
+    pub fn activate_slide_effect(
+        &mut self,
+        id: Id,
+        session: &mut crate::resident_states::Session,
+        resources: &crate::scene_resources::SceneResources,
+        random: &mut crate::audio_parameters::Random,
+        backend: &mut impl crate::positional_impact::Cue,
+    ) -> Result<crate::resident_states::Id, String> {
+        let context = self
+            .get(id)
+            .ok_or("slide context absent, foreign or stale")?;
+        if context.slide_phase() != Some(DamageSmokePhase::Prepared)
+            || self.slots[id.slot].sound_started
+            || self.slots[id.slot].positional_started
+        {
+            return Err("slide activation already began or profile differs".into());
+        }
+        let mut staged_random = *random;
+        let staged = crate::delphi_slide_effect::Staged::attached(
+            resources,
+            id,
+            context,
+            &mut staged_random,
+        )?;
+        let range = staged.cue_range();
+        let cursor = staged.resume_cursor;
+        let actor = session.adopt_retained_emitter(staged.into_retained(), false)?;
+        self.slots[id.slot].context.as_mut().unwrap().retained_smoke =
+            Some(RetainedSmoke { actor, cursor });
+        self.slots[id.slot].sound_started = true;
+        *random = staged_random;
+        let result: Result<(), String> = (|| {
+            let cue = range[0]
+                + ((u64::from(random.next_15()) * u64::from(range[1] - range[0] + 1)) >> 15) as u32;
+            session.set_retained_emitter_sound(actor, cue)?;
+            backend.play(session, actor, cue, random)?;
+            session.register_retained_emitter(actor)?;
+            self.slots[id.slot].context.as_mut().unwrap().flags |= 0x40000;
+            Ok(())
+        })();
+        if let Err(error) = result {
+            session.fail_retained_emitter(actor, &error);
+            return Err(error);
+        }
+        Ok(actor)
+    }
+    pub fn release_slide_effect(
+        &mut self,
+        id: Id,
+        session: &mut crate::resident_states::Session,
+    ) -> Result<Context<crate::resident_states::Id>, String> {
+        if self.get(id).and_then(|c| c.slide_phase()) != Some(DamageSmokePhase::Active) {
+            return Err("slide release requires an active registered context".into());
+        }
+        self.validate_damage_smoke(id, session)?;
+        let context = self.get(id).unwrap();
+        session.stop_smoke(
+            context.retained_smoke.unwrap().actor,
+            id,
+            context
+                .origin_recipient()
+                .ok_or("slide origin owner absent")?,
+        )?;
+        self.retire_context(id)
+    }
     /// Consume the acquired positional retirement request into canonical Session
     /// storage. Failed staging preserves the live context. This does not select
     /// a world Session, allocate native stock or provide physical/terrain services.
