@@ -368,7 +368,7 @@ pub(super) fn input(
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
     let death = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
-    let pistol = pistol || lethal_boundary || death || held_combat;
+    let pistol = pistol || lethal_boundary || death || held_combat || held_hit;
     let routed = retreat || close || hit || pistol;
     let chase =
         routed || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CHASE").as_deref() == Ok("1");
@@ -585,8 +585,8 @@ pub(super) fn input(
         input.fire = pistol
             && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
             && !(death && snapshot.death.is_some())
-            && if held_combat {
-                snapshot.player_held
+            && if held_combat || held_hit {
+                (held_combat && snapshot.player_held)
                     || (navigation.held_source.is_none()
                         && snapshot
                             .target_health
