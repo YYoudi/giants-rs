@@ -135,6 +135,40 @@ requests one jump after 32 observed wet frames and requires actual dry frames,
 The same normal player/body/camera/world-effect/audio consumers run. It is not
 Windows input, full primary scheduling or a native fidelity claim. Use a fresh
 process/environment for ordinary launch; OWNED_DELPHI.md pins the checked build.
+
+The actual menu-owned target-roster/navigation controls use
+`GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:
+
+```powershell
+cargo test --locked -p giants-app source_kabuto_menu_target --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+These construct fresh NPC/Ripper/Smartie resources for each real entry. They
+check source state/category eligibility, then navigate using commands only,
+retaining current body/camera through actual raw and accepted query targets,
+resource release and re-entry. They supply no target identity, pose or hit.
+They do not establish graphical output, Windows events or combat availability.
+The separate complete original-PC transform comparison uses the private
+`GIANTS_KABUTO_TARGET_TRANSFORM_CONTROL` fixture:
+
+```powershell
+cargo test --locked -p giants-game installed_target_transform_matches_original --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The private original-PC target-predicate comparison uses
+`GIANTS_KABUTO_TARGET_STATUS_CONTROL` (identity-bound external control text):
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_target_status_matches_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-app source_kabuto_unmatched_attack --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The App control uses the same installed Kabuto roots as the source driver. It
+runs 360 actual source frames with held/released/repeated unmatched attack
+requests; positive action selection, hits and ordinary attack input remain open.
+Keep native inputs and reports private. These are CPU integration controls,
+not graphical, Windows-device, native-initializer or combat acceptance.
+
 The installed source jump controls use the same installation and external
 metadata configuration as the source-driver controls:
 

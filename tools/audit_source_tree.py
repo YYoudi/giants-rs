@@ -53,6 +53,9 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                 '7ed0000590cb225d3e9622c3f7f81dc9a9171e83bcee5edef88b0b250f6c62f5',
                                 '696f923c99440c9ab08cad869fefd54de4814a28c931c274867f37576547cf89',
                                 '924148ccebcd12d6c3f6f1c55429afda388f8a727038a32750fa56953edb5e87',
+                               '97a7dc98781fc79030a98bc64f719e0a22ec03ed535b45794e66ce5a4ca549e9',
+                                'bca5b72473768d8cb5c6a58b78a963ce30fa85f7287901593c5f29f28704f0ff',
+                                'f6d93b77aa5a901b486d8b184c60cab8fb2766a080e3cf8f2d998f0185b7fda6',
                                 'e4b487aeac80461f60389159b981b43c7b7e5777b30af6731d27154041ae3631',
                                 '64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18',
                                 '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc',
@@ -843,6 +846,19 @@ REVIEWED_ATTRIBUTION_LABELS["docs/OWNED_NPCS.md"].update({
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("b9c32b691cc95ef12ee42b768a179abcb43ab2dbdc3bb8718938e47d7a6c44d1")
 
 
+
+# Reviewed bounded target-predicate navigation; attribution remains unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('181a9aa2870aa85291d54a6e1d30beeb541a6176a42b52ae81027789d748efed')
+
+# Reviewed concurrent Delphi viewport/item navigation: ten bounded prose lines,
+# unknown attribution, unchanged minimal aliases; exact sole-path pin only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    'bdbd4921faa0a8b550b2e9dde4549a5fa241dd08619aac4a2e1ae6f2517907db'
+)
+# Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("b5e7fde7d0a631a4d7a8ecf3273dc735d3e81dc1943fa481b415ffe2529288d9")
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
@@ -980,6 +996,9 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/f6f6273f3cdc05ea6284de44a25805e99
 # inspected post-recovery image, with supplied-input/fidelity limits retained.
 # This admits no corpus, executable or other image/path.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp'] = '35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa'
+
+# Visually inspected actual-build Kabuto display copy, VP8-only; exact bytes/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp'] = '4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894'
 
 if __name__ == '__main__':
     main()
