@@ -10,6 +10,13 @@ Native startup and post-world display animation/placement/rendering are separate
 Target/readiness, notification and sequence transport still block ordinary dash.
 This source follow-up publishes no new Windows download or OS-input claim.
 
+Runtime `07e935a`, executable SHA256
+`dcc77f37ca29d638d40467a43de97088e3f32b8e387e859d13a5e9bc16f6c6a6`, passes the
+receipt-bound full slide route and two cancellation/fresh-entry cycles with live
+descendants/render owners. Muted voices and old draw/audio owners release with
+no missing assets. This checks regression of the partial common runtime, not
+alternate-display rendering, ordinary dash or complete native scheduling.
+
 ## Delphi pre-world display dependency - 5 December 2026
 
 The source display producer now reuses the actual owned alternate specification,

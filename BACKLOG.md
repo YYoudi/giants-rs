@@ -2071,6 +2071,10 @@ initialization remains explicit preview policy; post-world display animation,
 placement and rendering remain unconnected. Next connect actual target/readiness,
 notification and sequence transport plus those display consumers before enabling
 ordinary terrestrial dash. This is runtime plumbing, not new OS-input acceptance.
+Runtime `07e935a` also passes receipt-bound rendered full-slide retirement and
+two cancellation/re-entry cycles with both particle/render descendants live.
+Old draw/audio owners release with no missing assets; normal mode0/view0 keeps
+the display inactive. The exact executable receipt is in OWNED_DELPHI.md.
 
 5 December pre-world display dependency: `delphi_display` borrows the actual
 owned alternate model, retains preceding animation channels and publishes the

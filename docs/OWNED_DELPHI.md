@@ -17,6 +17,15 @@ entry camera state disproved that assumption without a production mode override.
 Ordinary terrestrial dash still requires target/readiness, notifications and
 sequence transport as well as the remaining display consumers.
 
+Runtime source `07e935a`, GNU executable SHA256
+`dcc77f37ca29d638d40467a43de97088e3f32b8e387e859d13a5e9bc16f6c6a6`, passes the
+receipt-bound full slide route and two cancellation/fresh-entry cycles with both
+particle descendants and render owners live. Actual muted voices and old draw/
+audio owners release, with no missing assets or premature retained-voice stop.
+The integrated gate is inactive on this actual normal entry (mode 0, view 0).
+The inspected final image shows the partial Delphi scene; it is not dust-pixel,
+post-world alternate-display or OS-input acceptance. No new public download.
+
 ## Pre-world display dependency - 5 December 2026
 
 `delphi_display` now prepares the owned Delphi display snapshot from the real
@@ -35,10 +44,10 @@ display control pass. Camera lifecycle, queries, notification and audio sequence
 boundaries remain supplied in these component controls. Prototype PS2 attribution
 remains unknown after the required lookup; no name or layout was transferred.
 
-The common App still refuses ordinary terrestrial dash. Its actual camera/display
+The common App still refuses ordinary terrestrial dash. Its native display
 lifecycle and post-world consumers, target/readiness, notifications and sequence
-transport must be connected before enabling that action. No new executable,
-rendered acceptance or public download is established by this dependency.
+transport remain incomplete. The later common-runtime binding and its separate
+rendered regression receipt are described above.
 
 ## Retained slide runtime and cancellation - 5 December 2026
 
