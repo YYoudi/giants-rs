@@ -38,10 +38,26 @@ pub enum Scalar {
     Floor,
     VelocityThreshold,
     LowerVelocityThreshold,
+    PreviousVerticalVelocity,
+    ImpactFactor,
+    LandingThresholdA,
+    LandingThresholdB,
     SignalA,
     SignalB,
 }
 pub trait World {
+    fn position(&self) -> Result<[f32; 3], String> {
+        Err("Kabuto recovery position provider absent".into())
+    }
+    fn movement_controls(&self) -> Result<[i8; 2], String> {
+        Err("Kabuto recovery movement provider absent".into())
+    }
+    fn recovery_impact(&mut self, _: [f32; 3], _: f32) -> Result<(), String> {
+        Err("Kabuto recovery impact provider absent".into())
+    }
+    fn notify_recovery(&mut self, _: &mut u32) -> Result<(), String> {
+        Err("Kabuto recovery notification provider absent".into())
+    }
     fn flags(&self) -> Result<u32, String>;
     fn set_flags(&mut self, flags: u32) -> Result<(), String>;
     fn scalar(&self, field: Scalar) -> Result<f32, String>;
@@ -136,7 +152,30 @@ pub fn advance(caller: &mut Scratch, input: Input, w: &mut impl World) -> Result
         return Ok(Next::Selection(Selection::CheckSelection));
     }
     if matches!(input.previous_clip, 154 | 168 | 169 | 171) {
-        return Ok(Next::Required(Required::RecoveryClip(input.previous_clip)));
+        let delta =
+            scalar(w, Scalar::VerticalVelocity)? - scalar(w, Scalar::PreviousVerticalVelocity)?;
+        let severity = u32::from(delta >= scalar(w, Scalar::LandingThresholdA)?)
+            + u32::from(delta >= scalar(w, Scalar::LandingThresholdB)?);
+        let amount = (delta * scalar(w, Scalar::ImpactFactor)? * f64::from(0.01_f32)) as f32;
+        let position = w.position()?;
+        w.checkpoint(*caller)?;
+        w.recovery_impact(position, amount)?;
+        w.sound(Sound::Start, 0x444)?;
+        if w.notifications()? {
+            // A distinct native temporary, overwritten by movement reads;
+            // transport writes alias neither retained clock nor packet_word.
+            let mut packet = 0x444;
+            w.notify_recovery(&mut packet)?;
+        }
+        caller.slot = match severity {
+            2 => 155,
+            1 => 162,
+            _ => 188,
+        };
+        w.checkpoint(*caller)?;
+        if w.movement_controls()? == [0, 0] {
+            return Ok(Next::Selection(Selection::CheckSelection));
+        }
     }
     if (scalar(w, Scalar::SignalA)? != 0. || scalar(w, Scalar::SignalB)? != 0.)
         && w.buttons()? & 0x20 != 0
@@ -167,6 +206,23 @@ pub(crate) struct Phase {
     pub view: Option<View>,
 }
 pub trait Services {
+    fn recovery_impact(
+        &mut self,
+        _: &mut crate::resident_states::Session,
+        _: crate::resident_states::Id,
+        _: [f32; 3],
+        _: f32,
+    ) -> Result<(), String> {
+        Err("Kabuto recovery impact provider absent".into())
+    }
+    fn notify_recovery(
+        &mut self,
+        _: &mut crate::resident_states::Session,
+        _: crate::resident_states::Id,
+        _: &mut u32,
+    ) -> Result<(), String> {
+        Err("Kabuto recovery notification provider absent".into())
+    }
     fn sound(
         &mut self,
         session: &mut crate::resident_states::Session,

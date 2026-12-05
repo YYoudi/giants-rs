@@ -332,6 +332,37 @@ impl Camera {
 }
 
 impl Runtime {
+    /// Read-only current source state for the explicit menu/input diagnostic.
+    /// No history, phase completion or native admission is supplied here.
+    pub(crate) fn kabuto_jump_observation(
+        &self,
+        ticket: u64,
+    ) -> Option<(f32, f32, u32, bool, bool)> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        let (body_ticket, body) = self.kabuto_body()?;
+        if body_ticket != ticket || !body.current(&active.resident_states) {
+            return None;
+        }
+        let group = active.resident_states.kabuto_group(body.owner)?;
+        let actor = active.resident_states.get(body.owner)?;
+        let fields = actor.construction_fields.as_ref()?;
+        let driver = active
+            .kabuto_resources
+            .as_ref()?
+            .as_ref()
+            .ok()?
+            .driver
+            .as_ref()
+            .ok()?;
+        let grounded = fields.object_flags & 0x80000 != 0 || group.physics?.words()[0] & 8 != 0;
+        Some((
+            fields.position[2],
+            group.contact().floor,
+            fields.channels[0][0],
+            grounded,
+            driver.landing_effects_initialized(),
+        ))
+    }
     /// Bounded source locomotion capability, separate from native initialization
     /// and campaign admission. No pending requirement is acknowledged here.
     pub(crate) fn kabuto_movement_candidate(&self, ticket: u64) -> bool {

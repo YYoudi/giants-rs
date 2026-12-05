@@ -636,6 +636,8 @@ mod tests {
             };
             let mut services = super::super::services::Offline {
                 world: &mut world,
+                terrain: &asset.terrain,
+                camera: camera.output.camera,
                 owner,
                 seconds: 1. / 120.,
                 areas: &[],

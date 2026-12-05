@@ -9,7 +9,7 @@ impl Session {
         resources: &Resources,
         number: u64,
     ) -> Result<(), String> {
-        let policy = self.captured_kabuto_action_policy(owner, resources, number)?;
+        let reaction = self.captured_kabuto_reaction_admission(owner, resources, number)?;
         let g = self.kabuto_group(owner).unwrap();
         if number == 0
             || g.completed_frame.is_some_and(|v| v.number() >= number)
@@ -25,8 +25,6 @@ impl Session {
                 g.reference_query.feedback_completed,
                 g.query_geometry.completed,
                 g.reaction.completed,
-                g.charge.completed,
-                g.action_policy.completed,
                 g.action_gate_completed,
             ]
             .into_iter()
@@ -57,14 +55,37 @@ impl Session {
                 "Kabuto frame requires its actual completed ordinary component schedule".into(),
             );
         }
-        let selected = match policy.next {
-            Next::Locomotion => {
-                g.action_select_entered == Some(number) && g.action_select_completed == Some(number)
+        let selected = match reaction.next {
+            crate::kabuto_reaction_admission::Next::ResourceCharge => {
+                let policy = self.captured_kabuto_action_policy(owner, resources, number)?;
+                g.charge.completed == Some(number)
+                    && g.action_policy.completed == Some(number)
+                    && match policy.next {
+                        Next::Locomotion => {
+                            g.action_select_entered == Some(number)
+                                && g.action_select_completed == Some(number)
+                        }
+                        Next::Selection(_) => {
+                            g.action_select_entered != Some(number)
+                                && g.action_select_completed != Some(number)
+                        }
+                        Next::Required(_) => false,
+                    }
             }
-            Next::Selection(_) => {
-                g.action_select_entered != Some(number) && g.action_select_completed != Some(number)
+            crate::kabuto_reaction_admission::Next::CheckSelection
+            | crate::kabuto_reaction_admission::Next::ChooseSelection
+            | crate::kabuto_reaction_admission::Next::CommitSelection => {
+                // This actual directed branch skipped all three intermediate
+                // phases. Retain their earlier-frame history, require that none
+                // entered/completed this frame, and earn the common gate/commit.
+                g.charge.entered != Some(number)
+                    && g.charge.completed != Some(number)
+                    && g.action_policy.entered != Some(number)
+                    && g.action_policy.completed != Some(number)
+                    && g.action_select_entered != Some(number)
+                    && g.action_select_completed != Some(number)
             }
-            Next::Required(_) => false,
+            _ => false,
         };
         let committed = match g.action_gate_next {
             Some(Continuation::Commit) => {

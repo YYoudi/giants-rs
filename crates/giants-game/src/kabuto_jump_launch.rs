@@ -3,6 +3,36 @@
 //! fields. Prototype PS2 `kabuto_jump` remains an unknown parent search route;
 //! no counterpart or prototype layout is assigned to this helper.
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Animation {
+    Hold,
+    Launch,
+    Following(u32),
+}
+
+/// Acquired guard before the physical launch body. The times must come from
+/// the retained source descriptor/channel conversion, without resetting phase.
+pub fn animation(
+    slot: u32,
+    previous: i32,
+    current: i32,
+    wrapped: bool,
+) -> Result<Animation, String> {
+    let threshold = match slot {
+        166 => 2400,
+        167 => 1920,
+        170 => return Ok(Animation::Launch),
+        _ => return Err("Kabuto jump animation guard requires its actual start clip".into()),
+    };
+    Ok(if previous < threshold && current >= threshold {
+        Animation::Launch
+    } else if wrapped {
+        Animation::Following(168)
+    } else {
+        Animation::Hold
+    })
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Input {
     pub source: [f32; 3],
@@ -16,6 +46,55 @@ pub struct Input {
 pub struct Launch {
     pub velocity: [f32; 3],
     pub acceleration: [f32; 3],
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Prepared {
+    pub launch: Launch,
+    pub seconds: f32,
+    pub gravity_mass: f32,
+}
+
+/// Acquired parent duration and gravity conversion, with actual source-owned
+/// fields. The parent copies acceleration for the scalar helper, then consumes
+/// its Z result; it does not replace the actor's three acceleration-cache words.
+pub fn prepare(
+    source: [f32; 3],
+    target: [f32; 3],
+    acceleration: [f32; 3],
+    maximum_rise: f32,
+    mass: f32,
+) -> Result<Prepared, String> {
+    if !source
+        .into_iter()
+        .chain(target)
+        .chain(acceleration)
+        .chain([maximum_rise, mass])
+        .all(f32::is_finite)
+        || mass <= 0.
+    {
+        return Err("Kabuto jump parent requires finite fields and positive owned mass".into());
+    }
+    let delta: [f64; 3] = std::array::from_fn(|j| f64::from(target[j]) - f64::from(source[j]));
+    let squared = (delta[0] * delta[0] + delta[1] * delta[1]) + delta[2] * delta[2];
+    let seconds = (squared.powf(0.25) * f64::from(0.1_f32)) as f32;
+    let launch = calculate(Input {
+        source,
+        target,
+        acceleration,
+        peak_limits: [1000., 1000., maximum_rise],
+        seconds,
+    })?;
+    let gravity_mass =
+        (f64::from(launch.acceleration[2]) * f64::from(mass) * f64::from(-0.03108095_f32)) as f32;
+    if !gravity_mass.is_finite() {
+        return Err("Kabuto jump parent gravity conversion overflow".into());
+    }
+    Ok(Prepared {
+        launch,
+        seconds,
+        gravity_mass,
+    })
 }
 
 /// Double53, finite-output, positive-duration profile of the complete scalar
@@ -88,6 +167,29 @@ pub fn calculate(i: Input) -> Result<Launch, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn start_guard_waits_for_crossing_without_relaunching_after_it() {
+        for (slot, threshold) in [(166, 2400), (167, 1920)] {
+            assert_eq!(
+                animation(slot, threshold - 1, threshold - 1, false).unwrap(),
+                Animation::Hold
+            );
+            assert_eq!(
+                animation(slot, threshold - 1, threshold, false).unwrap(),
+                Animation::Launch
+            );
+            assert_eq!(
+                animation(slot, threshold, threshold + 1, false).unwrap(),
+                Animation::Hold
+            );
+            assert_eq!(
+                animation(slot, threshold, 0, true).unwrap(),
+                Animation::Following(168)
+            );
+        }
+        assert_eq!(animation(170, 0, 0, false).unwrap(), Animation::Launch);
+    }
 
     #[test]
     fn zero_acceleration_retains_the_actual_duration_and_target_displacement() {

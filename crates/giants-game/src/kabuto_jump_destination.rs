@@ -89,8 +89,11 @@ pub struct Input {
     pub position: [f32; 3],
     /// Current primary's already prepared horizontal direction.
     pub direction: [f32; 2],
+    /// Actual physical world-speed; the earlier field name is retained.
     pub size: f32,
+    /// Lower speed-curve argument, with its earlier field name retained.
     pub base_size: f32,
+    /// Upper speed-curve argument, with its earlier field name retained.
     pub maximum_size: f32,
     pub minimum_distance: f32,
     pub base_distance: f32,

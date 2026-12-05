@@ -26,10 +26,22 @@ pub enum Required {
 pub enum Next {
     ResourceCharge,
     CheckSelection,
+    ChooseSelection,
+    CommitSelection,
     PrimaryTailRequired,
     Required(Required),
 }
 pub trait World<K: Copy> {
+    fn airborne(&mut self, input: Input, _: &mut Scratch) -> Result<Option<Next>, String> {
+        Ok(Some(Next::Required(Required::Clip(input.previous_clip))))
+    }
+    fn jump_animation(&mut self, input: Input, _: &mut Scratch) -> Result<Next, String> {
+        Ok(Next::Required(Required::Clip(input.previous_clip)))
+    }
+    /// Ordered jump caller, or None to continue with the following reactions.
+    fn control_action(&mut self, _: &mut Scratch) -> Result<Option<Next>, String> {
+        Ok(Some(Next::Required(Required::ControlAction)))
+    }
     fn flags(&self) -> Result<u32, String>;
     fn set_flags(&mut self, flags: u32) -> Result<(), String>;
     fn buttons(&self) -> Result<u32, String>;
@@ -117,11 +129,14 @@ pub fn advance<K: Copy>(
         return Ok(Next::PrimaryTailRequired);
     }
     if w.buttons()? & 0x1000 != 0 {
-        return Ok(Next::Required(Required::ControlAction));
+        if let Some(next) = w.control_action(scratch)? {
+            return Ok(next);
+        }
+    } else {
+        w.set_flags(w.flags()? & !0x20000)?;
     }
-    w.set_flags(w.flags()? & !0x20000)?;
     if matches!(input.previous_clip, 166 | 167 | 170) {
-        return Ok(Next::Required(Required::Clip(input.previous_clip)));
+        return w.jump_animation(input, scratch);
     }
     if w.header_flags()? & 0x80000 != 0 || w.physics_flags()? & 0x80 != 0 {
         let seconds = w.seconds()?;
@@ -141,8 +156,10 @@ pub fn advance<K: Copy>(
         w.set_rate(rate)?;
         w.set_flags(w.flags()? & !0x10000)?;
     }
-    if matches!(input.previous_clip, 168 | 169 | 171) {
-        return Ok(Next::Required(Required::Clip(input.previous_clip)));
+    if matches!(input.previous_clip, 168 | 169 | 171)
+        && let Some(next) = w.airborne(input, scratch)?
+    {
+        return Ok(next);
     }
     if input.previous_selection >= 0
         && w.definition_flags(input.previous_selection as u32)? & 0x700 != 0
@@ -179,6 +196,45 @@ pub(crate) struct Phase {
     pub view: Option<View>,
 }
 pub trait Services {
+    fn jump_surface(
+        &mut self,
+        _: &crate::resident_states::Session,
+        _: crate::resident_states::Id,
+        _: [f32; 3],
+    ) -> Result<[f32; 4], String> {
+        Err("Kabuto jump surface provider absent".into())
+    }
+    fn jump_target(
+        &mut self,
+        _: &crate::resident_states::Session,
+        _: crate::resident_states::Id,
+    ) -> Result<crate::mecc_aim::TerrainTrace, String> {
+        Err("Kabuto jump camera-target provider absent".into())
+    }
+    fn jump_height(
+        &mut self,
+        _: &crate::resident_states::Session,
+        _: crate::resident_states::Id,
+        _: [f32; 3],
+    ) -> Result<f32, String> {
+        Err("Kabuto jump destination-height provider absent".into())
+    }
+    fn start_sound(
+        &mut self,
+        _: &mut crate::resident_states::Session,
+        _: crate::resident_states::Id,
+        _: u32,
+    ) -> Result<(), String> {
+        Err("Kabuto jump owner-sound provider absent".into())
+    }
+    fn notify_start_sound(
+        &mut self,
+        _: &mut crate::resident_states::Session,
+        _: crate::resident_states::Id,
+        _: &mut u32,
+    ) -> Result<(), String> {
+        Err("Kabuto jump sound notification provider absent".into())
+    }
     fn global_request(&mut self, session: &crate::resident_states::Session)
     -> Result<bool, String>;
     fn stop_sound(

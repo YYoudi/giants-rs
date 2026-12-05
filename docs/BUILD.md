@@ -1,17 +1,18 @@
 # Build on Windows with MinGW
 
-The installed jump-boundary control uses the same Kabuto installation and
-external metadata configuration as the source-driver controls:
+The installed source jump controls use the same installation and external
+metadata configuration as the source-driver controls:
 
 ```powershell
-cargo test --locked -p giants-app source_kabuto_jump_requires_its_control_action_continuation --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_standing_jump_lands_and_recovers --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_running_jump_lands_and_recovers --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
 ```
 
-It reaches the actual missing jump consumer after twenty earned standing
-frames and checks failed-frame/replay guards. It is not a successful jump,
-normal device-input check or native initializer acknowledgement. It also checks
-the actual preceding source camera's stationary terrain destination and its
-loaded range/near/rise decision, without committing that request's animation.
+Each completes 360 source frames through the actual request, animation clock,
+physical launch, airborne selection and recovery on installed static terrain.
+Both observe a natural landing impact family and return to normal movement.
+These are supplied-input CPU controls, not graphical, Windows-device or native
+initializer acceptance. No upward impulse or default ground plane is supplied.
 
 The explicit Kabuto input-resource diagnostic uses
 `GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,

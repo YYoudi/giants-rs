@@ -591,6 +591,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
 })
 
 
+# Reviewed bounded jump integration summary; prototype attribution stays unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f29791931c1203c10e36f3aa779494159c90bdb5696adcaf9ebfbdf2752c24af')
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

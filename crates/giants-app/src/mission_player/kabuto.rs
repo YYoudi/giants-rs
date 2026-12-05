@@ -201,6 +201,7 @@ pub(super) fn update(world: &mut World) {
         let movement=if focused {
             ["InpRunFwd","InpRunBkwd","InpSideRight","InpSideLeft"].map(|name|held(&controls,name,keys,buttons))
         } else { [false;4] };
+        let jump=focused && held(&controls,"InpKbJump",keys,buttons);
         if focused {
             input.mouse+=world.resource::<AccumulatedMouseMotion>().delta;
         } else {
@@ -222,7 +223,7 @@ pub(super) fn update(world: &mut World) {
                 }
                 input.mouse-=Vec2::new(counters[0] as f32,counters[1] as f32);
                 let command=input.channels.assemble(channels::Frame {
-                    axes:[0;4],buttons:0,movement,
+                    axes:[0;4],buttons:if jump {0x1000} else {0},movement,
                     mouse:channels::Mouse::from_raw(if focused { channels::MouseGate::Enabled } else { channels::MouseGate::Blocked },
                         counters,controls.1,[1,4,0],[false,!controls.2,false])?,
                 }).map_err(str::to_owned)?;

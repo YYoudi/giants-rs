@@ -1,22 +1,21 @@
 # Original symbol navigation
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
-navigation route to the unimplemented jump continuation after
-[`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs).
-The installed App boundary control in
-[`kabuto::driver`](../crates/giants-app/src/mission_runtime/kabuto/driver.rs)
-reaches that missing consumer after earned source frames. PC input-mask evidence
-and a bounded request-prefix control do not establish this routine identity,
-an implemented jump, landing, prototype ABI or native initialization.
-The acquired moving destination arithmetic is now in
-[`kabuto_jump_destination`](../crates/giants-game/src/kabuto_jump_destination.rs).
-It now reuses the common static terrain ray for the preceding published camera's
-stationary search and compares its destination/slot decisions independently.
-These target calculations do not implement animation commit, airborne motion or
-landing, or establish the prototype correspondence.
-The separately acquired scalar launch calculation is in
-[`kabuto_jump_launch`](../crates/giants-game/src/kabuto_jump_launch.rs). It still
-requires the real parent clip crossing, duration, target and physical fields.
+navigation route to the acquired PC request and animation continuations in
+[`kabuto_jump_request`](../crates/giants-game/src/resident_states/kabuto_jump_request.rs)
+and [`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs).
+The owned App driver connects stationary and moving destination producers,
+retained animation-clock launch guards, physical motion and landing recovery.
+Installed 360-frame standing and running controls pass; graphical menu/input
+validation remains separate. These results assign no prototype routine identity,
+signature, ABI or native initialization.
+The acquired target calculations are in
+[`kabuto_jump_destination`](../crates/giants-game/src/kabuto_jump_destination.rs),
+using the common static terrain ray and preceding published camera for stationary
+requests. Parent duration, launch calculation and animation guards are in
+[`kabuto_jump_launch`](../crates/giants-game/src/kabuto_jump_launch.rs).
+PC controls independently cover these bounded contracts; a recovered name alone
+establishes neither implementation nor fidelity.
 
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in

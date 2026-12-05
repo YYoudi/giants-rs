@@ -217,7 +217,7 @@ fn finish_preview(world: &mut World, ticket: u64, reason: &str) {
         crate::mission_opening::stop_preview(world);
         crate::mission_player::kabuto::publish_camera(world);
         println!(
-            "showcase_kabuto_control ticket={ticket} reason={reason:?} source_movement_camera=true native_initializer_ack=false campaign_ready=false actions_complete=false"
+            "showcase_kabuto_control ticket={ticket} reason={reason:?} source_movement_camera=true source_jump=true native_initializer_ack=false campaign_ready=false actions_complete=false"
         );
         return;
     }
@@ -569,7 +569,7 @@ fn overlay(world: &mut World) {
             if mode == Mode::Free {
                 "\nZQSD / WASD or arrows: move | RMB: look | Space / Ctrl: up / down | Shift: faster | R: reset | F7: focus initial body"
             } else if mode == Mode::Kabuto {
-                "\nConfigured Kabuto movement keys / mouse: turn and look | Jump / attacks / feeding / growth: unavailable"
+                "\nConfigured Kabuto movement / mouse: turn and look | Configured jump (default Left Alt) | Attacks / feeding / growth: unavailable"
             } else {
                 ""
             },
