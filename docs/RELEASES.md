@@ -1,5 +1,15 @@
 # Preview releases and milestone integration
 
+## Delphi common-runtime pre-world display - 5 December 2026
+
+The common mission driver now prepares the acquired display state from its actual
+preceding camera owner and mode before physical/copy work. Its water/landing entry
+borrows that state for copy-history decisions. Three installed App entry/water/
+cancellation/re-entry controls pass; the actual inactive entry view remains intact.
+Native startup and post-world display animation/placement/rendering are separate.
+Target/readiness, notification and sequence transport still block ordinary dash.
+This source follow-up publishes no new Windows download or OS-input claim.
+
 ## Delphi pre-world display dependency - 5 December 2026
 
 The source display producer now reuses the actual owned alternate specification,

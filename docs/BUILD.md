@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+The common Delphi pre-world binding is covered by the installed App controls:
+
+```powershell
+cargo test --locked -p giants-app mission_runtime::delphi::tests --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+Use the compatible Delphi root/executable setup below. These exercise actual
+entry camera/scene/buffer owners and supplied movement/water commands, then
+cancellation and fresh entry. They check the prepared gate's frame and actual
+camera mode; normal entry need not activate the alternate display. They do not
+exercise a GPU, Windows input or post-world display animation/rendering.
+
 The Delphi pre-world display control uses the same compatible
 `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` setup as the installed movement
 controls below:

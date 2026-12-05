@@ -43,6 +43,7 @@ pub struct ClipChange<'a> {
 pub struct Water<'a> {
     pub water: crate::delphi_water::Context<'a>,
     pub landing: &'a mut dyn Services,
+    pub display: Option<crate::delphi_display::Current<'a>>,
 }
 pub(super) struct World<'a> {
     pub session: &'a mut Session,

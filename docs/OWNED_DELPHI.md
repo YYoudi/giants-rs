@@ -1,5 +1,22 @@
 # Owned Delphi construction, physical state and animation
 
+## Common-runtime pre-world display - 5 December 2026
+
+The mission-owned driver now prepares `delphi_display` before physical/copy work,
+using the actual preceding camera owner and shared mode. The water/landing entry
+passes that same prepared state to the copy-history consumer. Channel startup
+still follows an explicit preview lifecycle; it is not acquired native startup.
+The ordinary entry's inactive display is retained rather than forcing an active
+view. Post-world display animation, placement and rendering remain unconnected.
+
+The three installed App entry/water/cancellation/re-entry controls pass with
+current-frame gate and fresh-lifecycle checks. They use actual scene/camera,
+resident and buffer owners, with supplied commands and no GPU or OS input proof.
+The earlier failed assertions assumed the display was always active; the actual
+entry camera state disproved that assumption without a production mode override.
+Ordinary terrestrial dash still requires target/readiness, notifications and
+sequence transport as well as the remaining display consumers.
+
 ## Pre-world display dependency - 5 December 2026
 
 `delphi_display` now prepares the owned Delphi display snapshot from the real

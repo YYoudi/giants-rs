@@ -8,6 +8,10 @@ The required prototype PS2 lookup leaves this attribution **unknown**: no raw
 symbol or demangled interpretation was selected. The private records retain the
 PC aliases and both binary identities. This bounded producer does not establish
 post-world rendering, startup or ordinary dash availability.
+The common mission driver now binds that producer in
+[`delphi_motion`](../crates/giants-app/src/mission_runtime/delphi_motion.rs)
+using the preceding camera owner; the same unknown attribution and display
+consumer limitations apply.
 
 The literal prototype PS2 name `sound_setup_sequence` is an **unknown**
 navigation route to the required sound constructor in

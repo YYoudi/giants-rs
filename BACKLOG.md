@@ -2062,6 +2062,16 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December common-runtime display: the mission driver now prepares the acquired
+display state before physical/copy work from the actual preceding camera owner
+and mode, and supplies it to the water/landing copy-history entry. Three installed
+App entry/water/cancellation/re-entry controls pass with frame and fresh-lifecycle
+checks. Normal entry may correctly leave the display inactive. Lifecycle channel
+initialization remains explicit preview policy; post-world display animation,
+placement and rendering remain unconnected. Next connect actual target/readiness,
+notification and sequence transport plus those display consumers before enabling
+ordinary terrestrial dash. This is runtime plumbing, not new OS-input acceptance.
+
 5 December pre-world display dependency: `delphi_display` borrows the actual
 owned alternate model, retains preceding animation channels and publishes the
 camera-owner/activity gate without mutating the source actor. Four independent

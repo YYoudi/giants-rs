@@ -30,6 +30,12 @@ pub struct State {
     header: Option<Header>,
     failure: Option<String>,
 }
+/// A borrowed display producer for the enclosing physical/copy stage. The
+/// consumer still checks its own frame number before reading the gate.
+pub struct Current<'a> {
+    pub state: &'a State,
+    pub camera_owner: Option<Id>,
+}
 impl State {
     /// Persistent channel words come from the enclosing display lifecycle.
     /// Neither cold native startup nor a level reset is inferred here.

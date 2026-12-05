@@ -395,8 +395,23 @@ impl Runtime {
             if !Arc::ptr_eq(world, &scene.asset) {
                 return Err("Delphi motion scene changed".into());
             }
+            let controlled = active.bindings.player;
             match state.motion.as_mut() {
-                Some(driver) => driver.advance(active, commands, seconds, sensitivity),
+                Some(driver) => driver.advance(
+                    active,
+                    commands,
+                    seconds,
+                    sensitivity,
+                    giants_game::mecc_subjective::PreWorldCamera {
+                        modes: &state.modes,
+                        // Same explicit normal-profile inspection policy as
+                        // camera preparation; no native shared-global claim.
+                        forced: 0,
+                        profile: 0,
+                        controlled,
+                        owner: state.owners.owner().ok_or("Delphi camera owner absent")?,
+                    },
+                ),
                 None => Err("Delphi motion component is not prepared".into()),
             }?;
             let world = active.payload.world.as_ref().map_err(Clone::clone)?;
@@ -787,6 +802,19 @@ mod tests {
             let counts = runtime.active.as_ref().unwrap().resident_states.counts();
             assert!(runtime.prepare_delphi_motion().unwrap());
             assert!(runtime.prepare_delphi_motion().unwrap());
+            let display = &runtime
+                .active
+                .as_ref()
+                .unwrap()
+                .payload
+                .delphi_entry
+                .as_ref()
+                .unwrap()
+                .motion
+                .as_ref()
+                .unwrap()
+                .display;
+            assert!(display.header().is_none());
             assert_eq!(
                 runtime.active.as_ref().unwrap().resident_states.counts(),
                 counts
@@ -869,6 +897,28 @@ mod tests {
                 })
                 .collect();
             for number in 1..=32 {
+                let expected_display = runtime
+                    .active
+                    .as_ref()
+                    .unwrap()
+                    .payload
+                    .delphi_entry
+                    .as_ref()
+                    .unwrap()
+                    .modes
+                    .display_eligible(0, 0, Some(3))
+                    .unwrap();
+                let preceding_position = runtime
+                    .active
+                    .as_ref()
+                    .unwrap()
+                    .resident_states
+                    .get(owner)
+                    .unwrap()
+                    .construction_fields
+                    .as_ref()
+                    .unwrap()
+                    .position;
                 runtime
                     .advance_delphi_motion(
                         giants_game::player_input_channels::Commands {
@@ -882,6 +932,41 @@ mod tests {
                         &mut buffers,
                     )
                     .unwrap();
+                let active = runtime.active.as_ref().unwrap();
+                let entry = active.payload.delphi_entry.as_ref().unwrap();
+                let display = &entry.motion.as_ref().unwrap().display;
+                if number == 1 {
+                    println!(
+                        "source_delphi_display_frame ticket={ticket} mode={} view={} active={expected_display} camera_owner={:?}",
+                        entry.modes.mode(),
+                        entry.modes.view(),
+                        entry.owners.owner()
+                    );
+                }
+                assert_eq!(entry.owners.owner(), Some(owner));
+                assert_eq!(
+                    display.gate(number, entry.owners.owner(), owner).unwrap(),
+                    expected_display
+                );
+                assert!(
+                    display
+                        .gate(number + 1, entry.owners.owner(), owner)
+                        .is_err()
+                );
+                if expected_display {
+                    let header = display.header().unwrap();
+                    assert_eq!(header.source, owner);
+                    assert_eq!(header.fields.position, preceding_position);
+                    assert!(Arc::ptr_eq(
+                        &header.specification,
+                        active
+                            .resident_states
+                            .state_resources(owner)
+                            .unwrap()
+                            .specification(0xfb4)
+                            .unwrap()
+                    ));
+                }
                 let (_, body) = runtime.delphi_body().unwrap();
                 assert_eq!(body.completed_frame(), Some(number));
                 crate::mission_player::refresh_body_meshes(body, &draw_handles, &mut draw_meshes)

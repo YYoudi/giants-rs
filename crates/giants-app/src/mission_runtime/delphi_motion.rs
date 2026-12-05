@@ -18,6 +18,7 @@ pub(super) struct Driver {
     effects: splash::Effects,
     swim_controls: giants_game::delphi_post_physical::World,
     landing: landing::Effects,
+    pub(super) display: giants_game::delphi_display::State,
 }
 impl Driver {
     pub fn prepare(active: &mut Active, root: &std::path::Path) -> Result<Self, String> {
@@ -138,6 +139,9 @@ impl Driver {
             effects,
             swim_controls: Default::default(),
             landing: Default::default(),
+            // Explicit preview display lifecycle, matching the normal camera
+            // policy. This does not claim the native global startup/reset.
+            display: giants_game::delphi_display::State::new([[0; 9]; 4]),
         })
     }
     pub fn take_sounds(&mut self) -> Vec<crate::mission_audio::Event> {
@@ -185,11 +189,12 @@ impl Driver {
         commands: giants_game::player_input_channels::Commands,
         seconds: f32,
         sensitivity: f32,
+        camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
     ) -> Result<(), String> {
         if self.failure.is_some() {
             return Err("Delphi motion driver is quarantined".into());
         }
-        let result = self.step(active, commands, seconds, sensitivity);
+        let result = self.step(active, commands, seconds, sensitivity, camera);
         if let Err(error) = &result {
             self.failure = Some(error.clone());
         }
@@ -201,6 +206,7 @@ impl Driver {
         commands: giants_game::player_input_channels::Commands,
         seconds: f32,
         sensitivity: f32,
+        camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
     ) -> Result<(), String> {
         if active.player_owner()? != self.owner || !seconds.is_finite() || seconds <= 0. {
             return Err("Delphi motion owner or clock changed".into());
@@ -217,6 +223,9 @@ impl Driver {
             .checked_add(1)
             .ok_or("Delphi frame counter exhausted")?;
         let owner = self.owner;
+        let camera_owner = Some(camera.owner);
+        self.display
+            .prepare(number, &active.resident_states, camera)?;
         let sounds = &mut self.sounds;
         let mut request_sounds = vec![];
         let mut splash = self.effects.requests(&mut request_sounds);
@@ -240,6 +249,10 @@ impl Driver {
             }),
             giants_game::resident_states::DelphiLandingWater {
                 landing: &mut landing,
+                display: Some(giants_game::delphi_display::Current {
+                    state: &self.display,
+                    camera_owner,
+                }),
                 water: giants_game::delphi_water::Context {
                     controls: Some(&mut self.swim_controls),
                     reset: giants_game::delphi_dry_reset::Context {
@@ -299,9 +312,10 @@ impl Driver {
                 .ok_or("Delphi fields absent after motion")?
                 .position;
             println!(
-                "mission_delphi_motion_frame ticket={} frame={number} commands={:?} position={position:?} evaluated_body=true partial_schedule=true gameplay_ready=false",
+                "mission_delphi_motion_frame ticket={} frame={number} commands={:?} position={position:?} evaluated_body=true pre_world_display_active={} partial_schedule=true gameplay_ready=false",
                 active.ticket,
-                commands.bytes()
+                commands.bytes(),
+                self.display.gate(number, camera_owner, owner)?
             );
         }
         self.last_commands = commands.bytes();

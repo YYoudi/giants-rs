@@ -12,6 +12,7 @@ enum Entry<'a> {
         manual: Option<crate::delphi_physical::ManualRotation>,
         context: crate::delphi_water::Context<'a>,
         landing: Option<&'a mut dyn DelphiLandingServices>,
+        display: Option<crate::delphi_display::Current<'a>>,
     },
     Controlled {
         manual: crate::delphi_physical::ManualRotation,
@@ -370,6 +371,7 @@ impl Session {
                 manual,
                 context,
                 landing: None,
+                display: None,
             },
         )
     }
@@ -391,6 +393,7 @@ impl Session {
                 manual,
                 context: context.water,
                 landing: Some(context.landing),
+                display: context.display,
             },
         )
     }
@@ -627,6 +630,7 @@ impl Session {
         let mut swim_controls = None;
         let mut movement = None;
         let mut landing = None;
+        let mut display = None;
         let (
             locomotion,
             manual,
@@ -646,8 +650,10 @@ impl Session {
                 manual,
                 context,
                 landing: owned_landing,
+                display: owned_display,
             } => {
                 landing = owned_landing;
+                display = owned_display;
                 swim_controls = context.controls;
                 (
                     true,
@@ -779,6 +785,7 @@ impl Session {
             materials: Some(cycle.resources.materials.clone()),
         };
         let globals = e.globals;
+        let display_number = e.number;
         let commands = e.commands;
         let global_seconds = e.global_seconds;
         let areas = e.areas;
@@ -905,13 +912,26 @@ impl Session {
                             pipeline.blending,
                             Some(&mut *context.display),
                         )?,
-                        None => self.apply_delphi_copy_history(
-                            id,
-                            &out,
-                            globals,
-                            pipeline.blending,
-                            None,
-                        )?,
+                        None => match display.as_ref() {
+                            Some(current) => self.apply_delphi_copy_history(
+                                id,
+                                &out,
+                                globals,
+                                pipeline.blending,
+                                Some(&mut |_, object| {
+                                    current
+                                        .state
+                                        .gate(display_number, current.camera_owner, object)
+                                }),
+                            )?,
+                            None => self.apply_delphi_copy_history(
+                                id,
+                                &out,
+                                globals,
+                                pipeline.blending,
+                                None,
+                            )?,
+                        },
                     }
                     if let Some(world) = swim_controls.as_deref_mut() {
                         let word = crate::delphi_physical::word;
