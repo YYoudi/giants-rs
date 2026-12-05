@@ -222,11 +222,10 @@ impl Session {
             || frame.view.cleanup_started
             || frame.lethal_owner_mark
             || frame.view.next_frame == 0
-            || target.world_tick.as_ref().is_none_or(|tick| {
-                tick.phase() != crate::actor_world_tick::Phase::Finished
-                    && !(tick.phase() == crate::actor_world_tick::Phase::Fresh
-                        && frame.history == Some(frame.view.next_frame))
-            })
+            || target.world_tick.as_ref().map_or_else(
+                || frame.history != Some(frame.view.next_frame),
+                |tick| tick.phase() != crate::actor_world_tick::Phase::Finished,
+            )
         {
             return Err("lethal marker requires its actual completed reciprocal owner".into());
         }
