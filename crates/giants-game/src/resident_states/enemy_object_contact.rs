@@ -216,7 +216,8 @@ impl Session {
                     .ok_or("object source removed after services")?;
                 meta.pending_flight = None;
                 if *outcome == ObjectContactOutcome::Marked {
-                    meta.object_impact = Some(request);
+                    meta.object_impact =
+                        Some(crate::enemy_projectile::ObjectImpactReceipt::Actor(request));
                     meta.phase = Phase::Retiring;
                 } else {
                     meta.phase = Phase::Launched;

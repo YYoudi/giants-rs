@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Enemy-shot house impacts in ordinary Ripper encounters - 5 December 2026
+
+Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4`, GNU executable SHA256
+`f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d`,
+connects actual static house damage/FX/geometry and projectile core retirement.
+Story1 observes 41 completed contacts, two moving large-Ripper deaths/core
+retirements and menu/re-entry. Its strict full verdict remains false for missing
+large-Ripper player injury; five state0 contacts remain refused. The same binary
+passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecessor,
+menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
+milestone leaves the public preview download unchanged and the full goal open.
+
 ## Authored Ripper path in the common runtime - 5 December 2026
 
 Runtime source `9fbc24becf68019105a7842cd58eccdc42a9d081`, GNU executable SHA256

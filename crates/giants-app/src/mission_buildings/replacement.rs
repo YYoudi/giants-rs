@@ -222,6 +222,7 @@ impl Placed {
     ) -> Option<Owner> {
         let class = self.template.tree_class.clone()?;
         Some(Owner {
+            collision_key: None,
             physical: true,
             environment: false,
             contacts: 0,

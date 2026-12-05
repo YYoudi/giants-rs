@@ -9,6 +9,64 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Ordinary house projectile contacts, 5 December 2026
+
+Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4` includes main `e555c1dc`.
+GNU executable SHA256:
+`f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d`.
+Its 267.328-second Story1 control exits0 with two post-alignment large-Ripper
+movement sequences, fifty launches, forty-one completed declared-house contacts,
+two actual large-Ripper pistol deaths/core retirements and two menu releases.
+Both returns have zero entities/audio assets and pending=false. Two 10-point
+class90 player injuries/recoil occur on the first entry. The strict verdict
+remains **false**: no class230/232 player injury is observed in this run. Five
+shots remain failed on an actual class509/state0 declaration, outside the house
+owner; no successful no-shot or missing provider is fabricated. This is bounded
+progress, not complete action1 or native fidelity. No mission credit is inferred.
+
+The same binary passes a 194.172-second The Wife regression with two free-large
+pistol deaths/core retirements and clean menu/re-entry. Four shots launch; on
+each entry a real 20-point class232 injury/recoil is traced to the killed large
+Ripper's actual launch owner. Both audio returns report pending=false/zero assets.
+The inspected final images are menus. A separate 112.469-second Story1 pistol
+control passes actual class230 injury (12 damage/40 blood births); its inspected
+active image shows the large/classic Rippers and is pinned in the dashboard.
+These controls supply ordinary commands, not Windows events. Full death FX/items,
+other recipients/maps and full world/fidelity acceptance remain open. No new
+preview download is published; use the ordinary menu/controls described below.
+
+The ordinary projectile driver now consumes declared contacts through the
+existing `mission_buildings::World` static house owner. A typed declaration
+receipt stays distinct from a Session actor receipt; no Resident constructor,
+second house health, fake pistol source or default availability is introduced.
+The acquired positive class90/232 dispatcher uses the real shot amount and
+world/target guards, marks only after the actual callback, then requires its
+terminal consumer and common object-reaction retirement. World house damage,
+FX, audio and health geometry use the same kernel as ordinary player hits.
+Reached geometry/audio updates are delivered even if a later NPC step fails.
+Other declaration families and objective terminals remain explicit refusals.
+
+Two synthetic controls cover both projectile classes, guards, payload/retirement,
+consumed failure prefixes and no replay. Eight exact-PC controls execute the
+positive callback and generic dispatcher with supplied state61 target/source
+headers; the house callback and terminal are explicit external boundaries,
+not native house/frame acceptance. Fresh prototype PS2 lookups remain unknown.
+The workspace passes 1,161 synthetic tests with 337 installed controls ignored,
+strict workspace/all-target Clippy and the installed house/collider identity
+control. Whole-world ordering and same-frame static geometry/target publication
+remain unverified. Earlier distinct receipts follow below.
+
+The first declared-contact candidate `7a806cc`, executable SHA256
+`e9b6099acec44aa43218c59e6af4d24d7213a612a7e8d92c23fb01303acbbdcb`,
+fails its 136.891-second rendered Story1 control on actual player death, without
+NPC death or menu acceptance. Twenty-two shots refuse the owner lookup; the 30
+building-hit events are player pistol hits, not enemy-house acceptance. Collision
+records identify declaration indices, while building draw updates identify source
+byte offsets. The owner now retains these separately; the installed real-house
+control checks the complete admitted house/collider census and distinct identity
+namespaces. Dynamic replacements stay outside this static receipt. The corrected build above establishes the bounded runtime result, retaining
+the failed predecessor as failed evidence.
+
 ### Ordinary authored Ripper path delivery, 5 December 2026
 
 Runtime `9fbc24becf68019105a7842cd58eccdc42a9d081` includes main `04292648`.
