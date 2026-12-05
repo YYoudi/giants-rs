@@ -10,6 +10,9 @@ impl Runtime {
         &mut self,
         kind: giants_game::building_barracks::Explosion,
     ) -> Result<(), String> {
+        self.preflight_named(kind.name())
+    }
+    pub(crate) fn preflight_named(&mut self, name: &str) -> Result<(), String> {
         let active = self
             .source
             .classes
@@ -21,7 +24,7 @@ impl Runtime {
         for lite in [false, true] {
             let (_, entry) = active
                 .image
-                .adaptive_find(kind.name(), lite)
+                .adaptive_find(name, lite)
                 .map_err(|e| e.to_string())?
                 .ok_or("named building effect variant absent")?;
             if !offsets.contains(&entry.offset) {
@@ -90,9 +93,17 @@ impl Runtime {
             );
         }
         let mut random = Random(17);
-        let (Creation::Prepared(id), _) =
-            self.contexts
-                .prepare_positional_offset(Some(offset), [0.; 3], &mut random)?
+        let (Creation::Prepared(id), _) = self
+            .contexts
+            .prepare_positional_offset(Some(offset), [0.; 3], &mut random)
+            .map_err(|error| {
+                let name = self
+                    .image
+                    .as_ref()
+                    .and_then(|image| image.entries.iter().find(|entry| entry.offset == offset))
+                    .map_or("unknown", |entry| entry.name.as_str());
+                format!("effect graph {name}: {error}")
+            })?
         else {
             return Err("building effect admission source context absent".into());
         };

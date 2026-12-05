@@ -361,7 +361,91 @@ Preparation for the shared arsenal also snapshots immutable definition/class and
 damage in each actual partial straight shot. Rendering checks each live shot's
 birth profile rather than the current selection. The unbound development-contact
 fallback now retains birth damage too; a synthetic switch control catches the
-previous possibility of taking a newer weapon's damage. This does not admit RPG
-flight or render its model. Actual RPG purchase-to-barracks gameplay and the full
+previous possibility of taking a newer weapon's damage. At that constructor
+checkpoint RPG flight and rendering were still unbound. Actual RPG purchase-to-barracks gameplay and the full
 shop/arsenal release acceptance remain open. No new executable, preview or gallery
 capture is claimed by this dependency checkpoint.
+
+
+## First ordinary RPG integration - development, 6 December 2026
+
+The ordinary partial straight transport now admits the supplied RPG profile
+separately from class38. Its successful emissions consume the canonical selected
+ammunition. Every live shot keeps its immutable birth definition, class, damage
+and impact-effect selection across equipment changes. The renderer owns separate
+class38/class1114 geometry and releases each class owner with the mission ticket;
+it does not activate the cold RPG's separately declared animation descriptor.
+The state23 direct-hit adapter also admits this exact RPG provenance, preserving
+its separate partial-shot identity instead of inventing a canonical actor.
+
+The shared source-effect backend now consumes the declared RPG muzzle and
+above-zero impact graphs. Fixed attached muzzle roots follow the current held
+weapon's acquired reference frame; immediate detached children keep their birth
+and flight. The bridge preserves visual age and retires the root when the supplied
+owner disappears. This is a partial world/frame integration, not native attached
+context or scheduler acknowledgement. Fixed speed is distinct from sampled speed
+and consumes no RNG. Original-PC instruction-span controls cover 84 active/skip/
+suppression contexts. Complete positional preparation agrees in 24 impact
+contexts, including both adaptive variants; another 24 smoke contexts agree on
+context fields, cleanup and final RNG. The smoke float interval values were not
+independently compared by that last collector. Prototype naming remains unknown.
+
+Development Windows GNU executable SHA256
+`27aee2820242d94524025f4994cbf443f9152c376e6d25988e8b86c81172cca9`
+passes the visible-window High Village purchase/fire path: ordinary movement,
+pointer purchase, Escape closure, actual held RPG geometry, one partial projectile,
+source nozzle and terrain-impact effects, fixed fire sound and canonical 25-to-24
+ammunition. The release period crosses the next cooldown without another shot.
+The inspected endpoint capture shows the held model, selected slot, 24 reserve
+and neutral source reticle; it is after impact, not an explosion-frame or barracks
+proof. Input/focus/button levels are supplied, not Windows device events. Audio
+is muted: resource requests and sink observations are not an audible comparison.
+The two earlier rendered attempts failed at impact-effect preparation and are
+retained as failures; the complete graph/descendant control subsequently passes
+for both variants, with all bodies expiring on the supplied clock.
+
+RPG radial damage, deflection, trail and below-zero splash remain unbound. Native
+launch/wield/context scheduling, first-person equipment fidelity, further weapons,
+selection commands, full shop negatives/lifecycle and eligible red targeting also
+remain open. This dirty source/development build is not a packaged preview;
+main/public download/dashboard delivery still requires the complete active path.
+
+
+The same Q executable also passes three ordinary pistol held/release and
+menu/re-entry cycles: four partial shots and one world contact per entry, three
+fresh tickets and three menu returns with zero mission entities. The inspected
+final capture is the returned menu. A later source-only accounting fix counts
+attached muzzle roots lost between world updates once, while detached children
+continue to expire normally. Its separate installed control passes; this fix is
+not contained in the Q graphical snapshot above.
+
+
+A subsequent visible-window combined route passes on GNU development executable
+SHA256 `021f930eb37ea8ce6b12e03b9ae7c3a2c8f2cdb7a263adc7acd0a1e35df8bfef`.
+It enters the actual High Village shop, buys the RPG through the laid-out pointer
+row, closes with Escape, navigates to a declared class1226 barracks, contacts its
+physical mesh and destroys it with ten actual direct projectiles. Canonical damage
+advances by 40 to its source limit400, traversing the actual damage geometries
+before retirement. The shared HUD ends with 15 ammunition and objectives1/5.
+The inspected capture shows the held RPG, selected ammunition, smoke and airborne
+building debris; it also shows player health60, with no supplied invulnerability.
+Fire, impact and building-destruction sounds use actual source requests/sinks,
+muted throughout. No position, inventory, health, projectile or damage is injected.
+The movement/look/button/focus inputs are still supplied rather than Windows
+hardware events. This proves neither RPG radial damage nor complete native combat.
+
+The combined input fixture now permits a real muted window while retaining its
+explicit Mecc-replay, mute and exclusion gates. Earlier combined offscreen
+attempts are not acceptance: one selected the wrong class for this mission;
+another reached the shop but had no Window for ordinary UI pointer hit testing.
+They were stopped and retained. The corrected route selects the actual class1226
+declarations and uses real UI hit testing, without calling a transaction directly.
+The later root-accounting fix described above is not in this R snapshot either.
+
+Current source passes 1,167 GNU workspace synthetic tests with 347 ignored,
+formatting, strict all-target Clippy and 45 Python checks. Three installed effect
+controls separately cover live-frame refresh, both impact graphs/draw/expiry,
+and once-only lost-root accounting with normal child expiry. Selected staged-source
+publication-pattern review has no findings; all-reference history and release
+package validation remain separate required work. This is a local development
+checkpoint, not a new preview download or completion of the active arsenal goal.

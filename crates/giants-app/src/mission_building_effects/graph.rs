@@ -30,6 +30,7 @@ struct Retirement {
     depth: usize,
 }
 pub(super) struct Graph {
+    weapon_frame: bool,
     runtime: mixed::Runtime,
     references: mixed::References,
     nodes: Vec<Node>,
@@ -163,6 +164,7 @@ impl Graph {
             });
         }
         Ok(Self {
+            weapon_frame: false,
             runtime,
             references,
             nodes,
@@ -338,6 +340,74 @@ impl Graph {
     }
 }
 impl Runtime {
+    /// Partial-world referenced weapon graph. The acquired RPG nozzle is one
+    /// fixed, sound-free phase. Its live owner frame is supplied explicitly;
+    /// this does not acknowledge a native attached-context/world callback.
+    pub(crate) fn emit_weapon_frame(
+        &mut self,
+        ticket: u64,
+        name: &str,
+        owner: giants_game::procedural_aim::Matrix,
+        selection: giants_game::effect_initialization::Selection,
+        random: &mut Random,
+    ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        self.bind(ticket)?;
+        let image = self
+            .image
+            .as_ref()
+            .ok_or("weapon effect image absent")?
+            .clone();
+        let Some((_, entry)) = image
+            .adaptive_find(name, selection.prefer_lite()?)
+            .map_err(|e| e.to_string())?
+        else {
+            return Ok(vec![]);
+        };
+        let plan = Arc::new(
+            giants_game::effect_scene::Plan::project(&image, &entry.name).map_err(str::to_owned)?,
+        );
+        if plan.lifetime_bounds().len() != 1 || plan.requires_external_resume() {
+            return Err("weapon frame effect requires its bounded single-phase owner".into());
+        }
+        let phases = mixed::templates(&plan).map_err(str::to_owned)?;
+        let references = mixed::References::load(&self.source, &image, &phases)?
+            .with_static_surface(self.terrain.clone(), 1. / self.terrain.spacing)?
+            .with_static_contacts(&self.source, &phases)?;
+        let mut staged = *random;
+        let point = [owner.values[3], owner.values[7], owner.values[11]];
+        let runtime = mixed::Runtime::start(plan, &references, owner, point, &mut staged.0)?;
+        if staged.0 != random.0
+            || runtime
+                .bodies
+                .iter()
+                .flatten()
+                .any(|b| !b.construction.context_sounds.is_empty())
+        {
+            return Err("weapon frame effect requires separate RNG/audio service ordering".into());
+        }
+        let mut graph = Graph::create(self, runtime, references, 0)?;
+        graph.weapon_frame = true;
+        self.births += graph.active() as u64;
+        println!(
+            "mission_weapon_nozzle_graph ticket={ticket} name={name} bodies={} source_graph=true native_context_acknowledged=false",
+            graph.active()
+        );
+        self.graphs.push(graph);
+        Ok(vec![])
+    }
+    pub(crate) fn refresh_weapon_frames(
+        &mut self,
+        owner: Option<giants_game::procedural_aim::Matrix>,
+    ) -> Result<(), String> {
+        for graph in self.graphs.iter_mut().filter(|g| g.weapon_frame) {
+            let before = graph.active();
+            graph.runtime.refresh_fixed_attached_roots(owner)?;
+            // Lost roots retire here, before advance_graphs takes its own
+            // before/after counts. Count them once without retiring children.
+            self.retired += (before - graph.active()) as u64;
+        }
+        Ok(())
+    }
     pub(super) fn consume_mixed(
         &mut self,
         ticket: u64,
@@ -443,6 +513,140 @@ impl Runtime {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "requires GIANTS_SHOP_ROOT; source muzzle frame-loss accounting/expiry, no GPU or native callback acknowledgement"]
+    fn installed_rpg_muzzle_frame_loss_counts_once_and_preserves_children() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_SHOP_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap())
+                .unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut runtime = Runtime::new(plan.resources().clone(), Arc::new(world.terrain.clone()));
+        let mut frame = giants_game::procedural_aim::Matrix::identity();
+        frame.flags = 0x11;
+        frame.values[11] = 100.;
+        let point = [0., 0., 100.];
+        let mut random = Random(17);
+        assert!(
+            runtime
+                .emit_weapon_frame(
+                    91,
+                    "fx_nozzle_shotgun",
+                    frame,
+                    giants_game::effect_initialization::Selection {
+                        active_objects: 0,
+                        quality: 1.,
+                        lite_distance: 10000.,
+                        camera: point,
+                        recipient_position: point,
+                    },
+                    &mut random
+                )
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            (runtime.births, runtime.retired, runtime.active()),
+            (3, 0, 3)
+        );
+        runtime.refresh_weapon_frames(None).unwrap();
+        assert_eq!(
+            (runtime.births, runtime.retired, runtime.active()),
+            (3, 1, 2)
+        );
+        runtime.refresh_weapon_frames(None).unwrap();
+        assert_eq!(
+            (runtime.births, runtime.retired, runtime.active()),
+            (3, 1, 2)
+        );
+        for sample in 0..600 {
+            runtime
+                .advance(
+                    super::super::Frame {
+                        ticket: 91,
+                        sample,
+                        delta: 1. / 60.,
+                        areas: &[],
+                        world: &world,
+                    },
+                    &mut random,
+                )
+                .unwrap();
+        }
+        assert_eq!(
+            (runtime.births, runtime.retired, runtime.active()),
+            (3, 3, 0)
+        );
+    }
+    #[test]
+    #[ignore = "requires GIANTS_SHOP_ROOT; source RPG effect graph/draw/lifetime control, no GPU or damage acceptance"]
+    fn installed_rpg_impact_graph_draws_and_retires_both_variants() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_SHOP_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap())
+                .unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        for quality in [-1., 1.] {
+            let mut runtime =
+                Runtime::new(plan.resources().clone(), Arc::new(world.terrain.clone()));
+            let point = [1., 2., 100.];
+            let mut random = Random(17);
+            let sounds = runtime
+                .emit_named(
+                    91,
+                    "fx_explosion_shotgun",
+                    point,
+                    giants_game::effect_initialization::Selection {
+                        active_objects: 0,
+                        quality,
+                        lite_distance: 10000.,
+                        camera: point,
+                        recipient_position: point,
+                    },
+                    &mut random,
+                )
+                .unwrap();
+            assert!(!sounds.is_empty());
+            assert!(runtime.active() > 0);
+            let draws = runtime
+                .draws(
+                    bevy::prelude::Mat4::IDENTITY.to_cols_array(),
+                    Some(([1., -200., 130.], 1.)),
+                )
+                .unwrap();
+            assert!(!draws.is_empty());
+            for sample in 0..3600 {
+                runtime
+                    .advance(
+                        super::super::Frame {
+                            ticket: 91,
+                            sample,
+                            delta: 1. / 60.,
+                            areas: &[],
+                            world: &world,
+                        },
+                        &mut random,
+                    )
+                    .unwrap();
+            }
+            assert_eq!(runtime.active(), 0);
+            assert_eq!(runtime.births, runtime.retired);
+        }
+    }
     #[test]
     #[ignore = "requires GIANTS_BUILDING_ROOT; installed app graph draws, fades and descendant cleanup, no building hits/GPU/OS/audio sink"]
     fn installed_barracks_graphs_prepare_fading_draws_and_retire_descendants() {

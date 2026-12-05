@@ -68,9 +68,26 @@ pub fn pistol_request(projectile: i32, draw: u32) -> Result<u32, &'static str> {
     }
     Ok(if draw < 50 { 0x5f7 } else { 0x5f8 })
 }
+/// Acquired fixed/absent feedback cases, separate from pistol RNG and from the
+/// persistent machinegun nozzle's audio owner. No draw is requested here.
+pub fn fixed_projectile_request(projectile: i32) -> Result<Option<u32>, &'static str> {
+    match projectile {
+        6 => Ok(Some(0x5da)),
+        16 => Ok(None),
+        _ => Err("projectile requires its separate feedback profile"),
+    }
+}
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fixed_rpg_and_absent_machinegun_feedback_do_not_request_pistol_rng() {
+        assert_eq!(super::fixed_projectile_request(6).unwrap(), Some(0x5da));
+        assert_eq!(super::fixed_projectile_request(16).unwrap(), None);
+        assert!(super::fixed_projectile_request(17).is_err());
+        assert!(super::pistol_request(6, 0).is_err());
+    }
+
     use super::*;
 
     #[test]

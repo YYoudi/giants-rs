@@ -47,7 +47,8 @@ impl Shot {
         self.profile
     }
     pub fn new(p: &Projectile, origin: [f32; 3], target: [f32; 3]) -> Result<Self, &'static str> {
-        if p.flags & !0x20330 != 0
+        let rpg = p.id == 6 && p.class == 1114 && p.flags == 0x223b8;
+        if (!rpg && p.flags & !0x20330 != 0)
             || p.gravity_mass != 0.
             || ![p.mass, p.lifetime, p.launch_speed, p.range]
                 .into_iter()

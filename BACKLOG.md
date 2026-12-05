@@ -88,6 +88,17 @@ independently verified preview and matching dashboard captures with CI/site chec
 Keep the rest of the Mecc arsenal and Delphi campaign scope open. No original
 assets or private native corpus enter Git or the preview package.
 
+Local RPG extension, 6 December: the same ordinary shop/HUD inventory now drives
+one acquired-profile RPG emission, its source model, fixed fire sound, muzzle and
+above-zero impact graph in a visible Windows development control. Canonical ammo
+falls from 25 to 24 and release emits no further shot; capture inspected. A later real-window
+combined route purchases the RPG,
+contacts a declared High Village class1226 barracks and destroys it with ten
+actual direct shots, leaving 15 ammunition and objective1/5. Radial/deflection/trail/splash,
+selection, remaining arsenal, eligible red targeting, negative/re-entry controls
+and main/public package/dashboard acceptance remain open. See SHOPS_AND_ARSENAL.md
+for the exact development executable, failed predecessors and proof boundaries.
+
 ## Previous mission milestone - High Village and shared Mecc progression
 
 Further mission acquisition, including Grandpa completion, follows this shop /

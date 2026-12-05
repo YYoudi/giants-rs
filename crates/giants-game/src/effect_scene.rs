@@ -263,6 +263,9 @@ enum Op {
     Height(f32),
     Spin([f32; 3]),
     Speed([f32; 2]),
+    // Prototype PS2 `fx_setSpeed__FP10FXSTACKTAGf`: unknown attribution.
+    // The acquired PC fixed-speed command consumes no RNG, unlike Speed.
+    FixedSpeed(f32),
     Gravity(f32),
     Damping([f32; 2]),
     Bounce(f32),
@@ -554,6 +557,7 @@ impl Plan {
                         Op::Spin([y, x, z])
                     }
                     0x12 => Op::Speed(values(r)?),
+                    0x11 => Op::FixedSpeed(values::<1>(r)?[0]),
                     0xe => Op::Gravity(values::<1>(r)?[0]),
                     0x13 => Op::Damping(values(r)?),
                     0x19 => Op::Bounce(values::<1>(r)?[0]),
@@ -886,6 +890,10 @@ impl Object {
                     obj.speed = crate::timed_effect::sample(seed, *range);
                     obj.physics_enabled = true;
                 }
+                Op::FixedSpeed(value) => {
+                    obj.speed = *value;
+                    obj.physics_enabled = true;
+                }
                 Op::Gravity(v) => {
                     obj.gravity = *v;
                     obj.physics_enabled = true;
@@ -969,6 +977,22 @@ impl Cursor {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fixed_speed_preserves_operand_and_enables_physics_without_rng() {
+        for value in [-100_f32, -1., -0., 0., 1., 50., 1000.] {
+            let mut program = object(913);
+            program.push(0x11);
+            program.extend(value.to_le_bytes());
+            program.extend([7, 2]);
+            let source = image(&[("fixed", program)]);
+            let plan = super::Plan::project(&source, "fixed").unwrap();
+            let mut seed = 73;
+            let (objects, _) = plan.start(&mut seed).unwrap();
+            assert_eq!(seed, 73);
+            assert_eq!(objects[0].speed.to_bits(), value.to_bits());
+            assert!(objects[0].physics_enabled);
+        }
+    }
     #[test]
     fn absent_immediate_entries_preserve_parent_operations_and_random_order() {
         let mut baseline = object(1);

@@ -16,6 +16,7 @@ pub use source::OwnedHit;
 pub struct Pistol {
     pistol_definition: Projectile,
     machinegun_definition: Option<Projectile>,
+    rpg_definition: Option<Projectile>,
     source_owner: Option<crate::resident_states::Id>,
     source_camera: Option<[f32; 3]>,
     emitted: std::collections::BTreeMap<u32, source::Emission>,
@@ -29,8 +30,18 @@ pub struct Pistol {
     pub cooldown: f32,
 }
 pub enum Impact {
-    World(crate::projectile_world::Query),
-    Ground([f32; 3]),
+    World(
+        crate::projectile_world::Query,
+        crate::straight_projectile::Profile,
+    ),
+    Ground([f32; 3], crate::straight_projectile::Profile),
+}
+impl Impact {
+    pub fn profile(&self) -> crate::straight_projectile::Profile {
+        match self {
+            Self::World(_, p) | Self::Ground(_, p) => *p,
+        }
+    }
 }
 pub struct Frame {
     pub fired: bool,
@@ -52,6 +63,12 @@ pub struct WorldHit {
 }
 
 impl Pistol {
+    pub fn declared_projectile(&self, selector: i32) -> Option<&Projectile> {
+        std::iter::once(&self.pistol_definition)
+            .chain(self.machinegun_definition.as_ref())
+            .chain(self.rpg_definition.as_ref())
+            .find(|p| p.id == selector)
+    }
     pub fn source_camera(&mut self, position: [f32; 3]) -> Result<(), &'static str> {
         if !position.into_iter().all(f32::is_finite) {
             return Err("pistol source camera is nonfinite");
@@ -94,6 +111,11 @@ impl Pistol {
             machinegun_definition: catalog.icons.get(&5).and_then(|icon| {
                 (icon.projectile == 16)
                     .then(|| catalog.projectiles.get(&16).cloned())
+                    .flatten()
+            }),
+            rpg_definition: catalog.icons.get(&3).and_then(|icon| {
+                (icon.projectile == 6)
+                    .then(|| catalog.projectiles.get(&6).cloned())
                     .flatten()
             }),
             source_owner: None,
@@ -158,9 +180,18 @@ impl Pistol {
                 .machinegun_definition
                 .as_ref()
                 .ok_or("machinegun declaration absent")?,
+            3 => self
+                .rpg_definition
+                .as_ref()
+                .ok_or("RPG declaration absent")?,
             _ => return Err("selected weapon outside acquired straight class38 transport"),
         };
-        if definition.class != 38 || definition.flags != 0x20330 {
+        if !(definition.class == 38 && definition.flags == 0x20330
+            || icon == 3
+                && definition.id == 6
+                && definition.class == 1114
+                && definition.flags == 0x223b8)
+        {
             return Err("selected straight weapon declaration outside acquired profile");
         }
         // Validate before changing the current profile. In-flight shots retain
@@ -276,7 +307,7 @@ impl Pistol {
                 world_hits.push(hit);
                 self.world_hits += 1;
                 self.impacts.push((query.point, 0.7));
-                impacts.push(Impact::World(query));
+                impacts.push(Impact::World(query, shot.profile()));
             } else {
                 match event {
                     Event::Flying => {
@@ -286,7 +317,7 @@ impl Pistol {
                     Event::Impact(point) => {
                         self.ground_hits += 1;
                         self.impacts.push((point, 0.7));
-                        impacts.push(Impact::Ground(point));
+                        impacts.push(Impact::Ground(point, shot.profile()));
                     }
                     Event::Expired | Event::Outside => {}
                 }
@@ -430,7 +461,7 @@ mod tests {
         let frame = p
             .step(0.05, [1., 5., 5.], [29., 5., 5.], true, &terrain, &[object])
             .unwrap();
-        assert!(matches!(frame.impacts.as_slice(),[Impact::World(q)] if q.selected==Some(2)));
+        assert!(matches!(frame.impacts.as_slice(),[Impact::World(q, _)] if q.selected==Some(2)));
         let hit = &frame.world_hits[0];
         assert_eq!((hit.object, hit.serial), (2, 1));
         assert_eq!(hit.damage, 12.);
@@ -594,6 +625,76 @@ mod tests {
         assert!(hit.source.is_none());
         assert_eq!(hit.damage, 12.);
         assert_eq!(transport.definition.direct_damage, 19.);
+    }
+    #[test]
+    fn rpg_uses_its_declared_direct_profile_without_machinegun_spread() {
+        let (mut catalog, terrain) = straight_arsenal_fixture();
+        let mut rpg = catalog.projectiles[&17].clone();
+        rpg.id = 6;
+        rpg.class = 1114;
+        rpg.flags = 0x223b8;
+        rpg.interval = 1.3;
+        rpg.range = 900.;
+        rpg.direct_damage = 40.;
+        catalog.projectiles.insert(6, rpg);
+        let mut icon = catalog.icons[&1].clone();
+        icon.id = 3;
+        icon.projectile = 6;
+        catalog.icons.insert(3, icon);
+        let mut transport = Pistol::from_initial(Initial::non_base(true), &catalog).unwrap();
+        transport.bind_source(source_owner(722)).unwrap();
+        transport.source_camera([1., 5., 5.]).unwrap();
+        let mut random = crate::audio_parameters::Random(76);
+        let frame = transport
+            .step_selected(
+                3,
+                true,
+                &mut random,
+                0.05,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                true,
+                &terrain,
+                &[wall(8.)],
+            )
+            .unwrap();
+        assert_eq!(random.0, 76);
+        assert!(frame.fired);
+        assert_eq!(frame.impacts[0].profile().definition(), 6);
+        let hit = frame
+            .world_hits
+            .into_iter()
+            .next()
+            .unwrap()
+            .into_source()
+            .unwrap();
+        assert_eq!(
+            (
+                hit.class(),
+                hit.definition(),
+                hit.flags(),
+                hit.range(),
+                hit.damage()
+            ),
+            (1114, 6, 0x223b8, 900., 40.)
+        );
+        assert_eq!(transport.cooldown.to_bits(), 1.3_f32.to_bits());
+        let frame = transport
+            .step_selected(
+                3,
+                false,
+                &mut random,
+                2.,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                true,
+                &terrain,
+                &[],
+            )
+            .unwrap();
+        assert!(!frame.fired);
+        assert_eq!(transport.fired, 1);
+        assert_eq!(random.0, 76);
     }
     #[test]
     fn switching_preserves_inflight_provenance_and_one_serial_space() {
@@ -810,7 +911,7 @@ mod tests {
             .step(0.05, [1., 5., 5.], [29., 5., -9.], true, &terrain, &objects)
             .unwrap();
         assert!(
-            matches!(frame.impacts.as_slice(), [Impact::Ground(point)] if point[2].abs() < 0.00001)
+            matches!(frame.impacts.as_slice(), [Impact::Ground(point, _)] if point[2].abs() < 0.00001)
         );
         assert_eq!(
             (pistol.world_hits, pistol.ground_hits, pistol.retired),
@@ -834,7 +935,7 @@ mod tests {
             )
             .unwrap();
         assert!(
-            matches!(frame.impacts.as_slice(), [Impact::World(query)] if query.selected == Some(2) && (query.point[0] - 8.).abs() < 0.00001)
+            matches!(frame.impacts.as_slice(), [Impact::World(query, _)] if query.selected == Some(2) && (query.point[0] - 8.).abs() < 0.00001)
         );
         assert_eq!(
             (pistol.world_hits, pistol.ground_hits, pistol.retired),

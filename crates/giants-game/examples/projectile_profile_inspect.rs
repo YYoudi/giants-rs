@@ -56,6 +56,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let specification =
             giants_game::specification::Prepared::load_registered(&resources, class)?;
         let fields = Fields::load(&resources, class, &specification)?;
+        if env::var("GIANTS_INSPECT_PROJECTILE_MODELS").as_deref() == Ok("1") {
+            let model = resources
+                .model_slot_for_body(
+                    class,
+                    0,
+                    giants_game::scene_resources::TextureEncoding::Rgb565OrArgb4444,
+                )?
+                .ok_or("model absent")?;
+            println!(
+                "model class={class} normals={} parts={} materials={:?}",
+                model.mesh.normal_count,
+                model.mesh.subobjects.len(),
+                model
+                    .mesh
+                    .subobjects
+                    .iter()
+                    .map(|p| p.material.flags)
+                    .collect::<Vec<_>>()
+            );
+        }
         println!(
             "resources class={class} channels={:?} descriptors={:?} needs={:?}",
             fields.channels,
@@ -72,6 +92,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             fields.response_flags,
             (0..6).map(|i| definition.effect(i)).collect::<Vec<_>>()
         );
+        if env::var("GIANTS_INSPECT_PROJECTILE_EFFECTS").as_deref() == Ok("1") {
+            let image = &resources
+                .classes
+                .models
+                .effects
+                .last()
+                .ok_or("active effect image absent")?
+                .image;
+            for slot in 0..6 {
+                let Some(name) = definition.effect(slot) else {
+                    continue;
+                };
+                let (_, entry) = image.find(name).ok_or("effect absent")?;
+                let program = image.program(entry.offset)?;
+                for record in program.records.iter().filter(|r| r.opcode == 0x10) {
+                    let tail = record.bytes.get(5..).ok_or("child operand truncated")?;
+                    let end = tail
+                        .iter()
+                        .position(|v| *v == 0)
+                        .ok_or("child name unterminated")?;
+                    let child = std::str::from_utf8(&tail[..end])?;
+                    let (_, entry) = image.find(child).ok_or("child effect absent")?;
+                    let child_program = image.program(entry.offset)?;
+                    println!(
+                        "effect_child parent={name} child={child} opcodes={:?}",
+                        child_program
+                            .records
+                            .iter()
+                            .map(|r| r.opcode)
+                            .collect::<Vec<_>>()
+                    );
+                }
+                let plan = giants_game::effect_burst::Plan::project(image, name)
+                    .and_then(|p| p.create(&mut 1))
+                    .map(|spawns| spawns.len());
+                let mixed = giants_game::effect_scene::Plan::project(image, name)
+                    .map(|p| p.requires_external_resume());
+                println!("effect_mixed name={name} requires_resume={mixed:?}");
+                println!(
+                    "effect icon={icon} slot={slot} name={name} opcodes={:?} burst_profile={plan:?}",
+                    program.records.iter().map(|r| r.opcode).collect::<Vec<_>>()
+                );
+            }
+        }
     }
     Ok(())
 }

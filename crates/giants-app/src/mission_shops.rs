@@ -6,6 +6,13 @@ use bevy::{
     ui::{RelativeCursorPosition, UiGlobalTransform},
 };
 
+pub(crate) fn probe_icon() -> i32 {
+    match std::env::var("GIANTS_MISSION_WEAPON_PROBE_ICON").as_deref() {
+        Ok("3") => 3,
+        Ok("5") | Err(_) => 5,
+        _ => panic!("weapon input fixture supports declared stock icons3/5"),
+    }
+}
 #[derive(Resource, Default)]
 pub(crate) struct State {
     ticket: Option<u64>,
@@ -317,7 +324,7 @@ fn update(world: &mut World) {
             let result=world.resource_mut::<Runtime>().weapon_shop_click(ticket,shop,icon,true,state.displayed,state.catalog.as_ref().unwrap());
             match result {
                 Ok(click)=>{
-                    if icon == 5 && click.granted && std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() == Ok("1") {
+                    if std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() == Ok("1") && icon == probe_icon() && click.granted {
                         state.probe_complete = true;
                         println!("mission_shop_pointer_probe_completed ticket={ticket} actual_click=true granted=true os_input=false");
                     }
@@ -365,7 +372,7 @@ fn pointer_probe(
     }
     let Some((_, node, transform)) = rows
         .iter()
-        .find(|(choice, node, _)| choice.0 == 5 && node.size().min_element() > 0.)
+        .find(|(choice, node, _)| choice.0 == probe_icon() && node.size().min_element() > 0.)
     else {
         return;
     };
@@ -378,8 +385,9 @@ fn pointer_probe(
     mouse.press(MouseButton::Left);
     *sent = Some(entry.ticket);
     println!(
-        "mission_shop_pointer_probe ticket={} icon=5 point={point:?} node_size={:?} focus_supplied=true os_input=false",
+        "mission_shop_pointer_probe ticket={} icon={} point={point:?} node_size={:?} focus_supplied=true os_input=false",
         entry.ticket,
+        probe_icon(),
         node.size()
     );
 }

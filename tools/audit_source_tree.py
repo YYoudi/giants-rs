@@ -868,5 +868,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # existing aliases and bounded runtime limitations retained, exact blob only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('984d1a7cdca9c3fffc789366c97ba85096d1b1df81f814dcef0a2e3d23700290')
 
+# Reviewed fixed-speed navigation addition: unknown prototype attribution,
+# PC control scope only; earlier minimal aliases retained. Exact blob/path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('91043e18895bcee16c860f74eb138f554acfb8a03e3ab69dcbd138cc33b2cfa6')
+
 if __name__ == '__main__':
     main()

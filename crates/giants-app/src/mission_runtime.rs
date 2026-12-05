@@ -708,12 +708,19 @@ impl Runtime {
         &self,
         ticket: u64,
     ) -> Result<crate::mission_projectile_scene::Visual, String> {
+        self.projectile_visual(ticket, 38)
+    }
+    pub(crate) fn projectile_visual(
+        &self,
+        ticket: u64,
+        class: i32,
+    ) -> Result<crate::mission_projectile_scene::Visual, String> {
         let active = self
             .active
             .as_ref()
             .filter(|a| a.ticket == ticket)
             .ok_or("projectile render ticket absent")?;
-        crate::mission_projectile_scene::Visual::load(active.payload.plan.resources())
+        crate::mission_projectile_scene::Visual::load(active.payload.plan.resources(), class)
     }
     pub(crate) fn publish_actor_audio(
         &mut self,

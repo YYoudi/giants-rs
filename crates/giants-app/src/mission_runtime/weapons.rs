@@ -65,7 +65,7 @@ impl Runtime {
         let result: Result<Frame, String> = (|| {
             let frame = operation(selected, available, &mut active.variant_random)?;
             if frame.fired {
-                if !available || !matches!(selected, 1 | 5) {
+                if !available || !matches!(selected, 1 | 3 | 5) {
                     return Err("partial weapon emitted outside admitted inventory profile".into());
                 }
                 active
@@ -78,5 +78,65 @@ impl Runtime {
             active.payload.signals.weapon_failure = Some(error.clone());
         }
         result
+    }
+}
+
+impl Runtime {
+    pub(crate) fn rpg_effect(
+        &mut self,
+        ticket: u64,
+        state: &mut crate::mecc_dev_scene::State,
+        code: Option<u32>,
+        point: [f32; 3],
+    ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("RPG effect ticket absent")?;
+        let owner = active.player_owner()?;
+        if active.owned_mecc.is_some() || active.controlled_mecc_owner != Some(owner) {
+            return Err("RPG FX requires its ordinary source owner".into());
+        }
+        let definition = state
+            .mission_pistol
+            .as_ref()
+            .and_then(|p| p.declared_projectile(6))
+            .ok_or("RPG declaration absent")?;
+        let name = if let Some(code) = code {
+            giants_game::projectile_effect_requests::message(
+                definition,
+                definition.flags,
+                code,
+                point,
+            )
+            .map_err(str::to_owned)?
+            .map(|r| r.name)
+        } else {
+            definition.effects[3].as_deref()
+        }
+        .map(str::to_owned);
+        let Some(name) = name else {
+            return Ok(vec![]);
+        };
+        let frame = if code.is_none() {
+            if active.resident_states.mecc_selected_weapon(owner)? != 3 {
+                return Err("RPG muzzle effect without selected RPG".into());
+            }
+            Some(state.rpg_nozzle_frame()?)
+        } else {
+            None
+        };
+        let point = frame.map_or(point, |m| [m.values[3], m.values[7], m.values[11]]);
+        let camera = state.subjective_inputs().0.position;
+        state.buildings.weapon_effect(
+            ticket,
+            &name,
+            point,
+            frame,
+            camera,
+            &active.resident_states,
+            &mut active.variant_random,
+        )
     }
 }

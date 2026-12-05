@@ -199,9 +199,24 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
             0x2b, 3, 6, 8, 4, 7, 3, 6, 0x1b, 0x21, 4, 0x10, 0x10, 0x10, 7, 3, 6, 0x21, 4, 0x10,
             0x10, 0x10, 0x10, 7, 2,
         ];
+    // Complete RPG impact frame: the original positional wrapper traverses
+    // both adaptive variants without creating the immediate children. Only
+    // the leading integer sound selection advances RNG in this null pass.
+    let rpg_burst = matches!(
+        ops.as_slice(),
+        [
+            0x2b, 3, 6, 8, 4, 7, 3, 6, 0x1b, 0x21, 4, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 7,
+            3, 6, 0x21, 0x1b, 4, 0x10, 0x10, 0x10, 7, 2,
+        ] | [
+            0x2b, 3, 6, 8, 4, 7, 3, 6, 0x1b, 0x21, 4, 0x10, 0x10, 0x10, 0x10, 7, 3, 6, 0x21, 0x1b,
+            4, 0x10, 0x10, 0x10, 7, 2,
+        ]
+    );
     let impact_child = matches!(
         ops.as_slice(),
-        [3, 6, 4, 0x33, 0x1c, 0x13, 0x12, 0x0e, 0x19, 7, 2] | [3, 6, 5, 8, 0x0e, 7, 2]
+        [3, 6, 4, 0x33, 0x1c, 0x13, 0x12, 0x0e, 0x19, 7, 2]
+            | [3, 6, 5, 8, 0x0e, 7, 2]
+            | [3, 6, 0x33, 4, 8, 0x0e, 7, 2]
     );
     let immediate_particle = ops.as_slice() == [3, 6, 0x1c, 0x0e, 0x12, 5, 0x13, 0x19, 7, 2];
     let pistol_splash = ops.as_slice() == [0x2b, 3, 6, 0x37, 5, 0x46, 7, 2];
@@ -262,6 +277,7 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
         && !damage_smoke
         && !smoke_particle
         && !pistol_burst
+        && !rpg_burst
         && !impact_child
         && !immediate_particle
         && !pistol_splash

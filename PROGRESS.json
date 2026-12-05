@@ -91,7 +91,7 @@
       "title": "Complete Mecc weapon arsenal",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .11.4 connects ordinary partial-pistol Vimp contacts and damage/death owners. A later local Windows control purchases the Machine Gun, draws its supplied model and emits five partial straight projectiles with acquired spread, canonical depletion from 800 to 795 and release suppression. This source/development checkpoint leaves the public download unchanged. RPG/remaining arsenal, selection, nozzle/audio, canonical projectile scheduling, actual barracks acceptance and red targeting remain open."
+      "detail": "Preview .11.4 connects ordinary partial-pistol Vimp contacts and damage/death owners. Later local Windows controls purchase and fire the Machine Gun (800 to 795 ammo) and RPG. A combined RPG shop-to-barracks route destroys an actual marked High Village barracks in ten direct shots, leaving 15 ammunition and objective1/5, with source model/muzzle/impact/destruction effects. This development checkpoint leaves the public download unchanged. RPG radial/deflection/trail/splash, selection, remaining arsenal, machinegun nozzle/audio, canonical projectile scheduling and eligible red targeting remain open."
     },
     {
       "id": "mecc-inventory",
@@ -100,7 +100,7 @@
       "title": "Mecc inventory and ammunition",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "A local Windows development build reaches the actual High Village mini-shop with ordinary movement, buys the Machine Gun through pointer UI and displays the same Session inventory's selected slot and 800 ammunition. Source-art slots and neutral reticle are rendered. Entry refill/placement, repeated/refused purchases, cancellation/re-entry, wield, additional weapon execution and eligible red targeting remain open; the published preview is unchanged. Carry limits, pickups, drops and full resupply fidelity remain incomplete."
+      "detail": "Local Windows development controls reach the actual High Village mini-shop with ordinary movement, buy the Machine Gun or RPG through pointer UI and display the same Session inventory used by actual partial shots. Source-art slots, selected ammunition and neutral reticle are rendered. Entry refill/placement, repeated/refused purchases, cancellation/re-entry, native wield, weapon selection and eligible red targeting remain open; the published preview is unchanged. Carry limits, pickups, drops and full resupply fidelity remain incomplete."
     },
     {
       "id": "mecc-packs",
@@ -298,7 +298,7 @@
       "title": "Mecc shops and advanced projects",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "A local rendered High Village mini-shop path reaches its authored anchor, purchases a Machine Gun through pointer UI and shares its inventory with HUD/firing. Complete access/refusal/re-entry, gift-shop tiers, research, healing and equipment supply remain open; the public download is unchanged."
+      "detail": "Local rendered High Village mini-shop paths reach its authored anchor, purchase a Machine Gun or RPG through pointer UI and share their inventory with HUD/firing. Complete access/refusal/re-entry, gift-shop tiers, research, healing and equipment supply remain open; the public download is unchanged."
     },
     {
       "id": "base-reaper",

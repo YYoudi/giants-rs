@@ -194,11 +194,23 @@ impl Runtime {
         selection: giants_game::effect_initialization::Selection,
         random: &mut Random,
     ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        self.emit_named(ticket, kind.name(), point, selection, random)
+    }
+    /// Common owned positional graph, also used by projectile impact requests.
+    pub(crate) fn emit_named(
+        &mut self,
+        ticket: u64,
+        name: &str,
+        point: [f32; 3],
+        selection: giants_game::effect_initialization::Selection,
+        random: &mut Random,
+    ) -> Result<Vec<crate::mission_audio::Event>, String> {
         self.bind(ticket)?;
-        let (creation, _) =
-            self.contexts
-                .prepare_positional(kind.name(), point, selection, random)?;
-        self.consume_prepared(ticket, creation, point, kind.name(), random)
+        self.preflight_named(name)?;
+        let (creation, _) = self
+            .contexts
+            .prepare_positional(name, point, selection, random)?;
+        self.consume_prepared(ticket, creation, point, name, random)
     }
     /// Direct flags18 request from the class's captured registration namespace.
     /// Refuse older images rather than backfilling a matching name/offset from

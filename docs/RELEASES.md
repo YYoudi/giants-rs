@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Mecc RPG shop-to-barracks - unreleased development, 6 December 2026
+
+GNU development executable SHA256
+`021f930eb37ea8ce6b12e03b9ae7c3a2c8f2cdb7a263adc7acd0a1e35df8bfef`
+passes a rendered ordinary High Village shop purchase, physical barracks contact
+and ten direct RPG hits to actual retirement, source debris/smoke and objective1/5.
+The shared inventory HUD shows 15 remaining ammunition. Inputs are supplied,
+audio muted, and native radial/deflection/trail/splash are still unbound.
+SHOPS_AND_ARSENAL.md records the inspected same-build capture, failed predecessors,
+Q-executable pistol/menu regression and a later source-only effect-accounting fix.
+This remains local source/development validation. The active arsenal, selection,
+reticle and publication acceptance stays open; the public preview is unchanged.
+
+
 ## Enemy-shot house impacts in ordinary Ripper encounters - 5 December 2026
 
 Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4`, GNU executable SHA256

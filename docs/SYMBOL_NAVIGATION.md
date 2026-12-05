@@ -388,6 +388,14 @@ source15/source47 requests. Parameter and RNG controls do not execute their
 physical, retirement, replacement or rendering consumers. No new identity or
 prototype signature/layout is asserted.
 
+Literal `fx_setSpeed__FP10FXSTACKTAGf` is a further **unknown** navigation
+route for `effect_scene::Op::FixedSpeed`. The bounded PC command stores the
+supplied speed and enables its motion flag without sampling RNG. Its original
+instruction-span control covers active, skip and suppression branches; it is
+not a whole-context, direction, motion or rendering result. The prototype raw
+name is ELF-verified; its signature interpretation and PC identity remain
+separate from that PC behavioral acquisition.
+
 The literal `object_render__FP6OBJECTiG7f32quat` is an **unknown** route for
 [`static_geometry::Scene::constructed_rigid_draw`](../crates/giants-game/src/static_geometry/constructed.rs).
 This new Rust composition reuses acquired source resources, LODs and material

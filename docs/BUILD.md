@@ -2546,3 +2546,21 @@ control needs the private `GIANTS_RPG_LAUNCH_NATIVE_ROOT`. It compares a supplie
 parent-position/reference-minus-one launch against actual matrix/velocity/bounds
 snapshots. Effect submission and immediate activation are recorded zero-return
 boundaries. It is not a live nozzle, held muzzle, flight or gameplay proof.
+
+
+For the installed RPG effect adapters, use the same supplied `GIANTS_SHOP_ROOT`:
+
+```powershell
+cargo test --locked -p giants-game installed_rpg_nozzle_refresh --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-app installed_rpg_impact_graph --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-app installed_rpg_muzzle_frame_loss --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The first preserves attached-root age and detached child births under supplied
+current/lost frames. The second prepares both source impact variants, draw data,
+sounds and descendant expiry. The last counts lost roots once while their
+detached children finish normally. These component controls do not establish GPU,
+Windows input, damage or native callback fidelity. `effect_context_control` is a
+numeric original-PC comparison adapter; keep its supplied source inputs and
+receipts private. Ordinary RPG acceptance and remaining gameplay work are in
+SHOPS_AND_ARSENAL.md and BACKLOG.md.

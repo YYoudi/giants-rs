@@ -915,6 +915,46 @@ impl World {
     }
 }
 
+impl World {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn weapon_effect(
+        &mut self,
+        ticket: u64,
+        name: &str,
+        point: [f32; 3],
+        frame: Option<giants_game::procedural_aim::Matrix>,
+        camera: [f32; 3],
+        session: &giants_game::resident_states::Session,
+        random: &mut giants_game::audio_parameters::Random,
+    ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        let extra = self
+            .owners
+            .values()
+            .filter(|o| session.declaration(o.declaration).is_none())
+            .count();
+        let count = session
+            .counts()
+            .residents
+            .checked_add(extra)
+            .and_then(|n| n.checked_add(self.effects.active()))
+            .ok_or("weapon FX population overflow")?;
+        let selection = giants_game::effect_initialization::Selection {
+            active_objects: u32::try_from(count).map_err(|_| "weapon FX population overflow")?,
+            quality: self.quality,
+            lite_distance: self.lite_distance,
+            camera,
+            recipient_position: point,
+        };
+        if let Some(frame) = frame {
+            self.effects
+                .emit_weapon_frame(ticket, name, frame, selection, random)
+        } else {
+            self.effects
+                .emit_named(ticket, name, point, selection, random)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

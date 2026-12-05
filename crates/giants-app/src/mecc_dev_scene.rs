@@ -295,7 +295,7 @@ impl State {
             .as_mut()
             .ok_or("mission transport absent")?;
         pistol.source_camera(camera)?;
-        if matches!(icon, 1 | 5) && self.presented_weapon_icon == icon {
+        if matches!(icon, 1 | 3 | 5) && self.presented_weapon_icon == icon {
             pistol.step_selected(
                 icon,
                 available,
@@ -311,6 +311,33 @@ impl State {
             pistol.advance_only(dt, terrain, &self.projectile_objects)
         }
         .map_err(str::to_owned)
+    }
+    pub(crate) fn rpg_nozzle_frame(&self) -> Result<giants_game::procedural_aim::Matrix, String> {
+        if self.presented_weapon_icon != 3 || self.weapon.class != 22 {
+            return Err("RPG nozzle requires the actual presented RPG".into());
+        }
+        let world = if self.first_person {
+            self.subjective_weapon_matrix
+                .map(Ok)
+                .unwrap_or_else(|| self.weapon_matrix())
+                .map_err(|e| e.to_string())?
+        } else {
+            self.weapon_matrix().map_err(|e| e.to_string())?
+        };
+        let reference = *self
+            .weapon
+            .references
+            .get(1)
+            .ok_or("RPG muzzle reference absent")?;
+        let mut values = giants_game::attachments::multiply(world, reference);
+        let point = self.weapon.muzzle(world).map_err(str::to_owned)?;
+        for (i, p) in [3, 7, 11].into_iter().zip(point) {
+            values[i] = p;
+        }
+        Ok(giants_game::procedural_aim::Matrix {
+            flags: 0x11,
+            values,
+        })
     }
     pub(crate) fn impact_sound_ids(&self) -> Vec<u32> {
         self.impact_audio

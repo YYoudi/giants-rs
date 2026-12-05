@@ -486,6 +486,46 @@ pub struct Runtime {
     retirements: Vec<RetirementRequest>,
 }
 impl Runtime {
+    /// Refresh the live external frame of fixed attached roots. Immediate
+    /// detached descendants keep their birth/flight state. This is a supplied
+    /// frame bridge, not an owned native parent/reference callback.
+    pub fn refresh_fixed_attached_roots(&mut self, owner: Option<Matrix>) -> Result<(), String> {
+        for body in self.bodies.iter_mut().flatten() {
+            if !matches!(
+                body.construction.origin,
+                Origin::Attached { reference: 0, .. }
+            ) || body.expired()
+            {
+                continue;
+            }
+            let own = body.local_reference(0)?;
+            let playback = body
+                .finite
+                .as_mut()
+                .ok_or("attached root requires finite playback")?;
+            if playback.spawn.physics_enabled
+                || playback.spawn.spin != [0.; 3]
+                || !playback.spawn.child_services.is_empty()
+            {
+                return Err("attached root requires its stationary external-frame profile".into());
+            }
+            let Some(owner) = owner else {
+                playback.expired = true;
+                continue;
+            };
+            let birth = crate::effect_attachment::normal_matrix(
+                owner,
+                playback.spawn.visual.start_size,
+                1.,
+                own,
+            )
+            .map_err(str::to_owned)?;
+            playback.birth = birth;
+            playback.motion.position = [birth.values[3], birth.values[7], birth.values[11]];
+            body.birth = birth;
+        }
+        Ok(())
+    }
     pub fn activate(
         queued: crate::effect_scene::Queued,
         references: &References,
@@ -988,6 +1028,70 @@ mod tests {
             )
             .unwrap();
         assert!(runtime.take_retirements().is_empty());
+    }
+    #[test]
+    #[ignore = "requires a user-supplied game folder in GIANTS_SHOP_ROOT"]
+    fn installed_rpg_nozzle_refresh_keeps_child_births_and_visual_age() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_SHOP_ROOT").unwrap());
+        let source =
+            crate::scene_resources::SceneResources::load(&root, "w_Story2.bin", "English").unwrap();
+        let image = &source.classes.models.effects.last().unwrap().image;
+        let plan = std::sync::Arc::new(super::Plan::project(image, "fx_nozzle_shotgun").unwrap());
+        let phases = super::templates(&plan).unwrap();
+        let refs = super::References::load(&source, image, &phases).unwrap();
+        let mut seed = 17;
+        let mut owner = super::Matrix::identity();
+        owner.flags = 0x11;
+        owner.values[11] = 100.;
+        let mut runtime =
+            super::Runtime::start(plan, &refs, owner, [0., 0., 100.], &mut seed).unwrap();
+        assert_eq!(runtime.bodies[0].len(), 3);
+        assert!(matches!(
+            runtime.bodies[0][0].construction.origin,
+            super::Origin::Attached { reference: 0, .. }
+        ));
+        runtime
+            .advance_bodies_resolved(0.01, &refs, |_, dt| Ok(dt))
+            .unwrap();
+        runtime
+            .advance_bodies_resolved(0.01, &refs, |_, dt| Ok(dt))
+            .unwrap();
+        let age = runtime.bodies[0][0].playback().unwrap().visual.age;
+        let children = runtime.bodies[0][1..]
+            .iter()
+            .map(|b| {
+                (
+                    b.birth,
+                    b.playback().unwrap().motion.position,
+                    b.playback().unwrap().visual.age,
+                    b.expired(),
+                )
+            })
+            .collect::<Vec<_>>();
+        let old = runtime.bodies[0][0].playback().unwrap().motion.position;
+        owner.values[3] = 13.;
+        owner.values[7] = -9.;
+        runtime.refresh_fixed_attached_roots(Some(owner)).unwrap();
+        let playback = runtime.bodies[0][0].playback().unwrap();
+        assert_eq!(
+            playback.motion.position,
+            [old[0] + 13., old[1] - 9., old[2]]
+        );
+        assert_eq!(playback.visual.age, age);
+        assert_eq!(seed, 17);
+        runtime.refresh_fixed_attached_roots(None).unwrap();
+        assert!(runtime.bodies[0][0].expired());
+        for (body, (birth, position, age, expired)) in runtime.bodies[0][1..].iter().zip(children) {
+            assert_eq!(body.birth.flags, birth.flags);
+            assert_eq!(
+                body.birth.values.map(f32::to_bits),
+                birth.values.map(f32::to_bits)
+            );
+            let playback = body.playback().unwrap();
+            assert_eq!(playback.motion.position, position);
+            assert_eq!(playback.visual.age, age);
+            assert_eq!(body.expired(), expired);
+        }
     }
     #[test]
     fn body_clocks_are_independent_of_context_waits_and_retired_instances() {

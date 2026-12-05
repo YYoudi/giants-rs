@@ -12,6 +12,11 @@ fn shop_probe() -> bool {
 fn shop_fire_probe() -> bool {
     shop_probe() && std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() == Ok("1")
 }
+/// Combine the two supplied-input pilots without moving either actor directly.
+fn shop_building_probe() -> bool {
+    shop_fire_probe() && crate::frontend_scene::building_interaction_probe()
+}
+
 type PlayerDraw<'a> = (
     &'a Mesh3d,
     &'a mut Visibility,
@@ -40,6 +45,7 @@ pub(crate) struct Controller {
     owned_motion_failed: bool,
     normal_health_bound: bool,
     world_signals_failed: bool,
+    weapon_effect_failed: bool,
     npc_failed: bool,
     ripper_failed: bool,
     building_failed: bool,
@@ -506,6 +512,7 @@ impl Controller {
             was_active: false,
             owned_motion_failed: false,
             world_signals_failed: false,
+            weapon_effect_failed: false,
             npc_failed: false,
             ripper_failed: false,
             building_failed: false,
@@ -1174,7 +1181,20 @@ pub(super) fn update(
                     ));
                 }
             }
-            if replay_running && crate::frontend_scene::building_interaction_probe() {
+            if replay_running
+                && crate::frontend_scene::building_interaction_probe()
+                && (!shop_probe() || shops.probe_complete)
+            {
+                if shop_building_probe() && controller.shop_fire_start.is_none() {
+                    controller.shop_fire_start = Some(tick);
+                    // The completed shop route is fixture state, never gameplay
+                    // position, inventory, aim eligibility or building health.
+                    controller.probe_route = None;
+                    println!(
+                        "mission_shop_building_approach ticket={} tick={tick} source=ordinary_purchase supplied_commands=true forced_pose=false",
+                        controller.ticket
+                    );
+                }
                 let objectives = crate::frontend_scene::building_objectives_probe()
                     .then(|| runtime.campaign_death_targets(controller.ticket));
                 axes = Vec2::ZERO;
@@ -1433,7 +1453,8 @@ pub(super) fn update(
                     );
                 }
             }
-            if replay_running && shop_fire_probe() && shops.probe_complete {
+            if replay_running && shop_fire_probe() && !shop_building_probe() && shops.probe_complete
+            {
                 axes = Vec2::ZERO;
                 thrust = false;
                 boost = false;
@@ -1697,7 +1718,9 @@ pub(super) fn update(
                     );
                 }
             }
-            let fire = if replay_running && shop_fire_probe() && shops.probe_complete {
+            let fire = if replay_running && shop_building_probe() && shops.probe_complete {
+                building_fire
+            } else if replay_running && shop_fire_probe() && shops.probe_complete {
                 tick - controller
                     .shop_fire_start
                     .expect("purchased weapon fire input start")
@@ -1724,10 +1747,11 @@ pub(super) fn update(
             // Only acquired straight profiles execute here. Other purchased
             // items cannot silently emit the preceding weapon's projectile.
             let fire = fire
+                && !controller.weapon_effect_failed
                 && (!shop_probe() || shop_fire_probe() && shops.probe_complete)
                 && runtime
                     .weapon_hud(controller.ticket)
-                    .is_ok_and(|hud| matches!(hud.slots.icons[hud.slots.selected], 1 | 5))
+                    .is_ok_and(|hud| matches!(hud.slots.icons[hud.slots.selected], 1 | 3 | 5))
                 && !shops.captures(controller.ticket);
             controller.update_subjective(&prepared.prepared, &runtime, 1. / 120., fire);
             let footsteps = controller.state.mission_audio_steps();
@@ -1783,7 +1807,24 @@ pub(super) fn update(
                             controller.ticket
                         );
                     }
-                    if controller.pistol().unwrap().definition.id == 17 {
+                    if controller.pistol().unwrap().definition.id == 6 {
+                        match runtime.rpg_effect(ticket, &mut controller.state, None, [0.; 3]) {
+                            Ok(events) => {
+                                for event in events {
+                                    audio
+                                        .local
+                                        .write(crate::mission_audio::Request { ticket, event });
+                                }
+                            }
+                            Err(error) => {
+                                controller.weapon_effect_failed = true;
+                                error!(
+                                    "mission_weapon_effect_refused ticket={ticket} phase=nozzle error={error}"
+                                );
+                            }
+                        }
+                    }
+                    if matches!(controller.pistol().unwrap().definition.id, 6 | 17) {
                         audio.local.write(crate::mission_audio::Request {
                             ticket: controller.ticket,
                             event: crate::mission_audio::Event::Fire(
@@ -1985,21 +2026,40 @@ pub(super) fn update(
                 }
                 for impact in result.impacts {
                     let (code, point) = match &impact {
-                        giants_game::mecc_pistol::Impact::World(q) => (2, q.point),
-                        giants_game::mecc_pistol::Impact::Ground(p) => (3, *p),
+                        giants_game::mecc_pistol::Impact::World(q, _) => (2, q.point),
+                        giants_game::mecc_pistol::Impact::Ground(p, _) => (3, *p),
                     };
-                    if let Some(cue) = controller.state.impact_sound(code, point) {
+                    if impact.profile().definition() == 6 && !controller.weapon_effect_failed {
+                        let ticket = controller.ticket;
+                        match runtime.rpg_effect(ticket, &mut controller.state, Some(code), point) {
+                            Ok(events) => {
+                                for event in events {
+                                    audio
+                                        .local
+                                        .write(crate::mission_audio::Request { ticket, event });
+                                }
+                            }
+                            Err(error) => {
+                                controller.weapon_effect_failed = true;
+                                error!(
+                                    "mission_weapon_effect_refused ticket={ticket} phase=impact error={error}"
+                                );
+                            }
+                        }
+                    } else if impact.profile().definition() != 6
+                        && let Some(cue) = controller.state.impact_sound(code, point)
+                    {
                         audio.local.write(crate::mission_audio::Request {
                             ticket: controller.ticket,
                             event: crate::mission_audio::Event::Impact(cue),
                         });
                     }
                     match impact {
-                        giants_game::mecc_pistol::Impact::World(q) => println!(
+                        giants_game::mecc_pistol::Impact::World(q, _) => println!(
                             "mission_player_projectile_hit ticket={} object={:?} point={:?} tag={} damage_dispatch=ordinary_supported_owner",
                             controller.ticket, q.selected, q.point, q.tag
                         ),
-                        giants_game::mecc_pistol::Impact::Ground(point) => println!(
+                        giants_game::mecc_pistol::Impact::Ground(point, _) => println!(
                             "mission_player_projectile_ground ticket={} point={point:?} native_broad_phase=false",
                             controller.ticket
                         ),
@@ -2008,6 +2068,7 @@ pub(super) fn update(
             }
             controller.steps += 1;
             if shop_fire_probe()
+                && !shop_building_probe()
                 && controller
                     .shop_fire_start
                     .is_some_and(|start| controller.steps - start >= 180)
@@ -2016,17 +2077,29 @@ pub(super) fn update(
                     .weapon_hud(controller.ticket)
                     .expect("actual purchased weapon HUD");
                 let pistol = controller.pistol().unwrap();
-                assert_eq!(hud.slots.icons[hud.slots.selected], 5);
-                assert_eq!(pistol.definition.id, 16);
+                let icon = crate::mission_shops::probe_icon();
+                assert_eq!(hud.slots.icons[hud.slots.selected], icon);
+                assert_eq!(pistol.definition.id, if icon == 3 { 6 } else { 16 });
                 assert_eq!(
                     controller.shop_fire_release,
                     Some(pistol.fired),
                     "release emitted additional projectiles"
                 );
-                assert!(pistol.fired >= 5 && (790..800).contains(&hud.amounts[hud.slots.selected]));
+                assert!(!controller.weapon_effect_failed);
+                if icon == 3 {
+                    assert_eq!(pistol.fired, 1);
+                    assert_eq!(hud.amounts[hud.slots.selected], 24);
+                } else {
+                    assert!(
+                        pistol.fired >= 5 && (790..800).contains(&hud.amounts[hud.slots.selected])
+                    );
+                }
                 println!(
-                    "mission_shop_fire_probe_completed ticket={} shots={} ammo={} projectile=16 held_then_release=true source=ordinary_purchase partial_transport=true native_nozzle_audio=false os_input=false",
-                    controller.ticket, pistol.fired, hud.amounts[hud.slots.selected]
+                    "mission_shop_fire_probe_completed ticket={} shots={} ammo={} projectile={} held_then_release=true source=ordinary_purchase partial_transport=true native_nozzle_audio=false os_input=false",
+                    controller.ticket,
+                    pistol.fired,
+                    hud.amounts[hud.slots.selected],
+                    pistol.definition.id
                 );
                 controller.finish_step = controller.steps;
             }
@@ -2109,6 +2182,29 @@ pub(super) fn update(
                     let pistol = controller.pistol().unwrap();
                     let expected = if controller.finish_step == 64 { 1 } else { 4 };
                     if crate::frontend_scene::building_interaction_probe() {
+                        if shop_building_probe() {
+                            let hud = runtime
+                                .weapon_hud(controller.ticket)
+                                .expect("purchased weapon building endpoint HUD");
+                            let icon = crate::mission_shops::probe_icon();
+                            assert_eq!(hud.slots.icons[hud.slots.selected], icon);
+                            assert_eq!(pistol.definition.id, if icon == 3 { 6 } else { 16 });
+                            assert!(!controller.weapon_effect_failed);
+                            assert!(pistol.fired > 0);
+                            if icon == 3 {
+                                assert_eq!(
+                                    hud.amounts[hud.slots.selected],
+                                    25 - pistol.fired as i32
+                                );
+                            }
+                            println!(
+                                "mission_shop_building_weapon_verified ticket={} projectile={} shots={} ammo={} ordinary_purchase=true partial_transport=true radial_damage_verified=false os_input=false",
+                                controller.ticket,
+                                pistol.definition.id,
+                                pistol.fired,
+                                hud.amounts[hud.slots.selected]
+                            );
+                        }
                         assert!(
                             controller.building_probe_terminal && !controller.building_failed,
                             "building probe did not reach its observed source stage"
@@ -2161,8 +2257,9 @@ pub(super) fn update(
                             controller.state.buildings.effects.active()
                         );
                     } else if shop_fire_probe() {
-                        assert!(pistol.fired >= 5);
-                        assert_eq!(pistol.definition.id, 16);
+                        let rpg = crate::mission_shops::probe_icon() == 3;
+                        assert_eq!(pistol.definition.id, if rpg { 6 } else { 16 });
+                        assert!(pistol.fired >= if rpg { 1 } else { 5 });
                     } else if Controller::vimp_contact_probe() {
                         assert_eq!(
                             pistol.fired, 0,
@@ -2246,6 +2343,35 @@ pub(super) fn update(
             .state
             .sample_pose()
             .expect("selected mission player skinning failed");
+        let weapon_frame = if controller.state.alive()
+            && controller.state.presented_weapon_icon == 3
+        {
+            match controller.state.rpg_nozzle_frame() {
+                Ok(frame) => Some(frame),
+                Err(error) => {
+                    controller.weapon_effect_failed = true;
+                    error!(
+                        "mission_weapon_effect_refused ticket={} phase=current_frame error={error}",
+                        controller.ticket
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        if let Err(error) = controller
+            .state
+            .buildings
+            .effects
+            .refresh_weapon_frames(weapon_frame)
+        {
+            controller.weapon_effect_failed = true;
+            error!(
+                "mission_weapon_effect_refused ticket={} phase=reference error={error}",
+                controller.ticket
+            );
+        }
         let matrix = controller
             .state
             .render_weapon_matrix()

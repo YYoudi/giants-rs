@@ -1154,10 +1154,22 @@ fn process(
                 }
                 Event::Fire(projectile) => {
                     mounted.fired += 1;
-                    let draw = world
-                        .resource_mut::<crate::mission_runtime::Runtime>()
-                        .variant_choice(mounted.ticket)?;
-                    Some(Action::One(mecc_audio::pistol_request(projectile, draw)?))
+                    if matches!(projectile, 17 | 42) {
+                        let draw = world
+                            .resource_mut::<crate::mission_runtime::Runtime>()
+                            .variant_choice(mounted.ticket)?;
+                        Some(Action::One(mecc_audio::pistol_request(projectile, draw)?))
+                    } else if let Some(sound) =
+                        mecc_audio::fixed_projectile_request(projectile).map_err(str::to_owned)?
+                    {
+                        if ensure_actor_source(world, mounted, sound)? {
+                            Some(Action::One(sound))
+                        } else {
+                            None
+                        }
+                    } else {
+                        None
+                    }
                 }
                 Event::NpcPosition { sound, position } => {
                     println!(

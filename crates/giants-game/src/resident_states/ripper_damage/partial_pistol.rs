@@ -1,4 +1,5 @@
-//! Bounded class38 partial-pistol contact into the acquired state23 callback.
+//! Bounded partial class38 / exact class1114 RPG direct contacts into state23.
+//! Radial RPG damage and deflection require separate producers.
 //! Prototype PS2 `ripper_shot` remains unknown. An actual emitted shot keeps its
 //! separate identity: it is never registered as a canonical state77 actor.
 use super::*;
@@ -155,7 +156,9 @@ impl Session {
         self.check_ripper_damage_available(target)?;
         let shooter = hit.owner();
         self.controlled_mecc_motion(shooter, player_step)?;
-        if hit.class() != 38
+        let straight_source = hit.class() == 38;
+        let rpg_source = hit.class() == 1114 && hit.definition() == 6 && hit.flags() == 0x223b8;
+        if !(straight_source || rpg_source)
             || hit.serial() == 0
             || !self.mecc_health(shooter)?.alive()
             || services.routing.mode == 4
@@ -167,7 +170,7 @@ impl Session {
                 .contains(&(shooter, hit.serial()))
         {
             return Err(
-                "Ripper hit requires an unconsumed actual normal class38 pistol source".into(),
+                "Ripper hit requires an unconsumed actual admitted straight-weapon source".into(),
             );
         }
         self.partial_pistol_contacts.insert((shooter, hit.serial()));
@@ -258,7 +261,9 @@ impl Session {
             .unwrap()
             .ripper_damage
             .active = Some(attempt.clone());
-        // Verified PC callback projection of the actual class38 shot's source
+        // The acquired direct wrapper carries state77 and its source owner;
+        // declaration6 uses that same direct call, separately from its radial
+        // request. This is the actual admitted partial shot's source
         // kind and owner only. The source identity remains PartialShot, never Id.
         let result = state23_hurt::apply(
             &mut state,

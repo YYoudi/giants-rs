@@ -138,18 +138,19 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     // The driver may select another authored menu mission. Ordinary startup
     // must still admit its resident player; this supplies no character, pose,
     // readiness or gameplay feature. Keep the independent muted/exclusive gates.
+    // A real muted window also admits pointer UI for the combined shop route;
+    // offscreen transport alone has no Window for ordinary UI hit testing.
     if std::env::var_os("GIANTS_MISSION_BUILDING_PROBE").is_some()
         && (!building_interaction_probe()
             || vimp_interaction_probe()
             || objective_interaction_probe()
             || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
-            || !app
+            || (!app
                 .world()
-                .contains_resource::<crate::cinematic_audio::MutedTransport>())
+                .contains_resource::<crate::cinematic_audio::MutedTransport>()
+                && !crate::mission_audio::muted()))
     {
-        return Err(
-            "building input probe requires its exclusive muted offscreen Mecc replay".into(),
-        );
+        return Err("building input probe requires its exclusive muted Mecc replay".into());
     }
     if std::env::var_os("GIANTS_MISSION_OBJECTIVE_PROBE").is_some()
         && (!objective_interaction_probe()
