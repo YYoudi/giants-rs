@@ -17,6 +17,7 @@ mod camera_profile;
 mod cinematic_constant;
 mod delphi;
 mod delphi_camera;
+mod delphi_copies;
 mod delphi_held;
 mod delphi_local_target;
 mod ordinary_building;

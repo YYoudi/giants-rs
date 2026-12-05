@@ -778,6 +778,7 @@ impl Session {
             })
             .and_then(|mut out| {
                 let followup = (|| -> Result<(), String> {
+                    self.apply_delphi_copy_history(id, &out, globals, pipeline.blending, None)?;
                     if let Some(world) = swim_controls.as_deref_mut() {
                         let word = crate::delphi_physical::word;
                         let mut state = crate::delphi_post_physical::State {
@@ -1213,19 +1214,6 @@ impl Session {
                     .data_mut()
                     .unwrap()
                     .copy_from_slice(&out.payload);
-                // Ordinary non-turbo Delphi hides the existing copies and held
-                // objects; this does not execute their separate callbacks.
-                for copy in group.copies {
-                    for child in [copy.actor, copy.held] {
-                        self.residents
-                            .get_mut(&child.serial)
-                            .unwrap()
-                            .construction_fields
-                            .as_mut()
-                            .unwrap()
-                            .object_flags |= 0x40000000;
-                    }
-                }
                 let view = cycle.view.clone();
                 self.residents.get_mut(&id.serial).unwrap().delphi_physical = Some(cycle);
                 match failure {
