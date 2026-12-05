@@ -1,4 +1,5 @@
-//! Acquired D basic construction for class38, declarations16/17/42. Launch,
+//! Acquired D construction for class38 declarations16/17/42 and the distinct
+//! class1114 declaration6/state0 template. Launch,
 //! collision callbacks, named-effect activation and live hit dispatch are
 //! separate operations; a constructed projectile is not an eligible hit source.
 use crate::{
@@ -85,19 +86,26 @@ pub fn prepare(
     dispatch_context: u32,
     camera_origin: [f32; 3],
 ) -> Result<Prepared, String> {
+    let straight_template = fields.class == 38
+        && definition.class() == 38
+        && matches!(definition.id, 16 | 17 | 42)
+        && seed.storage.state() == 6
+        && fields.configuration[20] == 6;
+    let rpg_template = fields.class == 1114
+        && definition.class() == 1114
+        && definition.id == 6
+        && definition.flags() == 0x223b8
+        && seed.storage.state() == 0
+        && seed.storage.data().is_none()
+        && fields.configuration[20] == 0;
     if seed.storage.profile() != Profile::Debug
-        || seed.storage.state() != 6
         || !seed.diagnostics.is_empty()
         || !seed.unresolved.is_empty()
-        || fields.class != 38
-        || definition.class() != 38
-        || !matches!(definition.id, 16 | 17 | 42)
-        || fields.configuration[20] != 6
+        || !(straight_template || rpg_template)
         || !camera_origin.into_iter().all(f32::is_finite)
     {
         return Err(
-            "basic projectile outside acquired D class38/state6/declaration16/17/42 construction"
-                .into(),
+            "basic projectile outside acquired D straight or RPG constructor templates".into(),
         );
     }
     let mut seed = seed.instantiate()?;

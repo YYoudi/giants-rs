@@ -14,6 +14,23 @@ pub struct Bounds {
     pub(crate) models: crate::resident_environment::ResourceBounds,
 }
 impl Bounds {
+    /// Acquired cold declaration6/class1114 profile. Its channels are inactive
+    /// (254), despite a separately declared descriptor1. Do not select that
+    /// descriptor to make it look like the class38 projectile's launch cache.
+    pub fn load_cold_rpg(
+        source: &crate::scene_resources::SceneResources,
+        specification: std::sync::Arc<crate::specification::Prepared>,
+    ) -> Result<Self, String> {
+        if specification.class != 1114 {
+            return Err("cold RPG launch bounds require class1114 resources".into());
+        }
+        let resources = crate::resident_environment::Resources::load(source, &specification)?;
+        let models = resources.bounds(254)?;
+        Ok(Self {
+            specification,
+            models,
+        })
+    }
     pub fn load(
         source: &crate::scene_resources::SceneResources,
         specification: std::sync::Arc<crate::specification::Prepared>,

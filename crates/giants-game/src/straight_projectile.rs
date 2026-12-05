@@ -2,7 +2,27 @@
 //! Source cell/triangle tests are reused; native object broad phase is not implied.
 use crate::{arithmetic::Precision, mecc_motion::Motion, segment_queries::StaticCellQuery};
 use giants_formats::{gti::Terrain, weapons::Projectile};
+/// Immutable presentation/contact identity at birth. A later selection cannot
+/// change an already emitted projectile into another weapon's model or damage.
+#[derive(Clone, Copy, Debug)]
+pub struct Profile {
+    definition: i32,
+    class: i32,
+    damage: f32,
+}
+impl Profile {
+    pub fn definition(self) -> i32 {
+        self.definition
+    }
+    pub fn class(self) -> i32 {
+        self.class
+    }
+    pub fn damage(self) -> f32 {
+        self.damage
+    }
+}
 pub struct Shot {
+    profile: Profile,
     /// Acquired mode2 orientation; translation follows the actual motion below.
     pub launch_matrix: [f32; 16],
     /// Ticket-local runtime identity; not an original binary object address.
@@ -23,6 +43,9 @@ pub enum Event {
     Outside,
 }
 impl Shot {
+    pub fn profile(&self) -> Profile {
+        self.profile
+    }
     pub fn new(p: &Projectile, origin: [f32; 3], target: [f32; 3]) -> Result<Self, &'static str> {
         if p.flags & !0x20330 != 0
             || p.gravity_mass != 0.
@@ -39,6 +62,11 @@ impl Shot {
             .map_err(|_| "projectile outside acquired straight launch profile")?;
         let v = launch.velocity;
         Ok(Self {
+            profile: Profile {
+                definition: p.id,
+                class: p.class,
+                damage: p.direct_damage,
+            },
             launch_matrix: launch.matrix.values,
             serial: 0,
             origin,

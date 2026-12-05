@@ -270,7 +270,7 @@ impl Pistol {
                     point: query.point,
                     damage: emitted
                         .as_ref()
-                        .map_or(self.definition.direct_damage, source::Emission::damage),
+                        .map_or(shot.profile().damage(), source::Emission::damage),
                 };
                 hit.source = emitted.map(|emitted| emitted.finish(&hit));
                 world_hits.push(hit);
@@ -556,6 +556,44 @@ mod tests {
                 .is_err()
         );
         assert_eq!(transport.definition.id, 16);
+    }
+    #[test]
+    fn unbound_older_contact_also_retains_its_birth_damage_after_selection_changes() {
+        let (catalog, terrain) = straight_arsenal_fixture();
+        let mut transport = Pistol::from_initial(Initial::non_base(true), &catalog).unwrap();
+        let mut random = crate::audio_parameters::Random(75);
+        let frame = transport
+            .step_selected(
+                1,
+                true,
+                &mut random,
+                0.001,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                true,
+                &terrain,
+                &[wall(8.)],
+            )
+            .unwrap();
+        assert!(frame.fired && frame.world_hits.is_empty());
+        assert_eq!(transport.shots[0].profile().definition(), 17);
+        let frame = transport
+            .step_selected(
+                5,
+                true,
+                &mut random,
+                0.02,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                false,
+                &terrain,
+                &[wall(8.)],
+            )
+            .unwrap();
+        let hit = frame.world_hits.into_iter().next().unwrap();
+        assert!(hit.source.is_none());
+        assert_eq!(hit.damage, 12.);
+        assert_eq!(transport.definition.direct_damage, 19.);
     }
     #[test]
     fn switching_preserves_inflight_provenance_and_one_serial_space() {

@@ -63,6 +63,14 @@ arsenal, selection, negative/lifecycle controls, targeting and final release
 acceptance. SHOPS_AND_ARSENAL.md records the exact executable, failed predecessor,
 constructor controls and remaining scope.
 
+RPG dependency: the actual class1114/state0 to state77 constructor now matches
+original-PC payload and all fifteen list memberships in an installed control.
+One cold launch context also matches matrix/velocity and actual resource bounds,
+preserving inactive channel254. Its live launch/muzzle, contact/radial/audio owners and ordinary purchase-to-barracks
+route are still unbound. Retain the source contact-actor/list-order semantics and
+per-projectile birth identity when integrating it. This CPU/resource checkpoint
+is not an available RPG or a new downloadable build.
+
 Scope order: a complete usable weapons shop and a useful acquired weapon against
 barracks first; inventory HUD and source range-sensitive reticle are part of that
 path. Inspect mines/grenades and shield/bush/repair/healing/pop-up-bomb equipment;

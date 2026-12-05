@@ -313,3 +313,55 @@ For this source checkpoint, the GNU workspace passes 1,163 synthetic tests with
 workspace/all-target Clippy, formatting and 45 Python checks. The staged-source
 publication-pattern audit has zero findings. This is selected-source review, not
 a clearance of all reachable history or of binary redistribution.
+
+
+## RPG constructor dependency
+
+The supplied shop's RPG uses a distinct class1114 declaration6 whose cold
+registered template is state0 without a payload. It must not be presented as a
+class38 pistol with different damage. The bounded basic-constructor owner now
+admits this exact debug-profile template, preserving the existing class38 guards.
+Original-PC allocation and an installed canonical Session control agree on the
+500-byte state77 payload after normalizing only the two typed callback pointers.
+All fifteen native list memberships also agree: the single constructed actor
+belongs to lists0/1/6. Named constructor-effect submission is recorded with a zero
+return in the native collection; activation, launch/nozzle, motion, contact,
+radial damage, audio and ordinary RPG firing are outside this result. The first
+Rust fixture incorrectly passed template fields without their acquired instance
+copy; it is retained as a failed control, then corrected without weakening the
+Session field validator.
+
+A separate original-PC cold launch now also supplies one explicit parent-position,
+reference-minus-one and target context. Its matrix, velocity and six world-bounds
+values agree bit-for-bit with the acquired straight math and actual class1114
+resources. `Bounds::load_cold_rpg` preserves inactive channel254 and its absent
+current auxiliary bounds; it does not select the separately declared descriptor1
+or relax the original class38 loader. Constructor/nozzle effect calls and their
+immediate tick are captured with zero-return service boundaries, not played.
+The original collector also labeled an unverified header window as channels;
+that interpretation is explicitly discarded in its retained reviewed receipt.
+This control proves the stated cold geometry context, not a live held-weapon
+reference, active nozzle, canonical launch callback or general flight fidelity.
+
+Read-only `projectile_profile_inspect` exposes supplied class/specification,
+initial state, resource and effect metadata for explicitly requested icon IDs.
+Keep its installation-derived output private. Prototype PS2 literal function
+names and addresses were checked in the ELF; `projectile_new__Fii`,
+`projectile_logic` and `projectile_shot` remain navigation routes with unknown PC
+attribution. No signature, ABI or layout is imported by analogy.
+
+The observed PC request has a dedicated RPG sound and a separate muzzle-effect
+boundary. The flight path distinguishes direct contact damage from its radial
+request and preserves a distinct contact-actor argument. The RPG linkage still
+needs original-PC dynamic controls and actual world consumers; do not replace it
+with multiplied pistol damage or a fabricated generic blast. Existing canonical
+radial traversal retains its acquired source/other/list-order semantics.
+
+Preparation for the shared arsenal also snapshots immutable definition/class and
+damage in each actual partial straight shot. Rendering checks each live shot's
+birth profile rather than the current selection. The unbound development-contact
+fallback now retains birth damage too; a synthetic switch control catches the
+previous possibility of taking a newer weapon's damage. This does not admit RPG
+flight or render its model. Actual RPG purchase-to-barracks gameplay and the full
+shop/arsenal release acceptance remain open. No new executable, preview or gallery
+capture is claimed by this dependency checkpoint.

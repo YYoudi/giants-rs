@@ -3396,3 +3396,122 @@ fn source_mecc_machinegun_constructor_matches_original_payload() {
         );
     }
 }
+
+#[test]
+#[ignore = "Requires GIANTS_MECC_WORLD_ROOT and private GIANTS_RPG_NATIVE_ROOT; original class1114 declaration6 allocator payload, not firing/flight/explosion or ordinary gameplay"]
+fn source_mecc_rpg_constructor_matches_original_state_zero_transition() {
+    let root = std::path::PathBuf::from(std::env::var("GIANTS_MECC_WORLD_ROOT").unwrap());
+    let fixture = std::path::PathBuf::from(std::env::var("GIANTS_RPG_NATIVE_ROOT").unwrap());
+    let resources =
+        crate::scene_resources::SceneResources::load(&root, "w_Story1.bin", "English").unwrap();
+    let program = resources
+        .classes
+        .models
+        .first_program(1114)
+        .unwrap()
+        .program
+        .as_ref()
+        .unwrap();
+    let seed = Seed::from_program_for(
+        program,
+        Profile::Debug,
+        crate::arithmetic::Precision::Double53,
+    )
+    .unwrap();
+    assert_eq!(seed.storage.state(), 0);
+    assert!(seed.storage.data().is_none());
+    let specification =
+        Arc::new(crate::specification::Prepared::load_registered(&resources, 1114).unwrap());
+    let fields = crate::actor_fields::Fields::load(&resources, 1114, &specification).unwrap();
+    let declarations = crate::projectile_definition::DebugDefinitions::parse(
+        &std::fs::read(root.join("Bin/weapondefs.bin")).unwrap(),
+    )
+    .unwrap();
+    let mut session = Session::new(846);
+    let id = session
+        .construct_basic_projectile(
+            Construction {
+                class: 1114,
+                seed: &seed,
+                bindings: &resources
+                    .class_state_bindings_for(1114, Profile::Debug)
+                    .unwrap(),
+                flags: DirectFlags::project(1114, program),
+                specification,
+                state_resources: Arc::new(
+                    crate::state_resources::Prepared::load(&resources, 1114, Profile::Debug)
+                        .unwrap(),
+                ),
+                fields: fields.instantiate(),
+            },
+            Arc::new(declarations.entries[&6].clone()),
+            1234,
+            [0.; 3],
+        )
+        .unwrap();
+    let actor = session.get(id).unwrap();
+    assert_eq!((actor.class, actor.seed.storage.state()), (1114, 77));
+    let mut native = std::fs::read(fixture.join("basic-6-payload.bin")).unwrap();
+    assert_eq!(native.len(), 500);
+    for at in [0xc, 0x14] {
+        native[at..at + 4].fill(0);
+    }
+    assert_eq!(actor.seed.storage.data().unwrap(), native.as_slice());
+    assert_eq!(session.basic_projectile(id).unwrap().definition.id, 6);
+    assert!(session.basic_projectile(id).unwrap().launch.is_none());
+    for line in std::fs::read_to_string(fixture.join("lists.txt"))
+        .unwrap()
+        .lines()
+    {
+        let mut words = line.split_whitespace();
+        let list = words.next().unwrap().parse::<u32>().unwrap();
+        let count = words.next().unwrap().parse::<usize>().unwrap();
+        let actual = session.list(list);
+        assert_eq!(actual.len(), count, "native list {list}");
+        assert!(actual.iter().all(|member| *member == id));
+    }
+}
+
+#[test]
+#[ignore = "Requires GIANTS_MECC_WORLD_ROOT and private GIANTS_RPG_LAUNCH_NATIVE_ROOT; original cold RPG launch matrix/velocity/resource bounds, supplied parent position and target; no live muzzle/nozzle/flight claim"]
+fn source_mecc_rpg_cold_launch_geometry_matches_original_fixture() {
+    let root = std::path::PathBuf::from(std::env::var("GIANTS_MECC_WORLD_ROOT").unwrap());
+    let fixture = std::path::PathBuf::from(std::env::var("GIANTS_RPG_LAUNCH_NATIVE_ROOT").unwrap());
+    let resources =
+        crate::scene_resources::SceneResources::load(&root, "w_Story1.bin", "English").unwrap();
+    let specification =
+        Arc::new(crate::specification::Prepared::load_registered(&resources, 1114).unwrap());
+    let fields = crate::actor_fields::Fields::load(&resources, 1114, &specification).unwrap();
+    assert!(fields.channels.iter().all(|c| c[0] == 254));
+    let bounds =
+        crate::projectile_launch::Bounds::load_cold_rpg(&resources, specification).unwrap();
+    assert!(bounds.models.current_auxiliary.is_none());
+    let launch =
+        crate::projectile_launch::Straight::new([1., 2., 100.], [101., 2., 100.], 600.).unwrap();
+    let native = std::fs::read(fixture.join("launch-header.bin")).unwrap();
+    assert_eq!(native.len(), 0x304);
+    let word = |at| u32::from_le_bytes(native[at..at + 4].try_into().unwrap());
+    assert_eq!(
+        launch.velocity.map(f32::to_bits),
+        std::array::from_fn(|i| word(0x128 + i * 4))
+    );
+    assert_eq!(launch.matrix.flags, word(0x294));
+    assert_eq!(
+        launch.matrix.values.map(f32::to_bits),
+        std::array::from_fn(|i| word(0x298 + i * 4))
+    );
+    let actual = crate::collision_bounds::cached(
+        Some(crate::collision_bounds::Models {
+            primary: bounds.models.primary,
+            auxiliary: bounds.models.current_auxiliary,
+            slot: 254,
+        }),
+        launch.matrix.values[..12].try_into().unwrap(),
+        crate::arithmetic::Precision::Double53,
+    )
+    .unwrap();
+    assert_eq!(
+        actual.map(f32::to_bits),
+        std::array::from_fn(|i| word(0x27c + i * 4))
+    );
+}

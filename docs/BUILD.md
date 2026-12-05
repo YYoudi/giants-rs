@@ -2524,3 +2524,25 @@ release fire. Require exit zero, a capture, the exact executable/source receipt,
 `mission_shop_fire_probe_completed` with five shots/795 ammunition and no refusal.
 Inspect the image. This is a partial firing integration control, not a barracks
 hit, full arsenal, Windows-event input or final preview acceptance.
+
+
+The RPG constructor dependency has a separate ignored control:
+
+```powershell
+cargo test --locked -p giants-game source_mecc_rpg_constructor_matches_original_state_zero_transition --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It requires the supplied `GIANTS_MECC_WORLD_ROOT` and a private, independently
+collected `GIANTS_RPG_NATIVE_ROOT` containing the original allocator payload and
+list-membership fixture. Neither collection nor fixture is redistributed here.
+This verifies construction, not RPG firing, splash damage or visual integration.
+The read-only `projectile_profile_inspect` example takes a supplied game root and
+explicit icon IDs; retain its output privately and do not infer native behavior
+from declarations alone.
+
+
+The companion ignored `source_mecc_rpg_cold_launch_geometry_matches_original_fixture`
+control needs the private `GIANTS_RPG_LAUNCH_NATIVE_ROOT`. It compares a supplied
+parent-position/reference-minus-one launch against actual matrix/velocity/bounds
+snapshots. Effect submission and immediate activation are recorded zero-return
+boundaries. It is not a live nozzle, held muzzle, flight or gameplay proof.

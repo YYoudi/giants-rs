@@ -156,7 +156,10 @@ fn update(
         return;
     };
     let result = (|| -> Result<(), String> {
-        if !matches!(pistol.definition.id, 16 | 17 | 42) || pistol.definition.class != 38 {
+        if pistol.shots.iter().any(|shot| {
+            let profile = shot.profile();
+            !matches!(profile.definition(), 16 | 17 | 42) || profile.class() != 38
+        }) {
             return Err("projectile renderer outside ordinary base pistol profile".into());
         }
         if state.mounted.is_none() {
