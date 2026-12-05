@@ -1,5 +1,23 @@
 # Owned Delphi construction, physical state and animation
 
+## External terrestrial movement constants — 5 December 2026
+
+`delphi_target_movement::Constants::read` now reads the immutable movement
+scalars from the supplied debug-reference executable's initialized read-only
+section. The PE parser checks section bounds, overlap and protection; the reader
+refuses missing sections, unacquired layouts and nonfinite values. No constant
+table or fallback values are embedded. Layout recognition is not authentication.
+Retail/original constant locations remain unacquired.
+
+A fresh complete original-PC movement callback comparison agrees on 512 cases /
+623,104 header/payload words with Rust using this reader. Source inputs supply
+actor/target positions, physical values and global rates, without supplying the
+immutable constants or native expected outputs. Synthetic controls additionally
+use relocated raw data and different scalars. This removes a metadata dependency;
+the common App does not yet invoke active terrestrial movement. Actual target/
+sequence lifetime, active physical/reserve/copy/landing consumers and ordinary
+input remain open. The checked Windows build below retains its own receipt.
+
 ## Terrestrial target animation selector — 5 December 2026
 
 `delphi_target_selection::select` implements the acquired living dry sword

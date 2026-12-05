@@ -44,6 +44,7 @@ impl DataSection<'_> {
 
 pub(crate) struct Image<'a> {
     pub(crate) data: DataSection<'a>,
+    pub(crate) read_only: Option<DataSection<'a>>,
     pub(crate) layout: Layout,
     data_virtual_len: u32,
 }
@@ -103,6 +104,7 @@ impl<'a> Image<'a> {
             return Err("unsupported PE section layout".into());
         }
         let mut found = None;
+        let mut read_only = None;
         let mut ranges = Vec::new();
         for i in 0..count {
             let at = pe + 248 + i * 40;
@@ -125,6 +127,16 @@ impl<'a> Image<'a> {
                 }
             }
             ranges.push((raw, end, u64::from(rva), rva_end));
+            if bytes.get(at..at + 8) == Some(b".rdata\0\0") {
+                if read_only.is_some() || word(bytes, at + 36)? & 0xe0000040 != 0x40000040 {
+                    return Err("unsupported read-only data section".into());
+                }
+                read_only = Some(DataSection {
+                    bytes: &bytes[raw..end],
+                    rva,
+                    base,
+                });
+            }
             if bytes.get(at..at + 8) == Some(b".data\0\0\0") {
                 if found.is_some()
                     || rva != expected_rva
@@ -146,6 +158,7 @@ impl<'a> Image<'a> {
         let (data, data_virtual_len) = found.ok_or("missing PE data section")?;
         Ok(Self {
             data,
+            read_only,
             layout,
             data_virtual_len,
         })

@@ -2062,6 +2062,13 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December movement metadata dependency: immutable terrestrial movement constants
+now come from the supplied debug-reference executable's checked read-only data
+section, with no supplied probe constants or bundled fallback. Fresh native/Rust
+movement comparison: 512 cases / 623,104 words agree. Other layouts refuse until
+acquired. This reader does not open the active physical profile; bind actual
+target/sequence lifetime and active physics/reserve/copies/landing next.
+
 5 December target-selector dependency: `delphi_target_selection` and external
 sword-row metadata now cover the active movement/strike animation decision and
 completed-strike serial/control bookkeeping, including an already-matching clip.

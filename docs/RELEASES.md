@@ -1,5 +1,15 @@
 # Preview releases and milestone integration
 
+## Delphi terrestrial movement metadata dependency — 5 December 2026
+
+The source movement service can now read its immutable constants directly from
+the supplied debug-reference executable as bounded read-only metadata. It
+refuses unacquired layouts and invalid sections/scalars instead of supplying
+defaults. Fresh complete original-PC/Rust movement controls agree on 512 cases /
+623,104 words without supplied immutable constants. Active dash admission and
+target/sequence/landing consumers remain open; this dependency ships no new
+rendered build or public download.
+
 ## Delphi terrestrial target-selector dependency — 5 December 2026
 
 The Rust target-movement sword selector now matches 96 isolated original-PC
