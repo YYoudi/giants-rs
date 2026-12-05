@@ -347,6 +347,31 @@ does not run a continuous controller, a render device or ordinary input.
 
 ## Build and launch the ordinary menu
 
+For a receipt-bound Kabuto source build, launch the same application with your
+installation and a separate writable profile directory:
+
+```powershell
+./tools/play_kabuto.ps1 -BuildDirectory '<build-folder>' -DataRoot '<game-folder>' -UserDataRoot '<profile-folder>' -CheckOnly
+./tools/play_kabuto.ps1 -BuildDirectory '<build-folder>' -DataRoot '<game-folder>' -UserDataRoot '<profile-folder>'
+```
+
+The build folder must contain `giants-rs.exe` and its `build-receipt.json`.
+`-MetadataExecutable '<compatible-PC-executable>'` overrides the read-only
+`Giants.exe` metadata input, which defaults to the supplied game folder.
+The launcher verifies the executable digest, clears inherited diagnostic input
+and replay flags during execution, uses muted audio and restores the shell's
+environment on exit. `-CheckOnly` verifies inputs without opening a window.
+
+Choose **Preview tools -> Browse all missions -> Kabuto first world -> Attack
+of the Evil Smarties**, then skip the partial opening. The source controller
+uses the saved Kabuto bindings: default **WASD**, **mouse** for turn/look,
+**Left Alt** for jump and **Escape** for the menu. F7 is unnecessary.
+This connected movement/camera/jump path has rendered supplied-input evidence;
+Windows device interaction remains unverified. Complete native initialization,
+campaign admission, combat, feeding and growth remain open. See
+[OWNED_KABUTO.md](OWNED_KABUTO.md) for the exact tested source and binary;
+this source launcher does not update an older downloaded preview.
+
 Start with the common application and a user-supplied compatible game folder.
 From the repository root, with Rust's GNU Windows toolchain and MinGW available:
 

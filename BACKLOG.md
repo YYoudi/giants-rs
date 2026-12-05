@@ -318,6 +318,13 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+The receipt-checked `tools/play_kabuto.ps1` source launcher takes a build folder,
+user-supplied installation and separate profile. It opens the common menu with
+muted audio and no inherited diagnostic input/replay flags. BUILD.md documents
+the exact Kabuto mission route and configured movement/mouse/jump controls.
+This launch aid does not upgrade the existing rendered supplied-input evidence
+to Windows-device acceptance or change the published preview.
+
 Positive attack frontier: after actual menu-owned navigation accepts its real
 Ripper, a button4 request at source frame1856 reaches the required Flag8 action
 continuation. Two fresh entries preserve that refusal, completed prefix effects,
