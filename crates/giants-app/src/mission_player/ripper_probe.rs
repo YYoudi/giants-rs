@@ -38,6 +38,17 @@ fn check(
     Ok(())
 }
 pub(crate) fn validate(app: &App) -> Result<(), String> {
+    if std::env::var_os("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").is_some()
+        && (std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() != Ok("1")
+            || !enabled()
+            || std::env::var("GIANTS_SHOWCASE_WORLD").as_deref() != Ok("Story2")
+            || std::env::var("GIANTS_SHOWCASE_MISSION").as_deref() != Ok("2")
+            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some()
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").is_some())
+    {
+        return Err("navigation inspection requires the exclusive ordinary RoadHome death pilot; its frame capture is not encounter acceptance".into());
+    }
     if let Some(mode) = failure_probe()
         && (!enabled()
             || !matches!(mode.as_str(), "menu" | "retry-quit")
@@ -102,6 +113,7 @@ pub(super) struct Input {
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    inspection_reported: bool,
     grab_seen: bool,
     held_source: Option<giants_game::resident_states::Id>,
     throw_seen: Option<u32>,
@@ -147,6 +159,8 @@ pub(super) fn input(
 ) -> Result<Input, String> {
     let position = state.mission_snapshot().0;
     let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
+    let inspect_navigation =
+        std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() == Ok("1");
     let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
     let held_combat = grab_mode.as_deref() == Some("held-combat");
     let grab = matches!(grab_mode.as_deref(), Some("1" | "hold" | "held-combat"));
@@ -257,7 +271,9 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if grab {
+        capture: if inspect_navigation {
+            step >= 2400 // Actual completed player steps, not an NPC success endpoint.
+        } else if grab {
             if held_combat {
                 navigation.held_source.is_some()
                     && !snapshot.player_held
@@ -529,6 +545,36 @@ pub(super) fn input(
         if step.is_multiple_of(240) || marked || failed {
             println!(
                 "mission_ripper_death_observed ticket={ticket} step={step} owner={id:?} lethal_step={at} corpse_marked={marked} actor_failed={failed} source=ordinary_partial_pistol supplied_player_commands=true forced_actor_pose=false core_retirement_completed={retired} full_death_fx_complete=false"
+            );
+        }
+    }
+    if inspect_navigation && input.capture && !navigation.inspection_reported {
+        navigation.inspection_reported = true;
+        println!(
+            "mission_ripper_navigation_inspected ticket={ticket} step={step} position={position:?} physical={:?} carried_load={:?} supplied_axes={:?} thrust={} boost={} encounter_acceptance=false forced_pose=false os_input=false",
+            state.mission_physical_snapshot(),
+            state.carried_load(),
+            input.axes,
+            input.thrust,
+            input.boost
+        );
+        let distance = |bounds: giants_game::volume_queries::Bounds| {
+            (0..3)
+                .map(|i| (position[i] - position[i].clamp(bounds.min[i], bounds.max[i])).powi(2))
+                .sum::<f32>()
+        };
+        let mut colliders = state.mission_colliders().iter().collect::<Vec<_>>();
+        colliders.sort_by(|a, b| distance(a.fields.bounds).total_cmp(&distance(b.fields.bounds)));
+        for collider in colliders.into_iter().take(8) {
+            println!(
+                "mission_ripper_navigation_collider id={} parent={} object_flags={:#x} collision_flags={:#x} bounds={:?} triangles={} npc_owner={:?} actual_projection=true contact_claim=false",
+                collider.fields.id,
+                collider.fields.parent,
+                collider.fields.object_flags,
+                collider.fields.collision_flags,
+                [collider.fields.bounds.min, collider.fields.bounds.max],
+                collider.triangles.len(),
+                state.mission_npc_hit_owner(collider.fields.id)
             );
         }
     }
