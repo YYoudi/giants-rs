@@ -32,6 +32,52 @@ pub struct UnpreparedPlatform {
     pub bounds_xy: [[f32; 2]; 2],
 }
 
+/// Query projection produced from a validated current pub body. This owns real
+/// raster bits and triangles, not native cache pointers or neighbor mutations.
+pub struct OwnedPlatform {
+    pub(crate) owner: crate::resident_states::Id,
+    pub(crate) fields: crate::mecc_collision_candidates::Object,
+    pub(crate) triangles: Vec<[[f32; 3]; 3]>,
+    pub(crate) bits: Option<crate::footprint_builder::PlatformBits>,
+}
+impl OwnedPlatform {
+    pub fn id(&self) -> u32 {
+        self.fields.id
+    }
+    pub fn at(&self, point: [f32; 3]) -> Result<PreparedPlatform<'_>, &'static str> {
+        Ok(PreparedPlatform {
+            id: self.fields.id,
+            object_flags: self.fields.object_flags,
+            collision_flags: self.fields.collision_flags,
+            bounds_xy: self.bounds_xy(),
+            footprint_hit: self
+                .bits
+                .as_ref()
+                .map(|b| b.contains([point[0], point[1]], Precision::Double53))
+                .transpose()?
+                .unwrap_or(false),
+            triangles: &self.triangles,
+        })
+    }
+    pub(crate) fn bounds_xy(&self) -> [[f32; 2]; 2] {
+        [
+            [self.fields.bounds.min[0], self.fields.bounds.min[1]],
+            [self.fields.bounds.max[0], self.fields.bounds.max[1]],
+        ]
+    }
+    pub(crate) fn matches(&self, mesh: &crate::mecc_mesh_dispatch::MeshObject) -> bool {
+        let (a, b) = (self.fields, mesh.fields);
+        a.id == b.id
+            && a.parent == b.parent
+            && a.object_flags == b.object_flags
+            && a.collision_flags == b.collision_flags
+            && a.has_model == b.has_model
+            && a.bounds.min == b.bounds.min
+            && a.bounds.max == b.bounds.max
+            && self.triangles == mesh.triangles
+    }
+}
+
 /// Preserve unknown footprint dependencies locally. An unresolved candidate
 /// outside the native expanded-XY admission box cannot affect this query.
 /// A candidate inside it is an error, not an invented empty platform list.
