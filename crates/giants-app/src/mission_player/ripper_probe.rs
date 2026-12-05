@@ -212,10 +212,12 @@ pub(super) fn objective_defense(
         );
     }
     Ok(Some(Defense {
+        // Keep changing the firing angle rather than remaining at a blocked
+        // sight line forever. These are ordinary strafe/retreat inputs only.
         axes: if distance < 180. {
-            Vec2::NEG_Y
+            Vec2::new(1., -1.)
         } else {
-            Vec2::ZERO
+            Vec2::X
         },
         thrust,
     }))
