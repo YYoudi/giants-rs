@@ -766,7 +766,9 @@ pub(super) fn input(
         {
             // Supplied RMB feedback from real reference/bounds/velocity only.
             // No actor position, mode, RNG, clock or health is overridden.
-            input.thrust = distance < 40.
+            // The held-hit approach must gain height before reaching the real
+            // large-body contact shell; a late RMB at40 can remain outside it.
+            input.thrust = distance < if held_hit { 150. } else { 40. }
                 && matches!(snapshot.target_mode, Some(62..=69))
                 && center[2] + vz * 0.2 < point[2] + 3.
                 && fuel > 10.
