@@ -83,6 +83,33 @@ pub(crate) struct HitResult {
     pub replacement: Option<usize>,
 }
 impl World {
+    /// Read the existing authoritative house owners. These are target receipts,
+    /// not new actors, damage kernels or native world-update acknowledgements.
+    pub(crate) fn ripper_house_targets(
+        &self,
+    ) -> Vec<giants_game::resident_states::HouseTargetPublication> {
+        self.owners
+            .values()
+            .filter(|o| {
+                matches!(o.class.policy, Policy::House)
+                    && matches!(o.fields.class, 590 | 592 | 593 | 1002 | 1003)
+            })
+            .map(|o| giants_game::resident_states::HouseTargetPublication {
+                key: o.declaration,
+                fields: o.fields.clone(),
+                health: o.damage,
+                additional_list_one: giants_game::object_lists::membership(
+                    o.class.fields.class,
+                    61,
+                    giants_game::object_lists::DirectFlags {
+                        active: o.class.fields.object_flags,
+                        personality: o.class.fields.configuration[14],
+                    },
+                ) & 1
+                    != 0,
+            })
+            .collect()
+    }
     pub(crate) fn publish_pub(&mut self, frame: &ordinary::Frame) {
         self.no_shot.publish_pub(frame);
     }
@@ -817,6 +844,103 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "Requires GIANTS_BUILDING_ROOT; real ordinary house hit and current NPC target receipts; no GPU, playback or native actor/frame admission"]
+    fn installed_house_npc_targets_follow_real_health_without_actor_readiness() {
+        use giants_game::resident_states::Session;
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story1.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story1", 0).unwrap())
+                .unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut state =
+            crate::mecc_dev_scene::State::load_prepared(&root, &world, &packet).unwrap();
+        let mut session = Session::new(1221);
+        giants_game::declared_residents::construct_acquired(&plan, &mut session);
+        let counts = session.counts();
+        let list = session.list(1);
+        let (&object, owner) = state
+            .buildings
+            .owners
+            .iter()
+            .find(|(_, o)| o.fields.class == 590)
+            .unwrap();
+        let key = owner.declaration;
+        let point = owner.fields.position;
+        let limit = owner.damage.limit;
+        session
+            .publish_house_targets(1, &plan, state.buildings.ripper_house_targets())
+            .unwrap();
+        let (id, receipt) = session.house_target_receipt(key).unwrap();
+        assert_eq!(receipt.health.damage, 0.);
+        assert_eq!(receipt.health.limit, limit);
+        assert_eq!(receipt.fields.position, point);
+        assert!(session.get(id).is_none());
+        assert!(session.actor_world_tick(id).is_err());
+        assert_eq!(session.list(1), list);
+        assert_eq!(session.counts().residents, counts.residents);
+        let mut random = giants_game::audio_parameters::Random(17);
+        state
+            .buildings
+            .hit(
+                1221,
+                giants_game::mecc_pistol::WorldHit {
+                    source: None,
+                    object,
+                    serial: 1,
+                    point,
+                    damage: limit * 0.3,
+                    older: point,
+                    motion: giants_game::damage_impulse::Motion {
+                        current: point,
+                        previous: point,
+                    },
+                },
+                point,
+                counts.residents,
+                &mut random,
+            )
+            .unwrap()
+            .unwrap();
+        let damage = state.buildings.owners[&object].damage.damage;
+        assert!(damage > 0.);
+        session
+            .publish_house_targets(2, &plan, state.buildings.ripper_house_targets())
+            .unwrap();
+        let (next, receipt) = session.house_target_receipt(key).unwrap();
+        assert_eq!(next, id);
+        assert_eq!(receipt.health.damage, damage);
+        let mut duplicate = state.buildings.ripper_house_targets();
+        duplicate.push(duplicate[0].clone());
+        assert!(session.publish_house_targets(3, &plan, duplicate).is_err());
+        assert!(session.house_target_receipt(key).is_err());
+        session.publish_house_targets(4, &plan, vec![]).unwrap();
+        assert!(session.house_target_receipt(key).is_err());
+        session
+            .publish_house_targets(5, &plan, state.buildings.ripper_house_targets())
+            .unwrap();
+        assert_eq!(session.house_target_receipt(key).unwrap().0, id);
+        assert!(
+            session
+                .publish_house_targets(5, &plan, state.buildings.ripper_house_targets())
+                .is_err()
+        );
+        assert!(session.house_target_receipt(key).is_err());
+        session.clear();
+        assert!(session.house_target_receipt(key).is_err());
+        let mut fresh = Session::new(1223);
+        fresh
+            .publish_house_targets(1, &plan, state.buildings.ripper_house_targets())
+            .unwrap();
+        assert_ne!(fresh.house_target_receipt(key).unwrap().0, id);
+    }
     #[test]
     #[ignore = "requires GIANTS_BUILDING_ROOT; source entrance hit/geometry only, no GPU or OS input"]
     fn installed_entrance_damage_updates_player_shape_without_inventing_environment_owner() {

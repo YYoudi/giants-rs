@@ -215,7 +215,7 @@ impl Fields {
                 // Exact-D flag-only stores. Their ordered OR projection is
                 // applied once below; none allocates a resource or payload.
                 0x14 | 0x16 | 0x2a | 0x18 | 0x1b | 0x1d | 0x22 | 0x23 | 0x2f | 0x41 | 0x54
-                | 0x52 | 0x55 | 0x7e => {}
+                | 0x51 | 0x52 | 0x55 | 0x7e => {}
                 0x17 => out.scale = float(1)?,
                 0x33..=0x35 => {
                     // Zero operands retain cold scalar fields; the actual

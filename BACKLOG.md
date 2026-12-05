@@ -71,6 +71,59 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Current concrete delivery: runtime `9fbc24b` includes current main `04292648` and
+connects authored large-Ripper path movement and attack selection in ordinary
+A Boy Called Timmy. The exact GNU build and menu/controls are pinned in
+OWNED_NPCS.md. Its 87.813-second rendered chase control passes with 142.10260 units
+of completed post-alignment movement and ten class232 launches; no living actor
+is quarantined. The inspected capture shows the normal village/player, with the
+NPC occluded by buildings. Nine declared-contact shots remain failed; this is
+not a full reciprocal encounter, death or re-entry receipt. Integrate the working
+ordinary path now; do not wait on unrelated services or claim complete action1.
+A separate same-binary Story1 pistol control passes actual class230 injury
+(12 damage/38 blood births); its inspected gallery frame visibly shows the large
+and classic Rippers. It does not establish reciprocal action1 combat/death.
+The same binary passes two The Wife free-large deaths/core retirements and
+menu/re-entry, three launches and an actual 20-point class232 Mecc injury/recoil.
+Its final image is the menu; second audio release reports pending=true with zero
+remaining assets. Preserve these limits and the distinct action1 receipt.
+The next concrete NPC blocker is the real declared-contact reaction through the
+existing house owner, followed by reciprocal encounter/death/menu acceptance.
+The .12.05.1 download remains separate; no competing preview is published.
+
+The acquisition and failed-predecessor record follows; its older pending states
+are historical and do not supersede this current bounded receipt.
+
+Action1 runtime connection is **implemented, encounter unverified**. The
+ordinary driver consumes actual class1052 source curves, modes0/20..22,
+ground/secondary/ANM/affine ordering, distinct pursuit/house-attack transitions
+and borrowed-root cleanup. Exact-PC private controls match two curves and192
+full mode0/21/22 primary cases; the installed source owner control checks nine
+route9 points, missing-point refusal and ticket cleanup. Build `0ad6d88` now
+records74.73748 horizontal units of completed path movement after alignment in
+a GPU run, but fails at step725 with no saved image/encounter acceptance: state61
+house recipients are owned by the existing `mission_buildings::World`, outside
+the Session NPC target census. The source house owner now publishes current
+read-only target receipts with stable ticket identities, retaining its sole
+damage authority and supplying no invented Resident/list/world readiness. The
+installed real-house hit/publication/stale/cancellation control passes. This
+connection still needs rendered acceptance; missing receipts remain refusals.
+Build `52f108b` now reaches authored path salves, normal combat and the real
+large-Ripper pistol lethal callback with no living-actor quarantine. Its full
+control still fails: retained declared-contact shots keep incoming source links,
+blocking corpse cleanup/menu/re-entry; no class230/232 player injury or saved
+image is proved. Canonical component failure latching now preserves those
+reactions as failed while enabling the acquired marked-source reference pass.
+Keep actual declared-impact consumers open; do not label them completed by
+reference cleanup. Repeat the encounter and remaining reciprocal-injury check.
+Do not invent an empty population or start unrelated building research. Keep
+body2c path progress distinct from body40 group index. Then render
+sustained movement, attack, reciprocal injury, death
+and menu/re-entry on the identified combined executable. Keep gameplay status
+partial until that actual encounter passes. Preserve working NPCs and mission
+rules; do not detour into unrelated services. OWNED_NPCS.md records evidence,
+aliases, unconfirmed prototype PS2 candidates and limits.
+
 Runtime `78c69d7`, 5 December: the free large Ripper in The Wife now dies through
 its ordinary pistol callback, including its real class219 marker mark and common
 reference/external-asset retirement. The exact combined-main executable passes

@@ -110,10 +110,18 @@ impl giants_game::resident_states::State23AnimationServices for GuardSecondary<'
             session,
             self.factory,
             owner,
-            giants_game::primary_enemy_fire::Scope::OwnedGuardSecondary,
+            if state.mode == 21 {
+                giants_game::primary_enemy_fire::Scope::OwnedPathSecondary
+            } else {
+                giants_game::primary_enemy_fire::Scope::OwnedGuardSecondary
+            },
             self.primary,
         );
-        bridge.fire_guard_secondary(state, target, spread, random)
+        if state.mode == 21 {
+            bridge.fire_path_secondary(state, target, spread, random)
+        } else {
+            bridge.fire_guard_secondary(state, target, spread, random)
+        }
     }
 }
 struct Melee<'a, 's> {
@@ -529,6 +537,44 @@ impl ActorWorldServices for Callbacks<'_, '_> {
             frame: &perception,
             range: scalar(if class == 73 { 0xe0 } else { 0xfc })?,
         };
+        let terrain = giants_game::terrain_queries::StaticTerrainQuery::new(
+            &self.frame.world.terrain,
+            1. / self.frame.world.terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )?;
+        if action == 1 {
+            let time = || giants_game::resident_motion::Time {
+                seconds: self.frame.seconds,
+                areas: self.frame.areas,
+                control_factor: 0.5,
+                running_factor: 1.,
+                skip_heading: false,
+                controlled_actor: false,
+            };
+            let written = session.update_ripper_source_path(
+                id,
+                input,
+                primary::PathParameters::from_globals(self.globals)?,
+                time(),
+                &terrain,
+                self.random,
+            )?;
+            if written {
+                self.secondary(session, id)?;
+                let seconds = self.object_time(session, id)?;
+                self.animation(session, id, seconds)?;
+                session.finish_ripper_source_path_affine(id)?;
+                session.finish_ripper_source_path_decision(
+                    id,
+                    input,
+                    primary::PathParameters::from_globals(self.globals)?,
+                    time(),
+                    self.random,
+                )?;
+                return Ok(());
+            }
+            return session.advance_ripper_common_motion(id, time());
+        }
         let selection = self.effect_selection(session, id)?;
         let mut services = Services {
             owner: id,
@@ -536,11 +582,6 @@ impl ActorWorldServices for Callbacks<'_, '_> {
             contexts: self.contexts,
             sounds: self.sounds,
         };
-        let terrain = giants_game::terrain_queries::StaticTerrainQuery::new(
-            &self.frame.world.terrain,
-            1. / self.frame.world.terrain.spacing,
-            giants_game::arithmetic::Precision::Double53,
-        )?;
         match (class, mode) {
             (73, 0 | 85 | 86) if action == 2 => session.update_ripper_guard(
                 id,
@@ -839,7 +880,18 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                 .unwrap()
                 .action
                 == 2;
+        let path = matches!(class, 73 | 230)
+            && matches!(combat.mode, 20..=22)
+            && session
+                .get(id)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .action
+                == 1;
         if !guard
+            && !path
             && !matches!((class, combat.mode), (73, 31..=39 | 41..=45 | 94) | (230, 61..=71 | 94))
         {
             return Err(format!(
@@ -966,6 +1018,9 @@ impl ActorWorldServices for Callbacks<'_, '_> {
     }
 }
 impl State {
+    pub(in crate::mission_runtime) fn completed_sample(&self, sample: u64) -> bool {
+        self.driver.sample == Some(sample)
+    }
     pub(in crate::mission_runtime) fn quarantine_step(&self) -> Option<u64> {
         self.driver.first_quarantine_step
     }
@@ -1100,7 +1155,9 @@ impl State {
                 );
                 continue;
             }
-            if outcome != giants_game::actor_world_tick::Outcome::Updated {
+            if outcome == giants_game::actor_world_tick::Outcome::UpdatedByPrimary {
+                session.check_completed_ripper_source_path_frame(owner.id)?;
+            } else if outcome != giants_game::actor_world_tick::Outcome::Updated {
                 return Err(format!(
                     "Ripper frame did not complete ordinary finalization: {outcome:?}"
                 ));
@@ -1110,19 +1167,26 @@ impl State {
                 let number = self.driver.completed.get(&owner.id).map_or(1, |v| v.0 + 1);
                 self.driver.completed.insert(owner.id, (number, epoch));
             }
-            if frame.step.is_multiple_of(240)
+            if (frame.step.is_multiple_of(240)
+                || (outcome == giants_game::actor_world_tick::Outcome::UpdatedByPrimary
+                    && frame.step <= 3))
                 && let Some(fields) = session
                     .get(owner.id)
                     .and_then(|actor| actor.construction_fields.as_ref())
             {
                 println!(
-                    "mission_ripper_motion ticket={} step={} owner={:?} class={} position={:?} mode={:?} completed_frame=true forced_pose=false",
+                    "mission_ripper_motion ticket={} step={} owner={:?} class={} position={:?} mode={:?} source_path_step={} path_parameter={:?} completed_frame=true forced_pose=false",
                     frame.ticket,
                     frame.step,
                     owner.id,
                     owner.declaration.class,
                     fields.position,
-                    session.state23_combat(owner.id).map(|state| state.mode)
+                    session.state23_combat(owner.id).map(|state| state.mode),
+                    outcome == giants_game::actor_world_tick::Outcome::UpdatedByPrimary,
+                    session
+                        .ripper_source_path(owner.id)
+                        .ok()
+                        .map(|p| p.parameter)
                 );
             }
         }

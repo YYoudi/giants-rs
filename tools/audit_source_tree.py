@@ -803,5 +803,21 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/35a51080b2ac34d2dc549a3f0ab4f7cb6
 # Visually inspected actual-build Kabuto display copy, VP8-only; exact bytes/path.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp'] = '4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894'
 
+# Exact NPC path-method revisions: four retained PC aliases and qualified
+# prototype PS2 candidates only; no native listing, corpus or confirmed match.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).update({
+    'fee566e0b942434fefa097df848b52407733bbbe1dd4b47c4a3ed74447c76653',
+    '11e0ea7a4c014742edf2a607959c1e41f148ffc823b876fe0dc249853898f35f',
+    '9897376f20619b012e8c9597cc76ef8eb0e3b2fa5be197ca7baf7bb9c7f1acd8',
+    '99a048aa836aaba9bb4978c345680d6d4c7ab43cc6a97370042d9de0ca275478',
+    'f7cd2205c7003c8ee7f4b2a51172a4ba31d4ed48ccc7b30cafadce34d4483539',
+    'd353047179e6cffb595a256de0bf18942f02e6cb83e4c867906a5bba89268e23',
+})
+
+# Exact current NPC path/encounter receipt; the same four minimal PC aliases.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('f7bfe76f4d97282c5975482945c19b218abcea351d6f83a7ba5937d67d50d225')
+# Visually inspected actual-build NPC display copy; VP8-only, exact bytes/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp'] = '24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b'
+
 if __name__ == '__main__':
     main()

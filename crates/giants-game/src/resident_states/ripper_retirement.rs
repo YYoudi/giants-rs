@@ -69,7 +69,9 @@ impl Session {
             || actor.surface_link.is_some()
             || combat.parent.is_some()
             || combat.owner.is_some()
-            || combat.group.is_some()
+            || combat
+                .group
+                .is_some_and(|root| !self.ripper_borrowed_path_root(id, root))
             || combat.effect.is_some()
             || self.specification(id).is_none()
             || self.state_resources(id).is_none()
@@ -94,7 +96,13 @@ impl Session {
             .into_iter()
             .flatten()
         {
-            if self.actor_world_flags(reference)? & 0x8000 != 0 {
+            if self
+                .ripper_target_fields(reference)
+                .ok_or("corpse referenced target absent or stale")?
+                .object_flags
+                & 0x8000
+                != 0
+            {
                 return Err("Ripper corpse requires marked-reference clearing".into());
             }
         }

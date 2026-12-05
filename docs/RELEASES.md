@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Authored Ripper path in the common runtime - 5 December 2026
+
+Runtime source `9fbc24becf68019105a7842cd58eccdc42a9d081`, GNU executable SHA256
+`3e47628e9c41968ebb3ba0f80d1d9c55161adb626cd3a827c36a1df375e31260`,
+includes main's current Kabuto work and passes a bounded rendered Story1 chase
+control: source path motion and class232 launches, without living-actor
+quarantine. The same binary passes two The Wife free-large deaths/core
+retirements/menu returns and actual class232 player injury/recoil. Ordinary
+menu route, exact controls, observed movement and failed
+declared-contact limitations are in OWNED_NPCS.md. This is a source/local-build
+milestone, not full reciprocal action1 acceptance or a new downloadable preview.
+Preserve the existing public download receipt and the main lane's publication.
+
 ## Kabuto movement across actual target queries - 5 December 2026
 
 Source `866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6`, GNU executable SHA256
