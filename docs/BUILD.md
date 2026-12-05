@@ -1,5 +1,16 @@
 # Build on Windows with MinGW
 
+The installed jump-boundary control uses the same Kabuto installation and
+external metadata configuration as the source-driver controls:
+
+```powershell
+cargo test --locked -p giants-app source_kabuto_jump_requires_its_control_action_continuation --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It reaches the actual missing jump consumer after twenty earned standing
+frames and checks failed-frame/replay guards. It is not a successful jump,
+normal device-input check or native initializer acknowledgement.
+
 The explicit Kabuto input-resource diagnostic uses
 `GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,
 `GIANTS_SHOWCASE_WORLD=Kstory1` and `GIANTS_SHOWCASE_MISSION=0` with silent

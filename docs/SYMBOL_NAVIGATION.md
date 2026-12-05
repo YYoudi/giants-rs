@@ -1,5 +1,14 @@
 # Original symbol navigation
 
+The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
+navigation route to the unimplemented jump continuation after
+[`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs).
+The installed App boundary control in
+[`kabuto::driver`](../crates/giants-app/src/mission_runtime/kabuto/driver.rs)
+reaches that missing consumer after earned source frames. PC input-mask evidence
+and a bounded request-prefix control do not establish this routine identity,
+an implemented jump, landing, prototype ABI or native initialization.
+
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in
 [`kabuto_resource_timers`](../crates/giants-game/src/kabuto_resource_timers.rs)

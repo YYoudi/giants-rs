@@ -211,6 +211,19 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Next basic action: the saved `InpKbJump` binding (default Left Alt), distinct
+from Space/sprint. The installed source boundary control completes twenty real
+standing frames, then reaches the missing ControlAction continuation on the
+jump request. The failed frame does not earn completion; replay remains
+quarantined without advancing random state, epoch or camera. This is a dependency
+control, not an implemented jump. A bounded original-PC request-prefix control
+also verifies entry/latch conditions and that the actual terrain query precedes
+later guards. Its supplied boundaries do not prove impulse, selection or landing.
+Next acquire the remaining jump body and connect it to the existing terrain
+owner, real selection/ANM/physics and recovery paths, then test jump/landing and menu re-entry in the
+common renderer. Do not supply an upward velocity or default ground plane to
+stand in for those producers. Keep native/campaign admission separate.
+
 Current combined source includes main `a6cb658`, preserving its Ripper objective
 and combat work. The exact `2763ed5` build now passes two menu-owned input-
 resource movement/camera sessions, cancellation and fresh entry, with a final

@@ -357,24 +357,31 @@ mod tests {
     #[test]
     #[ignore = "Requires supplied installation/metadata; real ordered source cycles, no device playback, ordinary input or gameplay claim."]
     fn source_kabuto_driver_retains_frames_and_quarantines_missing_event() {
-        check_source_driver(true, false, false);
+        check_source_driver(true, false, false, false);
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real bounded initial no-input cycles, no ordinary input or gameplay claim."]
     fn source_kabuto_driver_initial_idle_retains_completed_frames() {
-        check_source_driver(false, false, false);
+        check_source_driver(false, false, false, false);
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real foot texture/mesh assets and current scalar, no GPU/pixel or ordinary input acceptance"]
     fn source_kabuto_driver_walks_with_current_position_history() {
-        check_source_driver(true, true, false);
+        check_source_driver(true, true, false, false);
     }
     #[test]
     #[ignore = "Requires installation/metadata; continuous source idle with real shared random/terrain/sound providers, no graphical/input acceptance"]
     fn source_kabuto_driver_continuous_idle_uses_owned_variations() {
-        check_source_driver(false, true, true);
+        check_source_driver(false, true, true, false);
     }
-    fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool) {
+    #[test]
+    #[ignore = "Requires installation/metadata; identifies the actual next jump consumer after earned source frames, not a playable jump."]
+    fn source_kabuto_jump_requires_its_control_action_continuation() {
+        // Prototype PS2 kabuto_jump is an unknown navigation route. The PC
+        // input-mask association is independent evidence, not routine identity.
+        check_source_driver(false, false, false, true);
+    }
+    fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool, jump: bool) {
         use bevy::prelude::{App, AssetApp, AssetPlugin, AudioSource, MinimalPlugins};
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_KABUTO_ROOT").unwrap());
         let executable =
@@ -520,15 +527,25 @@ mod tests {
             }
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            let steps=if long_idle {1200} else if rendered_assets || forward {900} else {20};
+            let steps=if jump {21} else if long_idle {1200} else if rendered_assets || forward {900} else {20};
             let started=std::time::Instant::now();
             let mut first_model=None;
             let mut first_foot_frame=None;
             for step in 1..=steps {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
-                let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
+                // PC input catalog binds InpKbJump to this command bit. This
+                // supplied request must expose its real missing consumer.
+                let commands = if jump && step==21 { [0,0,0,0,0,0x10,0,0] }
+                    else if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
                 let expected_gain=giants_game::kabuto_size::camera_gain(session.get(owner).unwrap().seed.storage.data().unwrap()).unwrap();
                 let history=session.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
+                if jump && step==21 {
+                    let group=session.kabuto_group(owner).unwrap();
+                    let physics=group.physics.expect("actual initialized physics").words()[0];
+                    assert!(history.object_flags & 0x80000 != 0 || physics & 8 != 0,
+                        "jump request must follow the actual standing contact producer");
+                    eprintln!("Source jump boundary: header={} physics={} plane={:?}; earned_frames=20, jump_not_implemented=true",history.object_flags,physics,group.contact().plane);
+                }
                 let result = driver
                     .advance(
                         &factory,
@@ -551,7 +568,9 @@ mod tests {
                         &mut sound,
                         &mut monitored,
                     );
-                let expected_failure = if forward && !rendered_assets && result.is_err() {
+                let expected_failure = if jump && step==21 {
+                    Some(("Kabuto reaction requires acquired ControlAction continuation",20))
+                } else if forward && !rendered_assets && result.is_err() {
                     Some(("Kabuto foot projection renderer not connected",step-1))
                 } else {None};
                 if let Some((expected,last)) = expected_failure {
