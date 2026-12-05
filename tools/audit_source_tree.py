@@ -1034,5 +1034,12 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('f7bfe76f4d97282c597548294
 # Visually inspected actual-build NPC display copy; VP8-only, exact bytes/path.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp'] = '24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b'
 
+
+# Reviewed concurrent Kabuto range-owner navigation: shared ANM cache and
+# flagged-prefix scope, unchanged unknown route; exact historical prose only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '68298901d6517495024846f7db7531d8b4108370c701e5204f6e4f498f089252'
+)
+
 if __name__ == '__main__':
     main()
