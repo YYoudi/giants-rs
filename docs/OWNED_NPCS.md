@@ -9,6 +9,26 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### State0 no-shot contact connection: local verification pending
+
+The existing source state0 surface owner now exposes its actual collision key,
+placed header and acquired descriptor with no shot callback. The ordinary enemy
+contact path uses that owner without adding house health, a Resident, fake FX or
+pistol serials. Configured health alone remains no damage policy. State7 pubs,
+missing surfaces and possible health-dependent terminals are not admitted by
+this state0 proof. House impact ownership and byte-offset draw keys stay separate.
+
+Eight private original-PC controls execute the positive callback, common
+kind0 dispatcher, actual state0 dispatch and terminal without callback/terminal
+substitutions. Supplied headers/guards remain external; the target header stays
+byte-identical and the source mark follows the real guards. Fresh prototype PS2
+lookups remain unknown. Synthetic checks cover no health/RNG and correct common
+projectile retirement. An installed backend control uses the actual state0
+surface and constructor, with a supplied incoming request; it checks unchanged
+source fields, no health/FX/RNG, missing-key refusal and stable actor count.
+This still needs an identified rendered encounter; do not close the goal on
+these CPU controls. The current delivered receipt remains the build below.
+
 ### Ordinary house projectile contacts, 5 December 2026
 
 Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4` includes main `e555c1dc`.
