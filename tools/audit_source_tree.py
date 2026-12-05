@@ -1212,5 +1212,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # Visually inspected game-only NPC display copy; VP8-only, no metadata.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
 
+# Reviewed minimal canonical camera-owner navigation: literal prototype name,
+# unknown attribution and explicit reference/startup/dispatch limitations only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('220b96ca26e2b226f9d92966f4ffc1623efc35c75253a573d3058acf52eaa19e')
+
 if __name__ == '__main__':
     main()

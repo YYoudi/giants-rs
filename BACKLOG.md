@@ -2594,7 +2594,14 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 ### Delphi next steps
 
 5 December dialog-backed camera gate: the authored camera's legacy `mode` is the
-actual dialog level, distinct from camera mode/view/reference. Acquired stack
+actual dialog level, distinct from camera mode/view/reference. The common App
+now retains canonical override/owner/status fields through a temporary prefix
+borrow, preserves partial failed writes, and reads actual force/reference values
+instead of independent constants. The explicit inspection lifecycle invokes the
+acquired clear writer; native startup and forced/reference view bodies remain
+separate. Forced/nonnegative routes refuse before physical advance. The 96-program
+original writer/prefix control records reference requests and stops before lens;
+it does not certify reference matrix bodies or ordinary targeted admission. Acquired stack
 push/pop/reset/base-level operators now feed a selected-owner Session callback.
 Retained records and warning/clock/context ordering remain explicit. The original
 256-case control supplies recording consumers; the entered owned-actor control

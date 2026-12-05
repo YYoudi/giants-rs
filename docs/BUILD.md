@@ -1424,6 +1424,19 @@ body, initial words and mode/force/profile inputs remain declared boundaries.
 Run it alongside `source_mecc_preworld_camera_prepares_or_retires_actual_display`;
 both are silent CPU compositions, not App input or complete world-order checks.
 
+The Delphi App keeps override writers and the selected camera owner/status in
+one canonical `camera_override::State`. Portable `camera_override` controls cover
+raw-status preservation, late owner-prefix failure and refusal of subsequent
+shared writers. With the private original-control fixture in
+`GIANTS_CAMERA_SHARED_CONTROL`, run
+`cargo test --locked -p giants-game original_writers_and_owner_prefix_share_one_field_history --target x86_64-pc-windows-gnu -- --ignored`.
+It compares 96 supplied writer/prefix programs, recording reference requests and
+stopping before lens production. It validates no reference body, full camera/UI
+startup, rendering or ordinary dash availability. The three installed Delphi App
+entry/water/re-entry controls additionally check that forced/reference routes
+are refused without advancing physical state, and clear restores admission to
+the existing partial normal path.
+
 The portable `camera_mode` tests also cover activation reset, retained failure
 prefixes, quarantine across shared commands and lens evaluation against the same
 transition word. They use explicit profile/projection fixtures; these are not

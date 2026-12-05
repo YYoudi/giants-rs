@@ -1,5 +1,39 @@
 # Owned Delphi construction, physical state and animation
 
+## Canonical Delphi camera fields - 5 December 2026
+
+The common Delphi entry now retains one camera override owner for both the
+forced-view writers and normal-camera selection. A temporary owner-prefix borrow
+commits its selected identity, raw reference/matrix status and any failed prefix
+back to that same owner. Skipped preparation preserves every status bit; clear,
+owner binding and matrix selection keep their acquired stores. A failed required
+reference consumer prevents later shared writers or a fresh successful borrow.
+No separate persistent selection copy can drift from the override fields.
+
+The existing partial App lifecycle executes the acquired clear operator and
+reads its actual force/reference state for normal-view admission and pre-world
+display input. A reached forced or nonnegative-reference route is refused before
+physical advance until its required view consumer is bound. This does not claim
+the original global startup, a complete forced-camera dispatcher or the ordinary
+targeted controller. Reference status alone never proves matrix production.
+
+A private original-PC control interleaves owner binding, matrix selection, clear
+and the real dispatcher selection prefix across 96 supplied programs. It records
+reference requests and stops before lens production; reference bodies, the full
+camera/world schedule, rendering and native UI readiness are outside that
+control. Fresh prototype PS2 lookups retain unknown attribution. Actual App
+entry/water/re-entry and the owned Delphi camera composition remain separate
+runtime regressions. Dialog UI/clock/context adapters and the pre-heading bridge,
+local-target providers and remaining dash consumers are still required. The
+existing rendered executable and public download keep their separate receipts.
+
+Validation: 1,191 portable Rust tests, the 96-program original prefix comparison,
+the installed owned Delphi composition and all three App entry/water/re-entry
+controls pass. Strict workspace/all-target Clippy and formatting pass. The App
+controls use actual shared fields and supplied camera/command mutations; they
+are not ordinary forced-camera input or a new rendered receipt.
+
+
 ## Dialog-backed camera gate - 5 December 2026
 
 The legacy authored-camera `mode` input is the dialog-stack level, read by the

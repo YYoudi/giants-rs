@@ -57,6 +57,13 @@ identities. The viewport predicate retains **unknown** attribution after fresh
 prototype PS2 lookup; the new reader assigns no additional native identity and
 supplies no override route, query result or ordinary dash admission.
 
+The literal prototype PS2 `camera_set_camera` is an **unknown** navigation route
+for the acquired override writers and shared owner-selection prefix in
+[`camera_override`](../crates/giants-game/src/camera_override.rs). The common
+Delphi App now keeps their owner/status fields canonical through temporary
+prefix borrows. Raw status retention and required reference requests do not
+prove matrix production, original startup or complete forced-camera dispatch.
+
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the
 camera-owner/activity predicate in

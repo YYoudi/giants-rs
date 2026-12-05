@@ -3,7 +3,7 @@ use super::*;
 #[path = "delphi_motion.rs"]
 mod motion;
 use giants_game::{
-    camera_mode, camera_owner, camera_profile, camera_projection, mecc_camera_update,
+    camera_mode, camera_override, camera_profile, camera_projection, mecc_camera_update,
     player_camera, player_shell,
 };
 
@@ -50,7 +50,7 @@ pub(super) struct State {
     target_parameters: giants_game::delphi_target_camera::Parameters,
     objects: Vec<giants_game::player_world_collision::Object>,
     modes: camera_mode::State,
-    owners: camera_owner::State<ActorId>,
+    camera: camera_override::State<ActorId>,
     pose: mecc_camera_update::State,
     sequence: Option<player_camera::Sequence>,
     pub pending: bool,
@@ -86,9 +86,9 @@ impl State {
         let output = self.pose.output().ok_or("Delphi camera output absent")?;
         if self.pose.failure().is_some()
             || self.modes.failure().is_some()
-            || self.owners.failure().is_some()
+            || self.camera.failure().is_some()
             || output.number != camera_number
-            || self.owners.owner() != Some(owner)
+            || self.camera.owner() != Some(owner)
         {
             return Err("Delphi camera publication differs from its source owner".into());
         }
@@ -105,6 +105,11 @@ impl State {
         if self.pending || self.failure.is_some() || self.motion_failure.is_some() {
             return Err("Delphi target camera is pending or quarantined".into());
         }
+        if self.camera.enabled || self.camera.reference()? >= 0 {
+            return Err(
+                "Delphi normal camera requires its unforced negative-reference route".into(),
+            );
+        }
         let selected = active.player_owner()?;
         let physical = active
             .resident_states
@@ -120,14 +125,14 @@ impl State {
         // Current selection/owner/mode can change before the following view
         // pass. Keep the actual viewport producer distinct from them.
         let owner = self
-            .owners
+            .camera
             .owner()
             .ok_or("Delphi target camera owner absent")?;
         if physical.failure.is_some()
             || physical.number != stamp.physical_number
             || self.pose.failure().is_some()
             || self.modes.failure().is_some()
-            || self.owners.failure().is_some()
+            || self.camera.failure().is_some()
             || output.number != stamp.camera_number
             || active.resident_states.get(owner).is_none()
             || active.resident_states.get(stamp.owner).is_none()
@@ -187,7 +192,13 @@ impl State {
             // Explicit normal-profile inspection lifecycle. This does not
             // certify the original enclosing global reset or authored startup.
             modes: camera_mode::State::new(0, 1, 0.)?,
-            owners: camera_owner::State::new(None, 0),
+            camera: {
+                let mut camera = camera_override::State::default();
+                // Actual acquired clear writer in this explicit inspection
+                // lifecycle; not a claim about original global startup.
+                camera.clear_override()?;
+                camera
+            },
             pose: Default::default(),
             sequence: Some(Default::default()),
             pending: true,
@@ -500,9 +511,7 @@ impl Runtime {
                     sensitivity,
                     giants_game::mecc_subjective::PreWorldCamera {
                         modes: &state.modes,
-                        // Same explicit normal-profile inspection policy as
-                        // camera preparation; no native shared-global claim.
-                        forced: 0,
+                        forced: u32::from(state.camera.enabled),
                         profile: 0,
                         controlled,
                         owner: target_camera.owner,
@@ -542,10 +551,15 @@ impl Runtime {
                 parameters,
                 published_view: None,
             };
+            let reference = state.camera.reference()?;
+            if state.camera.enabled {
+                return Err("Delphi normal view requires the forced-view consumer".into());
+            }
+            let mut owners = state.camera.borrow_owner()?;
             let mut camera = player_camera::Normal::resume(
                 player_camera::Components {
                     modes: &mut state.modes,
-                    owners: &mut state.owners,
+                    owners: owners.state(),
                     pose: &mut state.pose,
                     catalog: &state.catalog,
                 },
@@ -555,7 +569,7 @@ impl Runtime {
                     seconds,
                     transition_input: false,
                     skip_floor: false,
-                    reference: -1,
+                    reference,
                 },
                 state
                     .sequence
@@ -567,6 +581,7 @@ impl Runtime {
                 active.bindings.player.ok_or("Delphi player absent")?,
             );
             state.sequence = Some(camera.into_sequence());
+            drop(owners);
             result?;
             let physical_number = active
                 .resident_states
@@ -669,10 +684,15 @@ impl Runtime {
                 parameters,
                 published_view: None,
             };
+            let reference = state.camera.reference()?;
+            if state.camera.enabled {
+                return Err("Delphi normal view requires the forced-view consumer".into());
+            }
+            let mut owners = state.camera.borrow_owner()?;
             let mut camera = player_camera::Normal::resume(
                 player_camera::Components {
                     modes: &mut state.modes,
-                    owners: &mut state.owners,
+                    owners: owners.state(),
                     pose: &mut state.pose,
                     catalog: &state.catalog,
                 },
@@ -683,7 +703,7 @@ impl Runtime {
                     seconds: 0.,
                     transition_input: false,
                     skip_floor: false,
-                    reference: -1,
+                    reference,
                 },
                 state
                     .sequence
@@ -715,6 +735,7 @@ impl Runtime {
                 Ok(())
             })();
             state.sequence = Some(camera.into_sequence());
+            drop(owners);
             active.resident_states = session;
             active.bindings = bindings;
             active.reported = false;
@@ -754,7 +775,7 @@ mod tests {
         let entry = active.payload.delphi_entry.as_ref().unwrap();
         let sample = entry.target_camera(active).unwrap();
         assert_eq!(sample.selected, active.player_owner().unwrap());
-        assert_eq!(Some(sample.owner), entry.owners.owner());
+        assert_eq!(Some(sample.owner), entry.camera.owner());
         assert_eq!(
             sample.physical_number,
             active
@@ -979,13 +1000,39 @@ mod tests {
                     .copies[0]
                     .actor;
                 let mut entry = active.payload.delphi_entry.take().unwrap();
-                let original =
-                    std::mem::replace(&mut entry.owners, camera_owner::State::new(Some(other), 0));
+                let original = std::mem::replace(
+                    &mut entry.camera,
+                    camera_override::State {
+                        owner: Some(other),
+                        ..Default::default()
+                    },
+                );
+                let physical_number = active
+                    .resident_states
+                    .delphi_physical(selected)
+                    .unwrap()
+                    .number;
+                entry.camera.bind_owner(Some(other), 4).unwrap();
+                assert!(entry.target_camera(active).is_err());
+                assert_eq!(
+                    active
+                        .resident_states
+                        .delphi_physical(selected)
+                        .unwrap()
+                        .number,
+                    physical_number
+                );
+                entry
+                    .camera
+                    .select_matrix(giants_game::procedural_aim::Matrix::identity())
+                    .unwrap();
+                assert!(entry.target_camera(active).is_err());
+                entry.camera.clear_override().unwrap();
                 let sample = entry.target_camera(active).unwrap();
                 assert_eq!(sample.selected, selected);
                 assert_eq!(sample.owner, other);
                 assert_eq!(sample.view_owner, selected);
-                entry.owners = original;
+                entry.camera = original;
                 active.payload.delphi_entry = Some(entry);
             }
             let display = &runtime
@@ -1147,17 +1194,17 @@ mod tests {
                         "source_delphi_display_frame ticket={ticket} mode={} view={} active={expected_display} camera_owner={:?}",
                         entry.modes.mode(),
                         entry.modes.view(),
-                        entry.owners.owner()
+                        entry.camera.owner()
                     );
                 }
-                assert_eq!(entry.owners.owner(), Some(owner));
+                assert_eq!(entry.camera.owner(), Some(owner));
                 assert_eq!(
-                    display.gate(number, entry.owners.owner(), owner).unwrap(),
+                    display.gate(number, entry.camera.owner(), owner).unwrap(),
                     expected_display
                 );
                 assert!(
                     display
-                        .gate(number + 1, entry.owners.owner(), owner)
+                        .gate(number + 1, entry.camera.owner(), owner)
                         .is_err()
                 );
                 if expected_display {
