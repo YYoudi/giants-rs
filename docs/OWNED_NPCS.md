@@ -9,6 +9,670 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Large Ripper lethal marker ownership, 5 December 2026
+
+Runtime `78c69d78b6f42dad13014d53cf933bd8c92dec3d`, GNU executable SHA256
+`97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb`,
+includes main `f69ee17` and passes a 226.000-second rendered The Wife control.
+The actual free class230 actor160 dies on tickets1/3 at steps8246/8559, from
+pistol shots10/14, with no held-player parent. Both corpse cores retire and both
+normal menu returns release all entities and audio assets; a pending request on
+the first return is cancelled with its consumed audio owner, while the second
+logs pending=false. Four actual enemy projectiles launch. Mecc receives actual
+35.441536 and20 damage on ticket1 and43.533672 on ticket3, with controller recoil.
+There is no actor quarantine or lethal-service refusal. This receipt observes
+ranged attacks, not horizontal NPC displacement. The inspected final image is
+the mission-selection menu, not a combat screenshot. Supplied player/menu
+commands exercise ordinary consumers; Windows input and full effects fidelity
+remain unverified. Use the normal menu route documented below: Preview tools >
+Browse all missions > Mecc Story2 > The Wife, with configured movement/look,
+right mouse thrust, Space boost, left mouse pistol and Escape to return. No
+script or environment variable activates the Rippers. The earlier 112/113 free-large controls failed at the missing
+class219 lethal consumer and do not establish this success.
+
+The same binary's 251.531-second Story1 regression exits0 and observes actors
+6/7/61 moving more than five horizontal units on both tickets, twelve enemy
+launches, five actual projectile injuries, two pistol deaths (actors6/61), two
+corpse retirements and two menu returns with zero entities/audio assets and
+pending=false. Its overall and legacy bounded acceptance are **false**: the
+unimplemented action1 actor76 is quarantined on each entry, and the original
+specific objective-credit endpoint is not satisfied. Only ticket1's actual
+placement2 death is credited1/4; no ticket3 credit is inferred from actor61's
+retirement. These observations establish the delivered NPC subset, not complete
+Story1 admission, progression or mission completion. The final image is again
+the selection menu. Mission rules are preserved.
+
+A separate 87.141-second same-binary nonlethal pistol capture passes with one
+enemy launch and no actor quarantine. Its inspected view shows Mecc, the living
+large Ripper and actual blood quads. Pose/material and blood placement/scale
+fidelity remain incomplete. The pinned VP8-only dashboard display copy carries
+this limited scope; it is not the final menu image or a death/cleanup receipt.
+Synthetic validation passes1148 workspace tests (326 ignored), the installed
+marker lifecycle control,45 Python tests and strict all-target Clippy. Genuine
+Windows input remains unverified: activation failed twice after the documented
+single window refresh/retry, and the isolated manual test was stopped.
+
+The ordinary pistol lethal consumer now handles the actual class219 marker
+owned by a free large Ripper. The acquired PC callback marks that child for
+retirement; it does not select the retreat closing animation. Session validates
+its reciprocal identity, non-running frame and actual active lethal damage
+scope before marking. A private witness distinguishes this request from an
+arbitrary flag write. The existing common retirement clears references and
+releases external assets before unlinking; a pending history is retired without
+claiming that its callback ran. Other hierarchy/group/protected-target profiles
+still refuse rather than acknowledge missing consumers.
+
+Fresh prototype PS2 lookup retains raw `object_destroy` as an **unknown** naming
+candidate for PC debug-1.1 0x0049dd60, called from 0x004dafd0. Four private
+original-helper controls preserve all other object bytes while marking; they do
+not validate native world cleanup or graphics. No new attribution is confirmed,
+no prototype signature/layout is imported, and prior PC aliases remain retained
+in private evidence. The source-owned marker control also checks rejection
+outside the damage scope, duplicate requests, unchanged animation mode, pending
+history and actual common cleanup. Other death endpoints in that CPU fixture
+are supplied services, not rendered fidelity evidence.
+
+### Ordinary radial projectile damage, 5 December 2026
+
+Runtime `4e287ef43b3f563a329f0e5b44eaaf143bf649b0`, GNU executable SHA256
+`cc44dd67dfdb43709aa985fdd81444659a83007d57d4b49924636835508ed1cd`,
+passes a 123.094-second rendered Story1 player-injury control. Three classic
+actors move and six enemy projectiles launch. All six ground reactions complete
+the actual radial traversal, effect/audio submission and source retirement, with
+zero projectile quarantines or missing-health refusals on this receipt. One
+actual kind2 hit removes 11.0416765 player health and changes current velocity;
+three subsequent classic melee hits remove25 each. The inspected image shows
+Mecc, a cropped nearby Ripper and HUD health14. Pose/camera fidelity is incomplete.
+
+The traversal reads the actual additional Session list and live health, not a
+scene census. Its context decision belongs to the persistent process owner;
+the actual shared elapsed clock supplies Vimp signal writes. Mecc damage uses
+the current controller's ANM auxiliary center, canonical source attribution,
+existing injury/impulse/audio/death services and a consumed callback scope.
+Each distinct native ground/expiry request can execute once; the same callback
+cannot replay. A late refusal preserves already executed health/RNG/effect
+prefixes and is not reported as full reaction completion.
+
+Class53/state7 pub health was the concrete traversal blocker, even outside the
+blast radius. Its actual source constructor now owns zero accumulated damage
+and its configured limit. Two exact original-PC controls start from poisoned
+free/template storage and then execute the real kind2 dispatcher and wrapper:
+the constructed health is zero and the complete header stays unchanged by the
+hit. The Rust bridge preserves this callbackless behavior, adding no damage,
+destruction or building readiness. No general missing-health default is supplied.
+
+Earlier source `e01b3f6` observed two real radial injuries but failed later in
+each affected traversal on the pub health dependency. Source `3d7b795` identifies
+that class/state, but its bounded graphical control fails to observe radial
+injury before a melee injury triggers capture. Neither receipt substitutes for
+the successful runtime above. A corrected per-callback consumption latch also
+preserves distinct legitimate ground and expiry requests.
+
+Strict Clippy and 1,142 workspace tests pass, with 323 installed controls ignored.
+Fresh prototype PS2 constructor/dispatch/context/hurt lookups remain **unknown**;
+no new name attribution is confirmed. Original aliases, raw symbols, detailed
+controls and source inputs stay private. No PS2 ABI or memory layout is imported.
+
+This verifies ordinary Mecc radial injury, not complete NPC combat: action1
+remains quarantined, other active radial recipients and declared-object impact
+branches still require their real consumers. No NPC death, full effect expiry,
+menu/re-entry or Windows-input acceptance is claimed by this control. Earlier
+receipts for those paths remain distinct. The normal menu and controls below
+activate NPCs without a script or environment selector; the diagnostic supplies
+ordinary player/menu commands only. No competing preview download is published.
+
+### Authored action2 guard connected, 5 December 2026
+
+Runtime `56d84d8d3aa30ab8b9fa9a0e511b80b49e8bb552`, GNU executable SHA256
+`5c030dc3cb59dbbb6d4cdf75516309e7d375f1aa0839b5f1f1f90b680ca3472d`,
+combines the current main's Kabuto work with the distinct class73/action2 guard.
+Story1's declared guard now initializes, selects targets, faces the player and
+fires through canonical Session ownership and the ordinary projectile factory.
+It remains stationary as declared; it is not substituted with action3 pursuit.
+The mobile action3 actors retain ordinary movement and attacks. No activation
+variable is required on the normal menu path described below.
+
+The actual order is primary, secondary, object time, ANM, finalization. Guard
+secondary fire consumes its real active selector and previous completed muzzle
+cache before this frame's ANM; it must not require future ANM completion. Current
+owner, channels, epoch and one-shot guards remain enforced. Cold/foreign sources
+are refused before projectile, effect, audio or random allocation.
+
+The combined build's rendered Story1 control runs219.250 seconds: three mobile
+actors move and20 enemy projectiles launch. A shot owned by the selected guard
+is independently observed reaching the existing radial-consumer refusal. Actual
+classic melee removes player health. Only the distinct action1 large actor is
+quarantined. The player then dies: **the two-cycle encounter control fails**, with
+no NPC death, corpse retirement or final capture on this receipt. The Wife's
+separate153.969-second control also fails by player death before its surviving
+throw endpoint. Do not transfer earlier successful controls to this binary.
+
+Earlier runtime `f59bbcb721c59d9d6a239c65077d5a7cea46fee4`, executable
+`da6e68654b700e4657f216d86c05779f8147777452b15a696537556dfd025c2f`,
+observes the guard's own shot, actual pistol death, source1/4 credit, corpse
+retirement, clean menu return and re-entry. Its second encounter fails by player
+death, so the complete two-cycle result also remains failed. The earlier guard
+build's secondary-phase refusal is preserved as a failed intermediate result.
+
+Strict workspace Clippy and synthetic workspace controls pass:1,140 tests pass,
+323 installed-data controls remain ignored. Two separate32-case original-PC
+comparisons cover guard mode85 and initial/common mode0/86; these are supplied
+CPU fixtures, not complete native-world or graphical fidelity. Fresh prototype
+PS2 lookups for primary, selector, launch and reference helpers remain **unknown**;
+no new attribution is confirmed, no old PC alias is removed and no PS2 ABI or
+memory layout is imported. Raw symbols and detailed controls remain private.
+
+This is a partial runtime integration, not full acceptance: action1, active
+radial/peer-hit consumers, complete death effects/items, other map prerequisites
+and actual Windows-input combat remain open. The guard firing observation does
+not acknowledge damage from a refused radial blast. Rendered controls supply
+normal player/menu commands, without actor/health/clock/RNG overrides. No new
+downloadable preview is published by this NPC milestone.
+
+### Story1 combat and real objective owners, 5 December 2026
+
+Runtime `136ce6947d701c6716d6c5c149e6c5d430c01cfa`, GNU executable SHA256
+`8cfc716c028668ce821aaf035120f567f099bcb7dd6f5d93db45f757a87e7e83`,
+passes two bounded rendered Story1 / A Boy Called Timmy encounters in 349.703
+seconds. Both source-action3 actors move on both sessions; the scene emits26
+enemy projectiles. Actual pistol kills occur on owner7/placement3 at step8761
+and owner6/placement2 at step7663 after re-entry. Each actual death consumes its
+own mark and credits the fresh source counter to1/4. Both corpse cores retire;
+both menu returns leave zero entities/audio assets with no pending audio.
+The final mission-selection image is inspected. No pistol callback or mission
+collection is refused on this receipt.
+
+This is **bounded encounter acceptance**, not whole-map combat: the source
+action2 classic and action1 large actor remain quarantined on each entry, and19
+enemy radial-blast attempts retain their missing active-hit/Vimp-alert consumer.
+No injury from those refused blasts is acknowledged. The complete mission,
+all four credits, native scheduling and full death FX/items remain unverified.
+The diagnostic's full acceptance remains false separately from its successful
+bounded encounter result. No actor is moved or assigned a different action.
+
+The same binary passes a105.140-second The Wife hold/throw/release control.
+Actual class230 owner160 holds Mecc at step8383, throws/releases at8646 and
+inflicts25 damage through the ordinary controller, leaving health75. Its
+inspected encounter image shows free Mecc and the large Ripper, with imperfect
+pose/camera presentation. No Ripper actor is quarantined. This is a separate
+player-injury control, not another death/menu cycle or a claim
+that the earlier35-point melee injury also occurred on this receipt.
+
+The changes connect current canonical Ripper death and callbackless proximity
+owners under [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md). Maps without a
+Vimp collection component now advance their actual objective program with the
+shared current clock and their real localized notice catalog. A credited owner
+survives only matching witnessed retirement. Pistol retaliation publishes to
+the constructor's existing cold slot before a peer's first primary; it does not
+fabricate that peer's complete combat state or waive its unported action.
+
+Earlier intermediate receipts remain distinct: the first pilot failed terrain
+route sampling; the next exposed missing cold-peer retaliation publication and
+was stopped after its callback failure; the following completed two encounters
+but never advanced objectives without Vimps. None establishes this final credit.
+The corrected supplied-input pilot can use normal direct jet commands when no
+sampled route exists, retaining actual fuel, terrain and building collisions.
+
+To test normally: launch with `--data-root <installation> --mecc-menu`, then
+**Preview tools > Browse all missions > Mecc Story1 > A Boy Called Timmy**, or
+**Mecc Story2 > The Wife** for the large Ripper. Use configured movement/look,
+right mouse jet, Space boost, left mouse pistol and Escape to return. No script
+or environment variable activates these NPCs. The rendered controls supply
+player/menu commands; genuine Windows-input combat remains unverified.
+This source/local-build milestone does not publish a competing preview download.
+The .12.04.1 download remains a separate older receipt.
+
+Fresh prototype PS2 lookups retain the existing probable death/proximity
+attributions and unknown `ripper_shot` relationship. No new correspondence is
+confirmed, no former alias is removed and no prototype ABI/layout is imported.
+Installed owner controls and1,137 portable tests pass, with strict workspace
+Clippy. Raw inputs, controls and full receipts remain private.
+
+### Authored actions and wider Mecc encounters, 5 December 2026
+
+Revision `823aed7` preserves the declared action3 through the acquired PC
+ordinary entry/primary, surface, firing and typed-contact consumers. It does not
+rewrite it to action0. Current canonical source action must still match each
+owned snapshot. Actions1/2/100/101 retain their distinct unported continuations;
+no provider, state or readiness is substituted for them. The existing damage
+callback's separate nonzero-action policy is unchanged.
+
+A fresh prototype PS2 `ripper_move` lookup remains **unknown** attribution.
+Read-only original-PC controls compare actions0/3 through the shared initial
+mode/sound boundary: 512 paired contexts / 1,024 original invocations, including
+214 entered and 298 skipped pairs, agree while retaining the input action.
+Original clock/player/distance/sound helper code executes with supplied fields,
+offline mode, no slow areas and an absent sound registry. Only the retained
+input action is normalized for comparison. This stops before class perception;
+it is not complete callbacks, live world scheduling or runtime acceptance.
+
+Its GNU executable SHA256
+`ce7bf8d1303c908c100f6a74e392d5d0a9e46d0e2bd4e3f0519269f273eb9b60`
+passes a **bounded** Story1 action3 chase/flight observation in 203.282 seconds.
+All four ordinary-action actors complete frames instead of only the previous
+two; both actual action3 owners6/7 move horizontally more than five units. The
+selected canonical actor moves at least twenty units and its own projectile
+reaches the eighty-revision observation endpoint. Twenty-three enemy launches
+occur across the scene. The inspected image shows a living classic Ripper close
+to Mecc with health100, with substantial camera occlusion; it does not establish
+clear projectile pixels or native visual fidelity. The player/menu commands are
+supplied; no NPC pose/action, health, RNG, clock or provider is overridden.
+
+The same run retains **three actor quarantines**: the action2 classic and action1
+large owner refuse their initial continuations; an action0 actor later refuses
+the unbound objective-owner combat guard. Actual projectile/player contacts
+also retain that refusal. No death, retirement, menu cycle, reciprocal injury or
+whole-map combat acceptance is claimed. The wrapper deliberately reports full
+encounter acceptance false separately from the observed chase. The
+encounter image is not a full combat receipt. These limits must accompany any
+main integration of this profile.
+
+A same-binary High Village regression passes two complete movement/pistol-death/
+corpse-core-retirement/menu-re-entry sessions in 218.390 seconds, with one actual
+enemy launch and moving actor227 on both tickets. Both returns release all
+entities/audio assets and no Ripper actor is quarantined. Both audio snapshots
+retain a pending request, unlike the earlier independently pinned High Village
+receipt. The final mission-selection image is inspected. Full death FX remain
+held at their existing initial-skip boundary. This preserves the already
+delivered encounter while the new Story1 profile remains separately bounded.
+
+A same-binary The Wife close-interaction regression passes in 95.172 seconds.
+The actual class230 owner160 inflicts a35-point melee injury at step8713, holds
+Mecc at8800, then releases/throws at9152 with an additional25-point kind3 injury.
+The ordinary controller copies both actual damage responses; the inspected
+image shows free Mecc at health40 and the Ripper. No actor is quarantined.
+This verifies the shared contact/parent/damage consumers on this receipt;
+it is not another death/menu cycle or Windows-input control.
+
+The guarded supplied-input diagnostic now accepts explicit missions from the
+source Mecc catalogs. Ordinary menu parsing, scenario bounds, player admission,
+AI and collision remain responsible for availability. An optional read-only
+source-action selector follows actual canonical actors without hiding other
+actors or their quarantines. It never activates Rippers or changes their action.
+
+Earlier rendered controls on revision `e993bf8` remain **failed**: Story1's first
+mission moves two ordinary actors and launches twelve projectiles, but initially
+refuses four actors with other authored actions; both remaining actors later
+refuse combat because their mission objective program has unbound live owners.
+Story4's first mission launches three projectiles, then both large Rippers reach
+the same objective-owner barrier. Neither control establishes a death, clean
+menu cycle or playable whole-map encounter. Grandpa Borjoyzee on main `accf93c`
+is refused before gameplay because its command11 does not request the supported
+marker relocation. Do not waive these failures or invent a zero counter, marker
+or player pose. The mission lane retains entry/progression ownership.
+
+### High Village ordinary combat blockers, 5 December 2026
+
+Runtime `560782af0aa8dfe1de6c15ff4bcf4d5dc9a2d7a4` resolves two encountered
+ordinary consumers rather than enabling a diagnostic-only NPC path. First, the
+combat guard binds the actual campaign death-objective producer, reused from
+`4b9ea008e7400af63af53e87b6146b33920041e0`; MISSION_PROGRESSION.md records its
+separate ownership and bounded acceptance. An absent program is never replaced
+with a default counter. Second, Ripper effects use the same current canonical
+class53/state7 pub platform projection as the ordinary building consumer.
+Session body identity, current posed triangles, header fields and the acquired
+footprint-policy/raster decisions supply that projection. The whole pub cohort
+is validated before updating effect query inputs; stale, absent, foreign or
+unprovided owners remain errors. Other platform candidates retain their guards.
+This is a current-body query projection, not native cache/neighbor registration
+or complete native world-list scheduling. No clock/RNG or readiness is supplied.
+
+Its GNU executable SHA256
+`6884067aa87bc0b30f2b2c8ac8456e8b0870a3ef9d9a39134373756e401becf2`
+passes two rendered High Village encounters in 206.516 seconds. Each session
+admits its two declared class73 owners; actor227 moves horizontally more than
+five units on both tickets. Two actual enemy projectiles launch and expire
+through the ordinary consumers, passing the formerly failing effect boundary.
+Ticket1 pistol shot11 kills actor227 at step9701; fresh ticket3 shot13 kills its
+actor227 at step9804. Both corpse cores retire one resident, 88 payload bytes and
+three registrations. Both menu returns leave zero entities/audio assets with no
+pending audio and no actor quarantine. The final mission-selection image is
+inspected. These are supplied normal player/menu commands, not Windows input,
+actor poses/states, health, RNG, clock or availability overrides. No player injury
+is established by this particular control. The source death effect remains held
+at its explicit unacquired initial-skip boundary; corpse-core retirement does
+not establish complete death FX or loot.
+
+A separate actual encounter capture on the same binary exits0 in 94.203 seconds,
+after a genuine pistol injury. The inspected image shows a living classic
+Ripper facing the free Mecc, impact blood, the second declared Ripper in the
+background and player health100. This supplies the encounter view independently
+of the two-cycle final-menu capture; it does not add enemy-hit or death proof.
+
+A same-binary RoadHome regression also passes two encounter/death/core-retirement/
+menu-re-entry sessions in 83.360 seconds with the ordinary carried wife, three
+enemy launches and no actor quarantine. Both returns release all entities/audio
+assets, but both audio snapshots retain a pending request. This is a separate
+receipt and does not inherit the earlier RoadHome build's drained-audio result.
+
+The earlier High Village controls on main `4951202` and observation `738fcbc`
+remain failed. The first refused pistol combat for the absent objective program;
+the latter completed one death/menu cycle but failed on the next session's real
+pub addition during projectile effects. Zero actor quarantines did not make
+those whole-component failures acceptable. Keep these receipts distinct from
+later connected-build acceptance.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> High
+Village. Approach the declared Rippers using configured movement, right mouse
+thrust, Space boost and left mouse pistol. No NPC activation flag is required.
+Full mission completion, all declared actors, hot/linked-kill, active peer/radial
+hits, complete death effects/items and Windows-input combat remain separate.
+Fresh prototype PS2 lookups add no confirmed identity: the reused
+`mission_check_obj_death__FP6OBJECT` route remains probable; `collgrid_make_grid`
+and `collgrid_forcemake_grid` remain unknown routes for the footprint services.
+
+### RoadHome encounters with the carried wife, 5 December 2026
+
+Revision `2ed71b88b07f7623089ef9a699a1556fecb60d55`, GNU executable SHA256
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+verifies the existing ordinary Ripper and carried-Mecc consumers on RoadHome.
+The failed earlier pilots were aiming through the underside of an actual
+support building. A read-only frame inspection shows that collision scene and
+the retained carried load; it does not establish an NPC encounter. The corrected
+supplied-player pilot follows the actual authored return destination until
+outside its initial support bounds, then resumes the ordinary Ripper pursuit.
+No collider, player/NPC pose, carried actor, damage or mission state is changed.
+This changes diagnostic commands, not ordinary admission or gameplay behavior.
+
+A separate two-session encounter/death/retirement/menu-re-entry control exits 0
+in 77.109 seconds. Both sessions admit their own seven class73/one class230
+owners, and class73 actors 174 and 175 move horizontally more than five units.
+Four actual enemy projectiles launch. Pistol shot 11 kills actor 174 at step 2251
+on ticket 1; fresh ticket 3 kills its actor 174 with shot 13 at step 2382. Both
+corpse cores retire one resident, 88 payload bytes and three registrations.
+Ticket 3 receives an actual 25-point melee hit and a 10-point projectile hit,
+with canonical damage and controller responses copied while carrying the wife.
+Both returns leave zero entities/audio assets with no pending audio. No Ripper
+actor is quarantined. The final mission-selection image is inspected.
+
+A separate bounded inspection on this same binary exits 0 in 32.797 seconds:
+it observes the real building departure, a pistol death and an actual 10-point
+enemy projectile injury. Its inspected image shows the carried wife, free Mecc
+at health90 and the Rippers outside the building. This is supplementary scene
+evidence; its inspection endpoint is explicitly not encounter acceptance and
+does not replace the complete two-session control above. The earlier failed
+navigation receipts remain failed. Full death FX/items, all actors' behavior,
+mission completion and native fidelity remain separate.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> The Road
+Home. Leave the starting structure toward the mission destination, then
+approach the declared Rippers. Use configured movement, right mouse thrust,
+Space boost and left mouse pistol. No NPC activation flag is required. These
+checks supply player/menu commands and do not establish Windows-input gameplay.
+The related prototype PS2 `MeccPhysicsExApplyLocation` navigation key remains
+unknown; the inspection acquires no PC routine or new attribution.
+
+### Authored Story2 encounter coverage, 5 December 2026
+
+The ordinary component already follows each selected scenario's declarations;
+its diagnostic was restricted to The Wife. Revision
+`6b4aba5de5eb75aa172e4282bc5b00be4840cc2a` admits the existing five Story2 scenario
+indices to that guarded supplied-player diagnostic, without changing ordinary
+NPC admission or AI. The installed declaration/binding control passes for all
+five scenarios with their separate populations. This is not live encounter proof
+for all five, nor evidence about other worlds.
+
+Its GNU executable SHA256
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two rendered Starving! NPC-death/menu/re-entry cycles in 182.875 seconds.
+Each session admits its actual seven class73 and four class230 owners. Class73
+actor 161 moves horizontally more than five units in both sessions; two actual
+enemy projectiles launch across the control. Pistol shot 12 kills actor 161 at
+step 6476 on ticket 1; fresh ticket 3 kills its actor 161 with shot 11 at step
+6437. Both corpse cores retire one resident, 88 payload bytes and three
+registrations. Both returns leave zero entities/audio assets with no pending
+audio; no Ripper actor is quarantined. The final mission-selection image is
+inspected.
+
+A separate actual Starving! encounter image on this same binary exits 0 in
+78.860 seconds after pistol shot 3 causes 12 damage and 24 blood particles.
+The inspected image shows the living Ripper facing the free Mecc on the beach,
+with impact blood and player health 100. This separates the actual encounter
+view from the two-cycle final-menu capture. All controls supply ordinary player
+and menu commands, not NPC poses/states, health, RNG, clocks or Windows input.
+They do not establish all actors' full behavior or mission completion.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> Starving!;
+use configured movement, right mouse thrust, Space boost and left mouse pistol.
+No NPC activation flag is required. RoadHome's first navigation control stalls
+at an actual collision owner; it is a failed supplied-player route, not a passed
+encounter or a demonstrated Ripper AI failure. A separate local collision-bound
+route experiment also stalls before the encounter and remains outside this
+delivery. Both failed receipts are retained; the later RoadHome delivery above
+addresses the supplied approach and encounter. Preserve the actual carried-wife load, collision
+and control owners while diagnosing this limit; do not remove a collider or
+force a player/NPC pose to reach the target.
+No native-function acquisition or new prototype PS2 attribution is made here.
+
+### Rendered pistol kill while held, 5 December 2026
+
+Observation/probe revision `d4761ce9f613a472d2cf37eacceab8a2cad165ea` uses the
+already integrated ordinary pistol, Ripper hurt/death and marked-parent release
+consumers. Its GNU executable SHA256 is
+`ff8bf6c4872cffbc403b04970d60711c26dc2a8cf7f005168a9c3f7426d5e673`.
+It adds explicit parent identity to actual emitted-shot/contact logs, separately
+from the older `held` field that means fire-button state. It changes no ordinary
+weapon, NPC, damage or parent behavior.
+
+A rendered The Wife encounter exits 0 in 147.734 seconds. The actual class230
+actor 160 holds Mecc at step 11113. Shots 11 through 14 are emitted while its
+parent identity is active and hit that same actor. Actual injuries advance from
+48 to 60, 72 and 84; shot 14 completes the death callback at step 11294. The
+normal marked-parent consumer releases the controller at step 12396 and the
+corpse core retires one resident, 88 payload bytes and three registrations.
+The inspected image shows a free Mecc with health 100. This is a supplied-player
+command GPU control, not a Windows-input encounter or complete death-FX proof.
+Its pilot first inflicts ordinary pistol injuries, then approaches for the real
+RNG-selected grab and fires again; it supplies no actor pose/state/health or
+service availability.
+
+A separate two-session rendered held-combat/menu/re-entry control exits 0 in
+295.797 seconds on the same executable. Ticket 1 kills actor 160 with held shot
+17 at step 12500 and releases at 13783. Ticket 3 kills its fresh actor 160 with
+held shot 12 at step 8423 and releases at 9545. Both corpses retire and both menu
+returns leave zero entities/audio assets. The first audio snapshot retains a
+pending request; the second does not. The final mission-selection image is
+inspected. No Ripper actor quarantine occurs. Ticket 1 also observes four lethal
+contacts refused by the existing hierarchy/group/protected-target guard, a real
+throw and subsequent melee injury, before another natural grab permits the
+bounded death path. This preserves that unsupported lethal variant; it does not
+claim every lethal contact succeeds. Both players survive their session endpoint.
+An earlier repeat launch rejected its incomplete diagnostic selectors before
+gameplay; its failed setup receipt remains separate from this accepted control.
+
+Fresh prototype PS2 `mecc_fire` and `ripper_shot` lookups remain **unknown**
+attributions. No new identity, signature or layout is imported. A separate normal
+main Windows launch displays the menu but twice refuses tool window activation
+after recovery; it establishes no new keyboard/mouse interaction acceptance.
+
+### Rendered positive grab and throw, 5 December 2026
+
+Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) into main
+`fe77645aabafe18309e564c1fb197b7daa38504a`. The exact main rebuild is byte-identical
+to the runtime below. Its [Windows workflow](https://github.com/YYoudi/giants-rs/actions/runs/47467860213)
+and Pages deployment complete successfully. Source/local main availability is
+separate from the older downloadable preview.
+
+Runtime `33d6c839256cd7d141b3b56cb013b1b9db83c6ed`, MinGW executable SHA256
+`648cbc31cbd20699b5765db3f5903e4e7ef95e5f4bcfef40b8aaa4ca5a273387`,
+connects the ordinary class 230 modes 69/70 positive path. It uses the real ordered
+contact query, current partial Mecc body reference 4 and Ripper reference 0,
+canonical actor identities/epochs and the actual controller. The retained Mecc
+descriptor keeps advancing during the hold. Release clears the parent, copies
+the source-scaled impulse into the controller, then executes the shared kind 3
+damage/voice/death guards. It never substitutes mode 68 or a supplied injury.
+The common marked-parent prefix also has an explicit controller release; its
+linked-kill child variant still requires an actual death consumer. After release,
+contacts are rebuilt against the same partial-controller pose used for drawing.
+
+A rendered The Wife encounter exits 0 in 111.125 seconds: actual hold at step 10820,
+current held poses through the source animation, release at step 11090, actual 25-point
+damage and controller health 100 -> 75. The inspected capture shows the released
+Mecc airborne and the living Ripper. A separate complete two-session rendered
+hold/throw/cancel/re-entry control exits 0 in 209.281 seconds on this same binary.
+Ticket 1 holds at step 8858 and throws at 9239; fresh ticket 3 holds at 11264 and throws
+at 11551. Both throw callbacks inflict 25 points. Both returns release all session
+entities/audio assets with no pending audio. The final mission-selection image
+is inspected. No Ripper actor quarantine occurs in these accepted controls.
+
+A further rendered active-hold cancellation/re-entry control exits 0 in 237.235
+seconds on the identical main executable. Ticket 1 binds at step 14310 and fresh
+ticket 3 at step 10021. Each actual hold is cancelled through the common menu
+request before a throw; neither session emits a throw release. Both returns leave
+zero entities/audio assets. Both audio snapshots retain a pending request.
+The final mission-selection image is inspected. This checks cancellation during
+the parent relationship, separately from cancellation after a completed throw;
+it supplies player/menu commands and does not establish Windows-input gameplay.
+
+A separate reciprocal pistol/Ripper-death/menu re-entry regression exits 0 in
+248.812 seconds on the same executable. Class 73 actor 164 dies at 10529 on ticket 1
+and 11737 on ticket 3; both corpse cores release one resident, 88 payload bytes and
+three registrations. Both returns leave zero entities/audio assets. The second
+audio snapshot retains a pending request, so this control does not establish
+all-queues-empty audio cleanup. Its final mission-selection image is inspected.
+
+The controls supply ordinary movement/look/right-mouse commands and menu/opening
+skip requests over the common runtime. They do not supply NPC placement/modes,
+RNG, clocks, health or service success, and are not Windows-input encounters.
+Earlier approaches that ended in actual Mecc death before a hold remain failed
+controls, not rendered acceptance. One earlier hold-only image reaches the real
+binding but shows substantial camera occlusion inside the Ripper. Camera behavior,
+native parented Mecc physics/blending, hot/linked-kill variants,
+active peer/radial hits, broader death FX and
+health-item presentation remain incomplete. The full Ripper goal remains open.
+
+The prototype PS2 keys `ripper_move`, `object_lock_logic` and `mecc_animselect`
+remain **unknown** attribution routes. No signature, ABI or layout is imported;
+no new identity is confirmed. Fresh private worksheets pin both binary identities
+and old PC aliases. Five complete original-PC primary controls check the throw
+clock/order with supplied gates, query, facing, globals and hurt boundaries.
+Six original common-reference-prefix controls check marked parents, retained
+reference indices and the separate linked-kill flag; they do not execute the
+outer death/retirement services. These controls are distinct from the actual
+rendered evidence above and from complete native fidelity.
+
+Normal menu/controls are the same as below: approach the declared large Ripper
+in The Wife and use normal movement/jet controls. The original attack choice,
+contact range and placements are preserved. No script/environment activation
+is required. This source milestone does not update the .12.04.1 download.
+
+### Rendered missed-grab combat and failure/retry, 5 December 2026
+
+Merged through [PR #39](https://github.com/YYoudi/giants-rs/pull/39) into main
+`50e6af047f1ce15045aa0f7aa601207f2b577277`. Its exact local rebuild and the
+rendered runtime below have byte-identical executables, verified by hashing
+both files. The [main Windows build](https://github.com/YYoudi/giants-rs/actions/runs/47456567664)
+completed successfully; CI success is separate from the rendered controls.
+The public .12.04.1 download remains an older receipt, not this main executable.
+
+Runtime `c399276e5641d090797b56ed00b5a8dd6ba4bdbe`, MinGW executable SHA256
+`d73080e524555450afe057993ead89379018e743ac0d3a02dd07016a7f014928`,
+connects ordinary mode69's wind-up and real missed-grab continuation. Its current
+Mecc packet carries the actual controller radius; the query consumes the owned
+primary reference point, real ordered Session list and current contact bounds.
+The alternate-attack RNG and positive-hold refusal remain unchanged in meaning.
+
+The rendered The Wife control exits0 in196.125 seconds: class230 owner160
+continues through mode69, inflicts three actual35-point melee hits and reaches
+Mecc health0, completed death and the sourced Retry Mission? screen. The inspected
+capture shows the dead Mecc, living Ripper and failure choices. No NPC pose,
+damage or successful service is supplied.
+
+A separate complete rendered death/retry/death/quit control exits0 in190.797
+seconds on the same executable. Both sessions receive three actual35-point
+hits. Yes releases the first Session and constructs the same mission with new
+health100 ownership; No after the second death returns to mission selection.
+Both sessions release all audio assets with no pending audio. The endpoint
+reports zero entities and idle runtime, and its mission-menu capture is inspected.
+A separate reciprocal pistol/Ripper-death/menu re-entry control exits0 in228.969
+seconds on this same executable. Both class73 deaths complete their real
+callbacks; each corpse releases one resident, 88 payload bytes and three
+registrations. Both returns leave zero entities/audio assets and no pending
+audio. The final mission-selection capture is inspected. No Ripper actor
+quarantine is observed in these three accepted controls.
+
+Normal path: Preview tools -> Browse all missions -> Mecc Story2 -> The Wife.
+Skip the running opening with Escape, use WASD, right mouse thrust, Space boost
+and left mouse pistol. Approach the authored Rippers. Actual bounded Mecc death
+opens the sourced failure screen after its source-clock delay; Yes retries and
+No returns. These features require no activation script or environment selector.
+The controls above supply player/menu commands over these same ordinary paths;
+they do not establish Windows-input or complete native fidelity.
+
+Positive grab/throw was outside this earlier runtime; see the later continuation
+above. Active radial/peer-hit paths, excess/hot death variants and full fidelity
+remain incomplete. This source milestone is not an update
+to the published .12.04.1 download. No new prototype PS2 identity is confirmed.
+
+### Grab-selector dependency and main recheck, 5 December 2026
+
+The local mode69 caller now keeps its actual target/facing prefix, animation51
+clock gate and ordered Session contact query. The ordinary partial controller
+supplies its current collision radius alongside the existing current contact
+geometry. Six whole original-PC primary controls check the wait, missed query,
+lost-target and positive binding order with explicitly supplied service
+boundaries. A positive selection still refuses the unimplemented held-player
+consumer before creating a parent relationship. This is not a delivered grab or
+throw, and must not be presented as fixing the complete encounter.
+
+`ripper_grab_query` implements the independently acquired PC grab-candidate and
+held-target selection helpers. Twenty-six cases execute both original helper
+bodies and agree with Rust, with an explicitly supplied reference point and
+ordered cohort. The control also executes the original state classifiers and
+distance helper. Three portable regressions and strict workspace/all-target
+Clippy pass. This is a dependency: no ordinary hold, throw, player/controller
+binding or complete mode69/70 availability is established. Prototype PS2 `ripper_move`
+and `object_lock_logic` remain unknown attribution routes; old PC aliases are
+retained privately.
+
+A fresh rendered supplied-command run on the exact main executable identified
+below observes changing Ripper positions and completed ordinary motion frames,
+but reaches the 24000-step navigation assertion in 218.9 seconds while following
+retreat. It establishes neither a new melee/death acceptance nor a successful
+complete encounter. The separate Windows check observes the normal main menu;
+input and one fresh-window activation recovery both fail with
+`failed to activate captured window`. The owned test process is stopped. No new
+Windows gameplay-input result, main change or downloadable preview is claimed.
+
+### Earlier local failure-loop attempts, 5 December 2026
+
+The failure continuation and source-menu/retry wiring are implemented in the
+NPC worktree, independently of any diagnostic selector. The central contract
+and source-count/menu controls are in MISSION_PROGRESSION.md. This follow-up
+is not merged or included in a new downloadable preview.
+
+Earlier runtime `0d30f07331604987d11be156d24e2b23d898343d`, executable SHA256
+`adc48aa94896ff4550ef3990f29899417e99144698f5fa99982f5de7c8cce440`,
+renders the real Retry Mission?/Yes/No menu after an actual Mecc death, retaining
+the underlying world. The inspected capture and exit 0 control take 152.4 seconds.
+It supplies an Escape during the death delay; the same ticket reaches the
+actual menu. A separate control observes the real retry, old Session release
+and new health 100 construction; it is deliberately stopped before a complete
+second-death/quit result while final build validation is prepared. No complete
+loop or Windows-input acceptance follows from those bounded observations.
+
+Final candidate `90a57b57c7a84c28fc85fb09e57346019057444e`, executable SHA256
+`69471b56b2c6632185b53a1c3fba6dc76040a577239e7783a8fba1e901282b89`,
+includes the later Bevy-system Clippy annotation. Its exact graphical controls
+are unsuccessful: target 73 reaches the 24000-step navigation bound in 207.8 seconds
+after following retreat over water-height poses, with an actual class 90 hit;
+target 230 reaches unacquired mode 69 at step 7994 and quarantines owner 160, then
+the replay reaches its time bound in 306.6 seconds. Both exit 101 as explicit
+diagnostic assertions, not a passed encounter. Active radial/peer-hit refusals
+are retained. Do not transfer earlier executable acceptance to this candidate.
+The complete rendered death/retry/death/quit loop remains unverified.
+
+The pinned PC mode 69/70 continuation uses contact selection and held-target/
+throw services. Its eligibility, ownership, Mecc/controller response, impulse,
+damage and cleanup need their actual source-backed owners. Neither a forced
+ordinary melee choice nor a successful empty-contact provider is acceptable.
+Fresh prototype PS2 lookups preserve unknown attribution for this work.
+
+The source passes 1128 portable Rust tests (923 game, 108 formats, 97 App), 45 Python
+tests, strict workspace/all-target Clippy and formatting. These do not replace
+the missing graphical acceptance. Main's earlier `83624b4` Windows workflow
+now passes independently; the .12.04.1 download remains unchanged.
+
 ### Current-main combination, 4 December 2026
 
 PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.

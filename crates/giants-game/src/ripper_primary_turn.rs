@@ -17,6 +17,7 @@ pub use classic_orbit::ClassicOrbitParameters;
 mod classic_melee;
 pub use classic_melee::ClassicMeleeContext;
 mod cooldown;
+mod guard;
 pub use cooldown::VariantCooldownContext;
 #[derive(Clone, Debug)]
 pub struct State<K, E> {
@@ -102,6 +103,7 @@ mod tests {
     use crate::ripper_perception::Candidate;
     include!("ripper_primary_turn/close_tests.rs");
     include!("ripper_primary_turn/melee_tests.rs");
+    include!("ripper_primary_turn/grab_tests.rs");
     include!("ripper_primary_turn/retreat_tests.rs");
     include!("ripper_primary_turn/classic_close_tests.rs");
     include!("ripper_primary_turn/classic_orbit_tests.rs");
@@ -208,8 +210,9 @@ mod tests {
     fn initial_sound_and_later_ground_failure_keep_ordered_state_without_replay() {
         let candidates = [candidate()];
         let frame = Frame::new(&candidates, &[42]).unwrap();
-        for fail in [true, false] {
+        for (action, fail) in [(0, true), (0, false), (3, true), (3, false)] {
             let mut s = state();
+            s.entry.action = action;
             s.entry.mode = 0;
             s.effect = None;
             let mut m = Machine::new(s);
@@ -232,6 +235,7 @@ mod tests {
             assert_eq!(services.calls, 1);
             assert!(m.failure().is_some());
             assert_eq!(m.state().entry.context, 100);
+            assert_eq!(m.state().entry.action, action);
             if fail {
                 assert_eq!(
                     (
@@ -1350,6 +1354,28 @@ mod tests {
     }
 }
 pub trait Services<K, E> {
+    /// Ordered actual contact selection. Control-prefix mutations must survive
+    /// a failed late provider; an unavailable census is never an empty result.
+    fn grab_target(&mut self, _state: &mut State<K, E>) -> Result<Option<(K, i32)>, String> {
+        Err("actual Ripper grab contact consumer unavailable".into())
+    }
+    fn grab_position_sound(
+        &mut self,
+        _state: &State<K, E>,
+        _random: &mut Random,
+    ) -> Result<(), String> {
+        Err("actual Ripper grab positional sound consumer unavailable".into())
+    }
+    /// Mode70 has already been stored. Child reference4 / parent reference0
+    /// are direct source writes; this requires the actual held-player consumer.
+    fn grab_bind(&mut self, _state: &State<K, E>, _target: K) -> Result<(), String> {
+        Err("actual Ripper held-player consumer unavailable".into())
+    }
+    /// Performs the real ordered held-target lookup, then the source detach,
+    /// impulse and kind3 hurt. No target is valid only after the actual lookup.
+    fn throw_held(&mut self, _state: &State<K, E>, _random: &mut Random) -> Result<(), String> {
+        Err("actual Ripper held-target/throw consumer unavailable".into())
+    }
     /// Read this owner's actual relation and mark a class219 child mode2 when
     /// present. No unlink, callback completion or resource release is implied.
     fn mark_surface_marker_retirement(&mut self, _state: &State<K, E>) -> Result<(), String> {
@@ -1444,12 +1470,15 @@ pub enum Outcome {
     CompletedVariantCooldown,
     CompletedVariantClose,
     CompletedVariantMelee,
+    CompletedVariantGrab,
+    CompletedVariantThrow,
     CompletedVariantRetreat,
     CompletedRetreat,
     CompletedClassicClose,
     CompletedClassicOrbit,
     CompletedClassicMelee,
     CompletedCorpse,
+    CompletedGuard,
 }
 #[derive(Clone, Debug)]
 pub struct Machine<K, E> {
@@ -1615,6 +1644,7 @@ impl<K: Copy, E: Copy, S: Services<K, E>> crate::ripper_emergence::Services<K, E
 }
 #[derive(Clone, Copy)]
 enum Branch<'a, K> {
+    GuardTail,
     Awakening(AwakeningContext),
     VariantAwakening(VariantAwakeningContext<'a>),
     VariantTurn,
@@ -1624,6 +1654,8 @@ enum Branch<'a, K> {
     VariantCooldown(VariantCooldownContext<'a>),
     VariantClose(VariantCloseContext),
     VariantMelee(VariantMeleeContext),
+    VariantGrab,
+    VariantThrow,
     VariantRetreat,
     Retreat(f32),
     ClassicClose(f32),
@@ -1779,6 +1811,36 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             input.frame,
             input.range,
             Branch::VariantMelee(parameters),
+            random,
+            services,
+        )
+    }
+    pub fn advance_variant_grab(
+        &mut self,
+        input: FrameInput<'_, K>,
+        random: &mut Random,
+        services: &mut impl Services<K, E>,
+    ) -> Result<Outcome, String> {
+        self.advance_inner(
+            input.context,
+            input.frame,
+            input.range,
+            Branch::VariantGrab,
+            random,
+            services,
+        )
+    }
+    pub fn advance_variant_throw(
+        &mut self,
+        input: FrameInput<'_, K>,
+        random: &mut Random,
+        services: &mut impl Services<K, E>,
+    ) -> Result<Outcome, String> {
+        self.advance_inner(
+            input.context,
+            input.frame,
+            input.range,
+            Branch::VariantThrow,
             random,
             services,
         )
@@ -2141,6 +2203,12 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         }
         let original = &self.state;
         let mode = match branch {
+            Branch::GuardTail => {
+                if !matches!(original.entry.mode, 0 | 86) {
+                    return Err("guard common tail requires mode0/86".into());
+                }
+                original.entry.mode
+            }
             Branch::VariantAwakening(_) => {
                 if !matches!(original.entry.mode, 0 | 61) {
                     return Err("variant awakening primary requires mode0/61".into());
@@ -2154,6 +2222,8 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             Branch::VariantCooldown(_) => 66,
             Branch::VariantClose(_) => 67,
             Branch::VariantMelee(_) => 68,
+            Branch::VariantGrab => 69,
+            Branch::VariantThrow => 70,
             Branch::VariantRetreat => 71,
             Branch::Retreat(_) => 43,
             Branch::ClassicClose(_) => 41,
@@ -2191,6 +2261,8 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
                 | Branch::VariantCooldown(_)
                 | Branch::VariantClose(_)
                 | Branch::VariantMelee(_)
+                | Branch::VariantGrab
+                | Branch::VariantThrow
                 | Branch::VariantRetreat
         ) {
             230
@@ -2199,10 +2271,14 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         };
         if original.entry.class != class
             || original.entry.mode != mode
-            || original.entry.action != 0
+            || if matches!(branch, Branch::GuardTail) {
+                original.entry.action != 2
+            } else {
+                !state23_entry::ordinary_action(original.entry.action)
+            }
         {
             return Err(
-                "complete primary requires the matching acquired class/action0 continuation".into(),
+                "complete primary requires the matching acquired class/ordinary-action continuation".into(),
             );
         }
         let Some(prefix) = state23_entry::ordinary_prefix(original.entry, context)? else {
@@ -2223,6 +2299,10 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         state.entry = prefix;
         state.steering.flags = prefix.flags;
         state.steering.commands[..4].copy_from_slice(&prefix.packed.to_le_bytes());
+        if matches!(branch, Branch::GuardTail) && mode == 0 {
+            state.entry = crate::ripper_guard::initialize(original.entry, context)?
+                .ok_or("guard initial prefix unexpectedly skipped")?;
+        }
         let initializing =
             matches!(branch, Branch::Awakening(_) | Branch::VariantAwakening(_)) && mode == 0;
         if initializing {
@@ -2553,6 +2633,67 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
                     }
                 }
             }
+        } else if let Branch::VariantThrow = branch {
+            if f32::from_bits(state.primary[1]) >= 3.433_333_4
+                && let Err(error) = services.throw_held(&state, random)
+            {
+                self.state = state;
+                self.failed = Some(error.clone());
+                return Err(error);
+            }
+            if state.primary[8] & 2 != 0 {
+                state.entry.mode = 66;
+            }
+        } else if let Branch::VariantGrab = branch {
+            // Same target-control and facing prefixes as mode68, but this
+            // branch queries a separate reference/radius, not the retaliation
+            // identity. Preserve every service prefix on a late failure.
+            let result = (|| {
+                let target = state
+                    .retaliation
+                    .map(|id| frame.candidate(id))
+                    .transpose()?;
+                let (lost, control) = crate::ripper_pursuit::target_control(
+                    target,
+                    state.entry.retained_timer,
+                    state.entry.control,
+                )?;
+                state.entry.control = control;
+                if lost {
+                    services.owner_sound(&state, 1248, random)?;
+                    state.entry.mode = 71;
+                    state.retaliation = None;
+                } else {
+                    state.steering = crate::ripper_steering::face_contact_target(
+                        state.steering,
+                        target.unwrap().position,
+                    )?;
+                    state.entry.flags = state.steering.flags;
+                    state.entry.packed =
+                        u32::from_le_bytes(state.steering.commands[..4].try_into().unwrap());
+                    let seconds = f32::from_bits(state.primary[1]);
+                    if state.primary[0] == 51 && seconds >= 0.666_666_7 {
+                        match services.grab_target(&mut state)? {
+                            None | Some((_, 1)) => {
+                                if seconds >= 1.233_333_3 {
+                                    state.entry.mode = 66;
+                                }
+                            }
+                            Some((id, _)) => {
+                                services.grab_position_sound(&state, random)?;
+                                state.entry.mode = 70;
+                                services.grab_bind(&state, id)?;
+                            }
+                        }
+                    }
+                }
+                Ok::<_, String>(())
+            })();
+            if let Err(error) = result {
+                self.state = state;
+                self.failed = Some(error.clone());
+                return Err(error);
+            }
         } else if let Branch::VariantMelee(parameters) = branch {
             let target = state
                 .retaliation
@@ -2818,7 +2959,9 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         }
         self.state = state;
         self.completed = true;
-        Ok(if matches!(branch, Branch::VariantAwakening(_)) {
+        Ok(if matches!(branch, Branch::GuardTail) {
+            Outcome::CompletedGuard
+        } else if matches!(branch, Branch::VariantAwakening(_)) {
             Outcome::CompletedVariantAwakening
         } else if matches!(branch, Branch::VariantTurn) {
             Outcome::CompletedVariantTurn
@@ -2834,6 +2977,10 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             Outcome::CompletedVariantClose
         } else if matches!(branch, Branch::VariantMelee(_)) {
             Outcome::CompletedVariantMelee
+        } else if matches!(branch, Branch::VariantGrab) {
+            Outcome::CompletedVariantGrab
+        } else if matches!(branch, Branch::VariantThrow) {
+            Outcome::CompletedVariantThrow
         } else if matches!(branch, Branch::VariantRetreat) {
             Outcome::CompletedVariantRetreat
         } else if matches!(branch, Branch::Retreat(_)) {

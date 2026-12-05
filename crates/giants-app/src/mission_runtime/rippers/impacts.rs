@@ -29,13 +29,14 @@ pub(super) struct Effects {
 fn same_static_platform_projection(
     initial: &[giants_game::actor_environment::Collider],
     current: &[giants_game::actor_environment::Collider],
+    owned_pubs: &[u32],
 ) -> bool {
-    let mut initial = initial
-        .iter()
-        .filter(|a| a.mesh.fields.collision_flags & 8 != 0);
-    let mut current = current
-        .iter()
-        .filter(|a| a.mesh.fields.collision_flags & 8 != 0);
+    let static_candidate = |a: &&giants_game::actor_environment::Collider| {
+        giants_game::platform_queries::may_use_raster_platform(a.mesh.fields.collision_flags)
+            && !(a.class == 53 && a.state == 7 && owned_pubs.contains(&a.mesh.fields.id))
+    };
+    let mut initial = initial.iter().filter(static_candidate);
+    let mut current = current.iter().filter(static_candidate);
     loop {
         match (initial.next(), current.next()) {
             (None, None) => return true,
@@ -52,10 +53,44 @@ fn same_static_platform_projection(
                     || x.bounds.max != y.bounds.max
                     || a.mesh.triangles != b.mesh.triangles
                 {
+                    eprintln!(
+                        "mission_ripper_platform_changed initial_id={} current_id={} initial_class={} current_class={} initial_state={} current_state={} initial_flags={:#x} current_flags={:#x} initial_collision={:#x} current_collision={:#x} bounds_changed={} geometry_changed={} initial_triangles={} current_triangles={} provider_acknowledged=false",
+                        x.id,
+                        y.id,
+                        a.class,
+                        b.class,
+                        a.state,
+                        b.state,
+                        x.object_flags,
+                        y.object_flags,
+                        x.collision_flags,
+                        y.collision_flags,
+                        x.bounds.min != y.bounds.min || x.bounds.max != y.bounds.max,
+                        a.mesh.triangles != b.mesh.triangles,
+                        a.mesh.triangles.len(),
+                        b.mesh.triangles.len()
+                    );
                     return false;
                 }
             }
-            _ => return false,
+            (a, b) => {
+                eprintln!(
+                    "mission_ripper_platform_population_changed initial_next={:?} current_next={:?} provider_acknowledged=false",
+                    a.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    )),
+                    b.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    ))
+                );
+                return false;
+            }
         }
     }
 }
@@ -78,13 +113,17 @@ impl Effects {
         })
     }
 }
-struct Impact<'a> {
+struct Impact<'a, D> {
+    device: &'a mut D,
+    packet: &'a giants_game::controlled_mecc_contacts::Snapshot,
+    step: u64,
+    elapsed_seconds: f32,
     population: &'a mut Population,
     contexts: &'a mut Pool<Id>,
     globals: &'a giants_formats::global_data::GlobalData,
     sounds: &'a mut Vec<crate::mission_audio::Event>,
 }
-impl GroundImpactServices for Impact<'_> {
+impl<D: super::combat::Services> GroundImpactServices for Impact<'_, D> {
     fn effect(
         &mut self,
         session: &mut Session,
@@ -105,17 +144,32 @@ impl GroundImpactServices for Impact<'_> {
         &mut self,
         session: &mut Session,
         request: RadialRequest,
-        _: &mut Random,
+        random: &mut Random,
     ) -> Result<(), String> {
         let range = self.globals.scalar(0x9c0).map_err(|e| e.to_string())?;
-        if let Some(obstacle) =
-            session.enemy_projectile_radial_no_effect_obstacle(&request, Some(range))?
+        if session
+            .enemy_projectile_radial_no_effect_obstacle(&request, Some(range))?
+            .is_none()
         {
-            return Err(format!(
-                "ordinary Ripper blast requires an actual active-hit or Vimp-alert consumer; no-effect invariant does not hold; obstacle={obstacle:?}; eligibility=not_evaluated"
-            ));
+            return Ok(());
         }
-        Ok(())
+        let cross_context = self.device.radial_cross_context(session)?;
+        let mut machine = giants_game::radial_damage::Machine::default();
+        session.dispatch_enemy_projectile_radial(
+            request,
+            giants_game::resident_states::RadialEnvironment {
+                cross_context,
+                vimp_alert_range: range,
+                elapsed_seconds: self.elapsed_seconds,
+            },
+            &mut machine,
+            &mut RadialHit {
+                device: self.device,
+                packet: self.packet,
+                step: self.step,
+                random,
+            },
+        )
     }
     fn sound(
         &mut self,
@@ -126,6 +180,44 @@ impl GroundImpactServices for Impact<'_> {
         self.sounds
             .push(crate::mission_audio::Event::NpcPosition { sound, position });
         Ok(SoundOutcome::Submitted)
+    }
+}
+struct RadialHit<'a, D> {
+    device: &'a mut D,
+    packet: &'a giants_game::controlled_mecc_contacts::Snapshot,
+    step: u64,
+    random: &'a mut Random,
+}
+impl<D: super::combat::Services> giants_game::resident_states::RadialHits for RadialHit<'_, D> {
+    fn damage(
+        &mut self,
+        session: &mut Session,
+        hit: giants_game::radial_damage::Hit<Id>,
+    ) -> Result<(), String> {
+        if session.enemy_radial_passive_no_effect_singleplayer(hit)? {
+            return Ok(());
+        }
+        if self.device.world_suppressed(session)? {
+            return Ok(());
+        }
+        if hit.target != self.packet.owner {
+            return Err(format!(
+                "radial active recipient {:?} requires its actual non-Mecc hurt consumer",
+                hit.target
+            ));
+        }
+        session.damage_mecc_from_enemy_radial(
+            hit,
+            self.packet,
+            self.step,
+            self.random,
+            self.device,
+        )?;
+        println!(
+            "mission_ripper_radial_mecc_hit source={:?} target={:?} step={} amount={} actual_ordered_callback=true",
+            hit.source, hit.target, self.step, hit.amount
+        );
+        Ok(())
     }
 }
 pub(super) struct Retirement<'a, D> {
@@ -156,7 +248,7 @@ impl State {
         id: Id,
         random: &mut Random,
         sounds: &mut Vec<crate::mission_audio::Event>,
-        device: &mut impl giants_game::actor_retirement::Services,
+        device: &mut impl super::combat::Services,
     ) -> Result<(), String> {
         let effects = self
             .effects
@@ -170,6 +262,13 @@ impl State {
             id,
             random,
             &mut Impact {
+                device,
+                packet: self
+                    .controlled_contact
+                    .as_ref()
+                    .ok_or("radial current Mecc packet absent")?,
+                step: frame.step,
+                elapsed_seconds: frame.elapsed_seconds,
                 population: &mut effects.population,
                 contexts,
                 globals: &self.globals,
@@ -184,6 +283,13 @@ impl State {
                 id,
                 random,
                 &mut Impact {
+                    device,
+                    packet: self
+                        .controlled_contact
+                        .as_ref()
+                        .ok_or("radial current Mecc packet absent")?,
+                    step: frame.step,
+                    elapsed_seconds: frame.elapsed_seconds,
                     population: &mut effects.population,
                     contexts,
                     globals: &self.globals,
@@ -212,7 +318,7 @@ impl State {
         self.driver.projectiles.remove(&id);
         self.driver.flights.remove(&id);
         println!(
-            "mission_ripper_ground_impact ticket={} step={} owner={id:?} actual_radial_list_no_effect=true effect_context_prepared=true positional_sound_submitted=true source_retired=true bodies_pending=true",
+            "mission_ripper_ground_impact ticket={} step={} owner={id:?} actual_radial_list_completed=true effect_context_prepared=true positional_sound_submitted=true source_retired=true bodies_pending=true",
             frame.ticket, frame.step
         );
         Ok(())
@@ -224,7 +330,7 @@ impl State {
         id: Id,
         random: &mut Random,
         sounds: &mut Vec<crate::mission_audio::Event>,
-        device: &mut impl giants_game::actor_retirement::Services,
+        device: &mut impl super::combat::Services,
     ) -> Result<(), String> {
         let effects = self
             .effects
@@ -238,6 +344,13 @@ impl State {
             id,
             random,
             &mut Impact {
+                device,
+                packet: self
+                    .controlled_contact
+                    .as_ref()
+                    .ok_or("radial current Mecc packet absent")?,
+                step: frame.step,
+                elapsed_seconds: frame.elapsed_seconds,
                 population: &mut effects.population,
                 contexts,
                 globals: &self.globals,
@@ -271,7 +384,10 @@ impl State {
         // projection. Ordinary solids below use the actual current controller
         // meshes, including canonical barracks initialization and damage.
         // Retain exact platform guards and all unresolved source candidates.
-        if !same_static_platform_projection(&effects.world.objects, frame.objects) {
+        let owned_pubs = effects
+            .platforms
+            .refresh_current_pubs(session, frame.objects)?;
+        if !same_static_platform_projection(&effects.world.objects, frame.objects, &owned_pubs) {
             return Err(
                 "Ripper effect declared platform changed; current footprint owner required".into(),
             );
@@ -280,7 +396,7 @@ impl State {
             &frame.world.terrain,
             frame.objects,
             &[],
-            &effects.world.unresolved,
+            effects.platforms.inputs(),
             frame.seconds,
             frame.areas,
         )?
@@ -362,16 +478,201 @@ mod tests {
         let mut current = [collider(1, 0x21000), collider(2, 8)];
         current[0].mesh.fields.object_flags = 1072;
         current[0].mesh.triangles[0][1][2] = 0.25;
-        assert!(same_static_platform_projection(&initial, &current));
-        assert!(same_static_platform_projection(&initial, &current[1..]));
+        assert!(same_static_platform_projection(&initial, &current, &[]));
+        assert!(same_static_platform_projection(
+            &initial,
+            &current[1..],
+            &[]
+        ));
         current[1].mesh.triangles[0][1][2] = 0.25;
-        assert!(!same_static_platform_projection(&initial, &current));
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
         current[1] = collider(2, 8);
         current[1].mesh.fields.object_flags |= 0x8000;
-        assert!(!same_static_platform_projection(&initial, &current));
-        assert!(!same_static_platform_projection(&initial, &current[..1]));
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+        assert!(!same_static_platform_projection(
+            &initial,
+            &current[..1],
+            &[]
+        ));
         current[1] = collider(2, 8);
         current[0].mesh.fields.collision_flags |= 8;
-        assert!(!same_static_platform_projection(&initial, &current));
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+    }
+    #[test]
+    #[ignore = "requires GIANTS_NPC_ROOT; actual house damage and cached platform dependency, not GPU or native scheduling"]
+    fn installed_damaged_house_preserves_non_raster_platform_dependency() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story2", 0).unwrap())
+                .unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let mut viewer =
+            crate::mecc_dev_scene::State::load_prepared(&root, &world, &packet).unwrap();
+        // Snapshot only the guard's actual class/state/mesh inputs. Volumes
+        // remain separate live solid services and are not read by this guard.
+        fn snapshot(
+            object: &giants_game::actor_environment::Collider,
+        ) -> giants_game::actor_environment::Collider {
+            giants_game::actor_environment::Collider {
+                class: object.class,
+                state: object.state,
+                volume: None,
+                mesh: giants_game::mecc_mesh_dispatch::MeshObject {
+                    fields: object.mesh.fields,
+                    triangles: object.mesh.triangles.clone(),
+                },
+            }
+        }
+        let original = viewer
+            .mission_environment_colliders()
+            .iter()
+            .find(|o| o.class == 1002)
+            .unwrap();
+        let id = original.mesh.fields.id;
+        let point = original.mesh.fields.bounds.min;
+        let initial = [snapshot(original)];
+        assert_ne!(initial[0].mesh.fields.collision_flags & 8, 0);
+        assert!(!giants_game::platform_queries::may_use_raster_platform(
+            initial[0].mesh.fields.collision_flags
+        ));
+        let hit = viewer
+            .buildings
+            .hit(
+                91,
+                giants_game::mecc_pistol::WorldHit {
+                    source: None,
+                    object: id,
+                    serial: 1,
+                    point,
+                    damage: 100.,
+                    older: point,
+                    motion: giants_game::damage_impulse::Motion {
+                        current: point,
+                        previous: point,
+                    },
+                },
+                point,
+                1,
+                &mut giants_game::audio_parameters::Random(17),
+            )
+            .unwrap()
+            .unwrap();
+        viewer.apply_building_hit(&hit).unwrap();
+        let actual = viewer
+            .mission_environment_colliders()
+            .iter()
+            .find(|o| o.mesh.fields.id == id)
+            .unwrap();
+        let mut current = [snapshot(actual)];
+        assert_ne!(initial[0].mesh.triangles, current[0].mesh.triangles);
+        assert_eq!(current[0].mesh.triangles, hit.triangles);
+        assert!(same_static_platform_projection(&initial, &current, &[]));
+        // Changing to a raster-capable profile remains a changed cohort.
+        current[0].mesh.fields.collision_flags &= !(0x80000 | 0x100000);
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+    }
+
+    #[test]
+    #[ignore = "requires GIANTS_NPC_ROOT; actual High Village cold/current geometry comparison only, not GPU or effect frame acceptance"]
+    fn installed_high_village_effect_platforms_match_current_scene() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet = std::sync::Arc::new(
+            giants_game::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap())
+                .unwrap(),
+        );
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let asset = std::sync::Arc::new(packet.world_asset(&root).unwrap());
+        let player = std::sync::Arc::new(
+            giants_game::player_initial::Prepared::load(
+                &root,
+                &plan,
+                packet.world.as_ref().unwrap(),
+                packet.mission.as_ref().unwrap(),
+            )
+            .unwrap(),
+        );
+        let mut viewer =
+            crate::mecc_dev_scene::State::load_mission(&root, &asset, &packet, &player).unwrap();
+        let cold =
+            giants_game::cinematic_timed::world::Prepared::load(&plan, &asset.terrain).unwrap();
+        let mut platforms =
+            giants_game::declared_platform_scene::Prepared::load(&plan, &asset.terrain).unwrap();
+        use crate::mission_runtime as runtime;
+        let mut payload = runtime::tests::payload();
+        payload.parameters = packet.slot_parameters(&root);
+        payload.player = Ok(player);
+        payload.world = Ok(asset.clone());
+        payload.packet = packet;
+        payload.models = std::sync::Arc::new(
+            giants_game::static_geometry::Scene::prepare_normal_initial_with_terrain(
+                &plan,
+                &Default::default(),
+                &asset.terrain,
+            ),
+        );
+        payload.plan = plan;
+        let mut ecs = bevy::prelude::World::new();
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        let (root_entity, actors, blocked, residents, bindings) = runtime::spawn(
+            &mut bevy::prelude::Commands::new(&mut queue, &ecs),
+            727,
+            &mut payload,
+        );
+        queue.apply(&mut ecs);
+        let mut runtime = runtime::Runtime {
+            active: Some(runtime::Active {
+                ticket: 727,
+                root: root_entity,
+                actors,
+                resident_states: residents,
+                blocked,
+                payload,
+                start: runtime::StartState {
+                    intent: giants_game::mission_loading::LaunchIntent::SavedMission,
+                    progress: giants_game::mission_selection::Progress::load(None, None).unwrap(),
+                },
+                reported: false,
+                pickup: None,
+                variant_random: Random(17),
+                cinematic_epoch: giants_game::animation_epoch::Stamp::default(),
+                audio_registry: None,
+                bindings,
+                controlled_mecc_owner: None,
+                owned_mecc: None,
+                kabuto_resources: None,
+                landing: None,
+                campaign: None,
+            }),
+            ..Default::default()
+        };
+        runtime.sample_world_clock(727, 1000).unwrap();
+        runtime
+            .initialize_normal_buildings(727, &mut viewer, &mut vec![], &mut vec![])
+            .unwrap();
+        runtime
+            .advance_normal_building_bodies(727, &mut viewer)
+            .unwrap();
+        let current = viewer.mission_environment_colliders();
+        let pubs = platforms
+            .refresh_current_pubs(&runtime.active.as_ref().unwrap().resident_states, current)
+            .unwrap();
+        assert!(!pubs.is_empty());
+        assert!(same_static_platform_projection(
+            &cold.objects,
+            current,
+            &pubs
+        ));
     }
 }

@@ -4,6 +4,18 @@
   "encoding": "WebP quality 90; original dimensions; metadata stripped. Lossy display copies, not pixel-validation evidence.",
   "comparisons": [
     {
+      "title": "Kabuto source movement and following camera",
+      "level": "Kabuto",
+      "event": "Common renderer: cold pose and 900 source cycles",
+      "commit": "432890d692062e0db56c95313d06612be86f758b",
+      "left": "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp",
+      "right": "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp",
+      "left_label": "Engine: cold mission body",
+      "right_label": "Engine: after idle / walk-turn / release",
+      "verification": "SOURCE MOVEMENT / CAMERA OBSERVED; WINDOWS INPUT UNVERIFIED",
+      "alignment": "Same exact engine build and authored mission, different source times and viewpoints. The moving control runs 240 idle, 600 walk-turn and 60 released cycles using supplied commands. Both images were inspected; real muted audio sinks are observed separately. No native image alignment, Windows-input, ordinary native admission or full fidelity is established. Lower legs remain cropped and distant dark surfaces remain visible. The loading/partial-scene banner is retained. No positive impact pixel claim."
+    },
+    {
       "title": "Correcting the shared flash scale",
       "level": "Cinematic effects",
       "event": "Separate effect support and carrier scale",
@@ -4250,13 +4262,13 @@
     "media/664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c.webp": "664c3e5a0013e9bf6d9ea4f057fb5d7e12f079383317a6fbd96cfe415d224c6c",
     "media/ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c.webp": "ec2f95b6c0bd4c85f31d4e54ff4f194778f91a770e5b59f19e1b133d60baba8c",
     "media/e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50.webp": "e26b1917b0f02308d518b0407c07d27be43ef172908ae13725c7dc9ae5b53f50",
+    "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp": "0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632",
+    "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
+    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
     "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f",
     "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp": "d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893",
     "media/c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281.webp": "c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281",
     "media/6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5.webp": "6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5",
-    "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp": "0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632",
-    "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
-    "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
     "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp": "2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9",
     "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53",
     "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp": "4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147",
@@ -4266,7 +4278,16 @@
     "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp": "e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a",
     "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp": "1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f",
     "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp": "ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74",
-    "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp": "0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe"
+    "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp": "0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe",
+    "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp": "35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa",
+    "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp": "b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a",
+    "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e",
+    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a",
+    "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp": "a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b",
+    "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp": "a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942",
+    "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp": "d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb",
+    "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
+    "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd"
   },
   "screenshots": [
     {
@@ -4728,6 +4749,54 @@
       "preview_tag": "preview-2026.12.04.1",
       "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
       "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+    },
+    {
+      "title": "Kabuto after menu-owned standing and running jump controls",
+      "image": "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp",
+      "commit": "b21a505500de0b76e62d4f36289d608ed033f3de",
+      "caption": "Actual common-renderer endpoint after two menu-owned movement, mouse-camera, standing/running jump, natural landing/recovery and release sessions. Intervening cancellation frees entities/audio assets before fresh entry. The image is after recovery, not airborne. Key/mouse resources and offscreen focus are supplied; Windows events, native/campaign admission and full fidelity remain unverified. Combat, feeding and growth remain incomplete; distant scenery omissions and lower-leg cropping are visible. No new preview download. Exact executable SHA256: 2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62."
+    },
+    {
+      "title": "One High Village barracks destroyed: objective 1/5",
+      "image": "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp",
+      "caption": "Actual ordinary pistol damage retires one authored marked barracks and consumes its death objective once. The rendered HUD remains at 1/5 and the mission stays incomplete; all 198 emitted effect owners expire on the real mission clock. Supplied movement/look/fire commands on the downloadable executable, without health, pose or objective injection. Windows held input and complete native fidelity remain unverified.",
+      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
+      "preview_tag": "preview-2026.12.05.1",
+      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
+      "title": "Five High Village objectives reach Grandpa Borjoyzee",
+      "image": "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp",
+      "caption": "Actual ordinary Grandpa Borjoyzee entry after the five unique High Village barracks death credits, drawn source notice and real profile write. High Village declares no completion film. The request-bound outgoing Mecc pose is consumed exactly, but the next scene constructs fresh owners; complete native world/health/inventory continuity and Grandpa completion remain open. Supplied ordinary commands on the downloadable executable.",
+      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
+      "preview_tag": "preview-2026.12.05.1",
+      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
+      "title": "RoadHome return enters High Village at 0/5",
+      "image": "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp",
+      "caption": "Actual carried-wife return and natural source completion film enter ordinary High Village with five remaining marked-building objectives. This image shows the new mission at 0/5; the complete five-target control is a separate receipt on this same executable. Supplied ordinary commands, real profile write and old-ticket cleanup; Windows held input and native fidelity remain unverified.",
+      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
+      "preview_tag": "preview-2026.12.05.1",
+      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
+      "title": "The Wife: ordinary large Ripper pistol contact",
+      "image": "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp",
+      "caption": "Actual nonlethal pistol contact on the free class230 Ripper, with the player, living target and blood quads visible in the common renderer. Exact combined-main runtime 78c69d7; supplied ordinary movement/look/fire commands, no actor pose, health or death injection. The same executable separately passes two large-Ripper deaths, corpse cleanup and menu/re-entry. This image itself is not a death or cleanup receipt. Pose, materials, blood placement/scale and full native fidelity remain incomplete; Windows input is unverified. This source/local build is separate from preview .12.05.1. Executable SHA256: 97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb.",
+      "commit": "78c69d78b6f42dad13014d53cf933bd8c92dec3d"
+    },
+    {
+      "title": "Ripper explosion and melee damage in Story1",
+      "image": "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp",
+      "commit": "4e287ef43b3f563a329f0e5b44eaaf143bf649b0",
+      "caption": "An enemy explosion removes 11.04 health with recoil; three subsequent melee hits leave Mecc at 14 health. Six ground reactions finish with projectile retirement. Actual ordinary runtime and supplied player commands. The nearby Ripper is cropped and poses/camera remain imperfect. Full combat, other recipients, Windows input and native fidelity remain unverified. This source build is separate from the older downloadable preview."
+    },
+    {
+      "title": "Kabuto movement and camera after menu re-entry",
+      "image": "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp",
+      "commit": "2763ed530176ad6cfd79261102c4da3ada191aa9",
+      "caption": "Actual common-renderer output after two menu-owned movement, mouse-camera and release controls, with cancellation and a fresh actor between them. The diagnostic supplies key/mouse resources and offscreen device focus; opening skip uses the real input consumer. This is not Windows keyboard/mouse acceptance, native/campaign admission or a new downloadable preview. Character actions and full fidelity remain incomplete; distant scenery still has visible omissions."
     }
   ],
   "featured_comparisons": [

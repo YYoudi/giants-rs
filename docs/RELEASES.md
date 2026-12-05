@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Delphi shared-source harmonization - 5 December 2026
+
+The Delphi branch incorporates main `9ea3384` with the shared NPC/pub-health,
+mission and Kabuto contributions. Common player drawing retains completed-frame
+refresh, model remounts and topology checks; audio preserves each actor's own
+view and lifetime. Twelve installed target/movement controls and fourteen App
+Delphi/Kabuto/NPC/pub controls pass on the combined source. The draw fixture uses
+actual mounted topology. This is source integration awaiting a new rendered
+receipt, not ordinary dash admission or a new downloadable preview. Existing
+published receipts and historical comparisons retain their exact identities.
+
 ## Delphi owned candidate readers - 5 December 2026
 
 Actual header/health/context/facing readers and physics/busy guards now replace
@@ -213,6 +224,400 @@ OWNED_DELPHI.md records the launch path, controls and evidence boundaries.
 Windows input, specialized jump variants, turbo/energy, combat, materials, full
 scheduling/campaign and native fidelity remain unfinished. This source/local
 build milestone leaves the .12.04.1 download unchanged.
+## Menu-owned Kabuto movement, camera and jump - 5 December 2026
+
+Runtime source `b21a505500de0b76e62d4f36289d608ed033f3de`, Windows GNU executable SHA256
+`2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62`, passes two rendered entries through
+Preview tools -> Browse all missions -> Kabuto first world -> Attack of the Evil
+Smarties. Skip the partial opening, then use configured movement (default WASD),
+mouse turn/look and configured jump (default Left Alt). Escape returns to the
+menu. This is the common source controller, without F7/free inspection.
+
+The exact-build diagnostic exercises standing then running jump requests,
+retained animation-clock launch, physical airborne motion, actual ground return,
+landing impact creation and recovery, movement, mouse camera and release.
+The intervening cancellation leaves zero entities/audio assets and no pending
+audio; a fresh ticket repeats the interaction. The second capture is the active
+mission after recovery, not an airborne image or a second cancellation receipt.
+Key/mouse resources and offscreen focus are supplied: Windows device interaction
+remains unverified. A separate fresh Windows attempt on precursor source
+`81be7cc` failed twice in the automation helper with
+`failed to activate captured window`, before any input was sent.
+
+Native/campaign admission and its four Pending requirements remain separate.
+Attack, capture, feeding, growth, complete initialization and visual fidelity
+remain open. Distant scenery omissions and lower-leg cropping are visible in the
+inspected image. This source milestone creates no new downloadable preview.
+Combined validation passes 1,153 portable Rust tests (328 external controls
+ignored), eleven installed Kabuto controls, four shared Delphi/NPC/Mecc building
+regressions, strict Clippy and 45 Python/dashboard checks.
+
+## Free large Ripper lethal ownership - 5 December 2026
+
+Runtime `78c69d7` includes main `f69ee17` and connects the ordinary lethal
+class219 marker consumer for The Wife. Its exact GNU build passes two rendered
+free-large deaths, corpse retirement and menu/re-entry, four enemy launches and
+actual reciprocal player injury/recoil without actor quarantine. OWNED_NPCS.md
+pins the full source/executable receipt, pending-audio cancellation distinction,
+CPU/native controls and limits. It observes ranged attacks; horizontal movement
+is not established by that receipt. No new preview is published; preserve the
+immutable .12.05.1 receipt and the main lane's mission delivery.
+
+## High Village and modular Mecc progression — preview .12.05.1
+
+Receipt source `dfda8d9f26f8404bdf18d3eb72a5e70545a79486`, Windows GNU
+executable SHA256
+`b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8`.
+The source-backed shared death predicate now connects the five marked High Village
+barracks to actual pistol damage/retirement, unique objective credits, a drawn
+notice and the following ordinary Grandpa Borjoyzee record. The no-film transition
+binds the actual outgoing Mecc pose to the exact next request; fresh no-marker
+entry requires the explicit authored world start. No synthetic film, death,
+counter, health or readiness is supplied.
+
+The same executable passes rendered Starving twenty-meat return, The Wife rescue /
+six-director completion / next carried wife, and RoadHome return / natural film /
+High Village entry. It also checks incomplete1/5, two live-effect cancellations
+with fresh target/counter on re-entry, and fresh Borjoyzee entry. Campaign-changing
+controls check actual profile writes. Old mission/draw/audio/message owners are
+released. These are supplied ordinary commands, not sustained Windows-input or
+complete native-fidelity acceptance.
+
+The runtime includes the reviewed main NPC/Kabuto services through `7ff0dca`;
+newer main-only Ripper action2 work is a separate source receipt and is not claimed
+as tested in this download. Current pub projections reuse the canonical Session
+provider. The non-raster house health-geometry correction shares the acquired
+candidate criterion with preparation and preserves real solids and unknown raster
+barriers. Workspace synthetic checks and strict GNU all-target Clippy pass;
+installed house/current-platform/one-shot re-entry controls pass separately.
+
+Twenty unsupported enemy radial/Vimp-alert requests are retained, unacknowledged,
+in Starving; zero occur in the High Village control. Target eligibility/damage,
+complete combat/FX, native health/inventory/world persistence, checkpoint/save
+continuity and remaining missions stay open. No new prototype PS2 attribution is
+confirmed: death-predicate naming remains probable; start/continuity/platform
+routes remain unknown. PREVIEW_NOTES.md, public-preview.json and the receipt-bound
+package give the exact downloadable scope. Main may contain later source work.
+
+
+## Ripper radial player injury - 5 December 2026
+
+Source `4e287ef`, executable SHA256
+`cc44dd67dfdb43709aa985fdd81444659a83007d57d4b49924636835508ed1cd`,
+passes rendered Story1 radial injury/recoil followed by classic melee. Six
+ground reactions finish traversal, effect/audio submission and projectile
+retirement without a projectile quarantine. The current controller receives
+11.0416765 radial damage and three 25-point melee hits, leaving HUD health14.
+OWNED_NPCS.md pins the exact scope, pub health blocker, native controls and
+earlier partial/failed receipts. The gallery includes the inspected display copy.
+Action1, other active radial recipients, declared-object impacts, full death/
+effect/menu acceptance and Windows input remain open. No new preview download.
+
+## Ripper action2 ordinary runtime integration - 5 December 2026
+
+Runtime `56d84d8` connects Story1's declared stationary guard to real target
+selection, facing and secondary fire in the combined main runtime. The rendered
+build observes guard-owned fire, moving classic actors and actual player damage,
+but the player dies before its two-cycle endpoint. The Wife regression also
+fails by player death. This is partial integration, not a passed full encounter
+or a new preview download. OWNED_NPCS.md pins both failed combined controls,
+the earlier single completed guard cycle, exact executable hashes and limits.
+Action1 and active radial/peer-hit consumers remain open. No new prototype PS2
+attribution is confirmed. The existing normal menu and controls activate NPCs;
+no dedicated script is needed to play.
+
+## Kabuto menu movement/camera integration - 5 December 2026
+
+Source `2763ed5`, GNU executable
+`88bfa8501e489e9ce76e6ccef2178c3322c291db5c55c96e2b5deabaf04983bb`,
+passes two actual menu-owned source movement/camera controls in the common
+renderer. The first mission cancels with zero remaining entities and released
+draw/audio assets; a fresh actor repeats movement, mouse rotation and release.
+The final rendered image was inspected and is pinned in the dashboard gallery.
+The diagnostic supplies key/mouse resources and an explicit offscreen focus
+context; opening skip uses the real input consumer. It neither supplies Ready
+nor establishes Windows keyboard/mouse interaction. The attempted Windows menu
+test remains limited by the activation helper's failure.
+
+Enter through Preview tools -> Browse all missions -> Kabuto first world ->
+Attack of the Evil Smarties. After skipping the partial opening, the configured
+Kabuto movement keys (default WASD) and mouse use the actual source controller
+and camera; Escape returns to the menu. F7/free inspection is not needed for this
+controller. Full native/campaign admission and all four native requirements
+remain separate. Jump, combat, grabbing, feeding and growth remain unavailable.
+No new download, main delivery or native fidelity is claimed by this local build.
+
+## Kabuto source movement and camera control - 5 December 2026
+
+Source `432890d`, GNU executable
+`bb84ac024caf4009f3e3fbb51dc5bd048f8d9f877797e739a484fd3a21db6985`,
+passes 900 supplied idle/walk-turn/released cycles in the real common renderer.
+Both cold and moved images were inspected. The current source camera follows
+Kabuto, and 16 real muted sinks start without false owner cancellation or audio
+backlog failure. Correct per-frame position history replaces earlier inflated
+walk/impact cadence. OWNED_KABUTO.md records the corrected scope and remaining
+rendering differences. This source diagnostic is not keyboard/mouse acceptance,
+a main delivery or a new downloadable preview. Native admission stays refused.
+
+## Kabuto shared impact presentation dependency - 5 December 2026
+
+The Kabuto branch connects real source contact impacts to the common mission
+renderer with current ANM vertices, source affine, camera-facing personality and
+transparency. The 900-cycle walk checks surviving draw identities and current
+frames. Two menu-owned tickets each exercise the existing 1,200-cycle sequence
+plus ten released cycles through real mesh/material updates and guarded asset
+retirement. This is CPU/ECS integration; GPU output, hardware input, native
+submission lifetime and actual initializer/device consumers remain unverified.
+All four native requirements and ordinary admission refusal stay intact.
+No new preview download, main delivery or fidelity claim follows.
+
+## Story1 Ripper combat and source objective owners - 5 December 2026
+
+Runtime `136ce69`, executable
+`8cfc716c028668ce821aaf035120f567f099bcb7dd6f5d93db45f757a87e7e83`,
+passes two bounded Story1 action3 movement/launch/pistol-death/actual1-of4-credit/
+core-retirement/menu cycles in349.703 seconds. Both returns release every entity
+and audio asset, with no pending audio. The same binary passes The Wife's actual
+hold/throw/release and25-point player damage in105.140 seconds. OWNED_NPCS.md
+records controls, inspected images and remaining action1/2, radial-hit, full FX,
+native fidelity and Windows-input limits. Full Story1 combat acceptance stays
+false. This milestone supplies source and a local build, not a competing preview;
+the .12.04.1 download remains a distinct older receipt. No new prototype PS2
+attribution is confirmed.
+
+## Authored Ripper action3 and wider-map observations - 5 December 2026
+
+Runtime `823aed7` retains source action3 through the acquired ordinary Ripper
+entry/primary and owned surface/fire/contact consumers. Its GNU executable
+`ce7bf8d1303c908c100f6a74e392d5d0a9e46d0e2bd4e3f0519269f273eb9b60`
+passes a bounded Story1 selected-action chase/own-projectile observation in
+203.282 seconds and two full High Village death/core-retirement/menu-re-entry
+regressions in 218.390 seconds. Story1 still retains three actor quarantines
+and real projectile-contact refusals; its image has substantial camera
+occlusion. High Village releases all entities/audio assets but both audio
+snapshots retain a pending request. OWNED_NPCS.md separates these scopes from
+whole-map combat, full death FX, Windows input and native fidelity. Broader
+Story1/Story4 objective-owner and Grandpa entry barriers remain real. No new
+prototype PS2 attribution or downloadable preview package is claimed.
+
+The same binary also passes a95.172-second The Wife melee/grab/throw/release
+regression: actual35+25 damage leaves the free Mecc at health40, with no actor
+quarantine. This is separate from death/menu acceptance and Windows input.
+
+## High Village Ripper combat integration - 5 December 2026
+
+Runtime `560782a`, GNU executable
+`6884067aa87bc0b30f2b2c8ac8456e8b0870a3ef9d9a39134373756e401becf2`,
+passes two ordinary High Village movement/enemy-launch/expiry/pistol-death/
+corpse-core-retirement/menu-re-entry encounters in 206.516 seconds. Both menu
+returns release every entity/audio asset with no pending audio or Ripper actor
+quarantine. The actual campaign death-objective owner and canonical current pub
+platform projection remove the encountered combat/effect blockers. No player
+injury, full death FX/items, High Village mission completion, Windows-input combat
+or native world scheduling is established by this control. OWNED_NPCS.md records
+exact receipts, earlier failures and attribution boundaries. This source/local
+build milestone does not publish or update a downloadable preview package.
+
+## RoadHome Ripper encounter coverage - 5 December 2026
+
+Revision `2ed71b8`, GNU executable
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+passes two complete RoadHome movement/attack/reciprocal-damage/pistol-death/
+corpse-retirement/menu-re-entry sessions with the actual carried-wife owner.
+Both returns leave zero entities/audio assets and no pending audio or Ripper
+quarantine. A separate inspected scene shows the wife, injured Mecc and Rippers
+after leaving the starting structure. The supplied pilot uses the actual return
+destination to leave its support, without changing ordinary gameplay, collision
+or mission state. Earlier failed navigation controls remain failed. OWNED_NPCS.md
+records exact receipts and the distinction between scene inspection, encounter
+acceptance and Windows input. No preview package or new attribution is claimed.
+
+## Starving! Ripper encounter coverage - 5 December 2026
+
+Revision `6b4aba5` extends only the guarded supplied-player diagnostic to the
+five already admitted Story2 scenarios. Its exact GNU executable
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two Starving! movement/enemy-launch/pistol-death/corpse-retirement/menu-
+re-entry sessions, with zero quarantined Rippers and zero remaining entities,
+audio assets or pending audio at both returns. A separate inspected encounter
+image shows the living Ripper and actual pistol injury/blood. OWNED_NPCS.md pins
+the source/build, ordinary menu, separate populations and supplied-input limits.
+At this earlier milestone RoadHome remained unverified after two failed pilot approaches;
+its experimental collision-bound route is outside this delivery. No native
+acquisition, new attribution, mission completion or preview package is claimed.
+
+## Ripper held-combat observation follow-up - 5 December 2026
+
+Revision `d4761ce` observes the already integrated ordinary consumers, with no
+weapon/AI/damage behavior change. The exact GNU executable
+`ff8bf6c4872cffbc403b04970d60711c26dc2a8cf7f005168a9c3f7426d5e673`
+passes a rendered The Wife encounter through four actual shots while held,
+the holding Ripper's death, marked-parent controller release and corpse-core
+retirement. The final image shows the free living Mecc. OWNED_NPCS.md retains
+the receipt, supplied-command scope and separate failed Windows activation
+attempt. A separate complete two-session held-kill/release/corpse-retirement/
+menu-re-entry control passes on the same executable. Both returns leave zero
+entities/audio assets; only the first retains pending audio. Existing protected
+lethal variants remain refused, without quarantining the actor. This publishes
+no preview.
+
+## Ripper positive hold/throw source milestone - 5 December 2026
+
+Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) at main
+`fe77645aabafe18309e564c1fb197b7daa38504a`; the exact main rebuild is byte-identical
+to the runtime below. The main Windows workflow and Pages deployment both pass.
+A further rendered two-session cancellation while actually held, before a throw,
+also passes on this executable. Both returns leave zero entities/audio assets;
+both retain a pending audio request. See OWNED_NPCS.md for evidence scope.
+
+Runtime `33d6c83` connects the ordinary held Mecc pose/controller and source
+detach/impulse/kind3 continuation. Its exact MinGW executable
+`648cbc31cbd20699b5765db3f5903e4e7ef95e5f4bcfef40b8aaa4ca5a273387`
+passes a rendered The Wife hold/throw with real25-point damage and a separate
+complete two-session hold/throw/cancel/re-entry control. Both returns leave zero
+entities/audio assets and no pending audio. OWNED_NPCS.md records the exact
+receipt, controls, supplied-input boundaries, original-PC controls and remaining
+camera/physics/impact/death limitations. No new prototype PS2 identity or
+Windows-input encounter is established. This source milestone does not publish
+a competing preview or change the .12.04.1 download.
+The identical executable also passes two actual pistol/NPC-death/retirement/menu
+re-entry cycles. Both returns release all entities/assets; the second retains a
+pending audio request, unlike the two hold/throw returns. Preserve that boundary.
+
+## Ripper missed-grab and failure/retry source milestone - 5 December 2026
+
+Merged through [PR #39](https://github.com/YYoudi/giants-rs/pull/39) into main
+`50e6af047f1ce15045aa0f7aa601207f2b577277`. The exact local main executable
+is byte-identical to the rendered runtime below. The corresponding
+[Windows workflow](https://github.com/YYoudi/giants-rs/actions/runs/47456567664)
+and Pages deployment completed successfully. This confirms source/build/dashboard
+integration, not a new preview download or additional gameplay acceptance.
+
+Runtime `c399276` passes a rendered class230 The Wife encounter through the real
+mode69 wind-up/missed-grab path, three35-point melee hits, Mecc death and sourced
+failure menu. A separate complete rendered death/retry/death/quit control also
+passes, returning to mission selection with zero remaining entities and no
+pending audio/assets. OWNED_NPCS.md pins its exact executable and supplied-input
+scope. The reciprocal pistol/Ripper-death/menu re-entry regression also passes
+twice on the identical executable, with both corpse cores and all session-owned
+entities/audio assets released and no pending audio after either return.
+
+At this earlier runtime, positive grab/throw still requires its held-player
+consumer and remains refused; see the later source milestone above. No new
+prototype PS2 identity, Windows-input acceptance or
+complete native fidelity is established. This integrated source/local build does not
+change the .12.04.1 download or create a competing preview.
+
+## Kabuto source continuation - 5 December 2026
+
+The source driver now retains immutable model/texture inputs per actor, class,
+specification and resource context. Animation, positions, normals, affine matrices
+and real phase receipts still update every cycle. Comparisons against fresh source
+loads match pose/matrix/normal bits and texture bytes; foreign resource contexts,
+tickets and replacement specifications refuse before mutation. The existing
+menu-owner re-entry and resource-release checks remain intact.
+
+This removes repeated model parsing and image decoding from the fixed-step path.
+One installed CPU control's 1,200-cycle loop takes about 4 seconds locally; this is
+not a rendered frame-rate measurement. Source impact drawing, retained footprints
+and actual initializer/device consumers still block ordinary play.
+
+Source `b1d9486` passes 1,135 portable tests (317 external controls ignored),
+strict workspace/all-target Clippy and formatting, nine installed Kabuto App
+controls, four component-frame controls and the Mecc pub/Delphi entry regressions.
+Forty-five Python tests and the generated roadmap/dashboard checks pass.
+The public-ref plus candidate snapshot audits 1,602 commits/9,011 blobs with zero
+findings; this does not establish native fidelity or interactive availability.
+
+Current source follow-up resolves the cycle 237 idle caller with the mission's
+shared random state, owned sound requests and actual static-terrain queries,
+using its retained post-heading direction. Sixteen original caller controls and
+five direction controls agree within their supplied-endpoint/setup boundaries.
+The installed source driver passes 1,200 continuous idle cycles; the common menu
+owner passes 400 idle/400 turn-look-walk/400 released cycles, cleanup and fresh
+entry on both tickets. This does not enable ordinary gameplay: impact drawing,
+retained footprints and actual initializer/device consumers remain required.
+No native RNG/audio interleaving, hardware interaction, raster fidelity, live
+Pages deployment or new download is claimed. Historical refusals below retain
+their original scope; the idle 237 refusal is now resolved in this source path.
+
+Source `8230b21` passes 1,135 portable Rust tests (317 external controls ignored),
+strict workspace/all-target Clippy and formatting. All nine installed Kabuto App
+controls pass, as do the 16-case following caller, five direction cases, the prior
+1,024-case caller, four component-frame controls, both source impact birth/world
+controls and the Mecc pub/Delphi entry regressions. Forty-five Python tests,
+roadmap generation, dashboard export and JavaScript syntax also pass. Other
+lanes' worktrees remain untouched; main/preview acceptance is still separate.
+
+Latest source follow-up connects actual impact callbacks, ANM/shared epoch and
+children-first retirement to the menu-owned driver. A supplied 900-cycle walk
+keeps body/camera current and retires378 impact actors. Fifty original-PC frames
+agree on the acquired state/marking with supplied host traversal/history and a
+no-area frame clock. A longer idle probe refuses cycle 237 at the missing random
+idle continuation and preserves replay quarantine. That caller is the next
+ordinary-control blocker. Impact drawing, retained footprint rendering and
+initializer/device consumers still prevent ordinary play. This is source/CPU
+progress, with no new downloadable preview or live graphical acceptance.
+
+Validated source combination `fa2c595` includes main `fe77645` and preserves its
+Ripper hold/throw work. It passes1,135 portable Rust tests (315 external controls
+ignored), strict workspace/all-target Clippy, formatting and45 Python tests.
+Nine installed Kabuto App controls, both source impact birth/world controls,
+64 fit/96 callback cases, four component-frame controls and the Mecc pub/Delphi
+entry regressions pass. The full public-ref plus candidate history snapshot is
+clean after exact review of the merged minimal navigation document; no audit
+pattern is relaxed. Dashboard source is updated; live Pages and the download
+remain unchanged while this draft is unmerged.
+
+The preceding checkpoint below retains its historical validation scope.
+
+Current source follow-up resolves the former cycle275 impact-creation refusal.
+ANM now exposes its actual owning Session for synchronous births, preserving the
+other event backends. The registered center/six-child family agrees with a full
+original resource-backed birth; 64 growth-fit and 96 supplied-clock/mark controls
+also agree. The installed source driver completes 600 forward cycles with current
+body/camera, projection assets and real impact actors. The impacts still lack
+common world callback/animation/draw/retirement consumers; retained footprint
+drawing and initializer consumers remain required. This is source/CPU progress,
+not ordinary Kabuto input, rendered gameplay or a new downloadable preview.
+
+This follow-up passes 1,133 portable Rust tests (313 ignored), strict workspace
+Clippy, 45 Python tests, eight installed Kabuto App controls, both private impact
+controls, four component-frame controls and the Mecc pub/Delphi entry regressions.
+
+Further source-only work connects installed footprint images, projected terrain
+geometry and owned Bevy mesh/material assets. The contact gain comes from the
+current owner; its positive-mode kernel agrees with 256 original-PC supplied
+ground/impact controls. A longer installed CPU asset control earns 274 source
+cycles before required impact creation refuses cycle 275. It verifies retained
+failure state, replay quarantine and asset retirement. Native queue/fading,
+dynamic GPU output, ordinary input and startup admission remain unverified.
+This checkpoint does not change the preview, gallery or main build.
+
+The subsequent combination with main `50e6af0` preserves its Ripper missed-grab
+and failure/retry work. It passes 1,133 portable Rust tests (311 ignored), strict
+workspace Clippy, 45 Python tests, eight installed Kabuto App controls and the
+ordinary Mecc pub/Delphi entry regressions. This remains source-only work on the
+Kabuto branch; ordinary Kabuto controls and a new preview are not delivered.
+
+The menu-owned source driver now resolves the actual no-target continuation after
+held-reference handling before completing an idle frame. Bounded installed
+controls run idle, turn/look/walk, release, completed-owner cleanup and fresh
+entry; the following caller policy matches 1,024 original-PC supplied controls.
+Seven installed Kabuto App controls pass. This does not establish hardware input,
+dynamic GPU rendering, full idle/target variants or ordinary gameplay admission.
+The first foot-contact device/effect consumers and native startup consumers remain
+required. No new Windows preview or screenshot is claimed by this checkpoint.
+Portable validation passes 1,122 Rust tests (294 ignored), strict workspace
+Clippy, formatting and 45 Python tests. Four component-frame and four held-bank
+controls, ordinary Mecc pub and Delphi menu-entry regressions also pass.
+
+The Kabuto branch is also combined with main `83624b4`, retaining the current
+Ripper/building work and pinned .12.04.1 download. This source combination passes
+1,127 portable Rust tests (307 ignored), strict workspace Clippy, 45 Python tests,
+the seven installed Kabuto controls, four component-frame controls and the Mecc
+pub/Delphi entry regressions. It is not a main merge, new GPU/hardware acceptance
+or new Windows preview.
 
 ## Ripper lethal-hit source follow-up - 4 December 2026
 

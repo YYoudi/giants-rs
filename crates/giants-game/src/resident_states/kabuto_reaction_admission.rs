@@ -1,7 +1,61 @@
 use super::*;
 use crate::kabuto_reaction_admission as reaction;
+#[path = "kabuto_jump_request.rs"]
+mod jump;
 
 impl Session {
+    pub(crate) fn resolve_kabuto_reaction(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        use crate::kabuto_action_select as select;
+        let view = self.captured_kabuto_reaction_admission(owner, resources, number)?;
+        let next = match view.next {
+            reaction::Next::CheckSelection => Some(select::Next::CheckSelection),
+            reaction::Next::ChooseSelection => Some(select::Next::ChooseSelection),
+            reaction::Next::CommitSelection => None,
+            _ => return Err("Kabuto reaction has no directed selection".into()),
+        };
+        let g = self.kabuto_group(owner).unwrap();
+        if g.charge.running
+            || g.action_policy.running
+            || g.action_select_running
+            || g.animation_commit_running
+            || g.primary_tail_running
+            || g.charge.entered == Some(number)
+            || g.action_policy.entered == Some(number)
+            || g.action_select_entered == Some(number)
+            || g.action_gate_completed == Some(number)
+            || g.animation_commit_entered == Some(number)
+            || g.primary_tail_entered == Some(number)
+        {
+            return Err("Kabuto reaction selection gate already consumed or out of order".into());
+        }
+        let earlier = g
+            .resource_phase_view
+            .and_then(|v| v.resources)
+            .ok_or("Kabuto reaction resource slot absent")?
+            .slot;
+        let mut caller = view.caller;
+        let result = next.map_or(select::Continuation::Commit, |next| {
+            select::resolve(&mut caller, next, earlier)
+        });
+        let g = self
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .kabuto_group
+            .as_mut()
+            .unwrap();
+        g.action_select_scratch = Some(caller);
+        g.action_gate_completed = Some(number);
+        g.action_gate_next = Some(result);
+        // The native route skipped charge, policy and the locomotion selector.
+        // None of their completion receipts is fabricated by this gate.
+        Ok(result)
+    }
     pub(crate) fn captured_kabuto_reaction_admission(
         &self,
         owner: Id,
@@ -162,6 +216,26 @@ impl<W: reaction::Services> Adapter<'_, W> {
     }
 }
 impl<W: reaction::Services> reaction::World<Id> for Adapter<'_, W> {
+    fn airborne(
+        &mut self,
+        input: reaction::Input,
+        caller: &mut crate::kabuto_action_select::Scratch,
+    ) -> Result<Option<reaction::Next>, String> {
+        self.acquire_airborne(input, caller)
+    }
+    fn jump_animation(
+        &mut self,
+        input: reaction::Input,
+        caller: &mut crate::kabuto_action_select::Scratch,
+    ) -> Result<reaction::Next, String> {
+        self.acquire_jump_animation(input, caller)
+    }
+    fn control_action(
+        &mut self,
+        caller: &mut crate::kabuto_action_select::Scratch,
+    ) -> Result<Option<reaction::Next>, String> {
+        self.acquire_jump(caller)
+    }
     fn flags(&self) -> Result<u32, String> {
         self.word(0)
     }

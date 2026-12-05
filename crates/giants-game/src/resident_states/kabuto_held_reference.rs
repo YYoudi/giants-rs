@@ -201,8 +201,169 @@ impl Session {
         {
             g.held_reference_running = false;
             match &result {
-                Ok(_) => g.held_reference_completed = Some(number),
+                Ok(next) => {
+                    g.held_reference_completed = Some(number);
+                    g.held_reference_next = Some(*next);
+                }
                 Err(error) => g.geometry_transition_failure = Some(error.clone()),
+            }
+        }
+        result
+    }
+
+    pub(crate) fn continue_kabuto_held_actions(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        self.continue_kabuto_held_actions_with_idle(owner, resources, number, &mut |_, _, _| {
+            Err("Kabuto random idle variation continuation not connected".into())
+        })
+    }
+    pub(crate) fn continue_kabuto_held_actions_with_idle(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        services: &mut crate::kabuto_idle_continuation::Services<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        use crate::{kabuto_action_select as select, kabuto_idle_continuation as idle};
+        self.check_kabuto_reference_owner(owner, resources, number)?;
+        let g = self.kabuto_group(owner).unwrap();
+        if g.action_gate_completed != Some(number)
+            || g.action_gate_next != Some(select::Continuation::HeldReferences)
+            || g.action_select_next != Some(select::Next::HeldReferences)
+            || g.action_select_completed != Some(number)
+            || g.held_reference_entered != Some(number)
+            || g.held_reference_completed != Some(number)
+            || g.held_reference_running
+            || g.idle_continuation_entered == Some(number)
+            || g.animation_commit_entered == Some(number)
+            || g.primary_tail_entered == Some(number)
+        {
+            return Err(
+                "Kabuto following caller requires its unconsumed ordered held handoff".into(),
+            );
+        }
+        let held_next = g
+            .held_reference_next
+            .ok_or("Kabuto held handoff exit absent")?;
+        let captured = g
+            .resource_phase_view
+            .and_then(|v| v.resources)
+            .ok_or("Kabuto idle caller sample absent")?;
+        let mut scratch = g
+            .action_select_scratch
+            .ok_or("Kabuto following selector scratch absent")?;
+        self.residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .kabuto_group
+            .as_mut()
+            .unwrap()
+            .idle_continuation_entered = Some(number);
+        let result: Result<select::Continuation, String> = (|| {
+            let exit = match held_next {
+                held::Next::Processed => idle::Exit::Selection(select::Next::CheckSelection),
+                held::Next::ContinueCaller => {
+                    let a = self.get(owner).unwrap();
+                    let p = a.seed.storage.data().unwrap();
+                    let g = a.kabuto_group.as_ref().unwrap();
+                    let refs = self.kabuto_reference_state(owner)?;
+                    if refs.reference.is_some()
+                        || refs.held.into_iter().any(|id| id.is_some())
+                        || word(p, 8) != 0
+                        || word(p, 0x5c) != 0
+                        || g.charge.target.is_some()
+                    {
+                        return Err(
+                            "Kabuto following caller with target relationships not acquired".into(),
+                        );
+                    }
+                    let cache = g
+                        .cold_animation_cache
+                        .as_ref()
+                        .filter(|c| Arc::ptr_eq(c.specification(), &resources.specification))
+                        .ok_or("Kabuto idle definition owner absent or foreign")?;
+                    idle::advance(
+                        &mut scratch,
+                        idle::Input {
+                            previous_slot: captured.slot,
+                            previous_definition: captured.previous_selection as i32,
+                            earlier_behavior: captured.initial_mode,
+                            wrapped: captured.wrapped,
+                            channel_flags: a.construction_fields.as_ref().unwrap().channels[0][8],
+                            activity: captured.activity,
+                            delay: f32::from_bits(word(p, 4)),
+                        },
+                        |index| {
+                            cache
+                                .entries()
+                                .get(index as usize)
+                                .map(|e| (u32::from(e.definition.animation), e.definition.flags))
+                                .ok_or("Kabuto following definition outside acquired cache".into())
+                        },
+                    )?
+                }
+            };
+            match exit {
+                idle::Exit::Selection(next) => {
+                    Ok(select::resolve(&mut scratch, next, captured.slot))
+                }
+                idle::Exit::Commit => {
+                    // This caller jumps directly to commit rather than passing
+                    // through the selection/speed-source gate.
+                    scratch.reference_speed = 0.;
+                    Ok(select::Continuation::Commit)
+                }
+                idle::Exit::RequiredRandomIdle => {
+                    let a = self.get(owner).unwrap();
+                    let position = a.construction_fields.as_ref().unwrap().position;
+                    let forward = a
+                        .kabuto_group
+                        .as_ref()
+                        .unwrap()
+                        .motion
+                        .forward
+                        .ok_or("Kabuto idle prefix direction was not produced")?;
+                    match idle::variation(
+                        &mut scratch,
+                        captured.slot,
+                        position,
+                        forward,
+                        |request| services(self, owner, request),
+                    )? {
+                        idle::Exit::Commit => {
+                            scratch.reference_speed = 0.;
+                            Ok(select::Continuation::Commit)
+                        }
+                        idle::Exit::Selection(next) => {
+                            Ok(select::resolve(&mut scratch, next, captured.slot))
+                        }
+                        idle::Exit::RequiredRandomIdle => {
+                            Err("Kabuto idle variation recursively requested itself".into())
+                        }
+                    }
+                }
+            }
+        })();
+        let g = self
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .kabuto_group
+            .as_mut()
+            .unwrap();
+        g.action_select_scratch = Some(scratch);
+        match &result {
+            Ok(next) => {
+                g.action_gate_next = Some(*next);
+                g.idle_continuation_completed = Some(number);
+            }
+            Err(error) => {
+                g.geometry_transition_failure
+                    .get_or_insert_with(|| error.clone());
             }
         }
         result

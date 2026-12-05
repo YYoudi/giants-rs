@@ -1,5 +1,12 @@
 //! Ordinary state23 mode-zero entry up to its perception continuation.
 //! This is neither a complete behavior callback nor mission readiness.
+
+/// Acquired PC shared entry for ordinary actions0/3. Keep the actual source
+/// action: action3 is not a request to rewrite it to zero. Actions1/2/100/101
+/// have distinct path/guard/group continuations and remain outside this entry.
+pub(crate) fn ordinary_action(action: u32) -> bool {
+    matches!(action, 0 | 3)
+}
 #[derive(Clone, Copy, Debug)]
 pub struct Target {
     pub state: u32,
@@ -53,7 +60,7 @@ pub struct Plan {
     pub before_sound: Option<State>,
     pub after: State,
 }
-/// Shared ordinary action-zero prefix, acquired by the mode0 and mode32
+/// Shared ordinary prefix, acquired by the mode0 and mode32
 /// consumers. No mode selection, sound service or context reassignment here.
 pub(crate) fn ordinary_prefix(
     state: State,
@@ -111,7 +118,7 @@ pub(crate) fn ordinary_prefix(
     Ok(Some(output))
 }
 pub fn plan(state: State, context: Context) -> Result<Plan, &'static str> {
-    if !matches!(state.class, 73 | 230) || state.mode != 0 || state.action != 0 {
+    if !matches!(state.class, 73 | 230) || state.mode != 0 || !ordinary_action(state.action) {
         return Err("state23 entry requires the acquired ordinary mode-zero profile");
     }
     let Some(mut output) = ordinary_prefix(state, context)? else {
@@ -196,6 +203,26 @@ mod tests {
             .is_err()
         );
         assert_eq!(s.context, 7);
+    }
+    #[test]
+    fn authored_action_three_keeps_its_identity_across_the_sound_boundary() {
+        for (class, mode, cue) in [(73, 31, 1258), (230, 61, 1235)] {
+            let mut s = state();
+            s.class = class;
+            s.action = 3;
+            let entry = plan(s, context()).unwrap();
+            assert_eq!(entry.outcome, Outcome::Continue { cue });
+            let before = entry.before_sound.unwrap();
+            assert_eq!(
+                (before.action, before.mode, before.active_limit),
+                (3, 0, 100.)
+            );
+            assert_eq!((entry.after.action, entry.after.mode), (3, mode));
+            for action in [1, 2, 100, 101] {
+                s.action = action;
+                assert!(plan(s, context()).is_err());
+            }
+        }
     }
     #[test]
     fn moving_mecc_uses_strict_three_dimensional_radius() {

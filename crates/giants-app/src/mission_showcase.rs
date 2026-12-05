@@ -22,6 +22,7 @@ enum Mode {
     Opening,
     Mecc,
     Delphi,
+    Kabuto,
     Free,
     Unavailable,
 }
@@ -57,6 +58,13 @@ impl State {
     pub(crate) fn is_delphi_preview(&self) -> bool {
         self.enabled && self.mode == Mode::Delphi
     }
+    pub(crate) fn is_kabuto_preview(&self) -> bool {
+        self.enabled && self.mode == Mode::Kabuto
+    }
+    pub(crate) fn kabuto_controls(&self, phase: Phase) -> bool {
+        phase == Phase::Gameplay && !self.is_free()
+            || phase == Phase::AwaitingRuntime && self.is_kabuto_preview()
+    }
     pub(crate) fn is_mecc_preview(&self) -> bool {
         self.enabled && self.mode == Mode::Mecc
     }
@@ -91,6 +99,11 @@ pub(crate) fn mecc_preview(world: &World) -> bool {
     world
         .get_resource::<State>()
         .is_some_and(State::is_mecc_preview)
+}
+pub(crate) fn kabuto_preview(world: &World) -> bool {
+    world
+        .get_resource::<State>()
+        .is_some_and(State::is_kabuto_preview)
 }
 fn preview_opening(world: &World) -> bool {
     world
@@ -186,6 +199,32 @@ fn enter_free(world: &mut World, ticket: u64, reason: &str) {
     );
 }
 fn finish_preview(world: &mut World, ticket: u64, reason: &str) {
+    if let Some(error) = crate::mission_player::kabuto::failure(world) {
+        enter_free(
+            world,
+            ticket,
+            &format!("Kabuto movement unavailable: {error}"),
+        );
+        return;
+    }
+    // Body, profile and projection assets can finish after the opening. Keep
+    // waiting for the real source capability instead of entering free camera.
+    if world
+        .resource::<crate::mission_runtime::Runtime>()
+        .kabuto_movement_candidate(ticket)
+        && !crate::mission_player::kabuto::resident(world, ticket)
+    {
+        return;
+    }
+    if crate::mission_player::kabuto::resident(world, ticket) {
+        world.resource_mut::<State>().mode = Mode::Kabuto;
+        crate::mission_opening::stop_preview(world);
+        crate::mission_player::kabuto::publish_camera(world);
+        println!(
+            "showcase_kabuto_control ticket={ticket} reason={reason:?} source_movement_camera=true source_jump=true native_initializer_ack=false campaign_ready=false actions_complete=false"
+        );
+        return;
+    }
     let carried_resident = crate::mission_carry::resident(world, ticket);
     if world
         .resource::<crate::mission_runtime::Runtime>()
@@ -268,6 +307,7 @@ pub(crate) fn update(world: &mut World) {
         && !free(world)
         && !mecc_preview(world)
         && !world.resource::<State>().is_delphi_preview()
+        && !kabuto_preview(world)
     {
         let runtime = world.resource::<crate::mission_runtime::Runtime>();
         let staging_failed = runtime.failed_ticket() == Some(ticket);
@@ -514,7 +554,8 @@ fn overlay(world: &mut World) {
     let (camera, label) = state.overlay.unwrap();
     let mode = state.mode;
     let frontend = world.resource::<crate::frontend_scene::Scene>();
-    let showing = frontend.flow.phase != Phase::Menu && !state.hidden;
+    let showing =
+        !matches!(frontend.flow.phase, Phase::Menu | Phase::MissionFailure) && !state.hidden;
     let text = if !showing {
         String::new()
     } else {
@@ -525,6 +566,9 @@ fn overlay(world: &mut World) {
             Mode::Mecc => "MECC PREVIEW - mission rules incomplete",
             Mode::Delphi => {
                 "DELPHI PREVIEW - movement / jump / swim / splash; right mouse: swim boost; ground dash and combat pending"
+            }
+            Mode::Kabuto => {
+                "KABUTO - movement / mouse camera; actions and mission rules incomplete"
             }
             Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
             Mode::Loading => match frontend.flow.phase {
@@ -553,6 +597,8 @@ fn overlay(world: &mut World) {
             },
             if mode == Mode::Free {
                 "\nZQSD / WASD or arrows: move | RMB: look | Space / Ctrl: up / down | Shift: faster | R: reset | F7: focus initial body"
+            } else if mode == Mode::Kabuto {
+                "\nConfigured Kabuto movement / mouse: turn and look | Configured jump (default Left Alt) | Attacks / feeding / growth: unavailable"
             } else {
                 ""
             },
@@ -582,6 +628,32 @@ fn overlay(world: &mut World) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn kabuto_movement_gates_do_not_enable_mecc_or_menu_input() {
+        let state = State {
+            enabled: true,
+            mode: Mode::Kabuto,
+            ..Default::default()
+        };
+        assert!(state.kabuto_controls(Phase::AwaitingRuntime));
+        assert!(!state.controls(Phase::AwaitingRuntime));
+        for phase in [
+            Phase::Menu,
+            Phase::Splash,
+            Phase::Loading,
+            Phase::Cinematic,
+            Phase::Objectives,
+            Phase::MissionFailure,
+        ] {
+            assert!(!state.kabuto_controls(phase));
+        }
+        let free = State {
+            mode: Mode::Free,
+            ..state
+        };
+        assert!(!free.kabuto_controls(Phase::Gameplay));
+        assert!(!free.kabuto_controls(Phase::AwaitingRuntime));
+    }
     #[test]
     fn mecc_preview_control_is_separate_from_loading_and_campaign_readiness() {
         let mut state = State::default();

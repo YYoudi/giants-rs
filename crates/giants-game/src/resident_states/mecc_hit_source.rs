@@ -27,7 +27,10 @@ impl Session {
             || metadata.resource_class != source.class
             || !matches!(
                 metadata.phase,
-                Phase::Launched | Phase::ImpactServices | Phase::ObjectImpactServices
+                Phase::Launched
+                    | Phase::ImpactServices
+                    | Phase::ObjectImpactServices
+                    | Phase::ExpiryServices
             )
             || metadata.failure.is_some()
             || source.attachment.is_some()

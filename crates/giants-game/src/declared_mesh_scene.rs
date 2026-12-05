@@ -112,7 +112,7 @@ fn prepare_profile(
             if platforms && flags.personality & 8 == 0 {
                 return Ok(None);
             }
-            if platforms && flags.personality & (0x80000 | 0x100000) != 0 {
+            if platforms && !crate::platform_queries::may_use_raster_platform(flags.personality) {
                 // Footprint policy selects Bounds1 / Pair2 before Raster3.
                 // Neither reader profile can return platform bit1. A missing
                 // or height-refused footprint likewise cannot contribute it.

@@ -14,12 +14,65 @@ use giants_game::{
     profile_store::Profiles,
 };
 pub(crate) use replay::{
-    building_interaction_probe, capture_allowed as mission_capture_allowed,
-    initial_body_inspection_present, initial_body_inspection_replay,
-    install as install_mission_replay, objective_interaction_probe, owned_inspection_replay,
-    vimp_interaction_probe,
+    building_interaction_probe, building_objectives_probe,
+    capture_allowed as mission_capture_allowed, initial_body_inspection_present,
+    initial_body_inspection_replay, install as install_mission_replay, kabuto_motion_probe,
+    objective_interaction_probe, owned_inspection_replay, vimp_interaction_probe,
 };
 impl Scene {
+    // Prototype PS2 `mission_init_failure__Fv` / `draw_mission_failure__Fv`
+    // are unknown navigation routes to this related menu work. Neither assigns
+    // a PC identity, signature or native menu raster/projection equivalence.
+    pub(crate) fn present_failure_menu(
+        &mut self,
+        ticket: u64,
+        request: &LoadRequest,
+    ) -> Result<(), String> {
+        if self
+            .prepared_mission
+            .as_ref()
+            .is_none_or(|p| p.request != *request)
+            || self.load_request.as_ref() != Some(request)
+            || !self.flow.begin_failure_menu(ticket)
+        {
+            return Err("failure menu lost the admitted ordinary mission".into());
+        }
+        self.screen = Screen::MissionFailure;
+        self.selected = None;
+        self.notice = None;
+        self.revision += 1;
+        Ok(())
+    }
+
+    pub(crate) fn failure_action(
+        &mut self,
+        index: usize,
+        images: &mut Assets<Image>,
+        cancelled: &mut MessageWriter<MissionCancelled>,
+    ) -> Result<(), String> {
+        if self.screen != Screen::MissionFailure
+            || self.flow.phase != Phase::MissionFailure
+            || index > 1
+        {
+            return Err("failure action requires its actual current menu choice".into());
+        }
+        let request = self
+            .load_request
+            .clone()
+            .ok_or("failure source request absent")?;
+        let old = self.flow.ticket;
+        cancel_mission(self, cancelled);
+        if index == 0 {
+            begin_mission(self, Ok(request), images, LaunchIntent::SavedMission);
+            self.revision += 1;
+        }
+        println!(
+            "mission_player_failure_action ticket={old} retry={} current_ticket={} common_retirement=true",
+            index == 0,
+            self.flow.ticket
+        );
+        Ok(())
+    }
     pub(crate) fn begin_campaign_film(
         &mut self,
         completion: &crate::mission_runtime::CampaignCompletion,
@@ -60,6 +113,14 @@ impl Scene {
         {
             return Err("campaign transition is stale or not owned by ordinary gameplay".into());
         }
+        if completion.current.world != completion.next.world {
+            return Err("player continuation across worlds requires its actual entry owner".into());
+        }
+        if let giants_game::player_start::Context::Continue(pose) = completion.player_entry
+            && (pose.ticket != completion.ticket || pose.kind != 2)
+        {
+            return Err("player continuation does not belong to the completed Mecc ticket".into());
+        }
         begin_mission(
             self,
             Ok(completion.next.clone()),
@@ -69,6 +130,11 @@ impl Scene {
         if self.flow.ticket == completion.ticket {
             return Err("next campaign request did not start".into());
         }
+        self.player_entry = Some(PlayerEntry {
+            ticket: self.flow.ticket,
+            request: completion.next.clone(),
+            context: completion.player_entry,
+        });
         self.revision += 1;
         Ok(self.flow.ticket)
     }
@@ -131,6 +197,29 @@ impl Scene {
     }
 }
 
+struct PlayerEntry {
+    ticket: u64,
+    request: LoadRequest,
+    context: giants_game::player_start::Context,
+}
+impl PlayerEntry {
+    fn context_for(
+        &self,
+        ticket: u64,
+        current: u64,
+        request: &LoadRequest,
+        intent: LaunchIntent,
+    ) -> Result<giants_game::player_start::Context, String> {
+        if ticket != current
+            || self.ticket != ticket
+            || self.request != *request
+            || intent != LaunchIntent::SavedMission
+        {
+            return Err("player entry context is stale or belongs to another request".into());
+        }
+        Ok(self.context)
+    }
+}
 #[derive(Resource)]
 pub struct Scene {
     campaign: Campaign,
@@ -142,6 +231,7 @@ pub struct Scene {
     splash: Option<Handle<Image>>,
     worker: Option<std::sync::Mutex<std::sync::mpsc::Receiver<Result<PreparedMission, String>>>>,
     pub prepared_mission: Option<std::sync::Arc<PreparedMission>>,
+    player_entry: Option<PlayerEntry>,
     data: Frontend,
     font: Vec<u8>,
     screen: Screen,
@@ -217,6 +307,16 @@ impl Scene {
     pub(crate) fn launch_intent(&self) -> LaunchIntent {
         self.launch_intent
     }
+    pub(crate) fn player_entry_context(
+        &self,
+        ticket: u64,
+        request: &LoadRequest,
+    ) -> Result<giants_game::player_start::Context, String> {
+        let Some(entry) = &self.player_entry else {
+            return Ok(giants_game::player_start::Context::NewWorld);
+        };
+        entry.context_for(ticket, self.flow.ticket, request, self.launch_intent)
+    }
     pub(crate) fn music_volume(&self) -> f32 {
         if self.screen == Screen::Sound {
             self.audio.music
@@ -282,6 +382,7 @@ impl Scene {
             splash: None,
             worker: None,
             prepared_mission: None,
+            player_entry: None,
             data,
             font,
             screen: if preview.is_some() {
@@ -552,7 +653,7 @@ pub fn runtime_events(
     }
     for mut camera in &mut cameras {
         camera.is_active = !matches!(scene.flow.phase, Phase::Cinematic | Phase::Gameplay);
-        camera.clear_color = if scene.flow.phase == Phase::Menu {
+        camera.clear_color = if matches!(scene.flow.phase, Phase::Menu | Phase::MissionFailure) {
             ClearColorConfig::None
         } else {
             ClearColorConfig::Default
@@ -576,6 +677,7 @@ fn begin_mission(
     images: &mut Assets<Image>,
     intent: LaunchIntent,
 ) {
+    scene.player_entry = None;
     let result = (|| {
         let request = request?;
         let image = mission_loading::splash(scene.campaign.root(), &request)?;
@@ -624,6 +726,7 @@ fn begin_mission(
 }
 
 fn cancel_mission(scene: &mut Scene, cancelled: &mut MessageWriter<MissionCancelled>) {
+    scene.player_entry = None;
     let event = MissionCancelled(scene.flow.ticket);
     scene
         .feedback_actions
@@ -741,6 +844,7 @@ pub fn setup(
 #[allow(clippy::too_many_arguments)] // Bevy system parameters; images belong to this input transaction.
 pub fn input(
     mut scene: ResMut<Scene>,
+    runtime: Res<crate::mission_runtime::Runtime>,
     mut windows: Query<&mut Window>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -767,7 +871,9 @@ pub fn input(
         if scene.flow.phase == Phase::Objectives && mouse.just_pressed(MouseButton::Left) {
             accept_objectives(&mut scene, &mut mouse);
         }
-        if keys.just_pressed(KeyCode::Escape) {
+        if keys.just_pressed(KeyCode::Escape)
+            && !runtime.awaiting_mecc_failure_menu(scene.flow.ticket)
+        {
             cancel_mission(&mut scene, &mut cancelled);
         }
         keyboard.clear();
@@ -1185,6 +1291,14 @@ pub fn input(
         scene
             .feedback_actions
             .push(crate::frontend_feedback::Cue::Activate);
+        if scene.screen == Screen::MissionFailure {
+            if let Err(error) = scene.failure_action(index, &mut images, &mut cancelled) {
+                scene.notice = Some(error);
+                scene.revision += 1;
+            }
+            mouse.clear();
+            return;
+        }
         if let Screen::Controls(unit) = scene.screen {
             let count = scene.data.control_pages[unit].bindings.len();
             if index < count {
@@ -1655,6 +1769,9 @@ pub fn draw(
     if scene.screen == Screen::PlayerIds {
         label(&scene.data.title, 0.0541848, 0.0425656, Color::WHITE, None);
     }
+    if scene.screen == Screen::MissionFailure {
+        label(&scene.data.failure_title, 0.34, 0.04, Color::WHITE, None);
+    }
     if scene.screen == Screen::Options {
         label(
             &scene.data.options_title,
@@ -1965,4 +2082,61 @@ fn binding_label(physical: &str) -> String {
         other => other.strip_prefix("Arrow").unwrap_or(other),
     }
     .into()
+}
+#[cfg(test)]
+mod player_entry_tests {
+    use super::*;
+    #[test]
+    fn continuation_context_rejects_stale_ticket_request_and_menu_entry() {
+        let request = LoadRequest {
+            world: "Story2".into(),
+            menu_index: 4,
+            source_id: 4,
+            mission_name: "fixture".into(),
+            splash: giants_game::mission_selection::Splash::Mecc,
+        };
+        let entry = PlayerEntry {
+            ticket: 12,
+            request: request.clone(),
+            context: giants_game::player_start::Context::Continue(
+                giants_game::player_start::Continuation {
+                    ticket: 11,
+                    kind: 2,
+                    position: [1., 2., 3.],
+                    angles: [90., 0., 0.],
+                },
+            ),
+        };
+        assert!(
+            matches!(entry.context_for(12, 12, &request, LaunchIntent::SavedMission).unwrap(),
+            giants_game::player_start::Context::Continue(pose) if pose.ticket == 11)
+        );
+        assert!(
+            entry
+                .context_for(11, 12, &request, LaunchIntent::SavedMission)
+                .is_err()
+        );
+        assert!(
+            entry
+                .context_for(12, 13, &request, LaunchIntent::SavedMission)
+                .is_err()
+        );
+        let mut other = request.clone();
+        other.menu_index += 1;
+        assert!(
+            entry
+                .context_for(12, 12, &other, LaunchIntent::SavedMission)
+                .is_err()
+        );
+        assert!(
+            entry
+                .context_for(12, 12, &request, LaunchIntent::NewCampaign)
+                .is_err()
+        );
+        assert!(
+            entry
+                .context_for(12, 12, &request, LaunchIntent::CompletionReplay)
+                .is_err()
+        );
+    }
 }

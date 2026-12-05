@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 mod controller;
 pub(crate) mod delphi_probe;
 pub(crate) mod jet;
+pub(crate) mod kabuto;
+pub(crate) mod kabuto_steps;
 pub(crate) mod ripper_probe;
 pub(crate) mod route_probe;
 pub(crate) use controller::Controller;
@@ -28,9 +30,21 @@ impl bevy::app::Plugin for Plugin {
             .add_message::<crate::mission_buildings::ordinary::Pose>()
             .init_resource::<State>()
             .init_resource::<delphi_probe::State>()
+            .init_resource::<kabuto::Input>()
+            .init_resource::<kabuto::probe::State>()
+            .init_resource::<kabuto::probe::InputProbe>()
+            .init_resource::<kabuto_steps::State>()
             .add_systems(
                 Update,
-                (delphi_entry, delphi_motion, sync, controller::update)
+                (
+                    kabuto::probe::inject_input,
+                    kabuto_steps::update,
+                    kabuto::update,
+                    delphi_entry,
+                    delphi_motion,
+                    sync,
+                    controller::update,
+                )
                     .chain()
                     .in_set(PlayerUpdate)
                     .after(crate::mission_environment::EnvironmentUpdate)
@@ -109,6 +123,7 @@ fn opening_visibility(
 struct Mounted {
     ticket: u64,
     body_frame: Option<u64>,
+    snapshot_model: Option<String>,
     entities: Vec<Entity>,
     meshes: Vec<Handle<Mesh>>,
     images: Vec<Handle<Image>>,
@@ -132,24 +147,28 @@ pub(crate) fn refresh_body_meshes(
     }
     for (part_index, handle) in handles.iter().enumerate() {
         let mut mesh = meshes.get_mut(handle).unwrap();
+        let ids: Vec<_> = body.model.mesh.subobjects[part_index]
+            .triangles
+            .iter()
+            .flatten()
+            .map(|id| usize::from(*id))
+            .collect();
+        let positions = if body.normals.is_some() {
+            ids.iter()
+                .map(|id| body.positions[usize::from(body.model.mesh.indices[*id])])
+                .collect::<Vec<_>>()
+        } else {
+            body.vertices(part_index)
+        };
+        if positions.len() != mesh.count_vertices() {
+            return Err("player snapshot vertex topology changed before remount");
+        }
+        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
         if let Some(normals) = &body.normals {
-            let ids = body.model.mesh.subobjects[part_index]
-                .triangles
-                .iter()
-                .flatten();
-            let ids: Vec<_> = ids.map(|id| usize::from(*id)).collect();
-            mesh.insert_attribute(
-                Mesh::ATTRIBUTE_POSITION,
-                ids.iter()
-                    .map(|id| body.positions[usize::from(body.model.mesh.indices[*id])])
-                    .collect::<Vec<_>>(),
-            );
             mesh.insert_attribute(
                 Mesh::ATTRIBUTE_NORMAL,
                 ids.iter().map(|id| normals[*id]).collect::<Vec<_>>(),
             );
-        } else {
-            mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, body.vertices(part_index));
         }
     }
     Ok(())
@@ -446,11 +465,10 @@ fn sync(
     let wanted = selected
         .map(|p| p.ticket)
         .or_else(|| snapshot.map(|(ticket, _)| ticket));
-    if state
-        .mounted
-        .as_ref()
-        .is_some_and(|m| Some(m.ticket) != wanted)
-    {
+    if state.mounted.as_ref().is_some_and(|m| {
+        Some(m.ticket) != wanted
+            || m.snapshot_model.as_deref() != snapshot.map(|(_, b)| b.model.name.as_str())
+    }) {
         let old = state.mounted.take().unwrap();
         for entity in old.entities {
             commands.entity(entity).try_despawn();
@@ -484,10 +502,8 @@ fn sync(
             old.buffers.len()
         );
     }
-    let mut body_changed = false;
     if let (Some((_, body)), Some(mounted)) = (snapshot, state.mounted.as_mut())
-        && body.completed_frame().is_some()
-        && body.completed_frame() != mounted.body_frame
+        && (body.completed_frame().is_none() || body.completed_frame() != mounted.body_frame)
     {
         if let Err(error) = refresh_body_meshes(body, &mounted.meshes, &mut meshes) {
             error!(
@@ -497,12 +513,17 @@ fn sync(
             return;
         }
         mounted.body_frame = body.completed_frame();
-        body_changed = true;
     }
+    let current_snapshot_camera = scene
+        .as_ref()
+        .filter(|s| s.camera_source == "kabuto_entry_world")
+        .and_then(|_| snapshot.and_then(|_| runtime.environment_candidate().ok().flatten()))
+        .map(|candidate| candidate.camera);
     if let (Some((_, body)), Some(scene), Some(mounted)) =
         (snapshot, scene.as_ref(), state.mounted.as_ref())
-        && (scene.is_changed() || body_changed)
-        && let Some(camera) = scene.validation_camera.as_ref()
+        && let Some(camera) = current_snapshot_camera
+            .as_ref()
+            .or(scene.validation_camera.as_ref())
         && let Ok(lights) = giants_game::lighting::first_world(&scene.asset.config)
     {
         for (part, handle) in body.model.mesh.subobjects.iter().zip(&mounted.buffers) {
@@ -556,6 +577,7 @@ fn sync(
     let mut mounted = Mounted {
         ticket,
         body_frame: snapshot.and_then(|(_, body)| body.completed_frame()),
+        snapshot_model: snapshot.map(|(_, body)| body.model.name.clone()),
         entities: Vec::new(),
         meshes: Vec::new(),
         images: Vec::new(),

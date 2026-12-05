@@ -36,6 +36,7 @@ impl State {
             name: &clip.name,
             tree: &clip.tree,
             seconds: self.clock.seconds,
+            radius: self.collision.radius,
         })
     }
     pub(crate) fn apply_building_hit(

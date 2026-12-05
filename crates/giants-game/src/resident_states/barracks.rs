@@ -9,6 +9,142 @@ pub(super) struct Owned {
     failure: Option<String>,
     running: bool,
 }
+
+#[cfg(test)]
+mod mission_tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires GIANTS_BUILDING_ROOT; real High Village declarations/owners, supplied health/retirement only; no hits, FX, GPU or OS acceptance"]
+    fn installed_high_village_objectives_keep_live_one_shots_across_session_reentry() {
+        use crate::{
+            mission_loading, mission_notice, mission_objectives, mission_selection::MissionMenu,
+        };
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet = mission_loading::prepare(&root, menu.request("Story2", 3).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let program = mission_objectives::Program::prepare(&packet, &plan).unwrap();
+        assert_eq!(
+            (
+                program.required,
+                program.death_targets.len(),
+                program.targets.len(),
+                program.quota
+            ),
+            (5, 5, 0, None)
+        );
+        let globals =
+            giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+                .unwrap();
+        let stock = InitialParameters::load(&globals).unwrap();
+        let context = mission_notice::Context {
+            prefix: &program.prefix,
+            gates: mission_notice::Gates {
+                suppress: [0; 3],
+                time: 0.,
+            },
+        };
+        let mut previous = None;
+        for ticket in [701, 702] {
+            let mut session = Session::new(ticket);
+            let _report = crate::declared_residents::construct_acquired(&plan, &mut session);
+            let mut progress = mission_notice::State::default();
+            if let Some(old) = previous {
+                assert!(
+                    session
+                        .check_barracks_mission_death(old, &mut progress, context)
+                        .is_err()
+                );
+                assert_eq!(progress.counter, 0);
+            }
+            for (index, key) in program.death_targets.iter().enumerate() {
+                let id = session.declaration(*key).unwrap();
+                session
+                    .initialize_barracks(id, stock, false, &mut |_, _| Ok(()))
+                    .unwrap();
+                assert!(
+                    session
+                        .check_barracks_mission_death(id, &mut progress, context)
+                        .unwrap()
+                        .is_none()
+                );
+                let limit = session.barracks_state(id).unwrap().limit;
+                assert!(limit > 0.);
+                // Supply terminal inputs only: damage/retirement production has
+                // independent runtime acceptance, never claimed by this test.
+                if index == 0 {
+                    session
+                        .residents
+                        .get_mut(&id.serial)
+                        .unwrap()
+                        .construction_fields
+                        .as_mut()
+                        .unwrap()
+                        .object_flags |= 0x8000;
+                } else {
+                    session
+                        .residents
+                        .get_mut(&id.serial)
+                        .unwrap()
+                        .barracks
+                        .as_mut()
+                        .unwrap()
+                        .state
+                        .damage = limit;
+                }
+                let blocked = mission_notice::Context {
+                    gates: mission_notice::Gates {
+                        suppress: [0, 1, 0],
+                        time: 0.,
+                    },
+                    ..context
+                };
+                assert!(
+                    session
+                        .check_barracks_mission_death(id, &mut progress, blocked)
+                        .unwrap()
+                        .is_none()
+                );
+                let request = session
+                    .check_barracks_mission_death(id, &mut progress, context)
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(progress.counter, index as u32 + 1);
+                assert_eq!(
+                    request.key,
+                    [program.prefix.clone(), (index + 1).to_string().into_bytes()].concat()
+                );
+                assert_eq!(
+                    session
+                        .get(id)
+                        .unwrap()
+                        .construction_fields
+                        .as_ref()
+                        .unwrap()
+                        .response_flags
+                        & 15,
+                    0
+                );
+                assert!(
+                    session
+                        .check_barracks_mission_death(id, &mut progress, context)
+                        .unwrap()
+                        .is_none()
+                );
+                previous = Some(id);
+            }
+            assert_eq!(progress.counter, 5);
+            session.clear();
+            assert!(session.get(previous.unwrap()).is_none());
+        }
+    }
+}
 /// Real hit attribution and the current source alert-radius global. Supplying
 /// an arbitrary actor as the player is not an ordinary input integration.
 #[derive(Clone, Copy, Debug)]
@@ -88,6 +224,39 @@ impl<F: FnMut(Id, u32) -> Result<(), String>> building_barracks::InitialSound<Id
     }
 }
 impl Session {
+    /// Common post-actor objective check for the acquired selector4/5 owners.
+    /// Use live canonical health and header flags, including retained retirement;
+    /// a declaration lookup or vanished mesh alone never grants credit.
+    pub fn check_barracks_mission_death(
+        &mut self,
+        id: Id,
+        progress: &mut crate::mission_notice::State,
+        context: crate::mission_notice::Context<'_>,
+    ) -> Result<Option<crate::mission_notice::Lookup>, String> {
+        let state = self.barracks_state(id)?;
+        let fields = self
+            .get(id)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("objective barracks current fields absent")?;
+        if fields.class != 1226 || !matches!(fields.action, 4 | 5) {
+            return Err("objective barracks requires its acquired selector4/5 owner".into());
+        }
+        let mut target = crate::mission_objectives::Death {
+            damage: state.damage,
+            limit: f32::from_bits(fields.configuration[12]),
+            object_flags: fields.object_flags,
+            response_flags: fields.response_flags,
+        };
+        let request = crate::mission_objectives::death(&mut target, progress, context)?;
+        self.residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap()
+            .response_flags = target.response_flags;
+        Ok(request)
+    }
     /// Execute the acquired initial branch once on its actual mission owner.
     /// `request_sound` must accept the real object-owned request; returning Ok
     /// does not acknowledge a backend voice. Neither this method nor a retained

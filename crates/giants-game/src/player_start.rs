@@ -1,5 +1,9 @@
 //! Native marker selection and copied pose, given an ordered object list.
 //! List construction, live callbacks, continuity and team formation are separate.
+//! Prototype PS2 `mission_start_at_marker__Fi` and
+//! `load_mission_continuity__Fii` are unknown attribution navigation routes.
+//! Explicit world entry and owned no-film pose transport do not import their
+//! ABI or establish complete native inventory/camera/persistent-world continuity.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pose {
@@ -64,11 +68,113 @@ pub fn copy(kind: i32, candidates: &[Candidate], player: &mut Pose) -> Option<u3
 #[derive(Debug, Clone)]
 pub struct Declared {
     pub start_offset: usize,
-    pub marker_index: usize,
-    pub marker_offset: usize,
+    pub origin: Origin,
     pub kind: i32,
     pub position: [f32; 3],
     pub angles: [f32; 3],
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Origin {
+    Marker { index: usize, offset: usize },
+    World { index: u8, offset: usize },
+    Continuation { ticket: u64 },
+}
+impl Declared {
+    pub fn marker_index(&self) -> Option<usize> {
+        match self.origin {
+            Origin::Marker { index, .. } => Some(index),
+            _ => None,
+        }
+    }
+    pub fn marker_offset(&self) -> Option<usize> {
+        match self.origin {
+            Origin::Marker { offset, .. } => Some(offset),
+            _ => None,
+        }
+    }
+}
+/// A pose witnessed on the actual outgoing Mecc. Ticket/request binding belongs
+/// to the transport owner; this value cannot certify that binding by itself.
+#[derive(Debug, Clone, Copy)]
+pub struct Continuation {
+    pub ticket: u64,
+    pub kind: i32,
+    pub position: [f32; 3],
+    pub angles: [f32; 3],
+}
+#[derive(Debug, Clone, Copy)]
+pub enum Context {
+    NewWorld,
+    Continue(Continuation),
+    /// An actual transition whose post-film/live pose producer is not acquired.
+    /// A source-requested marker still overrides it; no-marker entry refuses it.
+    MissingContinuation,
+}
+
+/// Mecc resource entry, keeping actual relocation requests separate from source
+/// world initialization and witnessed ordinary continuation. No actor, camera,
+/// native inventory or playable readiness is constructed here.
+pub fn for_entry(
+    plan: &crate::instances::Plan,
+    world: &giants_formats::world::WorldConfig,
+    mission: &giants_formats::mission::Mission,
+    context: Context,
+) -> Result<Declared, String> {
+    let start = requested_start(&mission.starts, 2)?;
+    if start.words[2] != 0 {
+        return declared(plan, world, mission);
+    }
+    without_marker(start, &world.entry_poses, context)
+}
+
+fn without_marker(
+    start: &giants_formats::mission::Start,
+    entries: &[giants_formats::world::EntryPose],
+    context: Context,
+) -> Result<Declared, String> {
+    let (origin, position, angles) = match context {
+        Context::NewWorld => {
+            let entry = entries.iter().rev().find(|p| p.index == 0)
+                .ok_or("fresh player entry requires its declared world pose or acquired inherited producer")?;
+            (
+                Origin::World {
+                    index: entry.index,
+                    offset: entry.source_offset,
+                },
+                std::array::from_fn(|i| f32::from_bits(entry.words[i])),
+                [f32::from_bits(entry.words[3]), 0., 0.],
+            )
+        }
+        Context::Continue(pose) => {
+            if pose.kind != 2 || pose.ticket == 0 {
+                return Err(
+                    "Mecc continuation requires its actual outgoing character and ticket".into(),
+                );
+            }
+            (
+                Origin::Continuation {
+                    ticket: pose.ticket,
+                },
+                pose.position,
+                pose.angles,
+            )
+        }
+        Context::MissingContinuation => {
+            return Err(
+                "no-marker player entry requires its actual post-transition pose producer".into(),
+            );
+        }
+    };
+    if !position.into_iter().chain(angles).all(f32::is_finite) {
+        return Err("player entry pose outside finite owned profile".into());
+    }
+    Ok(Declared {
+        start_offset: start.source_offset,
+        origin,
+        kind: 2,
+        position,
+        angles,
+    })
 }
 /// Initial cold mission markers use their declared creation order. The exact-D
 /// constructor appends to the common list, and selection stops at its first match.
@@ -187,8 +293,10 @@ pub fn declared_for_kind(
         }
         selected.get_or_insert(Declared {
             start_offset: start.source_offset,
-            marker_index: entry.index,
-            marker_offset: entry.serialized.source_offset,
+            origin: Origin::Marker {
+                index: entry.index,
+                offset: entry.serialized.source_offset,
+            },
             kind,
             position: entry.serialized.position,
             angles,
@@ -201,14 +309,21 @@ fn cold_start(
     starts: &[giants_formats::mission::Start],
     expected_kind: i32,
 ) -> Result<&giants_formats::mission::Start, String> {
+    let start = requested_start(starts, expected_kind)?;
+    if start.words[2] == 0 {
+        return Err("initial character marker relocation not requested by command 11".into());
+    }
+    Ok(start)
+}
+fn requested_start(
+    starts: &[giants_formats::mission::Start],
+    expected_kind: i32,
+) -> Result<&giants_formats::mission::Start, String> {
     if starts.len() != 1 {
         return Err("initial start projection requires one command 11".into());
     }
     let start = &starts[0];
-    if !matches!(expected_kind, 1..=3)
-        || start.words[0] as i32 != expected_kind
-        || start.words[2] == 0
-    {
+    if !matches!(expected_kind, 1..=3) || start.words[0] as i32 != expected_kind {
         return Err("initial character marker relocation not requested by command 11".into());
     }
     Ok(start)
@@ -217,6 +332,67 @@ fn cold_start(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn no_marker_entry_keeps_world_and_witnessed_continuation_distinct() {
+        let start = giants_formats::mission::Start {
+            source_offset: 40,
+            words: [2, 1, 0, 0],
+        };
+        let entries = [
+            giants_formats::world::EntryPose {
+                source_offset: 4,
+                index: 0,
+                words: [1f32.to_bits(); 4],
+            },
+            giants_formats::world::EntryPose {
+                source_offset: 22,
+                index: 0,
+                words: [
+                    2f32.to_bits(),
+                    (-0f32).to_bits(),
+                    3f32.to_bits(),
+                    45f32.to_bits(),
+                ],
+            },
+        ];
+        let cold = without_marker(&start, &entries, Context::NewWorld).unwrap();
+        assert_eq!(
+            cold.origin,
+            Origin::World {
+                index: 0,
+                offset: 22
+            }
+        );
+        assert_eq!(
+            cold.position.map(f32::to_bits),
+            [2f32.to_bits(), (-0f32).to_bits(), 3f32.to_bits()]
+        );
+        assert_eq!(cold.angles, [45., 0., 0.]);
+        assert_eq!(cold.marker_index(), None);
+        let live = Continuation {
+            ticket: 8,
+            kind: 2,
+            position: [18., 20., 5.],
+            angles: [90., 0., 0.],
+        };
+        let continued = without_marker(&start, &entries, Context::Continue(live)).unwrap();
+        assert_eq!(continued.origin, Origin::Continuation { ticket: 8 });
+        assert_eq!(continued.position, live.position);
+        assert_eq!(continued.angles, live.angles);
+        assert_eq!(continued.start_offset, 40);
+        assert!(without_marker(&start, &entries, Context::MissingContinuation).is_err());
+        assert!(without_marker(&start, &[], Context::NewWorld).is_err());
+        for bad in [
+            Continuation { ticket: 0, ..live },
+            Continuation { kind: 3, ..live },
+            Continuation {
+                position: [f32::NAN; 3],
+                ..live
+            },
+        ] {
+            assert!(without_marker(&start, &entries, Context::Continue(bad)).is_err());
+        }
+    }
     #[test]
     fn character_preparation_cannot_reinterpret_another_character_start() {
         for kind in 1..=3 {

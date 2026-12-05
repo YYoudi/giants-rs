@@ -118,6 +118,181 @@ requests one jump after 32 observed wet frames and requires actual dry frames,
 The same normal player/body/camera/world-effect/audio consumers run. It is not
 Windows input, full primary scheduling or a native fidelity claim. Use a fresh
 process/environment for ordinary launch; OWNED_DELPHI.md pins the checked build.
+The installed source jump controls use the same installation and external
+metadata configuration as the source-driver controls:
+
+```powershell
+cargo test --locked -p giants-app source_kabuto_standing_jump_lands_and_recovers --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_running_jump_lands_and_recovers --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+Each completes 360 source frames through the actual request, animation clock,
+physical launch, airborne selection and recovery on installed static terrain.
+Both observe a natural landing impact family and return to normal movement.
+These are supplied-input CPU controls, not graphical, Windows-device or native
+initializer acceptance. No upward impulse or default ground plane is supplied.
+
+For read-only mission-rule inventory from a compatible supplied installation,
+run `mission_rules_inspect` in giants-formats with a game folder and one or more
+world identifiers; run `mission_objectives_inspect` in giants-game with a game
+folder, world identifier and menu index. These developer examples read plain
+catalog members and never grant gameplay credit. Keep their installation-derived
+output in private research storage, outside Git.
+
+For the local High Village live-owner objective control, set
+`GIANTS_BUILDING_ROOT` to a compatible installation, then run:
+
+```powershell
+cargo test --locked -p giants-game installed_high_village_objectives_keep_live_one_shots_across_session_reentry --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game mission_objectives --target x86_64-pc-windows-gnu
+```
+
+The installed control constructs real declared owners but supplies terminal
+health/retirement inputs. It checks mark consumption, suppression and ticket
+re-entry, not actual weapon hits, FX, HUD, rendering or ordinary gameplay.
+
+For rendered multi-target building-objective acceptance, the existing exclusive
+muted/offscreen `showcase-mecc` building-input probe also accepts
+`GIANTS_MISSION_BUILDING_OBJECTIVES=1` with
+`GIANTS_MISSION_BUILDING_CAPTURE=destroyed`. It selects only the admitted mission's
+actual death-target keys, supplies ordinary movement/look/fire commands and
+waits for the normal next ticket. It never writes health, poses, marks, counters
+or completion. Mission credit is wired in normal gameplay without these flags;
+this option only drives and observes the acceptance run. Keep OS input and full
+native fidelity separate.
+
+Campaign-changing pilots require a real frontend profile. For an isolated user
+directory, first launch the ordinary menu without replay flags, then run the
+pilot with that same `--user-data-root`. This uses the normal profile creation
+and persistence services. A catalog-only replay into an empty directory can
+reach the next scene but fail to save progression; retain that failed report,
+and do not treat scene entry alone as persistence acceptance.
+
+Player-start checks use `cargo test --locked -p giants-game player_start
+--target x86_64-pc-windows-gnu`. With `GIANTS_BUILDING_ROOT` set, the ignored
+`installed_mecc_entry_respects_no_marker_and_requested_marker_sources` control
+uses actual Borjoyzee resources and a supplied continuation pose; it does not
+prove gameplay or complete native continuity. The synthetic
+`a_pub_shaped_collider_cannot_supply_an_absent_body_owner` rejects a collider
+without its canonical pub. With `GIANTS_BUILDING_ROOT` set, the ignored
+`installed_pub_platform_requires_current_geometry_and_same_canonical_owner`
+checks actual current geometry and stale-session rejection. With
+`GIANTS_NPC_ROOT` set, the ignored App control
+`installed_high_village_effect_platforms_match_current_scene` constructs and
+advances the actual ordinary pub before binding its current platform geometry.
+That control supplies clock samples and has no GPU/OS acceptance.
+The ignored App control
+`installed_damaged_house_preserves_non_raster_platform_dependency` uses
+`GIANTS_NPC_ROOT` to change actual class1002 health geometry and check the
+solid/raster dependency split, including rejection of a newly raster-capable
+cohort. It supplies hits and does not establish a rendered encounter.
+
+
+The exclusive supplied objective pilots share normal look/fire/retreat commands
+against actual nearby live Rippers. A carried player first leaves an actual
+support through the existing return pilot. This changes acceptance inputs only;
+ordinary gameplay gains no automatic aiming, damage, health or mission credit.
+
+The explicit Kabuto input-resource diagnostic uses
+`GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,
+`GIANTS_SHOWCASE_WORLD=Kstory1` and `GIANTS_SHOWCASE_MISSION=0` with silent
+offscreen muted transport. `GIANTS_CINEMATIC_SKIP_PROBE=1` supplies actual skip
+input. It supplies a focus context because offscreen mode has no OS window,
+then uses the normal controller's saved-map key and mouse resources. Two entries,
+release and intervening menu cleanup are checked before capture. This fixture
+does not validate Windows events, natural opening completion or native Ready.
+OWNED_KABUTO.md pins the exact rendered control and remaining acceptance.
+
+Kabuto source controls now advance actual position history before model-rate
+derivation. The 900-cycle flat walk produces 15 foot projections and no positive
+impact family; older inflated cadence counts are superseded. The menu renderer's
+positive-family check uses an explicit CPU birth fixture through its actual
+mission factory, followed by real callbacks and asset retirement. An exact-build
+900-cycle common-renderer diagnostic and its static baseline also pass with
+inspected images and real muted sinks; these supplied inputs do not establish
+Windows keyboard/mouse interaction. See OWNED_KABUTO.md for the receipt and scope.
+
+The installed `source_kabuto_driver_` controls also consume every surviving
+class671/672 impact through current world-frame receipts, actual ANM vertices,
+source affine/camera-facing personality and fade. The menu-driver control runs
+the common renderer's real mesh/image/material update and retirement path on
+both tickets, including ten further released cycles after each existing sequence.
+These are CPU/ECS asset checks, not graphical output or native draw-lifetime
+parity. Foreign tickets/stale frames/invalid views refuse, and child specification
+modifiers remain separate from actor personality. Ordinary startup still refuses
+its real initializer/device and graphical requirements; no synthetic Ready.
+
+The source driver controls also check immutable body-asset reuse across cycles,
+bit-identical poses/normals/matrices and texture bytes against fresh loads, and
+rejection of foreign tickets, resource contexts and replacement specifications.
+Only immutable upload inputs are reused; no deformation, history, clock, epoch
+or initializer result is substituted. Timing diagnostics are CPU controls,
+not graphical frame-rate measurements.
+
+The installed `source_kabuto_` App controls now include 1,200 continuous idle
+cycles and two common-menu-owned sequences of 400 idle/400 turn-look-walk/400
+released cycles, cleanup and fresh entry. They resolve the former cycle 237
+random-idle refusal with actual shared random, owned sound requests, loaded
+static terrain and the retained post-heading direction. The 900-cycle walking
+control still exercises current body/camera and source impact lifecycle.
+These are supplied-input CPU controls: ordinary admission, hardware input,
+dynamic GPU output, retained footprint rendering and initializer/device consumers
+remain unverified. No forced clip or synthetic readiness is used.
+
+Optional private original-PC controls for that following caller and its direction:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_random_idle_matches_original_caller_and_service_order --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_idle_forward_matches_original_post_orientation_prefix --target x86_64-pc-windows-gnu -- --ignored
+```
+
+`GIANTS_KABUTO_RANDOM_IDLE` supplies sixteen identity-bound original caller cases;
+random answers, terrain heights, offline and sound endpoints are supplied. It
+compares scratch words, sampled points and cross-service order. The separate
+`GIANTS_KABUTO_IDLE_PREFIX` fixture has five original post-orientation vectors
+with supplied yaw/header/PC math setup. Neither proves native RNG/audio stream
+interleaving, process initialization, playback or ordinary gameplay. Keep these
+inputs and reports private. The prior 1,024-case no-target caller control remains
+separate under `GIANTS_KABUTO_IDLE_CONTROL`.
+
+The optional positive-mode foot-contact comparison requires a private,
+identity-bound `GIANTS_KABUTO_CONTACT_CONTROL` fixture:
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_step_contact_matches_original --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It compares 256 original-PC calls with supplied ground planes and recording impact
+endpoints. It excludes the zero-mode path, impact actor creation, native terrain
+query and device rendering. Keep its inputs and reports private.
+
+The impact kernels and resource-backed birth additionally have private controls:
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_impact_fit_and_primary_match_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_impact_birth_uses_actual_resources_and_matches_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_impact_world_matches_original_and_retires_owned_family --target x86_64-pc-windows-gnu -- --ignored
+```
+
+Configure `GIANTS_KABUTO_IMPACT_FIT` and `GIANTS_KABUTO_IMPACT_TICK` to their private
+identity-bound fixtures (64 fit/96 callback cases). Callback clock, list and mark
+endpoints are supplied. Birth also needs `GIANTS_KABUTO_ROOT` and
+`GIANTS_KABUTO_IMPACT_BIRTH`: its bounded seven-actor receipt uses original
+resource/class/specification/reference construction. Source allocation release
+does not prove native expiry, rendering or ordinary mission cancellation.
+The additional `GIANTS_KABUTO_IMPACT_WORLD` fixture covers fifty original-PC
+callback/ANM/affine frames after that same birth, including shared epoch and
+marking at expiry. Host traversal/history and the no-area global clock are
+supplied. Source-only guards additionally exercise outside-reference protection,
+children-first teardown and replay refusal; native deletion and raster remain
+outside this control.
+
+For the canonical Story1 objective-owner dependency, set `GIANTS_BUILDING_ROOT`
+to the user-supplied installation and run `cargo test --locked -p giants-game
+installed_story1_objectives --target x86_64-pc-windows-gnu -- --ignored`.
+It checks real declarations, supplied terminal health/player inputs, one-shot
+marks, stale poses and foreign sessions. It does not produce hits or establish
+rendered gameplay. See [OWNED_NPCS.md](OWNED_NPCS.md) for executable-bound checks.
 
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
@@ -869,6 +1044,44 @@ CI requires neither prototype data nor an original installation.
 Preserve build labels and previous identifiers with `--pc-profile` and repeated
 `--alias`; the central method defines the private continuation record and the
 separate, reviewed public attribution summary.
+
+The guarded ordinary Ripper player-death diagnostic also accepts
+`GIANTS_MISSION_RIPPER_FAILURE_PROBE=menu` or `retry-quit`, together with its
+existing `GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH=1` muted The Wife setup.
+The first endpoint captures the actual source-clock failure menu; the second
+supplies its retry choice, waits for another actual player death, then supplies
+quit and waits for common retirement. Neither supplies health, damage, NPC
+placement, failure state or readiness. The diagnostic's
+`ui_updates=30` field counts pipeline-ready App/UI updates, not native
+Present receipts; inspect the actual captured image separately. Normal gameplay
+does not depend on these selectors. See MISSION_PROGRESSION.md for source and
+scope boundaries, and OWNED_NPCS.md for exact graphical receipts.
+
+The same muted The Wife Ripper diagnostic accepts
+`GIANTS_MISSION_RIPPER_CAPTURE_GRAB=held-combat` with target class230. It supplies
+ordinary pistol/movement/look commands, first to injure and then to shoot during
+a real grab. Its capture endpoint requires death/retirement of the actual held
+source and release of the living controller. Verify emitted-shot serials and
+parent identities against the actual hit/death logs; an input command alone is
+not a hit. For two menu/re-entry cycles, also select its explicit
+`GIANTS_MISSION_RIPPER_CAPTURE_DEATH=1` and `GIANTS_MISSION_RIPPER_CYCLES=2`;
+the lifecycle admission guard requires that existing death selector. Neither
+selector activates NPCs in ordinary play or supplies health/availability.
+
+The guarded ordinary Ripper diagnostic also admits authored Story2 scenario
+indices 0 through 4 with the existing normal Mecc controller. This changes only
+test selection; ordinary NPC admission still follows the selected source plan.
+Starving! scenario0 has separate rendered encounter and two-session death/
+retirement/menu-re-entry acceptance in OWNED_NPCS.md. Admission of another index
+is not its encounter acceptance. RoadHome now has separate carried-player
+encounter/cleanup acceptance. Its supplied pilot first follows the actual return
+destination out of its initial support bounds; no collider or pose is changed.
+
+`GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION=1` is an exclusive RoadHome diagnostic
+with the existing death pilot and no cycles/grab selector. It captures after
+2,400 actual player steps and reports nearby collider projections, physical
+support and carried load. This is scene inspection, explicitly not an NPC
+encounter-success endpoint or proof of contact with every nearby collider.
 
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
@@ -2421,15 +2634,16 @@ For ordinary local testing, launch the receipt-bound executable with
 In **Preview tools → Browse all missions**, select **The Wife** in the Mecc
 campaign. Movement/aim, right mouse jet and Space nitro use the ordinary Mecc
 controller; Esc returns to the menu. Rippers are admitted by source declarations
-without any environment flag. This candidate currently supports their acquired
-movement, flight, missed-ground-shot reactions and bounded nonlethal damage in
-both directions, including shared blood and actual muted audio sinks. These
-newer source additions are outside the .14.1 downloadable executable. Ripper
-lethal services, player lethal continuation and special close attacks remain
-unfinished. An unsupported hit is not a kill or mission completion. The exact
+without any environment flag. Current main source connects acquired movement,
+flight, missed-ground-shot reactions, reciprocal damage, bounded pistol death,
+corpse-core retirement and the source large-Ripper grab/throw/release consumers.
+Rendered acceptance is mission- and receipt-specific in OWNED_NPCS.md; this does
+not establish every lethal variant, complete death effects/items or a played
+mission victory. Source changes do not update an older downloadable executable.
+An unsupported hit is not a kill or mission completion. The exact
 builds, rendered supplied-command results and separate ordinary Windows
 menu/fire/re-entry checks are recorded in [OWNED_NPCS.md](OWNED_NPCS.md).
-A complete encounter/death still requires acceptance on the final connected build.
+A new encounter still requires acceptance on its final connected build.
 
 The optional `GIANTS_MISSION_RIPPER_CAPTURE_IMPACT=1` changes only the existing
 muted supplied-input diagnostic's capture condition to an actual ground reaction
@@ -2444,8 +2658,10 @@ navigation/look/jet commands for a first-flight GPU check, set
 `GIANTS_SHOWCASE_MISSION=1`, `GIANTS_MISSION_RIPPER_PROBE=1` and
 `GIANTS_AUDIO_MUTE=1`. Use a fresh
 user-data directory with `--offscreen --silent-capture --muted-transport --capture`.
-The guard refuses other missions, unmuted transport, owned-controller inspection
-and a simultaneous Vimp probe. The capture endpoint requires an actual canonical
+The guard admits explicit source Mecc missions in Story1..5; the ordinary menu
+and loader still own actual scenario bounds and player admission. Other
+character worlds, unmuted transport, owned-controller inspection
+and a simultaneous Vimp probe remain refused. The capture endpoint requires an actual canonical
 projectile draw revision,80 by default; the optional
 `GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS` accepts1..120. It follows current source
 actors/projectiles through ordinary look commands, never assigning their pose,

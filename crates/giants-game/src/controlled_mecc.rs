@@ -53,7 +53,14 @@ pub struct HitResponse {
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum HitOrigin {
     Projectile,
-    RipperMelee { epoch: u64 },
+    RadialProjectile {
+        center: [f32; 3],
+    },
+    /// Historical kind3 response identifier. The source operation separately
+    /// proves mode42/68 melee or mode70 throw; a throw never pretends mode68.
+    RipperMelee {
+        epoch: u64,
+    },
     RipperHealth,
 }
 impl HitResponse {
@@ -105,6 +112,10 @@ impl HitResponse {
                 {
                     return Err("Mecc response needs its actual active source callback".into());
                 }
+                session.enemy_projectile_mecc_source(self.owner, self.source)?;
+            }
+            HitOrigin::RadialProjectile { .. } => {
+                session.validate_active_enemy_radial_response(self.source, self.owner)?;
                 session.enemy_projectile_mecc_source(self.owner, self.source)?;
             }
             HitOrigin::RipperMelee { epoch } => {

@@ -37,8 +37,65 @@ pub struct Obstacle {
 const LIST: u32 = 1;
 
 impl Session {
+    pub(crate) fn active_enemy_radial_request(
+        &self,
+        source: Id,
+        target: Id,
+    ) -> Result<Hit<Id>, String> {
+        let hit = self
+            .active_enemy_radial_hit
+            .map(|v| v.0)
+            .ok_or("no actual radial hit callback is active")?;
+        if hit.source != source || hit.target != target {
+            return Err("radial response belongs to another source or target".into());
+        }
+        self.validate_active_enemy_radial_hit(hit)?;
+        Ok(hit)
+    }
+    pub(crate) fn begin_active_enemy_radial_hit(&mut self, hit: Hit<Id>) -> Result<(), String> {
+        self.validate_active_enemy_radial_hit(hit)?;
+        let (_, consumed) = self.active_enemy_radial_hit.as_mut().unwrap();
+        if *consumed {
+            return Err("this radial callback already consumed its receiver".into());
+        }
+        *consumed = true;
+        Ok(())
+    }
+    pub(crate) fn validate_active_enemy_radial_response(
+        &self,
+        source: Id,
+        target: Id,
+    ) -> Result<(), String> {
+        self.active_enemy_radial_request(source, target)?;
+        if self
+            .active_enemy_radial_hit
+            .is_none_or(|(_, consumed)| !consumed)
+        {
+            return Err("radial receiver has not entered its actual callback".into());
+        }
+        Ok(())
+    }
+    pub(crate) fn validate_active_enemy_radial_hit(&self, hit: Hit<Id>) -> Result<(), String> {
+        let current = self
+            .active_enemy_radial_hit
+            .map(|v| v.0)
+            .ok_or("no actual radial hit callback is active")?;
+        if current.source != hit.source
+            || current.target != hit.target
+            || current.kind != hit.kind
+            || current.tag != hit.tag
+            || current.amount.to_bits() != hit.amount.to_bits()
+            || current.point.map(f32::to_bits) != hit.point.map(f32::to_bits)
+            || hit.kind != 2
+            || hit.tag != 0
+        {
+            return Err("radial hit differs from its current ordered callback".into());
+        }
+        Ok(())
+    }
     /// Exact single-player passive case of the direct-hit wrapper. State0 has
-    /// no hurt callback; class219/state48 uses the empty shared callback. With
+    /// no hurt callback; class53/state7 also has no hurt callback, while
+    /// class219/state48 uses the empty shared callback. With
     /// a living, unmarked recipient, neither callback, kill-credit nor terminal
     /// counter tail can change the actor. This result is invariant under the
     /// wrapper's global guards, so no unknown guard value is supplied here.
@@ -82,7 +139,11 @@ impl Session {
             || shot.seed.storage.state() != 6
             || shot.seed.storage.data().is_none_or(|b| b.len() != 36)
             || metadata.resource_class != shot.class
-            || metadata.phase != crate::enemy_projectile::Phase::ImpactServices
+            || !matches!(
+                metadata.phase,
+                crate::enemy_projectile::Phase::ImpactServices
+                    | crate::enemy_projectile::Phase::ExpiryServices
+            )
             || metadata.failure.is_some()
             || shot.attachment.is_some()
             || shot.presentation_parent.is_some()
@@ -105,6 +166,7 @@ impl Session {
             return Err("passive radial recipient construction not acquired".into());
         }
         if !(target.seed.storage.state() == 0
+            || target.class == 53 && target.seed.storage.state() == 7
             || target.class == 219 && target.seed.storage.state() == 48)
         {
             return Ok(false);
@@ -139,7 +201,7 @@ impl Session {
             (8, 21) => actor
                 .vimp
                 .map(|v| [v.damage, f32::from_bits(fields.configuration[12])]),
-            (_, 0) | (219, 48) => actor
+            (_, 0) | (219, 48) | (53, 7) => actor
                 .passive_damage
                 .map(|damage| [damage, f32::from_bits(fields.configuration[12])]),
             _ => None,
@@ -335,13 +397,81 @@ impl<H: Hits> Services<Id> for World<'_, H> {
             .record_vimp_radial_signal(target, source, self.elapsed_seconds)
     }
     fn damage(&mut self, hit: Hit<Id>) -> Result<(), String> {
-        self.hits.damage(self.session, hit)
+        if self.session.active_enemy_radial_hit.is_some() {
+            return Err("radial hit callback is already running".into());
+        }
+        self.session.active_enemy_radial_hit = Some((hit, false));
+        let result = self.hits.damage(self.session, hit);
+        self.session.active_enemy_radial_hit = None;
+        result
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn active_radial_request_cannot_escape_a_failed_callback() {
+        struct Sink;
+        impl Hits for Sink {
+            fn damage(&mut self, session: &mut Session, hit: Hit<Id>) -> Result<(), String> {
+                session.active_enemy_radial_request(hit.source, hit.target)?;
+                assert!(
+                    session
+                        .validate_active_enemy_radial_response(hit.source, hit.target)
+                        .is_err()
+                );
+                session.begin_active_enemy_radial_hit(hit)?;
+                assert!(session.begin_active_enemy_radial_hit(hit).is_err());
+                session.validate_active_enemy_radial_response(hit.source, hit.target)?;
+                let mut changed = hit;
+                changed.amount = f32::from_bits(hit.amount.to_bits() + 1);
+                assert!(session.validate_active_enemy_radial_hit(changed).is_err());
+                assert!(
+                    session
+                        .active_enemy_radial_request(hit.target, hit.source)
+                        .is_err()
+                );
+                Err("actual sink failed after observing scope".into())
+            }
+        }
+        let mut session = Session::new(108);
+        let hit = Hit {
+            source: Id {
+                ticket: 108,
+                serial: 1,
+            },
+            target: Id {
+                ticket: 108,
+                serial: 2,
+            },
+            kind: 2,
+            tag: 0,
+            amount: 10.,
+            point: [1., 2., 3.],
+        };
+        assert!(
+            session
+                .active_enemy_radial_request(hit.source, hit.target)
+                .is_err()
+        );
+        let mut sink = Sink;
+        let mut world = World {
+            session: &mut session,
+            hits: &mut sink,
+            elapsed_seconds: 1.,
+            cursor: None,
+        };
+        assert!(world.damage(hit).is_err());
+        // A distinct native impact/expiry traversal may legitimately hit again.
+        assert!(world.damage(hit).is_err());
+        assert!(
+            world
+                .session
+                .active_enemy_radial_request(hit.source, hit.target)
+                .is_err()
+        );
+    }
     struct FailedHit(Vec<Hit<Id>>);
     impl Hits for FailedHit {
         fn damage(&mut self, _: &mut Session, hit: Hit<Id>) -> Result<(), String> {

@@ -11,6 +11,33 @@ pub(in crate::mission_runtime) trait Services:
     MeccEnemyHitServices + giants_game::actor_retirement::Services
 {
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String>;
+    fn radial_cross_context(&self, _: &Session) -> Result<bool, String> {
+        Err("radial context requires the actual process owner".into())
+    }
+    fn preflight_held_player(&mut self, _: &Session, _: Id, _: Id, _: u64) -> Result<(), String> {
+        Err("actual held-player controller unavailable".into())
+    }
+    fn start_held_player(
+        &mut self,
+        _: &Session,
+        _: giants_game::resident_states::HoldStart,
+    ) -> Result<(), String> {
+        Err("actual held-player controller unavailable".into())
+    }
+    fn apply_held_pose(
+        &mut self,
+        _: &Session,
+        _: giants_game::resident_states::HoldPose,
+    ) -> Result<(), String> {
+        Err("actual held-player world-pose consumer unavailable".into())
+    }
+    fn release_held_player(
+        &mut self,
+        _: &Session,
+        _: giants_game::resident_states::HoldRelease,
+    ) -> Result<(), String> {
+        Err("actual held-player release consumer unavailable".into())
+    }
 }
 
 /// Legacy probes supply retirement only. Do not turn them into accepted
@@ -154,7 +181,83 @@ impl<D: giants_game::actor_retirement::Services> giants_game::actor_retirement::
 impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::MeccImpactVoice>
     Services for Normal<'_, '_, D>
 {
+    fn preflight_held_player(
+        &mut self,
+        session: &Session,
+        source: Id,
+        target: Id,
+        step: u64,
+    ) -> Result<(), String> {
+        if target != self.owner || session.get(source).is_none() {
+            return Err("held-player preflight owner/source is foreign".into());
+        }
+        self.receiver.preflight_held_player(session, target, step)
+    }
+    fn start_held_player(
+        &mut self,
+        session: &Session,
+        start: giants_game::resident_states::HoldStart,
+    ) -> Result<(), String> {
+        self.receiver
+            .start_held_player(session, self.owner, start)?;
+        println!(
+            "mission_ripper_player_held source={:?} target={:?} step={} actual_controller_bound=true world_pose_pending=true",
+            start.source(),
+            start.owner(),
+            start.step()
+        );
+        Ok(())
+    }
+    fn apply_held_pose(
+        &mut self,
+        session: &Session,
+        pose: giants_game::resident_states::HoldPose,
+    ) -> Result<(), String> {
+        self.receiver.apply_held_pose(session, self.owner, pose)?;
+        if pose.step().is_multiple_of(30) {
+            println!(
+                "mission_ripper_held_pose source={:?} target={:?} step={} position={:?} actual_controller_copied=true",
+                pose.source(),
+                pose.owner(),
+                pose.step(),
+                pose.position()
+            );
+        }
+        Ok(())
+    }
+    fn radial_cross_context(&self, session: &Session) -> Result<bool, String> {
+        if session.get(self.owner).is_none() {
+            return Err("radial controlled owner absent".into());
+        }
+        self.guard_binding.as_ref().map_err(Clone::clone)?;
+        self.globals
+            .as_ref()
+            .ok_or("radial process owner absent")?
+            .radial_cross_context(self.owner.ticket())
+    }
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String> {
+        self.shared_world_suppressed(session)
+    }
+    fn release_held_player(
+        &mut self,
+        session: &Session,
+        release: giants_game::resident_states::HoldRelease,
+    ) -> Result<(), String> {
+        self.receiver
+            .release_held_player(session, self.owner, release)?;
+        println!(
+            "mission_ripper_player_released source={:?} target={:?} step={} actual_controller_copied=true",
+            release.source(),
+            release.owner(),
+            release.step()
+        );
+        Ok(())
+    }
+}
+impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::MeccImpactVoice>
+    Normal<'_, '_, D>
+{
+    fn shared_world_suppressed(&mut self, session: &Session) -> Result<bool, String> {
         if session.get(self.owner).is_none() {
             return Err("Ripper shared-world request lost its controlled Mecc".into());
         }

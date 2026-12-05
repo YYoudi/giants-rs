@@ -58,6 +58,7 @@ pub struct Plan {
     pub mission_exclusion_results: Vec<MissionWriteResult>,
     pub marker_buoys: Result<Vec<marker_buoys::Spawn>, String>,
     mission_state_writes: Vec<giants_formats::mission::StateWrite>,
+    mission_objective_marks: Vec<giants_formats::mission::ObjectiveMark>,
     templates: std::collections::BTreeMap<u32, Result<crate::state_storage::Seed, String>>,
 }
 pub mod marker_buoys;
@@ -123,6 +124,8 @@ impl Plan {
         plan.apply_mission_header(&mission.object_selectors, &mission.object_words);
         plan.apply_mission_exclusions(&mission.cinematic_exclusions);
         plan.marker_buoys = marker_buoys::from_mission(mission);
+        plan.mission_objective_marks
+            .clone_from(&mission.objective_marks);
         plan
     }
     /// Preserve every source placement and each error. No deduplication of objects
@@ -157,6 +160,7 @@ impl Plan {
             mission_exclusion_results: Vec::new(),
             marker_buoys: Ok(Vec::new()),
             mission_state_writes: Vec::new(),
+            mission_objective_marks: Vec::new(),
             templates,
         }
     }
@@ -170,7 +174,17 @@ impl Plan {
         plan.apply_mission_header(&mission.object_selectors, &mission.object_words);
         plan.apply_mission_exclusions(&mission.cinematic_exclusions);
         plan.marker_buoys = marker_buoys::from_mission(mission);
+        plan.mission_objective_marks
+            .clone_from(&mission.objective_marks);
         plan
+    }
+    /// Command8 OR writes for this exact placement. Child ownership remains
+    /// separate; a child's marks must never be projected onto its parent.
+    pub fn mission_objective_flags(&self, index: usize) -> u32 {
+        self.mission_objective_marks
+            .iter()
+            .filter(|m| m.object == giants_formats::mission::ObjectRef::Placement(index))
+            .fold(0, |flags, m| flags | u32::from(m.value & 15))
     }
     /// Apply ordered writes only to actual per-instance storage. A child has no
     /// instance here yet, so it retains an explicit error rather than using its parent.

@@ -163,6 +163,7 @@ fn update(
     let result = (|| -> Result<(), String> {
         let mut draws = runtime.npc_draws(ticket)?;
         draws.extend(runtime.npc_effect_draws(ticket, camera.view)?);
+        draws.extend(runtime.kabuto_impact_draws(ticket, camera.view)?);
         let detail = environment.as_ref().and_then(|e| e.source_detail(ticket));
         for controller in &controllers {
             draws.extend(controller.building_effect_draws(ticket, camera.view, detail)?);
@@ -591,15 +592,6 @@ pub(crate) fn check_render_assets(
     let materials = app.world().resource::<Assets<Material>>().len();
     let auxiliary_materials = app.world().resource::<Assets<AuxiliaryMaterial>>().len();
     assert!(meshes >= count && images >= count && materials + auxiliary_materials == meshes);
-    let entity = app
-        .world()
-        .resource::<State>()
-        .objects
-        .values()
-        .next()
-        .unwrap()
-        .parts[0]
-        .entity;
     let before: Vec<_> = app
         .world()
         .resource::<State>()
@@ -669,6 +661,17 @@ pub(crate) fn check_render_assets(
                     != old.as_slice()
             })
     );
+    // The advancing source callback can retire the original first object.
+    // Exercise camera hiding on an actually surviving current draw owner.
+    let entity = app
+        .world()
+        .resource::<State>()
+        .objects
+        .values()
+        .next()
+        .unwrap()
+        .parts[0]
+        .entity;
     let camera = app
         .world_mut()
         .resource_mut::<crate::world_scene::Scene>()

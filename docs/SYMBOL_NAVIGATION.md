@@ -41,6 +41,23 @@ identity or ordinary mission admission.
 CPU composition controls cover new pending sequences and duplicate retirement;
 they do not establish ordinary dash availability, playback or prototype ABI.
 
+The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
+navigation route to the acquired PC request and animation continuations in
+[`kabuto_jump_request`](../crates/giants-game/src/resident_states/kabuto_jump_request.rs)
+and [`kabuto_reaction_admission`](../crates/giants-game/src/kabuto_reaction_admission.rs).
+The owned App driver connects stationary and moving destination producers,
+retained animation-clock launch guards, physical motion and landing recovery.
+Installed 360-frame standing and running controls pass; graphical menu/input
+validation remains separate. These results assign no prototype routine identity,
+signature, ABI or native initialization.
+The acquired target calculations are in
+[`kabuto_jump_destination`](../crates/giants-game/src/kabuto_jump_destination.rs),
+using the common static terrain ray and preceding published camera for stationary
+requests. Parent duration, launch calculation and animation guards are in
+[`kabuto_jump_launch`](../crates/giants-game/src/kabuto_jump_launch.rs).
+PC controls independently cover these bounded contracts; a recovered name alone
+establishes neither implementation nor fidelity.
+
 The prototype PS2 raw ELF spelling `kabuto_move__FRC10CntrlInputif` is an
 **unknown** search route to the PC resource/caller components in
 [`kabuto_resource_timers`](../crates/giants-game/src/kabuto_resource_timers.rs)
@@ -55,11 +72,23 @@ and the resource-driven action prefix in
 [`kabuto_action_charge`](../crates/giants-game/src/kabuto_action_charge.rs),
 followed by the bounded ordinary animation policy in
 [`kabuto_action_policy`](../crates/giants-game/src/kabuto_action_policy.rs)
+and the bounded no-target following caller in
+[`kabuto_idle_continuation`](../crates/giants-game/src/kabuto_idle_continuation.rs)
 and the owned component-frame receipt in
 [`kabuto_frame`](../crates/giants-game/src/kabuto_frame.rs).
 They retain acquired caller locals and the consumed query clock. This assigns
 no prototype routine identity, ABI or complete controller implementation; its
 signature interpretation remains unassigned.
+
+The source foot-contact continuation is in
+[`kabuto_step_contact`](../crates/giants-game/src/kabuto_step_contact.rs), with
+ticket-owned diagnostic projection assets in
+[`mission_player/kabuto_steps`](../crates/giants-app/src/mission_player/kabuto_steps.rs).
+The owned contact-impact birth and bounded scalar callbacks are in
+[`kabuto_step_impact`](../crates/giants-game/src/kabuto_step_impact.rs).
+Their prototype PS2 correspondence remains **unknown**. PC controls and CPU
+actors/assets do not establish the impact world lifecycle, native retained drawing
+or ordinary gameplay; no additional routine identity or ABI is assigned here.
 
 Kabuto navigation candidate: the literal prototype PS2 name `kabuto_init` is
 searchable in [`kabuto_animation_cache`](../crates/giants-game/src/kabuto_animation_cache.rs).
@@ -134,6 +163,17 @@ filter, carried-resource comparison and one-shot counter/notice behavior. The
 PC point/AABB fallback differs from the prototype's summed-radius test. The
 central method pins both binary digests; old PC aliases remain valid. See
 [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md) for the bounded runtime scope.
+
+The raw prototype PS2 symbol `mission_check_obj_death__FP6OBJECT`
+(prototype address `0x0016d980`) is a **probable**, unconfirmed route to PC
+debug-1.1 `FUN_00497480` and
+[`mission_objectives::death`](../crates/giants-game/src/mission_objectives.rs).
+The inherited PC evidence includes the health/retirement alternative, objective
+mark, three suppression gates, time guard and one-shot counter/mark updates.
+This integration reuses that acquired producer rather than confirming a new
+identity. Formatting/translation/GUI continuation and platform/version differences
+retain their own boundaries. Both binary digests remain pinned centrally;
+the PC alias is preserved and no prototype ABI or layout is imported.
 
 ## Fresh startup and tree search routes awaiting attribution
 
@@ -210,10 +250,26 @@ The class230 cooldown and class73/class230 retreat adapters also lead to
 independently checked PC timer/animation/marker contracts, not newly confirmed
 prototype identities or complete combat delivery. Both binary identities are
 pinned by the central method. Old address aliases remain valid.
+The same unknown route reaches the shared actions0/3 entry in
+[`state23_entry`](../crates/giants-game/src/state23_entry.rs). Source action3 is
+retained through the owned primary/surface/fire/contact adapters; it is not
+rewritten to action0. Original-PC prefix comparisons and the separate bounded
+Story1 observation assign no new routine identity or full-map combat acceptance.
+Actions1/2/100/101 retain their distinct continuations. See OWNED_NPCS.md.
 The classic mode41/mode43 helper is distinct from its enclosing primary: source
 marker-before-personality ordering, its own cue and buried-speed restoration
 remain separate from the variant's mode71 contract. Their `ripper_move`
 navigation relationship remains unknown; see [OWNED_NPCS.md](OWNED_NPCS.md).
+The acquired grab-candidate and held-target selectors are separately searchable
+in [`ripper_grab_query`](../crates/giants-game/src/ripper_grab_query.rs), through
+`ripper_move` and `object_lock_logic`. Both relationships remain **unknown**.
+The selectors alone do not establish those runtime consumers. The separate
+ordinary [`ripper_held`](../crates/giants-game/src/resident_states/ripper_held.rs)
+adapter owns the actual Mecc parent/ref4/ref0, late pose and release/throw
+continuation; `mecc_animselect` also supplies an **unknown** navigation route to
+its retained partial-controller descriptor. Neither the rendered integration
+nor the acquired PC controls confirms a new prototype identity or full native
+parented physics/camera fidelity. See [OWNED_NPCS.md](OWNED_NPCS.md).
 The same route reaches the classic stored-angle close pursuit and horizontal
 attack selection, without establishing its subsequent melee or world guards.
 
@@ -696,6 +752,16 @@ collision phase. `object_init_usage`, `object_initframe_location` and
 `object_apply_location` retains its separately documented probable relationship.
 Original phase controls with an explicitly empty population do not establish
 ordinary map collision/render consumption or a native complete world update.
+
+The literal prototype PS2 names `mission_fail__Fv`, `mission_init_failure__Fv`
+and `draw_mission_failure__Fv` provide **unknown** navigation routes to
+[`mission_failure`](../crates/giants-game/src/mission_failure.rs), the ordinary
+[`mission_runtime::failure`](../crates/giants-app/src/mission_runtime/failure.rs)
+continuation and the related sourced menu in `frontend_scene`. Demangled
+signatures and exact PC counterparts remain unassigned. Original PC count,
+clock and menu-field controls establish narrower PC contracts; they confer no
+prototype ABI/layout, complete native retry or rendered acceptance. Earlier
+aliases remain valid; see [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md).
 
 This index publishes only selected names, reviewed navigation relationships and
 attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,

@@ -23,13 +23,15 @@ pub(crate) struct CampaignCompletion {
     pub counter: u32,
     pub required: i32,
     pub film: Option<String>,
+    pub player_entry: giants_game::player_start::Context,
 }
 #[cfg(test)]
 mod barracks_tests;
 mod campaign;
 mod combat_globals;
 mod delphi;
-mod kabuto;
+mod failure;
+pub(crate) mod kabuto;
 mod landing;
 mod mecc_hit_clock;
 mod npc;
@@ -65,6 +67,12 @@ impl bevy::app::Plugin for Plugin {
         app.world_mut()
             .resource_mut::<Runtime>()
             .normal_combat_globals = process;
+        app.add_systems(
+            Update,
+            failure::update
+                .after(crate::mission_player::PlayerUpdate)
+                .after(crate::frontend_scene::input),
+        );
     }
 }
 #[derive(Component)]
@@ -217,6 +225,8 @@ impl Active {
 pub struct Runtime {
     normal_combat_globals: Option<giants_game::mission_guard_state::Process>,
     normal_mecc_hit_clock: giants_game::controlled_mecc_hit_clock::Clock,
+    normal_failure_sample: Option<(u64, u64)>,
+    normal_failure_refused: Option<u64>,
     pending: Option<Pending>,
     active: Option<Active>,
     handled: Option<u64>,
@@ -758,6 +768,21 @@ impl Runtime {
                 && fields.position.into_iter().all(f32::is_finite))
             .then_some(fields.position);
         }
+        if active.bindings.player == Some(id) && active.resident_states.kabuto_group(id).is_some() {
+            // This source controller owns canonical fields, not the partial
+            // Mecc's presentation-position mirror. Require its current body
+            // receipt rather than cancelling a live Kabuto as an absent owner.
+            let body = active.payload.kabuto_body.as_deref()?;
+            if body.owner != id || !body.current(&active.resident_states) {
+                return None;
+            }
+            let fields = active
+                .resident_states
+                .get(id)?
+                .construction_fields
+                .as_ref()?;
+            return (fields.object_flags & 0xc000 == 0).then_some(fields.position);
+        }
         if active.resident_states.vimp(id).is_some() {
             // Canonical completed NPC ownership supplies its current position;
             // a living Vimp has no independent presentation-position mirror.
@@ -1210,7 +1235,8 @@ impl Runtime {
                 .as_ref()
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
-            return Err("Kabuto live input/physical frame driver and material device routing are not connected yet".into());
+            entry.validate_world()?;
+            return Err("Kabuto ordinary controls still require foot-projection and contact-impact graphical validation, actual initializer/device consumers and unsupported action/target continuations".into());
         }
         if matches!(p.delphi, Ok(Some(_))) {
             return Err("Delphi complete mission admission still requires target, held-child, water and effect scheduling".into());
@@ -1543,6 +1569,7 @@ impl Runtime {
                 controlled: owner,
                 camera,
                 seconds: clock.seconds,
+                elapsed_seconds: clock.elapsed_seconds,
                 areas: &areas,
                 objects,
                 world: a.payload.world.as_ref().map_err(Clone::clone)?,
@@ -1905,6 +1932,32 @@ impl Runtime {
             .request(&packet.request.world, index)
             .map_err(|e| e.to_string())?;
         let carried = a.resident_states.mecc_meat(a.player_owner()?)?;
+        let player_entry = if film.director.is_none() {
+            let id = a.player_owner()?;
+            let actor = a
+                .resident_states
+                .get(id)
+                .ok_or("outgoing mission player absent")?;
+            if actor.class != 2 || actor.seed.storage.state() != 2 {
+                return Err("ordinary continuation requires its actual Mecc owner".into());
+            }
+            let fields = actor
+                .construction_fields
+                .as_ref()
+                .ok_or("outgoing player pose absent")?;
+            println!(
+                "mission_player_continuation_snapshot ticket={ticket} position={:?} angles={:?} actual_mecc_owner=true film=false",
+                fields.position, fields.angles
+            );
+            giants_game::player_start::Context::Continue(giants_game::player_start::Continuation {
+                ticket,
+                kind: 2,
+                position: fields.position,
+                angles: fields.angles,
+            })
+        } else {
+            giants_game::player_start::Context::MissingContinuation
+        };
         let result = CampaignCompletion {
             ticket,
             current: packet.request.clone(),
@@ -1913,6 +1966,7 @@ impl Runtime {
             counter: c.progress.counter,
             required: c.program.required,
             film: film.director,
+            player_entry,
         };
         a.campaign.as_mut().unwrap().as_mut().unwrap().queued = true;
         Ok(Some(result))
@@ -1995,6 +2049,7 @@ impl Runtime {
     }
     pub(crate) fn collect_normal_meat(
         &mut self,
+        root: &std::path::Path,
         ticket: u64,
         step: u64,
         seconds: f32,
@@ -2013,8 +2068,9 @@ impl Runtime {
             let result = campaign::State::prepare(&a.payload.packet, &a.payload.plan);
             match &result {
                 Ok(c) => println!(
-                    "mission_objectives_bound ticket={ticket} targets={} quota={:?} required={} native_world_precheck=false",
+                    "mission_objectives_bound ticket={ticket} targets={} death_targets={} quota={:?} required={} native_world_precheck=false",
                     c.program.targets.len(),
+                    c.program.death_targets.len(),
                     c.program.quota,
                     c.program.required
                 ),
@@ -2025,6 +2081,20 @@ impl Runtime {
             a.campaign = Some(result);
         }
         let Some(npc) = a.payload.npcs.as_mut().map_err(|e| e.clone())? else {
+            if gameplay && let Some(Ok(campaign)) = a.campaign.as_mut() {
+                let (_, clock) = a
+                    .payload
+                    .signals
+                    .current()
+                    .ok_or("objective clock absent")?;
+                campaign.advance_without_collection(
+                    &mut a.resident_states,
+                    owner,
+                    root,
+                    &a.payload.plan.resources().language,
+                    clock.elapsed_seconds,
+                )?;
+            }
             return Ok(vec![]);
         };
         let (_, clock) = a
@@ -2088,11 +2158,33 @@ impl Runtime {
             })
             .map(|(_, t)| t.position)
     }
+    /// Read-only diagnostic navigation targets from the admitted source program.
+    /// This grants no hit, health change, credit or transport acknowledgement.
+    pub(crate) fn campaign_death_targets(
+        &self,
+        ticket: u64,
+    ) -> Vec<giants_game::declared_residents::Key> {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.campaign.as_ref())
+            .and_then(|c| c.as_ref().ok())
+            .map(|c| c.program.death_targets.clone())
+            .unwrap_or_default()
+    }
     pub(crate) fn npc_hint(&self, ticket: u64) -> Option<String> {
         let a = self
             .active
             .as_ref()
             .filter(|a| a.ticket == ticket && a.owned_mecc.is_none())?;
+        if let Some(campaign) = a.campaign.as_ref().and_then(|c| c.as_ref().ok())
+            && !campaign.program.death_targets.is_empty()
+        {
+            return Some(format!(
+                "Objectives: {} / {}\nDestroy the marked buildings.",
+                campaign.progress.counter, campaign.program.required
+            ));
+        }
         let npc = a.payload.npcs.as_ref().ok()?.as_ref()?;
         let player = a
             .resident_states
@@ -2491,7 +2583,11 @@ pub(crate) fn live(ticket: u64, current: u64, phase: Phase) -> bool {
     ticket == current
         && matches!(
             phase,
-            Phase::AwaitingRuntime | Phase::Cinematic | Phase::Objectives | Phase::Gameplay
+            Phase::AwaitingRuntime
+                | Phase::Cinematic
+                | Phase::Objectives
+                | Phase::Gameplay
+                | Phase::MissionFailure
         )
 }
 fn clear(runtime: &mut Runtime, commands: &mut Commands) {
@@ -2664,12 +2760,12 @@ fn spawn(
     match &payload.start_candidate {
         Err(error) => blocked.push(format!("initial player marker: {error}")),
         Ok(start) if start.kind == 3 => blocked.push(format!(
-            "Delphi declared marker {}: native relocation and playable controller admission pending",
-            start.marker_offset
+            "Delphi start {:?}: native relocation and playable controller admission pending",
+            start.origin
         )),
         Ok(start) => blocked.push(format!(
-            "initial player marker {}: continuity, team formation and live player binding pending",
-            start.marker_offset
+            "initial player source {:?}: native continuity, team formation and live player binding pending",
+            start.origin
         )),
     }
     match &payload.player {
@@ -3368,7 +3464,10 @@ fn construct_residents(
                 .ok_or("Delphi factory absent")?;
             let key = giants_game::declared_residents::Key {
                 scope: giants_game::declared_residents::Scope::Mission,
-                index: factory.declared_start().marker_index,
+                index: factory
+                    .declared_start()
+                    .marker_index()
+                    .ok_or("Delphi live relocation requires its declared start marker")?,
             };
             if resident_states.declaration(key) != Some(selected) {
                 return Err(
@@ -3453,6 +3552,7 @@ fn drive(
         clear(&mut runtime, &mut commands);
         runtime.handled = Some(event.ticket);
         let packet = Arc::clone(packet);
+        let player_entry = scene.player_entry_context(event.ticket, &packet.request);
         let root = scene.data_root().to_owned();
         let cancel = Arc::new(AtomicBool::new(false));
         let worker_cancel = Arc::clone(&cancel);
@@ -3560,6 +3660,14 @@ fn drive(
                     .and_then(|m| m.starts.first())
                     .map(|s| s.words[0] as i32);
                 let start_candidate = (|| {
+                    if kind == Some(2) {
+                        return giants_game::player_start::for_entry(
+                            &plan,
+                            packet.world.as_ref().ok_or("prepared world missing")?,
+                            packet.mission.as_ref().ok_or("prepared mission missing")?,
+                            player_entry.as_ref().map_err(Clone::clone).copied()?,
+                        );
+                    }
                     giants_game::player_start::declared_for_kind(
                         &plan,
                         packet.world.as_ref().ok_or("prepared world missing")?,
@@ -3579,14 +3687,21 @@ fn drive(
                 };
                 let npcs = npc::State::prepare(&root, &plan);
                 let rippers = rippers::State::prepare(&root, &plan);
-                let player = giants_game::player_initial::Prepared::load(
-                    &root,
-                    &plan,
-                    packet.world.as_ref().ok_or("prepared world missing")?,
-                    packet.mission.as_ref().ok_or("prepared mission missing")?,
-                )
-                .map(Arc::new)
-                .map_err(|e| e.to_string());
+                let player = player_entry
+                    .as_ref()
+                    .map_err(Clone::clone)
+                    .and_then(|context| {
+                        giants_game::player_initial::Prepared::load_in_context(
+                            &root,
+                            &plan,
+                            packet.world.as_ref().ok_or("prepared world missing")?,
+                            packet.mission.as_ref().ok_or("prepared mission missing")?,
+                            *context,
+                        )
+                        .map_err(|e| e.to_string())
+                    })
+                    .map(Arc::new)
+                    .map_err(|e| e.to_string());
                 let controller = world.as_ref().map_err(Clone::clone).and_then(|world| {
                     if matches!(kind, Some(1 | 3)) {
                         return Ok(None);
@@ -4352,21 +4467,26 @@ mod tests {
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_ROOT; actual menu request, common spawn, cold ownership and second entry; no window or sound"]
     fn source_kabuto_menu_entry_constructs_owned_group_and_reenters() {
-        check_source_kabuto_menu_entry(false, false);
+        check_source_kabuto_menu_entry(false, false, false);
     }
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; common menu/spawn and explicit mode-1 unclipped camera, stale-owner/return/re-entry, no GPU or gameplay claim"]
     fn source_kabuto_inspection_camera_uses_owned_mode_profile_and_reenters() {
-        check_source_kabuto_menu_entry(true, false);
+        check_source_kabuto_menu_entry(true, false, false);
     }
 
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_ROOT; failed external animation metadata must preserve constructor identity and pending admission, no window or sound"]
     fn source_kabuto_missing_animation_definitions_retains_owned_group() {
-        check_source_kabuto_menu_entry(false, true);
+        check_source_kabuto_menu_entry(false, true, false);
+    }
+    #[test]
+    #[ignore = "Requires supplied installation/metadata; bounded menu-owned source cycles, body/camera, cleanup and fresh re-entry; no hardware input/GPU/gameplay claim."]
+    fn source_kabuto_menu_driver_retains_body_camera_and_reenters() {
+        check_source_kabuto_menu_entry(false, false, true);
     }
 
-    fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool) {
+    fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -4403,6 +4523,36 @@ mod tests {
         payload.plan = plan;
         payload.kabuto = Ok(Some(prepared));
         let mut world = World::new();
+        if drive {
+            // These are global plugin resources, installed before mission
+            // ownership in the real App. Bevy stores resources as entities.
+            world.init_resource::<Assets<AudioSource>>();
+            world.init_resource::<Assets<Mesh>>();
+            world.init_resource::<Assets<Image>>();
+            world.init_resource::<Assets<bevy::render::storage::ShaderBuffer>>();
+            world.init_resource::<Assets<crate::rigid_attachment_scene::Material>>();
+            world.init_resource::<crate::source_view::SourceView>();
+            // Register the global Scene resource entity before the baseline.
+            // Bevy retains that entity after removing its value; it is not a
+            // session actor. Keep the final entity assertion unchanged.
+            world.insert_resource(crate::world_scene::Scene {
+                asset: payload.world.as_ref().unwrap().clone(),
+                oblique: false,
+                validation_camera: None,
+                camera_source: "kabuto_entry_world",
+                camera_origin: Some(start.position),
+                cinematic_capture_ready: false,
+                no_fog: false,
+                render_terrain: true,
+                render_sky: true,
+                render_underside: false,
+                reflection_profile: false,
+                water: None,
+                render_water: false,
+            });
+            world.remove_resource::<crate::world_scene::Scene>();
+            crate::mission_audio::install_actor_engine_for_test(&mut world);
+        }
         let baseline = world.query::<Entity>().iter(&world).count();
         let mut previous_cache: Option<
             std::sync::Weak<giants_game::kabuto_animation_cache::ColdCache>,
@@ -4510,6 +4660,11 @@ mod tests {
                     ..Default::default()
                 };
                 runtime.initialize_kabuto_resources(ticket);
+                assert_eq!(
+                    runtime.kabuto_movement_candidate(ticket),
+                    !missing_definitions
+                );
+                assert!(!runtime.kabuto_movement_candidate(ticket + 1));
                 let active = runtime.active.as_ref().unwrap();
                 if missing_definitions {
                     assert!(active.kabuto_resources.as_ref().unwrap().is_err());
@@ -4557,6 +4712,141 @@ mod tests {
                     retained_random
                 );
                 assert!(runtime.startup().is_err());
+                if drive {
+                    let (_, terrain, _) = runtime.kabuto_step_resources(ticket, owner).unwrap();
+                    let active = runtime.active.as_ref().unwrap();
+                    assert!(
+                        std::ptr::eq(terrain, &active.payload.world.as_ref().unwrap().terrain),
+                        "foot projection must borrow the actual physical/render terrain owner"
+                    );
+                    let raw = active.payload.packet.terrain.as_ref().unwrap();
+                    assert_ne!(
+                        raw.tags, terrain.tags,
+                        "this installed regression must exercise raw versus prepared GTI tags"
+                    );
+                    let bank = runtime.sound_bank(ticket).unwrap();
+                    crate::mission_audio::mount_actor_bank_for_test(&mut world, ticket, bank)
+                        .unwrap();
+                    let profile =
+                        giants_game::kabuto_step_draw::Profile::read(&std::path::PathBuf::from(
+                            std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap(),
+                        ))
+                        .unwrap();
+                    let candidate = runtime.environment_candidate().unwrap().unwrap();
+                    let active = runtime.active.as_ref().unwrap();
+                    world.insert_resource(crate::world_scene::Scene {
+                        asset: active.payload.world.as_ref().unwrap().clone(),
+                        oblique: false,
+                        validation_camera: Some(candidate.camera),
+                        camera_source: "kabuto_entry_world",
+                        camera_origin: Some(start.position),
+                        cinematic_capture_ready: false,
+                        no_fog: false,
+                        render_terrain: true,
+                        render_sky: true,
+                        render_underside: false,
+                        reflection_profile: false,
+                        water: None,
+                        render_water: false,
+                    });
+                    let projection = std::cell::RefCell::new(
+                        crate::mission_player::kabuto_steps::State::prepare_for_installed_control(
+                            &mut world,
+                            ticket,
+                            owner,
+                            active.payload.plan.resources(),
+                            &profile,
+                            active
+                                .payload
+                                .kabuto
+                                .as_ref()
+                                .unwrap()
+                                .as_ref()
+                                .unwrap()
+                                .factory
+                                .contact_impact_parameters()
+                                .unwrap(),
+                        )
+                        .unwrap(),
+                    );
+                    let meshes =
+                        std::cell::RefCell::new(world.remove_resource::<Assets<Mesh>>().unwrap());
+                    crate::mission_audio::with_actor_stops(&mut world, ticket, |audio| {
+                        let audio = std::cell::RefCell::new(audio);
+                        let mut sound = |s: &giants_game::resident_states::Session, id, kind, cue| match kind {
+                            giants_game::kabuto_action_select::Sound::Stop => audio.borrow_mut().stop(s,id,cue),
+                            giants_game::kabuto_action_select::Sound::Start => audio.borrow_mut().start_owner(s,id,cue),
+                        };
+                        let mut primary = |id,cue| audio.borrow_mut().enqueue_owner(id,cue);
+                        let mut draw = |packet| projection.borrow_mut().draw(ticket,owner,&mut meshes.borrow_mut(),packet);
+                        let mut contact=|session:&mut giants_game::resident_states::Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,gain,epoch:&mut giants_game::animation_epoch::Stamp|projection.borrow_mut().contact(session,actor,kind,gain,epoch);
+                        let mut events = kabuto::AnimationEvents {
+                            owner, primary:&mut primary, profile:&profile, draw:&mut draw,contact:&mut contact,
+                        };
+                        let initial=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
+                        for step in 0..1200 {
+                            projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
+                            let axes=if (400..404).contains(&step) {[8,4,32,0]} else if (404..800).contains(&step) {[0,0,32,0]} else {[0;4]};
+                            runtime.advance_kabuto(ticket, giants_game::player_input_channels::Commands {
+                                axes,buttons:0,
+                            },1./120.,1.,false,&mut sound,&mut events)?;
+                            let (_, body) = runtime.kabuto_body().ok_or("menu-owned source body absent")?;
+                            assert_eq!(body.owner,owner);
+                            assert!(body.current(&runtime.active.as_ref().unwrap().resident_states));
+                            assert!(runtime.kabuto_movement_candidate(ticket));
+                            let actual=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
+                            assert_eq!(runtime.actor_audio_position(ticket,owner),Some(actual),
+                                "real actor audio must follow the current canonical Kabuto pose");
+                            assert!(runtime.actor_audio_position(ticket+1,owner).is_none());
+                            let candidate = runtime.environment_candidate()?.ok_or("menu-owned camera absent")?;
+                            assert_eq!(candidate.camera_source,"kabuto_entry_world");
+                            assert_eq!(runtime.kabuto_audio_view(ticket).unwrap().map(f32::to_bits),candidate.camera.view.map(f32::to_bits));
+                            assert!(runtime.kabuto_audio_view(ticket+1).is_none());
+                            assert!(candidate.eye.into_iter().all(f32::is_finite));
+                        }
+                        // Independent positive-birth renderer fixture. The
+                        // preceding ordinary flat walk must not manufacture
+                        // impacts from accumulated displacement/false speed.
+                        let active=runtime.active.as_mut().unwrap();
+                        let position=active.resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
+                        projection.borrow_mut().construct_impact_for_installed_control(
+                            &mut active.resident_states,position,1.,&mut active.cinematic_epoch).unwrap();
+                        runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {axes:[0;4],buttons:0},
+                            1./120.,1.,false,&mut sound,&mut events)?;
+                        let asset=runtime.active.as_ref().unwrap().payload.world.as_ref().unwrap().clone();
+                        runtime=crate::mission_npc_scene::check_render_assets(
+                            std::mem::take(&mut runtime),asset,
+                            |runtime| {
+                                for _ in 0..10 {
+                                    projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
+                                    runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {axes:[0;4],buttons:0},
+                                        1./120.,1.,false,&mut sound,&mut events).unwrap();
+                                }
+                            },false);
+                        let current=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap();
+                        assert_ne!(initial.position[..2],current.position[..2],"real source walking after idle must change horizontal position");
+                        assert_ne!(initial.angles,current.angles,"supplied turn/look must retain their current owner");
+                        assert!(runtime.startup().is_err(),"bounded source cycles must not fabricate Ready");
+                        Ok(())
+                    }).unwrap();
+                    world.insert_resource(meshes.into_inner());
+                    projection
+                        .into_inner()
+                        .release_for_installed_control(&mut world);
+                    world.remove_resource::<crate::world_scene::Scene>();
+                    assert_eq!(world.resource::<Assets<Mesh>>().len(), 0);
+                    assert_eq!(world.resource::<Assets<Image>>().len(), 0);
+                    assert_eq!(
+                        world
+                            .resource::<Assets<crate::rigid_attachment_scene::Material>>()
+                            .len(),
+                        0
+                    );
+                    eprintln!(
+                        "Menu-owned Kabuto ticket={ticket}:400idle/400walk/400released source cycles completed; no ordinary input or GPU claim"
+                    );
+                    crate::mission_audio::release_actor_bank_for_test(&mut world, ticket);
+                }
                 if camera {
                     let executable = std::path::PathBuf::from(
                         std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap(),
@@ -6026,6 +6316,7 @@ mod tests {
             Phase::Cinematic,
             Phase::Objectives,
             Phase::Gameplay,
+            Phase::MissionFailure,
         ] {
             assert!(live(3, 3, phase));
             assert!(!live(2, 3, phase));

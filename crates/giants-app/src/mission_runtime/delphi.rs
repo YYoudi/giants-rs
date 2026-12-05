@@ -889,11 +889,31 @@ mod tests {
                 .mesh
                 .subobjects
                 .iter()
-                .map(|_| {
-                    draw_meshes.add(Mesh::new(
-                        bevy::render::render_resource::PrimitiveTopology::TriangleList,
-                        bevy::asset::RenderAssetUsages::default(),
-                    ))
+                .enumerate()
+                .map(|(part, subobject)| {
+                    // Match the real mounted draw's initial vertex topology;
+                    // the shared refresh rejects missing/changing consumers.
+                    let body = runtime.delphi_body().unwrap().1;
+                    let positions = if body.normals.is_some() {
+                        subobject
+                            .triangles
+                            .iter()
+                            .flatten()
+                            .map(|id| {
+                                body.positions
+                                    [usize::from(body.model.mesh.indices[usize::from(*id)])]
+                            })
+                            .collect::<Vec<_>>()
+                    } else {
+                        body.vertices(part)
+                    };
+                    draw_meshes.add(
+                        Mesh::new(
+                            bevy::render::render_resource::PrimitiveTopology::TriangleList,
+                            bevy::asset::RenderAssetUsages::default(),
+                        )
+                        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions),
+                    )
                 })
                 .collect();
             for number in 1..=32 {

@@ -44,6 +44,11 @@ impl<K: Copy> State<K> {
     pub fn reference_status(&self) -> u32 {
         self.reference_status
     }
+    /// Acquired camera-reference clear store. Preserve the selected owner and
+    /// any failure; this does not reset or acknowledge a camera lifecycle.
+    pub fn clear_reference_status(&mut self) {
+        self.reference_status = 0;
+    }
     pub fn failure(&self) -> Option<&str> {
         self.failure.as_deref()
     }

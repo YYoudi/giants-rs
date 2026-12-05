@@ -57,6 +57,7 @@ mod mecc_death;
 mod mecc_enemy_hit;
 mod mecc_hit_source;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
+mod mission_objectives;
 #[cfg(test)]
 mod parented_frame_tests;
 #[cfg(test)]
@@ -68,6 +69,11 @@ pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, Partia
 mod ripper_melee;
 pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
+mod ripper_grab;
+pub use ripper_grab::GrabSelection;
+mod ripper_held;
+pub use ripper_held::Services as RipperHeldServices;
+pub use ripper_held::{HeldPlayer, HoldPose, HoldRelease, HoldStart, ThrowParameters};
 mod ripper_retreat;
 mod ripper_variant;
 mod surface_frame;
@@ -85,6 +91,7 @@ pub use parent_binding::AttachmentWords;
 #[cfg(test)]
 mod delphi_target_tests;
 mod kabuto;
+mod kabuto_step_impact;
 mod mecc_collection;
 mod mecc_impact;
 mod mecc_smoke;
@@ -506,9 +513,13 @@ pub struct Resident {
     cold_player_start_cache: Option<crate::actor_affine::Cache>,
     state23_animation_counter: i32,
     state23_animation_failed: bool,
+    state23_animation_running: bool,
+    guard_shot_epoch: Option<u64>,
     acquired_construction: bool,
     kabuto_player_fields: bool,
     kabuto_group: Option<crate::kabuto_initial::Group>,
+    kabuto_step_impact: Option<crate::kabuto_step_impact::Metadata>,
+    kabuto_step_world: Option<crate::kabuto_step_impact::WorldOwned>,
     basic_projectile: Option<crate::basic_projectile::Metadata>,
     enemy_projectile: Option<crate::enemy_projectile::Metadata>,
     attached_effect: Option<crate::attached_effect_object::Metadata>,
@@ -527,6 +538,7 @@ pub struct Resident {
     ripper_animation_failed: bool,
     ripper_animation_epoch: Option<u32>,
     controlled_motion: Option<crate::controlled_mecc::Owned>,
+    ripper_held: Option<ripper_held::Owned>,
     controlled_hit_clock_sample: Option<u64>,
     finalization: Option<crate::resident_finalization::Owned>,
     world_tick: Option<crate::actor_world_tick::Tick>,
@@ -559,6 +571,12 @@ fn affine_pose_words(fields: &crate::actor_fields::Fields) -> [u32; 7] {
         fields.angles[2].to_bits(),
         fields.scale.to_bits(),
     ]
+}
+#[derive(Clone, Copy)]
+enum ReferencePhase {
+    Finalized,
+    Primary,
+    GuardSecondary,
 }
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {
@@ -613,6 +631,7 @@ pub struct Session {
     vimp_events: Option<crate::mecc_animation_events::Bank>,
     ripper_events: BTreeMap<i32, crate::mecc_animation_events::Bank>,
     mecc_countdown_world: Option<f32>,
+    active_enemy_radial_hit: Option<(crate::radial_damage::Hit<Id>, bool)>,
     mecc_shot_record: Option<crate::mecc_shot::Record>,
     mecc_reticle_owner: Option<Id>,
     mecc_target_range: Option<(Id, bool)>,
@@ -651,6 +670,7 @@ impl Session {
             vimp_events: None,
             ripper_events: BTreeMap::new(),
             mecc_countdown_world: None,
+            active_enemy_radial_hit: None,
             mecc_shot_record: None,
             mecc_reticle_owner: None,
             mecc_target_range: None,
@@ -783,9 +803,13 @@ impl Session {
                 cold_player_start_cache: None,
                 state23_animation_counter: 0,
                 state23_animation_failed: false,
+                state23_animation_running: false,
+                guard_shot_epoch: None,
                 acquired_construction: false,
                 kabuto_player_fields: false,
                 kabuto_group: None,
+                kabuto_step_impact: None,
+                kabuto_step_world: None,
                 basic_projectile: None,
                 enemy_projectile: None,
                 attached_effect: None,
@@ -803,6 +827,7 @@ impl Session {
                 ripper_animation_failed: false,
                 ripper_animation_epoch: None,
                 controlled_motion: None,
+                ripper_held: None,
                 controlled_hit_clock_sample: None,
                 finalization: None,
                 world_tick: None,
@@ -2861,7 +2886,8 @@ impl Session {
             || !matches!(s.entry.mode, 31 | 34 | 44)
             || s.entry.context != 100
             || s.entry.class != 73
-            || s.entry.action != 0
+            || !crate::state23_entry::ordinary_action(s.entry.action)
+            || s.entry.action != original.entry.action
             || s.entry.active_limit.to_bits() != 0
             || s.entry.saved_parameter.to_bits() != original.entry.parameter.to_bits()
             || s.entry.parameter.to_bits() != expected.to_bits()
@@ -3150,6 +3176,9 @@ impl Session {
             fields.configuration[1] = state.entry.parameter.to_bits();
             fields.configuration[11] = state.entry.active_limit.to_bits();
             fields.configuration[14] = state.steering.personality;
+            if state.entry.action == 2 && matches!(state.entry.mode, 85 | 86) {
+                fields.angles[0] = state.steering.heading;
+            }
             actor.state23_combat = Some(combat);
             outcome
         })();
@@ -3518,7 +3547,7 @@ impl Session {
         self.check_ripper_damage_available(id)?;
         let mut combat = self.state23_snapshot(id)?;
         let actor = self.get(id).ok_or("animation actor absent")?;
-        if actor.state23_animation_failed {
+        if actor.state23_animation_failed || actor.state23_animation_running {
             return Err("state23 animation service attempt already failed; cancellation or explicit recovery required".into());
         }
         let channels = actor.channels.ok_or("state23 animation channels absent")?;
@@ -3564,14 +3593,26 @@ impl Session {
             forward_speed: 0.,
             channels,
         };
-        let mut adapter = State23AnimationAdapter {
-            attempted: false,
-            session: self,
-            source: id,
-            services,
+        self.residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .state23_animation_running = true;
+        let (result, attempted) = {
+            let mut adapter = State23AnimationAdapter {
+                attempted: false,
+                session: self,
+                source: id,
+                services,
+            };
+            let result = crate::state23_animation::update(state, context, random, &mut adapter);
+            (result, adapter.attempted)
         };
-        let result = crate::state23_animation::update(state, context, random, &mut adapter);
-        let attempted = adapter.attempted;
+        if self.ticket != id.ticket {
+            return Err("secondary service replaced its Session scope".into());
+        }
+        if let Some(actor) = self.residents.get_mut(&id.serial) {
+            actor.state23_animation_running = false;
+        }
         let next = match result {
             Ok(next) => next,
             Err(error) => {
@@ -3614,8 +3655,11 @@ impl Session {
             || fields.class != 2
             || fields.configuration[20] != 2
             || fields.object_flags & 0x8000 != 0
-            || actor.attachment.is_some()
-            || actor.presentation_parent.is_some()
+            || !self.controlled_parent_is_owned(id)
+            || (self.ripper_held_player(id).is_some()
+                && (frame.position.map(f32::to_bits) != frame.before.map(f32::to_bits)
+                    || frame.contact_previous.map(f32::to_bits)
+                        != frame.position.map(f32::to_bits)))
             || self.specification(id).is_none()
             || self.state_resources(id).is_none()
             || fields.scale.to_bits() != frame.scale.to_bits()
@@ -3639,6 +3683,14 @@ impl Session {
         fields.current = frame.contact_previous;
         fields.position = frame.position;
         fields.angles = frame.angles;
+        if actor
+            .ripper_held
+            .is_some_and(|_| actor.presentation_parent.is_some())
+        {
+            // Acquired parented Mecc secondary prefix; no logical-state or
+            // animation request is invented for the Ripper parent profile.
+            fields.control_flags &= 0xfffe_03ff;
+        }
         actor.controlled_motion = Some(crate::controlled_mecc::Owned {
             step,
             frame,
@@ -3666,8 +3718,7 @@ impl Session {
             || actor.seed.storage.profile() != Profile::Debug
             || !actor.acquired_construction
             || actor.seed.storage.state() != 2
-            || actor.attachment.is_some()
-            || actor.presentation_parent.is_some()
+            || !self.controlled_parent_is_owned(id)
             || fields.object_flags & 0x8000 != 0
             || !motion.current(fields, step)
         {
@@ -7158,8 +7209,8 @@ impl Session {
         if actor.class != 73
             || snapshot.entry.class != 73
             || snapshot.entry.mode != 44
-            || snapshot.entry.action != 0
-            || f.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || actor
                 .channels
                 .as_ref()
@@ -7198,8 +7249,8 @@ impl Session {
         if actor.class != 73
             || snapshot.entry.class != 73
             || snapshot.entry.mode != 32
-            || snapshot.entry.action != 0
-            || f.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || snapshot.parameter_184.to_bits() != 0
             || actor
                 .channels
@@ -7247,7 +7298,8 @@ impl Session {
             .ok_or("surface result fields absent")?;
         if snapshot.entry.class != 73
             || !matches!(snapshot.entry.mode, 32 | 33)
-            || snapshot.entry.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || snapshot.parameter_184.to_bits() != 0
             || actor
                 .channels
@@ -8091,8 +8143,8 @@ impl Session {
             .ok_or("primary fire source fields absent")?;
         if !matches!((source.class, snapshot.entry.mode), (73, 39) | (230, 65))
             || snapshot.entry.class != source.class
-            || snapshot.entry.action != 0
-            || f.action != 0
+            || !crate::state23_entry::ordinary_action(snapshot.entry.action)
+            || snapshot.entry.action != f.action
             || source
                 .channels
                 .as_ref()
@@ -8955,6 +9007,11 @@ impl Session {
             }
             let mut refers = actor.attachment.as_ref().is_some_and(|a| a.parent == id)
                 || actor.presentation_parent == Some(id);
+            if let Some(crate::kabuto_step_impact::Metadata::Child { parent, .. }) =
+                &actor.kabuto_step_impact
+            {
+                refers |= *parent == id;
+            }
             if actor.seed.storage.state() != 23 || actor.state23_combat.is_none() {
                 refers |= actor.cold_alert_target == Some(id);
             }
@@ -10305,9 +10362,10 @@ impl Session {
         }
         let actor = staged.residents.get_mut(&id.serial).expect("staged actor");
         actor.acquired_construction = true;
-        if actor.seed.storage.state() == 0 {
+        if actor.seed.storage.state() == 0 || (actor.class == 53 && actor.seed.storage.state() == 7)
+        {
             // Actual pool construction clears this independent header word;
-            // neither the class header nor the state0 copy replaces it.
+            // neither the class header nor the state0/state7 copy replaces it.
             // This runs once before publication, never on a health read/tick.
             actor.passive_damage = Some(0.);
         }
@@ -10433,9 +10491,33 @@ impl Session {
     pub fn retired_declaration(&self, key: crate::declared_residents::Key) -> Option<Id> {
         self.retired_declarations.get(&key).copied()
     }
-    /// Preserve command7 after declaration construction, before any callback.
+    /// Apply acquired command8 OR writes to the exact constructed declaration.
     /// Prototype PS2 `mission_init` is an unknown attribution navigation route;
-    /// retain this PC scalar without importing a platform field interpretation.
+    /// Actor/child identity and existing high flags remain distinct.
+    pub(crate) fn mark_declaration_objective(
+        &mut self,
+        key: crate::declared_residents::Key,
+        id: Id,
+        flags: u32,
+    ) -> Result<(), String> {
+        if key.scope != crate::declared_residents::Scope::Mission
+            || self.declaration(key) != Some(id)
+            || flags & !15 != 0
+        {
+            return Err(
+                "mission objective mark requires its actual declaration and low nibble".into(),
+            );
+        }
+        self.residents
+            .get_mut(&id.serial)
+            .and_then(|a| a.construction_fields.as_mut())
+            .ok_or("mission objective actor fields absent")?
+            .response_flags |= flags;
+        Ok(())
+    }
+    /// Preserve command7 after declaration construction, before any callback.
+    /// Prototype PS2 `mission_init` remains an unknown attribution route;
+    /// retain the PC scalar without importing a platform field interpretation.
     pub(crate) fn retain_barracks_word_174(
         &mut self,
         key: crate::declared_residents::Key,
@@ -10981,7 +11063,7 @@ impl Session {
     /// Native origin/outside-reference semantics remain distinct from a missing
     /// producer for an in-range animated slot.
     pub fn current_reference_point(&self, id: Id, index: i32) -> Result<[f32; 3], String> {
-        self.reference_point_at(id, index, false)
+        self.reference_point_at(id, index, ReferencePhase::Finalized)
     }
     /// A primary may read its previous finalization's affine before common
     /// motion. This is not permission to consume a current collision shape.
@@ -11004,9 +11086,61 @@ impl Session {
         {
             return Err("primary reference pose changed before common motion".into());
         }
-        self.reference_point_at(id, index, true)
+        self.reference_point_at(id, index, ReferencePhase::Primary)
     }
-    fn reference_point_at(&self, id: Id, index: i32, primary: bool) -> Result<[f32; 3], String> {
+    /// The D position helper leaves the affine cache intact before secondary.
+    /// Consume that actual prior writer, not a fabricated fresh matrix. Animated
+    /// reference matrices still require the current canonical channel clocks.
+    pub fn current_guard_secondary_reference_point(
+        &self,
+        id: Id,
+        index: i32,
+    ) -> Result<[f32; 3], String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let fields = actor.construction_fields.as_ref().unwrap();
+        if actor.class != 73
+            || fields.action != 2
+            || actor.state23_combat.as_ref().is_none_or(|c| c.mode != 86)
+            || !actor.world_tick_running
+            || actor.ripper_animation_consumed
+            || actor.ripper_animation_failed
+            || !actor.state23_animation_running
+            || actor.guard_shot_epoch != Some(actor.ripper_primary_epoch)
+            || self.actor_finalization(id)?.phase()
+                != crate::resident_finalization::Phase::MotionFinished
+        {
+            return Err("guard muzzle requires its actual secondary phase".into());
+        }
+        if fields.object_flags & 0x20 != 0 {
+            let cache = actor
+                .affine_cache
+                .as_ref()
+                .ok_or("guard prior affine writer absent")?;
+            let prior = &self.actor_finalization(id)?.state().fields;
+            let pose = [
+                prior.current[0],
+                prior.current[1],
+                prior.current[2],
+                prior.angles[0],
+                prior.angles[1],
+                prior.angles[2],
+                prior.scale,
+            ]
+            .map(f32::to_bits);
+            if cache.pose != pose
+                || cache.external_orientation != (fields.object_flags & 0x10000 != 0)
+            {
+                return Err("guard affine does not belong to its last completed frame".into());
+            }
+        }
+        self.reference_point_at(id, index, ReferencePhase::GuardSecondary)
+    }
+    fn reference_point_at(
+        &self,
+        id: Id,
+        index: i32,
+        phase: ReferencePhase,
+    ) -> Result<[f32; 3], String> {
         let actor = self
             .get(id)
             .ok_or("current reference actor absent or foreign")?;
@@ -11042,7 +11176,17 @@ impl Session {
         };
         let references = matrices.iter().map(|m| m.values).collect::<Vec<_>>();
         let cached = if fields.object_flags & 0x20 != 0 {
-            self.cached_affine_at(id, primary)?.matrix
+            if matches!(phase, ReferencePhase::GuardSecondary) {
+                actor
+                    .affine_cache
+                    .as_ref()
+                    .ok_or("guard affine absent")?
+                    .value
+                    .matrix
+            } else {
+                self.cached_affine_at(id, matches!(phase, ReferencePhase::Primary))?
+                    .matrix
+            }
         } else {
             [0.; 16]
         };
@@ -11108,6 +11252,12 @@ impl Session {
         parent: Option<Id>,
     ) -> Result<(), &'static str> {
         self.get(id).ok_or("presentation actor absent")?;
+        if self
+            .ripper_held_player(id)
+            .is_some_and(|source| parent != Some(source))
+        {
+            return Err("Ripper-held player requires its actual controller release consumer");
+        }
         let mut next = parent;
         let mut remaining = self.residents.len();
         while let Some(node) = next {
@@ -11328,6 +11478,9 @@ impl Session {
             return Err("ordinary frame affine unavailable before successful finalization".into());
         }
         if actor.attachment.is_some() || actor.presentation_parent.is_some() {
+            if actor.ripper_held.is_some() && self.controlled_parent_is_owned(id) {
+                return self.current_ripper_held_affine(id);
+            }
             return Err("parented contact actor requires its world-affine service".into());
         }
         let fields = actor

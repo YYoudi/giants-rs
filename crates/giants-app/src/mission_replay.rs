@@ -5,6 +5,9 @@ use super::*;
 pub(crate) fn building_interaction_probe() -> bool {
     std::env::var("GIANTS_MISSION_BUILDING_PROBE").as_deref() == Ok("1")
 }
+pub(crate) fn building_objectives_probe() -> bool {
+    std::env::var("GIANTS_MISSION_BUILDING_OBJECTIVES").as_deref() == Ok("1")
+}
 pub(crate) fn vimp_interaction_probe() -> bool {
     std::env::var("GIANTS_MISSION_VIMP_PROBE").as_deref() == Ok("1")
 }
@@ -26,6 +29,9 @@ fn delphi_slide_cycles() -> bool {
 fn delphi_slide_particle_cycles() -> bool {
     delphi_slide_cycles()
         && std::env::var("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").as_deref() == Ok("particles")
+}
+pub(crate) fn kabuto_motion_probe() -> bool {
+    std::env::var("GIANTS_MISSION_KABUTO_MOTION").as_deref() == Ok("1")
 }
 pub(crate) fn kabuto_body_inspection_replay() -> bool {
     matches!(
@@ -70,6 +76,8 @@ pub(crate) struct Replay {
     showcase: bool,
     film_finished: bool,
     last_particle_release: usize,
+    failure_menus: u32,
+    failure_frames: u32,
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     if crate::mission_player::delphi_probe::enabled()
@@ -95,7 +103,58 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
                 .into(),
         );
     }
+    if crate::mission_player::kabuto::probe::input_requested()
+        && (std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
+            || std::env::var("GIANTS_SHOWCASE_WORLD").as_deref() != Ok("Kstory1")
+            || std::env::var("GIANTS_SHOWCASE_MISSION").as_deref() != Ok("0")
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>())
+    {
+        return Err(
+            "Kabuto input fixture requires muted showcase-mecc on authored Kstory1 mission0".into(),
+        );
+    }
+    if crate::mission_player::kabuto::probe::input_requested() {
+        // Offscreen mode has no primary/OS window. Supply the device-focus
+        // fixture explicitly so the ordinary input gate still runs unchanged.
+        // Winit is disabled here: this creates no window or Windows input.
+        app.world_mut().spawn((
+            Window {
+                focused: true,
+                resolution: bevy::window::WindowResolution::new(1920, 1080)
+                    .with_scale_factor_override(1.),
+                ..Default::default()
+            },
+            bevy::window::CursorOptions::default(),
+        ));
+        println!(
+            "kabuto_input_device_fixture focused=true os_window=false os_input=false native_ready=false"
+        );
+    }
     crate::mission_player::ripper_probe::validate(app)?;
+    if std::env::var_os("GIANTS_MISSION_BUILDING_OBJECTIVES").is_some()
+        && (!building_objectives_probe()
+            || !building_interaction_probe()
+            || std::env::var("GIANTS_MISSION_BUILDING_CAPTURE").as_deref() != Ok("destroyed"))
+    {
+        return Err(
+            "building objective navigation requires the explicit destroyed-building input probe"
+                .into(),
+        );
+    }
+    if std::env::var_os("GIANTS_MISSION_KABUTO_MOTION").is_some()
+        && (!kabuto_motion_probe()
+            || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-kabuto-body")
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>())
+    {
+        return Err(
+            "Kabuto source motion diagnostic requires explicit body replay and muted transport"
+                .into(),
+        );
+    }
     if let Ok(class) = std::env::var("GIANTS_MISSION_BUILDING_CLASS")
         && (!building_interaction_probe() || !class.parse::<i32>().is_ok_and(|c| c > 0))
     {
@@ -335,10 +394,14 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(value) = std::env::var("GIANTS_MISSION_RIPPER_CYCLES") {
         if value != "2"
             || !crate::mission_player::ripper_probe::enabled()
-            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+            || (std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+                && !matches!(
+                    std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").as_deref(),
+                    Ok("1" | "hold")
+                ))
             || building_interaction_probe()
         {
-            return Err("Ripper cancellation cycles require the exclusive lethal supplied-input diagnostic and value2".into());
+            return Err("Ripper cancellation cycles require the exclusive death or grab supplied-input diagnostic and value2".into());
         }
         cycles = 2;
     }
@@ -398,6 +461,8 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         showcase,
         film_finished: false,
         last_particle_release: 0,
+        failure_menus: 0,
+        failure_frames: 0,
     })
     .add_systems(
         Update,
@@ -417,20 +482,38 @@ pub(crate) fn install_skip_probe(app: &mut App) {
         assert!(std::env::var_os("GIANTS_MISSION_REPLAY").is_some());
         app.add_systems(
             Update,
-            inject_skip_probe.before(crate::mission_opening::skip_input),
+            inject_skip_probe
+                .before(crate::mission_opening::skip_input)
+                .before(crate::frontend_scene::input),
         );
     }
 }
+#[allow(clippy::too_many_arguments)] // Bevy resources and independent per-ticket input observations.
 fn inject_skip_probe(
     scene: Res<crate::frontend_scene::Scene>,
+    runtime: Res<crate::mission_runtime::Runtime>,
     cinematic: Option<Res<crate::cinematic_camera::Cinematic>>,
     time: Res<Time<Real>>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     mut sample: Local<Option<(u64, u8, f64)>>,
+    mut death_escape: Local<Option<u64>>,
 ) {
     keys.release(KeyCode::Escape);
     mouse.release(MouseButton::Left);
+    if crate::mission_player::ripper_probe::failure_probe().is_some()
+        && scene.flow.phase == Phase::Gameplay
+        && runtime.awaiting_mecc_failure_menu(scene.flow.ticket)
+        && *death_escape != Some(scene.flow.ticket)
+    {
+        *death_escape = Some(scene.flow.ticket);
+        keys.press(KeyCode::Escape);
+        println!(
+            "mission_failure_delay_escape_input ticket={} supplied_key=true os_input=false",
+            scene.flow.ticket
+        );
+        return;
+    }
     if !matches!(scene.flow.phase, Phase::Cinematic | Phase::AwaitingRuntime)
         || cinematic.is_none_or(|c| c.clock_steps() < 2)
     {
@@ -470,6 +553,8 @@ struct Presentation<'w> {
     ambient: Res<'w, crate::mission_ambient::ProbeStatus>,
     flight: Res<'w, crate::mission_flight_audio::ProbeStatus>,
     showcase: Res<'w, crate::mission_showcase::State>,
+    kabuto_motion: Res<'w, crate::mission_player::kabuto::probe::State>,
+    kabuto_input: Res<'w, crate::mission_player::kabuto::probe::InputProbe>,
     keys: ResMut<'w, ButtonInput<KeyCode>>,
 }
 #[allow(clippy::too_many_arguments)]
@@ -500,14 +585,19 @@ fn drive(
         ambient,
         flight,
         showcase,
+        kabuto_motion,
+        kabuto_input,
         mut keys,
     } = presentation;
     if replay.done {
-        if initial_body_inspection_present(&runtime)
+        if (initial_body_inspection_present(&runtime)
+            || crate::mission_player::kabuto::probe::input_requested()
+                && kabuto_input.complete
+                && showcase.is_kabuto_preview())
             && let Some(mut world) = world
         {
             // Scene adoption can replace this capture flag after the endpoint.
-            // It remains an inspection flag, never a mission readiness event.
+            // It remains a capture-only flag, never a mission readiness event.
             if !world.cinematic_capture_ready {
                 world.cinematic_capture_ready = true;
             }
@@ -605,6 +695,37 @@ fn drive(
             frontend.revision += 1;
             replay.stage = 1;
         } else {
+            if let Some(mode) = crate::mission_player::ripper_probe::failure_probe()
+                && frontend.flow.phase == Phase::MissionFailure
+                && pipelines.0
+            {
+                replay.failure_frames += 1;
+                if replay.failure_frames < 30 {
+                    return;
+                }
+                assert_eq!(frontend.screen, Screen::MissionFailure);
+                if mode == "menu" {
+                    if let Some(mut world) = world {
+                        world.cinematic_capture_ready = true;
+                    }
+                    replay.done = true;
+                    println!(
+                        "mission_failure_menu_observed ticket={} ui_updates=30 pipelines_ready=true source_text=true supplied_damage=false os_input=false",
+                        frontend.flow.ticket
+                    );
+                } else {
+                    let index = usize::from(replay.failure_menus != 0);
+                    frontend
+                        .failure_action(index, &mut images, &mut cancelled)
+                        .expect("supplied failure choice must use the actual menu owner");
+                    replay.failure_menus += 1;
+                    replay.failure_frames = 0;
+                    if index == 1 {
+                        replay.stage = 2;
+                    }
+                }
+                return;
+            }
             if replay.stage == 2 {
                 if runtime.idle()
                     && environment.idle()
@@ -655,6 +776,24 @@ fn drive(
                             replay.stage = 0;
                             return;
                         }
+                    }
+                    if crate::mission_player::kabuto::probe::input_requested() {
+                        replay.completed += 1;
+                        assert_eq!(replay.completed, 1);
+                        replay.stage = 0;
+                        replay.since = 0.;
+                        println!(
+                            "kabuto_menu_input_released remaining_entities=0 runtime_idle=true source_owner_reentry=true os_input=false"
+                        );
+                        return;
+                    }
+                    if crate::mission_player::ripper_probe::failure_probe().as_deref()
+                        == Some("retry-quit")
+                    {
+                        assert_eq!(replay.failure_menus, 2);
+                        println!(
+                            "mission_failure_retry_quit_complete actual_deaths=2 menu_choices=2 remaining_entities=0 runtime_idle=true supplied_menu_choices=true os_input=false"
+                        );
                     }
                     if matches!(
                         mode.as_str(),
@@ -796,6 +935,12 @@ fn drive(
                     replay.stage = 2;
                     return;
                 }
+                if kabuto_motion_probe() && !kabuto_motion.complete() {
+                    if let Ok(Some(candidate)) = runtime.environment_candidate() {
+                        environment.inspect(frontend.flow.ticket, candidate.eye);
+                    }
+                    return;
+                }
                 if mode == "showcase-kabuto-camera" {
                     let result = std::env::var_os("GIANTS_KABUTO_EXECUTABLE")
                         .ok_or_else(|| "GIANTS_KABUTO_EXECUTABLE is required for the explicit camera inspection".to_string())
@@ -820,7 +965,9 @@ fn drive(
                             );
                         }
                     }
-                    environment.inspect(frontend.flow.ticket, candidate.eye);
+                    if !kabuto_motion_probe() {
+                        environment.inspect(frontend.flow.ticket, candidate.eye);
+                    }
                 }
                 if replay.since == 0. {
                     replay.since = time.elapsed_secs();
@@ -937,6 +1084,30 @@ fn drive(
                     );
                 }
                 ready
+            } else if mode == "showcase-mecc" && building_objectives_probe() {
+                let ready = frontend.flow.ticket > 1
+                    && playing
+                    && environment.presentation_ready()
+                    && runtime.meat_status(frontend.flow.ticket).is_some();
+                if ready {
+                    println!(
+                        "mission_building_objectives_probe_finished ticket={} name={} ordinary_next_player=true supplied_controller=true forced_pose=false os_input=false",
+                        frontend.flow.ticket,
+                        frontend
+                            .prepared_mission
+                            .as_ref()
+                            .unwrap()
+                            .request
+                            .mission_name,
+                    );
+                }
+                ready
+            } else if mode == "showcase-mecc"
+                && crate::mission_player::kabuto::probe::input_requested()
+            {
+                showcase.is_kabuto_preview()
+                    && kabuto_input.complete
+                    && environment.presentation_ready()
             } else if mode == "showcase-mecc" {
                 playing
                     && controllers.iter().any(|c| c.replay_done)
@@ -1087,12 +1258,13 @@ fn drive(
                 && environment.presentation_ready()
                 && pipelines.0
             {
-                // The endpoint consumes a real lethal/corpse/core-retirement
-                // receipt. Cancel/re-enter through the existing menu owners;
+                // The selected endpoint consumes a real death/core-retirement
+                // or held/throw receipt. Cancel/re-enter through menu owners;
                 // never supply actor removal, readiness or successful cleanup.
                 println!(
-                    "mission_ripper_cancel_requested ticket={} corpse_retirement_observed=true supplied_menu_requests=true os_input=false",
-                    frontend.flow.ticket
+                    "mission_ripper_cancel_requested ticket={} corpse_retirement_observed={} supplied_menu_requests=true os_input=false",
+                    frontend.flow.ticket,
+                    std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1")
                 );
                 cancel_mission(&mut frontend, &mut cancelled);
                 replay.stage = 2;
@@ -1103,6 +1275,12 @@ fn drive(
                 && (mode != "showcase-free" || showcase.is_free())
                 && pipelines.0
             {
+                if crate::mission_player::kabuto::probe::input_requested() && replay.completed == 0
+                {
+                    cancel_mission(&mut frontend, &mut cancelled);
+                    replay.stage = 2;
+                    return;
+                }
                 if matches!(mode.as_str(), "showcase-opening" | "showcase-persistent")
                     && let Some(cinematic) = &mut cinematic
                 {

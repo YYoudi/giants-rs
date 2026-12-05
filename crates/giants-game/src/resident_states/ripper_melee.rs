@@ -1,4 +1,4 @@
-//! Canonical class73 mode42 / class230 mode68 -> kind3 -> controlled-Mecc path.
+//! Canonical mode42/68 melee and mode70 throw -> kind3 -> controlled-Mecc path.
 //! Prototype PS2 ripper_move/mecc_shot/hurt_object remain unknown name routes.
 //! This supplies no world gates, controller, sound device or mission terminal.
 use super::*;
@@ -23,6 +23,7 @@ pub(super) struct Attempt {
     pub step: u64,
     pub phase: Phase,
     pub failure: Option<String>,
+    pub throw: bool,
 }
 /// All dependencies must be supplied by their real owners. A no-effect terminal
 /// proof is available for the actual target; possible credit needs its owner.
@@ -99,53 +100,70 @@ impl<S: Services> primary::Services<Id, Effect> for Bridge<'_, S> {
 }
 impl<S: Services> Bridge<'_, S> {
     fn run(&mut self, target: Id, amount: f32, random: &mut Random) -> Result<(), String> {
-        if self.services.world_suppressed(self.session)? {
-            return Ok(());
-        }
-        let fields = self
-            .session
-            .get(target)
-            .unwrap()
-            .construction_fields
-            .as_ref()
-            .unwrap();
-        if fields.configuration[15] & 0x4000000 != 0 {
-            return Ok(());
-        }
-        if fields.configuration[14] & 0x4000000 == 0 {
-            let attempt = self
-                .session
-                .residents
-                .get_mut(&self.source.serial)
-                .unwrap()
-                .ripper_melee
-                .as_mut()
-                .unwrap();
-            attempt.phase = Phase::Receiver;
-            let epoch = attempt.epoch;
-            self.session.damage_mecc_from_source_inner(
-                mecc_enemy_hit::Hit {
-                    source: self.source,
-                    target,
-                    amount,
-                    point: None,
-                    origin: HitOrigin::RipperMelee { epoch },
-                },
-                self.step,
-                random,
-                self.services,
-            )?;
-        }
-        self.session
+        run_kind3(
+            self.session,
+            self.source,
+            target,
+            self.step,
+            amount,
+            random,
+            self.services,
+        )
+    }
+}
+pub(super) fn run_kind3(
+    session: &mut Session,
+    source: Id,
+    target: Id,
+    step: u64,
+    amount: f32,
+    random: &mut Random,
+    services: &mut impl Services,
+) -> Result<(), String> {
+    if services.world_suppressed(session)? {
+        return Ok(());
+    }
+    let fields = session
+        .get(target)
+        .unwrap()
+        .construction_fields
+        .as_ref()
+        .unwrap();
+    if fields.configuration[15] & 0x4000000 != 0 {
+        return Ok(());
+    }
+    if fields.configuration[14] & 0x4000000 == 0 {
+        let attempt = session
             .residents
-            .get_mut(&self.source.serial)
+            .get_mut(&source.serial)
             .unwrap()
             .ripper_melee
             .as_mut()
-            .unwrap()
-            .phase = Phase::Terminal;
-        self.services.terminal(self.session, self.source, target)
+            .unwrap();
+        attempt.phase = Phase::Receiver;
+        let epoch = attempt.epoch;
+        session.damage_mecc_from_source_inner(
+            mecc_enemy_hit::Hit {
+                source,
+                target,
+                amount,
+                point: None,
+                origin: HitOrigin::RipperMelee { epoch },
+            },
+            step,
+            random,
+            services,
+        )?;
     }
+    session
+        .residents
+        .get_mut(&source.serial)
+        .unwrap()
+        .ripper_melee
+        .as_mut()
+        .unwrap()
+        .phase = Phase::Terminal;
+    services.terminal(session, source, target)
 }
 impl Session {
     pub fn update_ripper_classic_melee_with_mecc(
@@ -288,13 +306,13 @@ impl Session {
             || combat.damage >= combat.limit
             || state.entry.class != actor.class
             || state.entry.mode != result_mode
-            || state.entry.action != 0
+            || !crate::state23_entry::ordinary_action(state.entry.action)
+            || state.entry.action != fields.action
             || state.retaliation != Some(target)
             || state.primary[8] & 2 == 0
             || actor.channels.is_none_or(|c| c[0] != state.primary)
             || fields.class != actor.class
             || fields.configuration[20] != 23
-            || fields.action != 0
             || fields.position.map(f32::to_bits) != state.entry.position.map(f32::to_bits)
             || fields.position.map(f32::to_bits) != state.steering.position.map(f32::to_bits)
             || fields.dispatch_context != state.entry.context
@@ -332,6 +350,7 @@ impl Session {
             step,
             phase: Phase::Wrapper,
             failure: None,
+            throw: false,
         });
         Ok(())
     }
@@ -360,9 +379,18 @@ impl Session {
             );
         }
         let combat = self.state23_snapshot(source)?;
-        if !matches!((actor.class, combat.mode), (73, 35) | (230, 66))
-            || combat.retaliation != Some(target)
-        {
+        let valid_source = if attempt.throw {
+            actor.class == 230
+                && combat.mode == 70
+                && self
+                    .get(target)
+                    .and_then(|a| a.ripper_held)
+                    .is_some_and(|h| !h.active && h.source == source)
+        } else {
+            matches!((actor.class, combat.mode), (73, 35) | (230, 66))
+                && combat.retaliation == Some(target)
+        };
+        if !valid_source {
             return Err("melee response source changed during the callback".into());
         }
         self.mecc_health(target)?;

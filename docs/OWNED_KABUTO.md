@@ -1,5 +1,171 @@
 # Owned cold Kabuto construction
 
+## Menu-owned Kabuto movement, camera and jump - 5 December 2026
+
+Runtime source `b21a505500de0b76e62d4f36289d608ed033f3de`, Windows GNU executable SHA256
+`2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62`, passes two rendered entries through
+Preview tools -> Browse all missions -> Kabuto first world -> Attack of the Evil
+Smarties. Skip the partial opening, then use configured movement (default WASD),
+mouse turn/look and configured jump (default Left Alt). Escape returns to the
+menu. This is the common source controller, without F7/free inspection.
+
+The exact-build diagnostic exercises standing then running jump requests,
+retained animation-clock launch, physical airborne motion, actual ground return,
+landing impact creation and recovery, movement, mouse camera and release.
+The intervening cancellation leaves zero entities/audio assets and no pending
+audio; a fresh ticket repeats the interaction. The second capture is the active
+mission after recovery, not an airborne image or a second cancellation receipt.
+Key/mouse resources and offscreen focus are supplied: Windows device interaction
+remains unverified. A separate fresh Windows attempt on precursor source
+`81be7cc` failed twice in the automation helper with
+`failed to activate captured window`, before any input was sent.
+
+Native/campaign admission and its four Pending requirements remain separate.
+Attack, capture, feeding, growth, complete initialization and visual fidelity
+remain open. Distant scenery omissions and lower-leg cropping are visible in the
+inspected image. This source milestone creates no new downloadable preview.
+Combined validation passes 1,153 portable Rust tests (328 external controls
+ignored), eleven installed Kabuto controls, four shared Delphi/NPC/Mecc building
+regressions, strict Clippy and 45 Python/dashboard checks.
+
+## Menu-owned source movement and camera
+
+Source `2763ed5`, GNU executable
+`88bfa8501e489e9ce76e6ccef2178c3322c291db5c55c96e2b5deabaf04983bb`,
+passes two actual menu-owned source movement/camera controls in the common
+renderer. The first mission cancels with zero remaining entities and released
+draw/audio assets; a fresh actor repeats movement, mouse rotation and release.
+The final rendered image was inspected and is pinned in the dashboard gallery.
+The diagnostic supplies key/mouse resources and an explicit offscreen focus
+context; opening skip uses the real input consumer. It neither supplies Ready
+nor establishes Windows keyboard/mouse interaction. The attempted Windows menu
+test remains limited by the activation helper's failure.
+
+Enter through Preview tools -> Browse all missions -> Kabuto first world ->
+Attack of the Evil Smarties. After skipping the partial opening, the configured
+Kabuto movement keys (default WASD) and mouse use the actual source controller
+and camera; Escape returns to the menu. F7/free inspection is not needed for this
+controller. Full native/campaign admission and all four native requirements
+remain separate. Jump, combat, grabbing, feeding and growth remain unavailable.
+No new download, main delivery or native fidelity is claimed by this local build.
+
+## Earlier source-command movement checkpoint
+
+Source `432890d` passes an actual common-renderer control on its exact GNU
+executable (`bb84ac024caf4009f3e3fbb51dc5bd048f8d9f877797e739a484fd3a21db6985`).
+The installed Kabuto completes 240 idle, 600 walk/turn and 60 released source
+cycles. Its position changes and the source camera follows; both the static and
+moving output images were inspected. Sixteen actual muted audio sinks start,
+with no unavailable-owner cancellation or command-backlog failure. Supplied
+commands are not Windows keyboard/mouse acceptance. Lower-leg cropping and
+dark distant surfaces remain visible; native fidelity is not established.
+
+The driver now advances the actual previous/current position history before
+deriving model rates. Earlier ordinary-walk counts below were inflated by stale
+spawn history and are superseded: the corrected 900-cycle flat walking control
+produces 15 foot projections and no positive impact family. Separate positive
+impact renderer checks explicitly construct a CPU birth fixture through the
+actual mission factory; they do not prove a natural impact in that flat walk.
+Per-frame history and rejected-replay preservation are checked. The terrain,
+audio-owner position and audio listener use the current canonical source owners.
+
+At that checkpoint the next task was the normal menu's partial controller path.
+The newer control above covers its supplied key/mouse resources and re-entry.
+Native initialization, campaign admission and all four native requirements
+remain separate; Windows device interaction is still unverified.
+
+Current shared-renderer dependency: actual class671/672 contact impacts now
+submit their current source ANM vertices, affine, camera-facing personality and
+fade to the ordinary mission renderer. Presentation requires a finished current
+world callback; foreign tickets, stale frames and invalid views refuse. Immutable
+geometry stays bound to its actual source specification. The child specification
+modifier is retained separately and its native consumer remains unacquired; it
+is not reinterpreted as billboard personality or a force-cache instruction.
+
+The 900-cycle source walk checks every surviving impact submission, repeatable
+current vertices and camera-facing behavior without advancing shared time/RNG
+or allocating actors in the renderer. Two real menu-owned tickets each run the
+existing 1,200-cycle sequence and ten further released cycles through the shared
+renderer asset control. Current meshes/materials update; expired owners and all
+ticket-owned assets retire. These are CPU/ECS asset controls, not GPU pixels or
+hardware input acceptance. All four native initializer requirements and ordinary
+startup refusal remain. No new preview is published.
+
+Next validate the actual ordinary projection/material/device and initializer
+consumers, then the menu/keyboard/mouse path on an exact common build. Native
+projection submission lifetime remains unverified: the earlier retained-queue
+wording is an open hypothesis, not proof that such a queue must be implemented.
+
+The source driver now retains immutable model/texture inputs per actor, class,
+specification and resource context. Animation, positions, normals, affine matrices
+and real phase receipts still update every cycle. Comparisons against fresh source
+loads match pose/matrix/normal bits and texture bytes; foreign resource contexts,
+tickets and replacement specifications refuse before mutation. The existing
+menu-owner re-entry and resource-release checks remain intact.
+
+This removes repeated model parsing and image decoding from the fixed-step path.
+One installed CPU control's 1,200-cycle loop takes about 4 seconds locally; this is
+not a rendered frame-rate measurement. Source impact drawing, retained footprints
+and actual initializer/device consumers still block ordinary play.
+
+Current intermediate dependency: the menu-owned source driver now consumes actual
+contact-impact births through the shared world walk, ANM epoch, source callbacks
+and guarded children-first retirement. Birth consumes the actual shared animation
+epoch and initialization flags. A private original-PC control agrees over fifty
+world frames, including marking at expiry; its host traversal/history and no-area
+clock are supplied. Source teardown additionally rejects outside references and
+replay. This is subset integration, not a complete native world or GPU result.
+
+Historical, superseded cadence: the earlier supplied 900-cycle walk used stale
+position history and overproduced projection and impact events. Its counts do
+not describe the corrected live walk above. Retained footprint lifetime,
+material device routing and native initializer consumers remain unverified.
+
+The former cycle 237 idle refusal is resolved by the real following-caller
+consumer. It uses the mission's shared integer random state, owned sound requests
+and loaded static-terrain queries. The post-heading direction is produced in the
+motion prefix and retained for the later probes; a missing direction refuses.
+Sixteen original-PC caller controls agree on scratch words, ground points, sounds
+and service ordering with supplied random/height/offline endpoints. Five original
+post-orientation prefix controls separately agree on the retained direction.
+Neither control establishes native RNG/audio interleaving or process readiness.
+
+The installed driver completes 1,200 supplied idle cycles. The actual common menu
+owner additionally completes 400 idle,400 turn/look/walk and400 released cycles,
+then cleans up and enters a fresh owner; that sequence passes on both tickets.
+Body/camera stay current, and owned projection meshes/images/materials retire.
+This remains CPU/source evidence. The first ordinary-entry work is now the actual
+impact draw and retained footprint/device/initializer consumers, followed by real
+menu/keyboard/mouse validation. Special actions, targets and full fidelity remain
+open; no readiness flag, default terrain or forced idle clip is substituted.
+
+Earlier intermediate dependency: the menu-owned source driver reaches its
+first foot contacts using the installed texture and real Bevy mesh/material assets.
+The positive-mode contact continuation consumes current references, model rates,
+terrain and owner size gain; 256 original-PC controls agree with its bounded kernel.
+Ground and impact endpoints are supplied in that native comparison.
+
+An installed CPU asset control completes 274 forward-input cycles with current
+body/camera and 121 projection submissions, then refuses required impact creation
+at cycle 275. Replay stays quarantined and owned assets retire. These are supplied
+cycles at 120 Hz, not a rendered or keyboard-driven session. The diagnostic batch
+does not establish native retained-queue/fading semantics or GPU output. All four
+native initializer requirements remain pending; normal menu admission and the
+published Windows preview are unchanged. Next connect the actual impact and
+retained draw consumers before ordinary graphical/input acceptance.
+
+Source checkpoint, 5 December 2026: the ordinary mission owner retains the input,
+physical/animation driver and current body/camera. The acquired no-target policy
+after the held-reference handoff now resolves its actual selection/commit before
+earning a frame. A bounded common-menu control runs twenty idle cycles, four
+supplied turn/look/walk cycles, twenty released cycles, cleanup and fresh entry
+on two tickets. Its following caller policy agrees with 1,024 bounded PC controls.
+These are intermediate dependencies: real keyboard/mouse scheduling is connected
+but not admitted or graphically verified. Foot-contact rendering/effects, longer
+idle variations, nonempty relationships and four native initializer consumers
+remain required. The published preview remains unchanged. Historical inspection
+and component evidence below retain their original scope.
+
 The common scene inspection now exposes the acquired profile-camera service on
 **F7** while free camera is active. It reads compatible coefficients from the
 user's `Giants.exe` (or configured `GIANTS_KABUTO_EXECUTABLE`), uses the actual

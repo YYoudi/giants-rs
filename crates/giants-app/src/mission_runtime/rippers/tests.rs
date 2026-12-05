@@ -136,7 +136,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
         assert!(runtime.npc_draws(ticket).unwrap().is_empty());
         assert!(
             runtime
-                .ripper_input_snapshot(ticket, viewer.mission_snapshot().0, None)
+                .ripper_input_snapshot(ticket, viewer.mission_snapshot().0, None, None)
                 .unwrap()
                 .mecc_damage
                 .is_none()
@@ -206,6 +206,17 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
                 );
                 assert!(packet.active & 0x20 != 0, "actual affine writer ran");
                 let sample = viewer.normal_contact_sample().unwrap();
+                assert_eq!(packet.radius.to_bits(), sample.radius.to_bits());
+                packet
+                    .validate_current(&active.resident_states, owner, number)
+                    .unwrap();
+                assert!(
+                    packet
+                        .validate_current(&active.resident_states, owner, number - 1)
+                        .is_err()
+                );
+                let grab_reference = packet.grab_child_reference().unwrap();
+                assert!(grab_reference.values.into_iter().all(f32::is_finite));
                 let channels = active.resident_states.get(owner).unwrap().channels;
                 let resources = state.controlled_contact_resources.as_ref().unwrap();
                 assert!(
@@ -360,7 +371,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
             if number == 1 {
                 assert_eq!(
                     runtime
-                        .ripper_input_snapshot(ticket, viewer.mission_snapshot().0, None)
+                        .ripper_input_snapshot(ticket, viewer.mission_snapshot().0, None, None)
                         .unwrap()
                         .mecc_damage,
                     Some(0.)

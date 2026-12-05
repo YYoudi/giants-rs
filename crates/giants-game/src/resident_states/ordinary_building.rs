@@ -149,4 +149,53 @@ impl Session {
     ) -> Result<crate::player_world_collision::Object, String> {
         self.ordinary_building_body(id)?.player_mesh()
     }
+
+    /// Actual current pub header and posed mesh, using the acquired PC selector
+    /// and raster kernels. Prototype collgrid naming remains unknown. This is
+    /// a query projection, not native world/cache registration or readiness.
+    pub fn ordinary_building_platform(
+        &self,
+        id: Id,
+    ) -> Result<crate::platform_queries::OwnedPlatform, String> {
+        use crate::{
+            arithmetic::Precision,
+            footprint_policy::{self, Plan},
+        };
+        let body = self.ordinary_building_body(id)?;
+        let f = body.fields();
+        let player = body.player_mesh()?;
+        let triangles = player
+            .triangles
+            .iter()
+            .map(|t| t.vertices)
+            .collect::<Vec<_>>();
+        let bounds = [[f.bounds[0], f.bounds[1]], [f.bounds[3], f.bounds[4]]];
+        let policy = footprint_policy::select(
+            footprint_policy::Input {
+                existing: false,
+                object_flags: f.object_flags,
+                collision_flags: f.collision_flags,
+                object_kind: 7,
+                building_query: 0,
+                zero_gate: f.plane[2],
+                z: f.current[2],
+                floor: f.floor,
+                ground_offset: f.ground_offset,
+            },
+            Precision::Double53,
+        )?;
+        let bits = match policy {
+            Plan::Absent => None,
+            Plan::Raster3 => {
+                crate::footprint_builder::platform_bits(bounds, &triangles, Precision::Double53)?
+            }
+            _ => return Err("pub platform moved outside its acquired raster profile".into()),
+        };
+        Ok(crate::platform_queries::OwnedPlatform {
+            owner: id,
+            fields: player.fields,
+            triangles,
+            bits,
+        })
+    }
 }

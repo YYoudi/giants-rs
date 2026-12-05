@@ -74,7 +74,7 @@ impl State {
             if self.driver.projectiles.insert(id) {
                 session.prepare_enemy_projectile_environment(id, frame.resources, &terrain)?;
                 println!(
-                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_primary current_muzzle=true prepared_fx_only=true flight_complete=false",
+                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_actor_callback owned_muzzle=true prepared_fx_only=true flight_complete=false",
                     frame.ticket,
                     session.get(id).unwrap().class,
                     frame.step
@@ -258,7 +258,7 @@ impl State {
     // never replay, draw it as flying, mark a fake death or acknowledge damage.
     fn quarantine_projectile(&mut self, frame: &live::Frame<'_>, id: Id, error: String) {
         eprintln!(
-            "mission_ripper_projectile_quarantined ticket={} step={} owner={id:?} error={error} damage_acknowledged=false retained_until_mission_retirement=true independent_ai_continues=true",
+            "mission_ripper_projectile_quarantined ticket={} step={} owner={id:?} error={error} full_reaction_completed=false partial_prefix_retained=true retained_until_mission_retirement=true independent_ai_continues=true",
             frame.ticket, frame.step
         );
         self.driver.projectile_failures.insert(id, error);

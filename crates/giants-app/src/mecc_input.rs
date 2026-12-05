@@ -46,6 +46,8 @@ pub fn pressed(
     let physical = binding(options, action);
     physical_pressed(physical, keys, mouse, edge)
 }
+/// Shared physical-name reader. Character-specific layouts remain with their
+/// actual profile map; this does not interpret another character's actions.
 pub(crate) fn physical_pressed(
     physical: &str,
     keys: &ButtonInput<KeyCode>,

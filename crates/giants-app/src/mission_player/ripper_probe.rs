@@ -4,6 +4,9 @@ use super::*;
 pub(crate) fn enabled() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_PROBE").as_deref() == Ok("1")
 }
+pub(crate) fn failure_probe() -> Option<String> {
+    std::env::var("GIANTS_MISSION_RIPPER_FAILURE_PROBE").ok()
+}
 fn flights() -> Result<u64, String> {
     std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS").map_or(Ok(80), |s| {
         s.parse()
@@ -12,6 +15,27 @@ fn flights() -> Result<u64, String> {
 }
 fn wait_failed_shot() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").as_deref() == Ok("1")
+}
+// Reuse the mission lane's supplied-look geometry: the shot starts at the real
+// muzzle and ends on the camera's current aim sphere. This changes test input
+// only, never weapon/actor state or ordinary player aiming policy.
+fn pistol_look_point(
+    muzzle: Vec3,
+    eye: Vec3,
+    current_aim: Vec3,
+    target: Vec3,
+) -> Result<Vec3, String> {
+    let direction = (target - muzzle)
+        .try_normalize()
+        .ok_or("pistol target coincides with muzzle or is not finite")?;
+    let offset = muzzle - eye;
+    let along = offset.dot(direction);
+    let radius = current_aim.distance(eye);
+    let discriminant = along * along + radius * radius - offset.length_squared();
+    if !discriminant.is_finite() || discriminant < 0. {
+        return Err("pistol aim sphere has no forward intersection".into());
+    }
+    Ok(muzzle + direction * (-along + discriminant.sqrt()))
 }
 fn check(
     replay: &str,
@@ -23,22 +47,52 @@ fn check(
     flights: u64,
 ) -> Result<(), String> {
     if replay != "showcase-mecc"
-        || world != "Story2"
-        || mission != Some(1)
+        // Select the real Mecc controller family only. The ordinary source
+        // MissionMenu/loader owns scenario bounds and player admission; this
+        // diagnostic must not turn a missing start/backend into availability.
+        || !matches!(world, "Story1" | "Story2" | "Story3" | "Story4" | "Story5")
+        || mission.is_none()
         || !muted
         || owned
         || vimp
         || !(1..=120).contains(&flights)
     {
-        return Err("Ripper input probe requires muted showcase-mecc / Story2 mission1, the normal controller, no competing NPC/objective probe and capture revision1..120".into());
+        return Err("Ripper input probe requires muted showcase-mecc / an explicit source Mecc mission, the normal controller, no competing NPC/objective probe and capture revision1..120; the ordinary loader must admit the actual scenario".into());
     }
     Ok(())
 }
 pub(crate) fn validate(app: &App) -> Result<(), String> {
+    if std::env::var_os("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").is_some()
+        && (std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() != Ok("1")
+            || !enabled()
+            || std::env::var("GIANTS_SHOWCASE_WORLD").as_deref() != Ok("Story2")
+            || std::env::var("GIANTS_SHOWCASE_MISSION").as_deref() != Ok("2")
+            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1")
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some()
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").is_some())
+    {
+        return Err("navigation inspection requires the exclusive ordinary RoadHome death pilot; its frame capture is not encounter acceptance".into());
+    }
+    if let Some(mode) = failure_probe()
+        && (!enabled()
+            || !matches!(mode.as_str(), "menu" | "retry-quit")
+            || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH").as_deref() != Ok("1")
+            || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some())
+    {
+        return Err("failure probe requires its exclusive actual player-death diagnostic and menu or retry-quit endpoint".into());
+    }
     if !enabled() {
         return Ok(());
     }
     target_class()?;
+    target_action()?;
+    if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
+        && (!matches!(mode.as_str(), "1" | "hold" | "held-combat") || target_class()? != Some(230))
+    {
+        return Err(
+            "grab capture requires actual class230 and hold, completed-throw or held-combat endpoint".into(),
+        );
+    }
     if std::env::var_os("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").is_some()
         && (!wait_failed_shot()
             || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() != Ok("1"))
@@ -70,6 +124,18 @@ fn target_class() -> Result<Option<i32>, String> {
         _ => Err("Ripper diagnostic target class must be an actual class73 or class230".into()),
     }
 }
+// Select an existing canonical declaration for observation, never assign its
+// action. Other actors and every quarantine remain present in the ordinary run.
+fn target_action() -> Result<Option<u32>, String> {
+    std::env::var("GIANTS_MISSION_RIPPER_TARGET_ACTION")
+        .ok()
+        .map(|value| {
+            value
+                .parse()
+                .map_err(|_| "invalid Ripper source action selector".into())
+        })
+        .transpose()
+}
 pub(super) struct Input {
     pub axes: Vec2,
     pub thrust: bool,
@@ -79,11 +145,144 @@ pub(super) struct Input {
     pub flight_revision: u64,
     pub impact_step: Option<u64>,
 }
+pub(super) struct Defense {
+    pub axes: Vec2,
+    pub thrust: bool,
+}
+/// Solve supplied look commands from the actual muzzle and camera aim sphere.
+/// This does not change ordinary aim, projectiles, collision or damage.
+pub(super) fn pistol_look_target(
+    state: &crate::mecc_dev_scene::State,
+    target: [f32; 3],
+) -> Result<[f32; 3], String> {
+    let (muzzle, current_aim) = state.combat_pose().map_err(|e| e.to_string())?;
+    let muzzle = Vec3::from(muzzle);
+    let eye = Vec3::from(state.subjective_inputs().0.position);
+    let direction = (Vec3::from(target) - muzzle)
+        .try_normalize()
+        .ok_or("pistol target coincides with muzzle")?;
+    let offset = muzzle - eye;
+    let along = offset.dot(direction);
+    let radius = Vec3::from(current_aim).distance(eye);
+    let discriminant = along * along + radius * radius - offset.length_squared();
+    if !discriminant.is_finite() || discriminant < 0. {
+        return Err("pistol aim sphere has no forward intersection".into());
+    }
+    Ok((muzzle + direction * (-along + discriminant.sqrt())).to_array())
+}
+/// Supplied look/fire/retreat/jet only; ordinary gameplay has no automatic defense.
+pub(super) fn objective_defense(
+    state: &mut crate::mecc_dev_scene::State,
+    navigation: &mut Navigation,
+    runtime: &mut Runtime,
+    ticket: u64,
+    step: u32,
+) -> Result<Option<Defense>, String> {
+    let position = state.mission_snapshot().0;
+    let Some((owner, mut aim)) = runtime.mission_probe_threat(ticket, position)? else {
+        navigation.defense_anchor = None;
+        return Ok(None);
+    };
+    // Let the authored-return pilot leave a real support before turning toward
+    // a threat; shooting through its roof is not a successful combat control.
+    let support = state.mission_physical_snapshot().1;
+    if state.carried_load().0
+        && support != 0
+        && state.mission_colliders().iter().any(|o| {
+            o.fields.id == support
+                && (0..2).all(|i| {
+                    position[i] >= o.fields.bounds.min[i] && position[i] <= o.fields.bounds.max[i]
+                })
+        })
+    {
+        navigation.defense_anchor = None;
+        return Ok(None);
+    }
+    if state.ripper_held_source().is_none() {
+        aim[2] += 8.;
+    }
+    let distance = ((aim[0] - position[0]).hypot(aim[1] - position[1])).hypot(aim[2] - position[2]);
+    // Keep progressing toward the objective outside the close encounter.
+    // A distant actor behind cover must not monopolize this input pilot.
+    if distance > 180. {
+        navigation.defense_anchor = None;
+        return Ok(None);
+    }
+    let anchor = *navigation.defense_anchor.get_or_insert(position);
+    let mut waypoint = Vec2::new(anchor[0], anchor[1])
+        + Vec2::X
+            * if (step / 240).is_multiple_of(2) {
+                24.
+            } else {
+                -24.
+            };
+    if distance < 80. {
+        let away = Vec2::new(position[0] - aim[0], position[1] - aim[1]).normalize_or_zero() * 40.;
+        waypoint += away;
+    }
+    let velocity = state.mission_physical_snapshot().3;
+    // Feedback changes command levels only. It stops inherited airborne
+    // momentum from turning a short sidestep into a cross-map retreat.
+    let correction =
+        waypoint - Vec2::new(position[0], position[1]) - Vec2::new(velocity[0], velocity[1]) * 0.5;
+    let movement_yaw = correction.x.atan2(-correction.y);
+    let movement_level = (correction.length() / 24.).min(1.);
+    let fuel = state.mission_snapshot().1;
+    if fuel <= 10. {
+        navigation.defense_recharging = true;
+    } else if fuel >= 90. {
+        navigation.defense_recharging = false;
+    }
+    let height = position[2] - aim[2].max(anchor[2]);
+    if distance >= 220. || height >= 60. {
+        navigation.defense_hovering = false;
+    } else if distance < 180. && height <= 20. {
+        navigation.defense_hovering = true;
+    }
+    let thrust = navigation.defense_hovering && !navigation.defense_recharging;
+    let aim = pistol_look_target(state, aim)?;
+    let camera = state.subjective_inputs().0;
+    let desired = (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]));
+    let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
+    let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
+    state.mission_look(
+        Vec2::new(
+            (camera.angles[0].to_radians() - desired + std::f32::consts::PI)
+                .rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI,
+            pitch + camera.angles[1].to_radians(),
+        ),
+        false,
+    );
+    if step.is_multiple_of(240) {
+        println!(
+            "mission_objective_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
+        );
+    }
+    Ok(Some(Defense {
+        axes: Vec2::from_array(super::route_probe::look_relative_axes(
+            [0., movement_level],
+            movement_yaw,
+            desired,
+        )),
+        thrust,
+    }))
+}
 /// Pilot input memory only. The ordinary controller still owns fuel, altitude,
 /// physics and sound. Separate release/hold thresholds prevent a supplied RMB
 /// command oscillating every frame at one numeric boundary.
 #[derive(Default)]
 pub(super) struct Navigation {
+    defense_recharging: bool,
+    defense_hovering: bool,
+    defense_anchor: Option<[f32; 3]>,
+    inspection_reported: bool,
+    departure: Option<(u32, giants_game::volume_queries::Bounds)>,
+    departure_finished: bool,
+    route_departing: bool,
+    grab_seen: bool,
+    held_source: Option<giants_game::resident_states::Id>,
+    throw_seen: Option<u32>,
     player_death_reported: bool,
     recharging: bool,
     climbing: bool,
@@ -125,18 +324,40 @@ pub(super) fn input(
     terrain: &giants_formats::gti::Terrain,
 ) -> Result<Input, String> {
     let position = state.mission_snapshot().0;
-    let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
+    let snapshot =
+        runtime.ripper_input_snapshot(ticket, position, target_class()?, target_action()?)?;
+    let inspect_navigation =
+        std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() == Ok("1");
+    let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
+    let held_combat = grab_mode.as_deref() == Some("held-combat");
+    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold" | "held-combat"));
+    navigation.grab_seen |= snapshot.player_held;
+    if let Some(source) = snapshot.held_source {
+        navigation.held_source = Some(source);
+    }
+    if grab
+        && navigation.grab_seen
+        && snapshot.player_throw.is_some()
+        && navigation.throw_seen.is_none()
+    {
+        navigation.throw_seen = Some(step);
+        println!(
+            "mission_ripper_throw_observed ticket={ticket} step={step} receipt={:?} actual_hold_seen=true supplied_player_commands=true forced_pose=false",
+            snapshot.player_throw
+        );
+    }
     let retreat = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_RETREAT").as_deref() == Ok("1");
     let close = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CLASSIC_CLOSE").as_deref() == Ok("1");
     let player_death =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH").as_deref() == Ok("1");
-    let hit =
-        player_death || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
+    let hit = grab
+        || player_death
+        || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
     let pistol = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PISTOL").as_deref() == Ok("1");
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
     let death = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
-    let pistol = pistol || lethal_boundary || death;
+    let pistol = pistol || lethal_boundary || death || held_combat;
     let routed = retreat || close || hit || pistol;
     let chase =
         routed || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CHASE").as_deref() == Ok("1");
@@ -217,7 +438,31 @@ pub(super) fn input(
         fire: false,
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
-        capture: if player_death {
+        capture: if inspect_navigation {
+            step >= 2400 // Actual completed player steps, not an NPC success endpoint.
+        } else if grab {
+            if held_combat {
+                navigation.held_source.is_some()
+                    && !snapshot.player_held
+                    && state.ripper_held_source().is_none()
+                    && snapshot
+                        .death
+                        .is_some_and(|(id, _, marked, failed, retired)| {
+                            Some(id) == navigation.held_source && marked && retired && !failed
+                        })
+                    && state.remaining_health() > 0.
+            } else if grab_mode.as_deref() == Some("hold") {
+                snapshot.player_held
+            } else {
+                navigation.throw_seen.is_some_and(|at| step >= at + 120)
+                    && snapshot.mecc_damage.is_some_and(|v| v > 0.)
+                    && snapshot
+                        .mecc_remaining
+                        .is_some_and(|v| v > 0. && v == state.remaining_health())
+            }
+        } else if player_death && failure_probe().is_some() {
+            false // The real sourced failure menu, not a supplied flag, ends this control.
+        } else if player_death {
             snapshot
                 .player_death
                 .is_some_and(|(_, at, complete)| complete && u64::from(step) >= at + 240)
@@ -303,13 +548,27 @@ pub(super) fn input(
         );
     }
     if let Some(target) = snapshot.target {
+        let target = if grab
+            && matches!(snapshot.target_mode, Some(69 | 70))
+            && (target[0] - position[0]).hypot(target[1] - position[1]) < 150.
+        {
+            snapshot.grab_point.unwrap_or(target)
+        } else {
+            target
+        };
         let dx = target[0] - position[0];
         let dy = target[1] - position[1];
         let distance = dx.hypot(dy);
         input.fire = pistol
             && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
             && !(death && snapshot.death.is_some())
-            && if death {
+            && if held_combat {
+                snapshot.player_held
+                    || (navigation.held_source.is_none()
+                        && snapshot
+                            .target_health
+                            .is_some_and(|(damage, limit)| damage < limit * 0.5))
+            } else if death {
                 true
             } else if lethal_boundary {
                 snapshot.unsupported_lethal.is_none()
@@ -317,15 +576,63 @@ pub(super) fn input(
                 snapshot.pistol_hit.is_none()
             }
             && distance < 180.;
-        let waypoint = if routed && !navigation.approach_done && distance > 250. {
-            if navigation.route_actor != snapshot.target_actor {
-                navigation.route = Some(super::route_probe::Route::prepare(
+        // A terrain-only chase from inside a support building can point into
+        // its underside. The supplied player first follows the actual authored
+        // return destination until outside that support's bounds. This changes
+        // commands only, never the collider, carried actor or mission state.
+        let mut departure_goal = None;
+        if routed && state.carried_load().0 && !navigation.departure_finished {
+            if navigation.departure.is_none() {
+                let support = state.mission_physical_snapshot().1;
+                navigation.departure = state
+                    .mission_colliders()
+                    .iter()
+                    .find(|o| o.fields.id == support)
+                    .map(|o| (support, o.fields.bounds));
+            }
+            if let Some((support, bounds)) = navigation.departure {
+                if (0..2).any(|i| position[i] < bounds.min[i] || position[i] > bounds.max[i]) {
+                    navigation.departure_finished = true;
+                    navigation.route = None;
+                    navigation.route_actor = None;
+                    println!(
+                        "mission_ripper_departure_observed ticket={ticket} step={step} support={support} position={position:?} outside_actual_bounds=true supplied_player_commands=true forced_pose=false"
+                    );
+                } else {
+                    departure_goal = Some(runtime.campaign_return_target(ticket).ok_or(
+                        "carried-player departure pilot requires the actual authored return target",
+                    )?);
+                }
+            }
+        }
+        input.fire &= departure_goal.is_none();
+        let waypoint = if routed
+            && (departure_goal.is_some() || !navigation.approach_done && distance > 250.)
+        {
+            if navigation.route_actor != snapshot.target_actor
+                || navigation.route_departing != departure_goal.is_some()
+            {
+                navigation.route = match super::route_probe::Route::prepare(
                     terrain,
                     position,
-                    snapshot.target_position.unwrap_or(target),
+                    departure_goal.unwrap_or(snapshot.target_position.unwrap_or(target)),
                     0.35,
-                )?);
+                ) {
+                    Ok(route) => Some(route),
+                    // This is a supplied-input pilot, not a gameplay pathfinder.
+                    // An absent sampled route can use the existing direct jet
+                    // commands, still subject to ordinary fuel and collisions.
+                    // Never move an actor or acknowledge navigation success.
+                    Err(reason) if departure_goal.is_none() => {
+                        println!(
+                            "mission_ripper_input_route_unavailable ticket={ticket} step={step} reason={reason} direct_player_commands=true forced_pose=false navigation_acknowledged=false"
+                        );
+                        None
+                    }
+                    Err(reason) => return Err(reason),
+                };
                 navigation.route_actor = snapshot.target_actor;
+                navigation.route_departing = departure_goal.is_some();
             }
             navigation
                 .route
@@ -336,7 +643,9 @@ pub(super) fn input(
             None
         };
         let camera = state.subjective_inputs().0;
-        let aim = if let Some(waypoint) = waypoint {
+        let aim = if held_combat && snapshot.player_held {
+            snapshot.target.unwrap_or(target)
+        } else if let Some(waypoint) = waypoint {
             waypoint
         } else if chase
             || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CONTINUATION").as_deref() == Ok("1")
@@ -348,7 +657,20 @@ pub(super) fn input(
                 .or(snapshot.impact.map(|(position, _)| position))
                 .unwrap_or([target[0], target[1], target[2] + 8.])
         };
-        let desired = (aim[0] - position[0]).atan2(-(aim[1] - position[1]));
+        let aim = if pistol && waypoint.is_none() {
+            let (muzzle, current_aim) = state.combat_pose().map_err(|e| e.to_string())?;
+            pistol_look_point(
+                muzzle.into(),
+                camera.position.into(),
+                current_aim.into(),
+                aim.into(),
+            )?
+            .to_array()
+        } else {
+            aim
+        };
+        let look_origin = if pistol { camera.position } else { position };
+        let desired = (aim[0] - look_origin[0]).atan2(-(aim[1] - look_origin[1]));
         let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
         let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
         state.mission_look(
@@ -378,6 +700,21 @@ pub(super) fn input(
                 input.axes = Vec2::ZERO;
             }
         }
+        if pistol
+            && !grab
+            && !inspect_navigation
+            && waypoint.is_none()
+            && departure_goal.is_none()
+            && snapshot.death.is_none()
+        {
+            // Supplied LMB/look/backward commands in an actual encounter. Do not
+            // walk into melee while waiting for the ordinary pistol cadence.
+            if distance < 100. {
+                input.axes = Vec2::NEG_Y;
+            } else if distance < 150. {
+                input.axes = Vec2::ZERO;
+            }
+        }
         let previous = (navigation.recharging, navigation.climbing);
         let fuel = state.mission_snapshot().1;
         // Input pilot only: use the actual local terrain clearance. A distant
@@ -394,6 +731,46 @@ pub(super) fn input(
         } else {
             input.thrust = navigation.thrust(distance, clearance, fuel);
             input.boost = input.thrust && step.is_multiple_of(360);
+        }
+        if grab
+            && distance < 150.
+            && waypoint.is_none()
+            && let (Some(point), Some(center), Some(vz)) = (
+                snapshot.grab_point,
+                snapshot.player_center,
+                snapshot.player_vertical_speed,
+            )
+        {
+            // Supplied RMB feedback from real reference/bounds/velocity only.
+            // No actor position, mode, RNG, clock or health is overridden.
+            input.thrust = distance < 40.
+                && matches!(snapshot.target_mode, Some(62..=69))
+                && center[2] + vz * 0.2 < point[2] + 3.
+                && fuel > 10.
+                && !navigation.recharging;
+            input.boost = false;
+            if distance < 6. || snapshot.player_held {
+                input.axes = Vec2::ZERO;
+            }
+            if matches!(snapshot.target_mode, Some(61..=67))
+                && let Some(range) = snapshot.target_attack_range
+            {
+                let feet_distance = snapshot.target_position.map_or(distance, |p| {
+                    Vec3::from_array(position).distance(Vec3::from_array(p))
+                });
+                if feet_distance < range * 0.7 {
+                    input.axes = Vec2::NEG_Y;
+                } else if feet_distance < range * 0.9 {
+                    input.axes = Vec2::ZERO;
+                }
+            }
+            if snapshot.target_mode == Some(68) {
+                input.axes = Vec2::NEG_Y;
+                input.thrust = !navigation.recharging;
+            }
+            if navigation.recharging && !snapshot.player_held {
+                input.axes = Vec2::NEG_Y;
+            }
         }
         if previous != (navigation.recharging, navigation.climbing) || step.is_multiple_of(240) {
             println!(
@@ -414,12 +791,56 @@ pub(super) fn input(
             );
         }
     }
+    if inspect_navigation && input.capture && !navigation.inspection_reported {
+        navigation.inspection_reported = true;
+        println!(
+            "mission_ripper_navigation_inspected ticket={ticket} step={step} position={position:?} physical={:?} carried_load={:?} supplied_axes={:?} thrust={} boost={} encounter_acceptance=false forced_pose=false os_input=false",
+            state.mission_physical_snapshot(),
+            state.carried_load(),
+            input.axes,
+            input.thrust,
+            input.boost
+        );
+        let distance = |bounds: giants_game::volume_queries::Bounds| {
+            (0..3)
+                .map(|i| (position[i] - position[i].clamp(bounds.min[i], bounds.max[i])).powi(2))
+                .sum::<f32>()
+        };
+        let mut colliders = state.mission_colliders().iter().collect::<Vec<_>>();
+        colliders.sort_by(|a, b| distance(a.fields.bounds).total_cmp(&distance(b.fields.bounds)));
+        for collider in colliders.into_iter().take(8) {
+            println!(
+                "mission_ripper_navigation_collider id={} parent={} object_flags={:#x} collision_flags={:#x} bounds={:?} triangles={} npc_owner={:?} actual_projection=true contact_claim=false",
+                collider.fields.id,
+                collider.fields.parent,
+                collider.fields.object_flags,
+                collider.fields.collision_flags,
+                [collider.fields.bounds.min, collider.fields.bounds.max],
+                collider.triangles.len(),
+                state.mission_npc_hit_owner(collider.fields.id)
+            );
+        }
+    }
     Ok(input)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn supplied_pistol_look_preserves_actual_muzzle_ray_and_camera_sphere() {
+        let eye = Vec3::new(0., 0., 15.);
+        let muzzle = Vec3::new(8., -3., 10.);
+        let aim = Vec3::new(0., -1000., 15.);
+        for target in [Vec3::new(40., -80., 30.), Vec3::new(-25., -120., -5.)] {
+            let point = pistol_look_point(muzzle, eye, aim, target).unwrap();
+            assert!((point.distance(eye) - aim.distance(eye)).abs() < 0.001);
+            let ray = (point - muzzle).normalize();
+            assert!(ray.dot((target - muzzle).normalize()) > 0.99999);
+        }
+        assert!(pistol_look_point(muzzle, eye, aim, muzzle).is_err());
+        assert!(pistol_look_point(muzzle, eye, Vec3::NAN, aim).is_err());
+    }
     #[test]
     fn supplied_jet_releases_until_refuelled_and_holds_across_hover_boundary() {
         let mut navigation = Navigation::default();
@@ -440,8 +861,28 @@ mod tests {
     #[test]
     fn probe_refuses_other_transports_missions_and_controller_backends() {
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 80).is_ok());
+        for mission in [0, 2, 3, 4] {
+            assert!(
+                check(
+                    "showcase-mecc",
+                    "Story2",
+                    Some(mission),
+                    true,
+                    false,
+                    false,
+                    80
+                )
+                .is_ok()
+            );
+        }
         assert!(check("showcase-mecc", "Story2", Some(1), false, false, false, 80).is_err());
-        assert!(check("showcase-mecc", "Story2", Some(0), true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story2", None, true, false, false, 80).is_err());
+        for world in ["Story1", "Story3", "Story4", "Story5"] {
+            assert!(check("showcase-mecc", world, Some(0), true, false, false, 80).is_ok());
+        }
+        for world in ["Rstory1", "Kstory1", "Unknown"] {
+            assert!(check("showcase-mecc", world, Some(0), true, false, false, 80).is_err());
+        }
         assert!(check("showcase-mecc", "Story2", Some(1), true, true, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, true, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 121).is_err());

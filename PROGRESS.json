@@ -10,7 +10,7 @@
       "title": "Complete Mecc campaign",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .12.04.1 rechecks Starving twenty-meat return, The Wife rescue and carried RoadHome return through natural source films and following ordinary Mecc entry on the common guard-barracks executable. High Village completion, remaining missions and complete native campaign fidelity remain unverified."
+      "detail": "High Village joins the playable Starving / The Wife / The Road Home chain in preview .12.05.1: five actual marked barracks deaths, source notice and ordinary Grandpa Borjoyzee entry. Remaining missions and complete native campaign fidelity remain unverified; the published download identity is tracked separately."
     },
     {
       "id": "campaign-delphi",
@@ -37,7 +37,7 @@
       "title": "Mission objectives and scripts",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .14.2 checks admitted source collection/stationary proximity producers, Starving twenty-meat quota, The Wife rescue and the RoadHome carried-wife return, with real counters/notices and source-film/next-ticket continuation. Moving, death, equipment and other predicates still need their actual owners; no general mission VM or complete campaign claim."
+      "detail": "Shared source declarations, live producers, one-shot counters/notices and completion transport cover collection/quota, stationary proximity and marked barracks deaths. High Village reaches five unique credits and the actual next record on the rendered preview executable. Canonical NPC-death and eventless-proximity owners have separate source/CPU evidence; moving, child, equipment and other producer families remain open. No general mission VM or complete campaign claim."
     },
     {
       "id": "mission-continuity",
@@ -46,7 +46,7 @@
       "title": "Chapter and mission continuity",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .21.1 rechecks the actual carried RoadHome return, natural completion film and next ordinary Mecc. Native equipment, generic footprints, named construction, persistent world and full saves remain incomplete."
+      "detail": "The same-world no-film continuation binds the actual outgoing Mecc pose to the exact next request; fresh no-marker entry requires an explicit authored world pose. Rendered High Village enters Grandpa Borjoyzee. New scenes still construct fresh owners: native health/inventory, persistent world, post-film no-marker starts, checkpoints and full save-game behavior remain incomplete."
     },
     {
       "id": "cinematics",
@@ -145,7 +145,7 @@
       "title": "Delphi movement and water",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "The partial common controller keeps the same owned Delphi through menu entry, ground/jump, swimming, water jump, splash, held reset and swimming boost. Preview tools -> Browse all missions -> Delphi first world -> Yan, the Samurai Smartie; Escape skips the opening. Physical WASD maps to ZQSD on AZERTY; Alt jumps, mouse looks and configurable right-mouse Turbo boosts while wet. Runtime 07e935a prepares display before physics from the actual preceding camera owner/mode (normal entry: mode0/view0, inactive). Its receipt-bound supplied-command full-slide route and two live-particle menu cancellation/fresh-entry cycles release old draw/audio owners without missing assets. Earlier water/boost and gallery receipts retain their separate build scopes. New pre-physical camera/viewport terrain and collision services retain distinct rays and cold/previous owner caches without requiring held-child caches. An installed three-step owned control consumes real terrain, actor meshes and item eligibility/effect-free availability; camera, override and pending/linked readiness remain supplied. Actual candidate header/health/context/facing readers and physics/busy guards now replace scripted booleans in that control. Twelve admitted owned decisions agree with the original PC on 24 return/selected-read values, with controlled context/combat writes and supplied selection. Unknown health retains a required query failure and prevents replay; twelve installed target/movement controls pass. Independent original-PC/Rust item controls agree on 858 cases / 1,716 selected return/read-count values. These target providers are not yet bound to the App; special item world queries still refuse. Next: actual mission target/pending/linked/override/authority producers, notification and sequence transport, post-world display animation/placement/rendering, then ordinary terrestrial dash and HUD. Clear dust pixels, hard-landing/fall damage, full initialization/scheduling, held pose/material fidelity, Windows input, combat, spells and the full campaign remain unfinished or unverified. The wet timer is distinct from energy. See OWNED_DELPHI.md and BACKLOG.md for detailed evidence and prerequisites. No new public download accompanies this source follow-up."
+      "detail": "The partial common controller keeps the same owned Delphi through menu entry, ground/jump, swimming, water jump, splash, held reset and swimming boost. Preview tools -> Browse all missions -> Delphi first world -> Yan, the Samurai Smartie; Escape skips the opening. Physical WASD maps to ZQSD on AZERTY; Alt jumps, mouse looks and configurable right-mouse Turbo boosts while wet. Runtime 07e935a prepares display before physics from the actual preceding camera owner/mode (normal entry: mode0/view0, inactive). Its receipt-bound supplied-command full-slide route and two live-particle menu cancellation/fresh-entry cycles release old draw/audio owners without missing assets. Earlier water/boost and gallery receipts retain their separate build scopes. New pre-physical camera/viewport terrain and collision services retain distinct rays and cold/previous owner caches without requiring held-child caches. An installed three-step owned control consumes real terrain, actor meshes and item eligibility/effect-free availability; camera, override and pending/linked readiness remain supplied. Actual candidate header/health/context/facing readers and physics/busy guards now replace scripted booleans in that control. Twelve admitted owned decisions agree with the original PC on 24 return/selected-read values, with controlled context/combat writes and supplied selection. Unknown health retains a required query failure and prevents replay; twelve installed target/movement controls pass. Independent original-PC/Rust item controls agree on 858 cases / 1,716 selected return/read-count values. These target providers are not yet bound to the App; special item world queries still refuse. The Delphi branch now incorporates main 9ea3384 and its shared NPC/pub-health, mission and Kabuto owners. Twelve installed target/movement and fourteen combined App Delphi/Kabuto/NPC/pub controls pass; the new combined rendered receipt remains pending. Next: actual mission target/pending/linked/override/authority producers, notification and sequence transport, post-world display animation/placement/rendering, then ordinary terrestrial dash and HUD. Clear dust pixels, hard-landing/fall damage, full initialization/scheduling, held pose/material fidelity, Windows input, combat, spells and the full campaign remain unfinished or unverified. The wet timer is distinct from energy. See OWNED_DELPHI.md and BACKLOG.md for detailed evidence and prerequisites. No new public download accompanies this source follow-up."
     },
     {
       "id": "delphi-sword",
@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Not playable. The ordinary App entry now owns Kabuto geometry registration and generated CPU texture on the mission random stream, prepares its external-profile camera over actual terrain and the shared declared static mesh cohort, and releases cold resources on exit/re-entry. Unknown mesh families remain explicit omissions. Camera mode and motion now share the current look-angle producer. The completed component-frame/ANM/tail chain remains a dependency: continuous App input/physical scheduling and device material routing are not connected. All four native initializer requirements remain pending; no new gameplay, full collision or fidelity claim. F7 remains a separate static initial-body inspection; current preview .21.1 is unchanged."
+      "detail": "Growth is not playable. Combined source b21a505 connects normal menu-owned Kabuto movement, mouse camera and configured jump (default Left Alt) over installed terrain/static collision. Two exact-build rendered key/mouse-resource sessions pass standing/running jump, natural landing/recovery, release and intervening menu cleanup/re-entry. Windows events remain unverified after the automation helper failed before input. Native initialization/campaign admission, combat, feeding, growth and fidelity remain open. No new downloadable preview."
     },
     {
       "id": "kabuto-feeding",
@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .12.04.1 includes PR #37 Ripper movement/attacks, bounded reciprocal damage and acquired death/cleanup. Main PR #38 (1ea84a4) rebuilds the identical combined-source8481363 executable, which separately renders four real melee hits, Mecc health0 and its completed bounded death callback/pose; this does not update the download. Failure/restart, excess-damage fragments, hot death relationships, Ripper death FX, health-item presentation and Windows-aimed encounters remain incomplete. See OWNED_NPCS.md and BACKLOG.md for exact receipts and separate cleanup/re-entry results."
+      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw, held pistol kill and the stationary action2 guard. Combined runtime 78c69d7 additionally passes two rendered The Wife free-large pistol deaths, corpse retirements and menu/re-entry with four enemy projectiles and actual player damage/recoil, without actor quarantine. That receipt observes ranged attacks, not horizontal NPC movement. Earlier Story1 radial injury/recoil remains separately pinned. Action1, other active radial/peer-hit recipients, declared-object impacts, full effects/items, other map prerequisites, Windows input and native fidelity remain open. The .12.05.1 download has a separate older receipt; see OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",
@@ -583,7 +583,7 @@
       "title": "Controlled Kabuto construction, growth and physical subphases",
       "status": "partial",
       "scope": "CPU phases + body inspection; gameplay pending",
-      "detail": "Acquired cold owner, shared profile-camera kernel, current body references and size/look providers are retained. Download .11.1 exposes normal F7 static inspection and R reset, verified across two actual OS mission entries. Four native startup requirements remain pending; live primary/input and growth/gameplay are not admitted. CPU construction is an intermediate dependency. See OWNED_KABUTO.md and BACKLOG.md for preserved evidence and actual missing contracts."
+      "detail": "The menu-owned source driver uses actual per-frame position history, terrain, shared mission RNG/animation epochs, ANM, projected-foot assets, impact callbacks and current body/camera. The corrected 900-cycle flat walk produces 15 projections and no positive impact family; earlier inflated cadence is superseded. Positive renderer checks explicitly supply a birth fixture through the real mission factory. An exact common-renderer build completes 900 supplied idle/walk-turn/released cycles with inspected images and 16 real muted audio sinks, without false owner cancellation or backlog failure. The gallery pins the display copies. The menu-owned source controller now passes two graphical key/mouse-resource sessions, cancellation and fresh entry on an exact common build, with a pinned inspected image; offscreen focus and input are supplied, not Windows events. Four native initializer requirements and campaign admission remain separate; no ordinary Windows-input, complete actions, fidelity or new preview claim. See OWNED_KABUTO.md and BACKLOG.md."
     },
     {
       "id": "vimp-cpu",
