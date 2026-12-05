@@ -71,7 +71,22 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Current NPC delivery `3698af3` connects enemy declared-house impacts to the
+Current NPC candidate `50fe19e` connects the actual state0 no-shot surface owner
+to the same positive enemy-shot contact path, with no invented health/FX. Exact
+GNU receipt and failed rendered controls are in OWNED_NPCS.md. Story1 observes
+four previously refused state0 contacts, zero projectile quarantines and actual
+20-point large-Ripper projectile injury. The complete combat verdict remains
+false at the real fragmented Mecc death consumer, not at a missing static owner.
+A separate held-combat run has one reciprocal large-Ripper death/core retirement
+and clean menu cycle, then actual player death during the second entry. Preserve
+both failures; do not broaden NPC work into unrelated dependencies to claim a
+pass. The same executable passes two reciprocal The Wife death/core-retirement/menu
+cycles with clean entity/audio retirement. Full death
+FX/items, other maps/recipients, Windows input and native fidelity remain open.
+Keep collision declaration indices distinct from drawing byte offsets, retain
+the existing main mission flow and publish no competing preview download.
+
+Earlier delivered NPC build `3698af3` connects enemy declared-house impacts to the
 existing house damage/FX/audio and common projectile retirement. The exact
 GNU receipt is in OWNED_NPCS.md. Story1 now observes 41 completed house contacts,
 source health geometry/effect retirement, two moving large-Ripper deaths/core

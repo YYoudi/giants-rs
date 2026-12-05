@@ -9,25 +9,47 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
-### State0 no-shot contact connection: local verification pending
+### State0 no-shot contact connection, 5 December 2026
 
-The existing source state0 surface owner now exposes its actual collision key,
-placed header and acquired descriptor with no shot callback. The ordinary enemy
-contact path uses that owner without adding house health, a Resident, fake FX or
-pistol serials. Configured health alone remains no damage policy. State7 pubs,
-missing surfaces and possible health-dependent terminals are not admitted by
-this state0 proof. House impact ownership and byte-offset draw keys stay separate.
+Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256
+`02ea5dc20b8cb6e1151f953dab86e179060674e6c29b04e927d3317c14027ff9`,
+connects the existing state0 surface owner to ordinary positive enemy-shot
+contacts. Actual collision keys and placed headers stay separate from drawing
+byte offsets. The actual descriptor has no shot callback; this connection adds
+no health, Resident, FX, geometry mutation or pistol serial. Configured health
+alone grants no damage policy. State7 pubs and missing owners remain excluded.
 
-Eight private original-PC controls execute the positive callback, common
-kind0 dispatcher, actual state0 dispatch and terminal without callback/terminal
-substitutions. Supplied headers/guards remain external; the target header stays
-byte-identical and the source mark follows the real guards. Fresh prototype PS2
-lookups remain unknown. Synthetic checks cover no health/RNG and correct common
-projectile retirement. An installed backend control uses the actual state0
-surface and constructor, with a supplied incoming request; it checks unchanged
-source fields, no health/FX/RNG, missing-key refusal and stable actor count.
-This still needs an identified rendered encounter; do not close the goal on
-these CPU controls. The current delivered receipt remains the build below.
+Eight private exact-PC controls execute the positive callback, generic dispatcher,
+actual state0 descriptor and terminal without callback/terminal substitutions.
+Independent descriptor inspection establishes the absent callback. Supplied
+headers and world guards remain external. Fresh prototype PS2 lookups remain
+**unknown**, with no new confirmed name. Synthetic controls check guards, unchanged
+health/RNG and common projectile retirement. The installed actual-surface/shot-
+constructor control passes; its incoming request is supplied, not a collision.
+The workspace passes 1,162 synthetic tests, with 338 installed controls ignored,
+strict workspace/all-target Clippy and formatting. Python/site checks also pass.
+
+The 131.265-second Story1 rendered combat control reaches four actual state0
+contacts and twenty-two completed declared contacts, with zero projectile
+quarantines. The large Ripper moves and its actual class232 shot injures Mecc
+for 20 with controller recoil. The full verdict is **false**: a classic Ripper
+then reaches the unsupported fragmented Mecc death consumer, before any NPC
+death, capture or menu acceptance. This failure is retained, not converted to
+readiness. The exact binary's separate 296.797-second held-combat control
+observes source path movement on both entries, a class232 injury, one large-
+Ripper pistol death/core retirement and one clean menu cycle. The second entry
+ends in actual player death after class230 attacks; its verdict is also false.
+Five shots there fail their actual actor/parent guard. Neither failed control
+establishes complete two-entry Story1 combat or full native fidelity.
+
+The same executable passes a 267.766-second The Wife regression: two actual
+large-Ripper pistol deaths, two core corpse retirements, four launches, no actor
+quarantine and two zero-entity menu returns. Both audio releases have pending=false
+and zero assets. Actual class232 injuries/recoil reach Mecc on both entries
+(41.914066 radial damage first, 20 direct damage second), joined to the killed
+large Ripper's actual launch owner. The inspected final capture is the mission
+selection menu, not an active combat image. Commands are supplied through the
+normal player/menu paths; Windows events remain unverified. No new preview ZIP.
 
 ### Ordinary house projectile contacts, 5 December 2026
 
