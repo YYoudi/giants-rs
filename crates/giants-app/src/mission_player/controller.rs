@@ -990,7 +990,7 @@ pub(super) fn update(
                         boost = distance > 300. && tick % 360 == 0;
                         if Controller::campaign_probe() {
                             let fuel = controller.state.mission_snapshot().1;
-                            if return_target.is_some() {
+                            if return_target.is_some() || meat_target.is_none() {
                                 let pilot = &mut *controller;
                                 let commands = pilot.probe_escape.commands(
                                     position,
