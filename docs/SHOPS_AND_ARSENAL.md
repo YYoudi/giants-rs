@@ -78,7 +78,7 @@ the native output icon: a permitted refill changes the requested weapon into
 its ammunition icon. The transaction must consume that output, since weapon and
 ammunition declarations can have different give quantities. The separate grant
 component stages actual slot/selection/reserve stores; an existing weapon is
-selected rather than duplicated. It acknowledges no carried-person release,
+selected rather than duplicated. It acknowledges no weapon FX/audio/zoom cleanup,
 wield replacement, network operation or sound. The existing six-weight mass
 projection remains a separate acquired service; do not reinterpret its array
 as the complete four-slot weapon inventory.
@@ -130,3 +130,65 @@ It retains the live-callback refusal: construction does not initialize or execut
 the shop's first callback, GUI entry, purchase, effects or audio. This source
 extension follows the inspected HUD executable and still requires rendered
 integration in the final common build.
+
+## First primary, entry and weapons-click integration checkpoint
+
+The acquired offline first primary now selects the real animation channel,
+retains the opaque source global word and initializes shop damage. Its final
+channel store is a clock of one second, not an opacity value. Later positive
+stock cooldowns use actual object-local time and may cross below zero. Private
+PC comparisons cover 88 first/later contexts without service substitutions.
+Canonical Session owners advance event-free source animation and reference
+anchors separately from complete world-phase acknowledgements. Installed
+controls cover fresh owners, ordered/repeated/skipped component frames and the
+real High Village declaration.
+
+Entry geometry uses the current physical frame and its first contact-history
+sample against the actual reference anchor. Native comparisons cover 2,176
+finite boundary contexts, including different narrowing of the two squared
+distances. The app binds actual shop health/context, list order and controlled
+player history; it does not substitute a rendered-frame sample or mesh center.
+
+The weapons click uses actual stock, separate GUI choices, admission's effective
+icon, supplied give amounts and canonical player storage. It preserves feedback
+before capacity admission: a success cue can occur without an inventory grant.
+Private comparisons of the complete bounded native click cover 1,680 contexts;
+the opaque GUI text provider and captured, unplayed sound request are explicit
+substitutions. This is not device or ordinary purchase acceptance. No Mecc
+stock-use cooldown notification or currency debit is invented for this path.
+
+The app now has a portable mission overlay wired to this owner, pointer hit
+testing from Bevy layout, an isolated weapons section, actual feedback requests
+and Escape cancellation. It pauses its controlled movement clock while the
+overlay owns input and drains underlying frontend keys. Purchases update the
+same Session inventory displayed by the HUD. Additional weapon execution remains
+unbound: a guard prevents a purchased selection from silently firing the old
+pistol. The explicit navigation fixture supplies movement/look/jet commands to
+the real declared anchor; it writes no pose, stock, weapon, ammunition or damage.
+These source changes do not finish the complete ordinary shop/weapon acceptance
+and do not change the public download. The bounded positive control below is
+separate from the remaining arsenal and lifecycle acceptance.
+
+A subsequent window-rendered control on development executable SHA256
+`0873731ca3ae903604f2538bbfd04709cfddfc979d70455dc72b232b5ce533a7`
+passes one positive purchase. Supplied ordinary movement/look/jet commands reach
+the actual High Village mini-shop anchor, the real entry predicate opens its
+overlay and a pointer press on the laid-out Machine Gun row grants the weapon.
+The inspected capture shows the source RPG/Machine Gun labels, selected second
+weapon slot and 800 ammunition from the same Session inventory. Focus and
+pointer levels are supplied; this is rendered application integration, not
+Windows-event input or complete shop/weapon fidelity. The executable is a dirty
+development snapshot with a private source/build receipt, not a released package.
+
+Two failed diagnostic predecessors remain retained: the first route stalled
+at a cliff; the corrected offscreen route opened the overlay but could not test
+pointer interaction because no window exists. The positive purchase uses the
+same executable as that second attempt, now with an actual window. Neither
+failed run is counted as purchase acceptance. Repeated/refused purchases and
+ordinary cancellation/re-entry still need rendered controls.
+
+Entry heading/placement, entry refill, active weapon FX/audio/zoom cleanup,
+wield replacement, additional firing profiles and real targeting feedback remain
+open. The acquired cleanup helpers cancel weapon effects/audio and alternate
+weapon state; they are not evidence that carried people must be dropped.
+Keep the complete ordinary arsenal and release acceptance in BACKLOG.md active.

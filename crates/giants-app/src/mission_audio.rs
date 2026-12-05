@@ -69,6 +69,7 @@ pub(crate) enum Event {
         position: [f32; 3],
     },
     Fire(i32),
+    Shop(u32),
     Boost,
     Footstep(giants_game::mecc_footsteps::Cue),
     Impact(giants_game::mecc_impacts::Cue),
@@ -1142,6 +1143,13 @@ fn process(
                             );
                             None
                         }
+                    }
+                }
+                Event::Shop(sound) => {
+                    if ensure_actor_source(world, mounted, sound)? {
+                        Some(Action::One(sound))
+                    } else {
+                        None
                     }
                 }
                 Event::Fire(projectile) => {

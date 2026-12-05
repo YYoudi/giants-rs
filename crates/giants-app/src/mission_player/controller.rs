@@ -3,6 +3,12 @@
 //! it does not advance the campaign flow or synthesize readiness messages.
 use super::*;
 use bevy::input::mouse::AccumulatedMouseMotion;
+
+/// Explicit input fixture only: routes by ordinary movement to an actual shop
+/// anchor. It never writes position, stock, ownership, ammo or damage.
+fn shop_probe() -> bool {
+    std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() == Ok("1")
+}
 type PlayerDraw<'a> = (
     &'a Mesh3d,
     &'a mut Visibility,
@@ -406,7 +412,7 @@ impl Controller {
             landing_failed: false,
             landing_capture: std::env::var("GIANTS_MISSION_REPLAY").as_deref()
                 == Ok("campaign-landing-pose"),
-            finish_step: if ripper_probe::enabled() {
+            finish_step: if ripper_probe::enabled() || shop_probe() {
                 // Observe repeated source attack/orbit cycles after approach.
                 // The capture predicate and ordinary runtime are unchanged.
                 24000
@@ -499,6 +505,7 @@ pub(super) struct HeldPart {
 pub(super) struct HostTime<'w> {
     simulation: Res<'w, Time>,
     real: Res<'w, Time<Real>>,
+    shops: ResMut<'w, crate::mission_shops::State>,
 }
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct AudioRequests<'w, 's> {
@@ -531,6 +538,7 @@ pub(super) fn update(
     let HostTime {
         simulation: time,
         real: real_time,
+        mut shops,
     } = host_time;
     let cursor_ticket = runtime.active_ticket().filter(|ticket| {
         *ticket == frontend.flow.ticket
@@ -555,6 +563,16 @@ pub(super) fn update(
             continue;
         }
         controller.flight_audio_dt = 0.;
+        if shops.captures(controller.ticket) {
+            controller.remainder = 0.;
+            controller.pending_mouse = Vec2::ZERO;
+            controller.fire_press.clear();
+            controller.boost_press.clear();
+            if shop_probe() && shops.probe_complete {
+                controller.replay_done = true;
+            }
+            continue;
+        }
         let preview =
             controller.staging_replay && scene.camera_source == "mission_player_inspection";
         let replay_running = controller.replay
@@ -1313,6 +1331,63 @@ pub(super) fn update(
                         .mission_look(Vec2::new(0., camera.angles[1].to_radians()), false);
                 }
             }
+            if replay_running && shop_probe() {
+                let position = controller.state.mission_snapshot().0;
+                let goal = shops
+                    .probe_goal(&runtime, controller.ticket)
+                    .expect("ordinary shop pilot requires a real declaration");
+                if controller.probe_route.is_none() {
+                    controller.probe_route = Some(
+                        route_probe::Route::prepare_shore(
+                            &scene.asset.terrain,
+                            position,
+                            goal,
+                            0.5,
+                        )
+                        .or_else(|_| {
+                            route_probe::Route::prepare_shore(
+                                &scene.asset.terrain,
+                                position,
+                                goal,
+                                0.3,
+                            )
+                        })
+                        .expect("shop diagnostic terrain route"),
+                    );
+                }
+                let target = controller
+                    .probe_route
+                    .as_mut()
+                    .unwrap()
+                    .next(position)
+                    .unwrap_or(goal);
+                let camera = controller.state.subjective_inputs().0;
+                let yaw = camera.angles[0].to_radians();
+                let desired = (target[0] - position[0]).atan2(-(target[1] - position[1]));
+                controller.state.mission_look(
+                    Vec2::new(
+                        (yaw - desired + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+                            - std::f32::consts::PI,
+                        camera.angles[1].to_radians(),
+                    ),
+                    false,
+                );
+                let fuel = controller.state.mission_snapshot().1;
+                let pilot = &mut *controller;
+                let input =
+                    pilot
+                        .probe_escape
+                        .commands(position, target, fuel, &mut pilot.probe_recharge);
+                axes = Vec2::from_array(input.0);
+                thrust = input.1;
+                boost = input.2;
+                if tick.is_multiple_of(600) {
+                    println!(
+                        "mission_shop_input_probe ticket={} step={tick} position={position:?} target={target:?} anchor={goal:?} supplied_commands=true forced_pose=false",
+                        controller.ticket
+                    );
+                }
+            }
             let defense = if replay_running
                 && (crate::frontend_scene::building_objectives_probe()
                     || crate::frontend_scene::objective_interaction_probe()
@@ -1501,6 +1576,11 @@ pub(super) fn update(
                 );
             }
             controller.update_normal_jet(&mut runtime);
+            shops.observe_step(
+                &mut runtime,
+                controller.ticket,
+                u64::from(controller.steps) + 1,
+            );
             if !controller.owned_motion_failed && !controller.npc_failed {
                 match runtime.collect_normal_meat(
                     frontend.data_root(),
@@ -1581,6 +1661,14 @@ pub(super) fn update(
             } else {
                 !replay_running && controller.fire_press.take(held(Action::Fire))
             };
+            // Until the additional execution owners are connected, never shoot
+            // the pistol under the newly purchased weapon's HUD selection.
+            let fire = fire
+                && !shop_probe()
+                && runtime
+                    .weapon_hud(controller.ticket)
+                    .is_ok_and(|hud| hud.slots.icons[hud.slots.selected] == 1)
+                && !shops.captures(controller.ticket);
             controller.update_subjective(&prepared.prepared, &runtime, 1. / 120., fire);
             let footsteps = controller.state.mission_audio_steps();
             if showcase.controls(frontend.flow.phase) {
@@ -1841,6 +1929,10 @@ pub(super) fn update(
             }
             controller.steps += 1;
             controller.remainder -= 1. / 120.;
+            if shops.captures(controller.ticket) {
+                controller.remainder = 0.;
+                break;
+            }
             let (position, fuel, clip, seconds, responses) = controller.state.mission_snapshot();
             assert!(position.into_iter().all(f32::is_finite) && fuel.is_finite());
             controller.minimum_fuel = controller.minimum_fuel.min(fuel);

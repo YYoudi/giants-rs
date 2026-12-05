@@ -100,7 +100,7 @@
       "title": "Mecc inventory and ammunition",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Carry limits, weapon selection, ammunition, reload/cadence, pickups, drops and resupply."
+      "detail": "A local Windows development build reaches the actual High Village mini-shop with ordinary movement, buys the Machine Gun through pointer UI and displays the same Session inventory's selected slot and 800 ammunition. Source-art slots and neutral reticle are rendered. Entry refill/placement, repeated/refused purchases, cancellation/re-entry, wield, additional weapon execution and eligible red targeting remain open; the published preview is unchanged. Carry limits, pickups, drops and full resupply fidelity remain incomplete."
     },
     {
       "id": "mecc-packs",

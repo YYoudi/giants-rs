@@ -1,5 +1,18 @@
 # Build on Windows with MinGW
 
+The installed first-primary/stock/reference control uses the same supplied
+`GIANTS_SHOP_ROOT`:
+
+```powershell
+cargo test --locked -p giants-game installed_minishop_primary_keeps_real_stock_and_reference_identity --target x86_64-pc-windows-gnu -- --ignored --nocapture
+```
+
+It also verifies the ordered combined component clock without acknowledging an
+unimplemented common-world phase. Developer examples `minishop_entry_control`,
+`minishop_primary_control` and `mecc_shop_click_control` are numeric native-control
+adapters. Keep their source inputs and comparison reports private. They do not
+establish ordinary GUI purchases or usable additional weapons.
+
 For the installed mini-shop declaration/owner lifecycle control, set
 `GIANTS_SHOP_ROOT` to a compatible supplied installation and run:
 

@@ -42,7 +42,9 @@ mod npc;
 mod ordinary_building_tests;
 mod ripper_probe;
 mod rippers;
+mod shops;
 mod signals;
+pub(crate) use shops::ShopEntry;
 mod smarties;
 pub(crate) use npc::{Draw as NpcDraw, DrawOwner as NpcDrawOwner, RigidProfile as NpcRigidProfile};
 #[path = "mission_runtime/owned.rs"]

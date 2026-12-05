@@ -722,6 +722,7 @@ pub mod mecc_inventory;
 pub mod mecc_location_dispatch;
 pub mod mecc_locomotion;
 pub mod mecc_model_motion;
+pub mod mecc_shop;
 pub mod mecc_weapon_inventory;
 
 pub mod actor_primary_gate;

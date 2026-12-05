@@ -30,12 +30,21 @@ mini-shop availability/use notices, the dedicated base plus three additional
 weapon slots, capacity/refill admission and ammunition-backed grant stores.
 The admission result preserves conversion of an owned weapon into its ammunition
 icon. Private original-PC comparisons pass; no prototype correspondence is newly
-confirmed. These services still require real shop access/transaction, carried
-person/wield consumers and one inventory shared by purchases and shots. The new
+confirmed. The full bounded weapons click now also has independent PC comparisons,
+including feedback without a grant. Weapon FX/audio and alternate-weapon cleanup
+are separate entry consumers; the acquired helpers do not establish a carried-person
+drop requirement. The ordinary GUI adapter is in development; its entry pose,
+entry refill, wield consumers and one inventory shared by purchases and shots
+still need complete integration/graphical acceptance. The new
 HUD reads the canonical Session slots/selection/ammunition and draws supplied
 interface artwork in a local rendered control. Its reticle stays neutral pending
 the actual targeting producer. Class1092 shops have separately controlled cold
-declaration ownership; their first callback and ordinary entry remain open. Detailed
+declaration ownership and controlled first-primary/animation/reference components.
+Ordinary entry and portable purchase UI are connected in source but not yet
+accepted as the complete shop/weapon path. One window-rendered positive purchase
+now reaches the actual High Village shop using movement commands and shows the
+Machine Gun in the canonical HUD slot with 800 ammunition. Wield/firing, negative
+and lifecycle controls remain open; no new public preview is claimed. Detailed
 component scope and counts are in SHOPS_AND_ARSENAL.md; they do not finish the
 ordinary gameplay acceptance or alter the published preview.
 

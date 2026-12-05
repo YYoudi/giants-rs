@@ -427,6 +427,153 @@ mod tests {
         }
     }
     #[test]
+    #[ignore = "requires GIANTS_SHOP_ROOT; source-owned primary/stock/anchor components, not GUI or complete world ticks"]
+    fn installed_minishop_primary_keeps_real_stock_and_reference_identity() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_SHOP_ROOT").unwrap());
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            crate::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let globals =
+            giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+                .unwrap();
+        let mut old = None;
+        for ticket in [851, 852] {
+            // The common adapter uses this combined clock, distinct from the
+            // individually controlled primary/reference methods below.
+            let mut normal = Session::new(ticket + 100);
+            let normal_report = construct_acquired(&plan, &mut normal);
+            let normal_id = *normal_report
+                .records
+                .iter()
+                .find(|r| r.class == Some(1092))
+                .unwrap()
+                .result
+                .as_ref()
+                .unwrap();
+            normal
+                .prepare_minishop_primary(normal_id, &globals)
+                .unwrap();
+            assert!(
+                normal
+                    .advance_minishop_components(normal_id, 2, 1. / 120., &[])
+                    .is_err()
+            );
+            for step in 1..=120 {
+                normal
+                    .advance_minishop_components(normal_id, step, 1. / 120., &[])
+                    .unwrap();
+                let current = normal.minishop_snapshot(normal_id).unwrap();
+                assert_eq!(current.component_frame, step);
+                assert!(current.anchor.into_iter().all(f32::is_finite));
+                assert!(
+                    normal
+                        .advance_minishop_components(normal_id, step, 1. / 120., &[])
+                        .is_err()
+                );
+            }
+            assert!(normal.actor_world_tick(normal_id).is_err());
+            let mut session = Session::new(ticket);
+            if let Some(id) = old {
+                assert!(session.minishop_snapshot(id).is_err());
+            }
+            let report = construct_acquired(&plan, &mut session);
+            let record = report
+                .records
+                .iter()
+                .find(|r| r.class == Some(1092))
+                .unwrap();
+            let id = *record.result.as_ref().unwrap();
+            assert!(session.minishop_snapshot(id).is_err());
+            let before = session
+                .get(id)
+                .unwrap()
+                .seed
+                .storage
+                .data()
+                .unwrap()
+                .to_vec();
+            session.prepare_minishop_primary(id, &globals).unwrap();
+            assert!(session.prepare_minishop_primary(id, &globals).is_err());
+            assert_eq!(
+                session.get(id).unwrap().seed.storage.data().unwrap(),
+                before
+            );
+            assert_eq!(
+                session.get(id).unwrap().channels.unwrap()[0][1],
+                1f32.to_bits()
+            );
+            let snapshot = session.minishop_snapshot(id).unwrap();
+            assert_eq!(snapshot.owner, id);
+            assert_eq!(snapshot.global_word, globals.words[0x10e0 / 4]);
+            assert_eq!(snapshot.damage, 0.);
+            assert!(snapshot.limit > snapshot.damage);
+            assert!(snapshot.anchor.into_iter().all(f32::is_finite));
+            assert!(session.actor_world_tick(id).is_err());
+            let item = snapshot.stock.mecc.first().unwrap().icon;
+            assert_eq!(
+                session
+                    .apply_minishop_use_notice(id, crate::minishop::Customer::Mecc, item, 2.)
+                    .unwrap(),
+                Some(0)
+            );
+            session.advance_minishop_primary(id, 1, 0.5).unwrap();
+            assert_eq!(
+                session.minishop_snapshot(id).unwrap().stock.mecc[0].cooldown_bits,
+                1.5f32.to_bits()
+            );
+            assert!(session.advance_minishop_primary(id, 1, 0.5).is_err());
+            assert!(session.advance_minishop_primary(id, 3, 0.5).is_err());
+            session.advance_minishop_primary(id, 2, 2.).unwrap();
+            assert_eq!(
+                session.minishop_snapshot(id).unwrap().stock.mecc[0].cooldown_bits,
+                (-0.5f32).to_bits()
+            );
+            session.advance_minishop_references(id, 1. / 120.).unwrap();
+            for number in 3..123 {
+                session
+                    .advance_minishop_primary(id, number, 1. / 120.)
+                    .unwrap();
+                session.advance_minishop_references(id, 1. / 120.).unwrap();
+                assert!(
+                    session
+                        .minishop_snapshot(id)
+                        .unwrap()
+                        .anchor
+                        .into_iter()
+                        .all(f32::is_finite)
+                );
+            }
+            println!(
+                "minishop_primary_owned ticket={ticket} anchor={:?} limit={} references={} slot1_events={} world_tick_acknowledged=false",
+                snapshot.anchor,
+                snapshot.limit,
+                session
+                    .specification(id)
+                    .unwrap()
+                    .metadata
+                    .references
+                    .names
+                    .len(),
+                session
+                    .specification(id)
+                    .unwrap()
+                    .metadata
+                    .events
+                    .iter()
+                    .filter(|t| t.slot == 1)
+                    .map(|t| t.events.len())
+                    .sum::<usize>()
+            );
+            old = Some(id);
+        }
+    }
+    #[test]
     #[ignore = "requires GIANTS_BUILDING_ROOT; pub cold identity/resource/list ownership and retained live-pose refusal, not physics or rendered acceptance"]
     fn installed_pub_cold_owner_keeps_live_pose_and_callback_boundaries() {
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());

@@ -7,6 +7,95 @@ use crate::state_storage::Profile;
 const BYTES: usize = 328;
 pub const CAPACITY: usize = 20;
 
+/// Acquired offline first-primary state. The generic header word copied from
+/// source globals remains opaque; it is not interpreted as a price or health.
+#[derive(Clone, Debug)]
+pub struct Primary {
+    pub global_word: u32,
+    pub damage: f32,
+}
+/// Numeric first callback, with the actual acquired channel setter. Header14
+/// is the first channel's clock: the trailing native store sets it to ONE
+/// SECOND. It is not a new opacity/scale field. No GUI or common ANM callback is
+/// acknowledged here. Prototype PS2 `minishop_process` attribution is unknown.
+pub fn initialize_offline(
+    channels: &mut crate::animation_channels::Channels,
+    global_word: u32,
+) -> Result<Primary, String> {
+    crate::animation_channels::select_primary(
+        channels,
+        crate::animation_channels::Request {
+            slot: 1,
+            flags: 0x84,
+            speed_source: 0,
+            reference_speed: 0.,
+            blend_seconds: 0.,
+        },
+        crate::animation_channels::Blending::Disabled,
+    )
+    .map_err(str::to_owned)?;
+    channels[0][1] = 1f32.to_bits();
+    Ok(Primary {
+        global_word,
+        damage: 0.,
+    })
+}
+
+/// Later offline primary cooldown stores. The caller supplies the real shop's
+/// object-local delta. Offline occupants are authoritative, so no remote timer
+/// notification is acknowledged. Common animation/events are separate.
+pub fn advance_offline(data: &mut [u8], seconds: f64) -> Result<(), String> {
+    check(data, 102, Profile::Debug)?;
+    let delta = seconds as f32;
+    if !seconds.is_finite() || seconds < 0. || !delta.is_finite() {
+        return Err("mini-shop primary requires finite nonnegative object-local time".into());
+    }
+    let mut next = data.to_vec();
+    for customer in [Customer::Delphi, Customer::Mecc] {
+        let base = customer.base();
+        for index in 0..word(data, base) as usize {
+            let at = base + 84 + index * 4;
+            let old = f32::from_bits(word(data, at));
+            if !old.is_finite() {
+                return Err("mini-shop cooldown outside acquired finite profile".into());
+            }
+            if old > 0. {
+                let value = (f64::from(old) - f64::from(delta)) as f32;
+                next[at..at + 4].copy_from_slice(&value.to_bits().to_le_bytes());
+            }
+        }
+    }
+    data.copy_from_slice(&next);
+    Ok(())
+}
+
+/// Acquired Mecc entry geometry, after the real shop reference0 anchor query.
+/// Prototype PS2 `mecc_check_enter_minishop` remains an unknown naming route.
+/// `contact_previous` is the same step's native first position-history sample,
+/// not an arbitrary previous rendered position or the older history sample.
+/// Authority, current actor state/health/context and GUI entry remain separate.
+pub fn crossed_entry(
+    position: [f32; 3],
+    contact_previous: [f32; 3],
+    anchor: [f32; 3],
+) -> Result<bool, String> {
+    if !position
+        .into_iter()
+        .chain(contact_previous)
+        .chain(anchor)
+        .all(f32::is_finite)
+    {
+        return Err("mini-shop entry requires finite current/history/anchor points".into());
+    }
+    let squared = |point: [f32; 3]| {
+        let delta: [f64; 3] = std::array::from_fn(|i| f64::from(point[i]) - f64::from(anchor[i]));
+        (delta[0] * delta[0] + delta[1] * delta[1]) + delta[2] * delta[2]
+    };
+    // The PC narrows the new distance before its inclusive comparison, but
+    // compares the old distance wide. Preserve that boundary asymmetry.
+    Ok((squared(position) as f32) <= 25. && squared(contact_previous) > 25.)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Customer {
     Mecc,

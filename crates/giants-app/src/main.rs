@@ -67,6 +67,7 @@ mod mission_opening;
 mod mission_player;
 mod mission_projectile_scene;
 mod mission_runtime;
+mod mission_shops;
 mod mission_showcase;
 mod mission_smoke_scene;
 mod mission_weapon;
@@ -1952,6 +1953,7 @@ fn launch(arguments: Vec<std::ffi::OsString>) -> Result<(), Box<dyn std::error::
             .add_plugins(mission_showcase::Plugin)
             .add_plugins(mission_dressing::Plugin)
             .add_plugins(mission_weapon::Plugin)
+            .add_plugins(mission_shops::Plugin)
             .add_plugins(blood_scene::Plugin)
             .add_plugins(mission_messages_hud::Plugin)
             .add_plugins(mission_audio::Plugin)

@@ -845,6 +845,7 @@ pub fn setup(
 pub fn input(
     mut scene: ResMut<Scene>,
     runtime: Res<crate::mission_runtime::Runtime>,
+    shops: Res<crate::mission_shops::State>,
     mut windows: Query<&mut Window>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -866,6 +867,10 @@ pub fn input(
     }
     if keys.just_pressed(KeyCode::F10) {
         exit.write(AppExit::Success);
+    }
+    if shops.captures(scene.flow.ticket) {
+        keyboard.clear();
+        return;
     }
     if scene.screen == Screen::MissionLoading {
         if scene.flow.phase == Phase::Objectives && mouse.just_pressed(MouseButton::Left) {

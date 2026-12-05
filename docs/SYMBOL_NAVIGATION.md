@@ -6,6 +6,14 @@ The literal prototype PS2 `minishop_icon_is_available` and
 `minishop_use_icon__FP6OBJECTii` are **unknown** navigation routes to the acquired
 PC stock predicates/stores in [`minishop`](../crates/giants-game/src/minishop.rs).
 The current-customer shop choices remain separate from player item admission.
+The literal prototype PS2 `minishop_process`,
+`mecc_check_enter_minishop__FP6OBJECT` and `ShopMenuSlotCollision__Fi` are
+**unknown** routes for the first-primary/entry components and bounded weapons
+click in [`mecc_shop`](../crates/giants-game/src/mecc_shop.rs). The canonical
+Session and ordinary app adapters preserve actual shop identities. Independent
+PC comparisons establish component behavior, not a confirmed prototype function
+identity, signature or memory layout. Entry-pose/refill and complete ordinary
+weapon execution remain open; see the central method for exact scope.
 `WeaponIdGetSlot__FP6OBJECT`, `WeaponIdCheck__FP6OBJECT` and
 `item_get_ammo` / `item_use_ammo` are **unknown** routes for
 [`mecc_weapon_inventory`](../crates/giants-game/src/mecc_weapon_inventory.rs)

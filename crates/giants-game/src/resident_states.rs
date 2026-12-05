@@ -46,6 +46,8 @@ mod mecc_enemy_hit;
 mod mecc_hit_source;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
 mod house_targets;
+mod minishop;
+pub use minishop::Snapshot as MinishopSnapshot;
 mod mission_objectives;
 #[cfg(test)]
 mod parented_frame_tests;
@@ -471,6 +473,7 @@ pub struct Resident {
     /// acquired class215 payload. Raw constructor pointer slots stay zero.
     cold_alert_target: Option<Id>,
     barracks: Option<barracks::Owned>,
+    minishop: Option<minishop::Owned>,
     ripper_damage: ripper_damage::Owned,
     ripper_retirement: ripper_retirement::Owned,
     mecc_special: Option<crate::mecc_special::Initialized>,
@@ -777,6 +780,7 @@ impl Session {
                 state23_combat: None,
                 cold_alert_target: None,
                 barracks: None,
+                minishop: None,
                 ripper_damage: Default::default(),
                 ripper_retirement: Default::default(),
                 mecc_special: None,

@@ -1,6 +1,6 @@
 //! Debug-PC weapon slots and the ammunition-backed weapon grant component.
 //! Prototype PS2 WeaponId* / item_get_ammo remain unknown attribution routes.
-//! Shop stock/access, carried-person release, networking, wield replacement and
+//! Shop stock/access, weapon-effect/zoom cleanup, networking, wield replacement and
 //! the complete purchase transaction belong to their actual separate owners.
 use giants_formats::weapons::Catalog;
 
@@ -111,8 +111,8 @@ pub fn admission(
     })
 }
 
-/// Inventory writes of an offline, uncarried-player grant. The caller must
-/// actually complete/check the carried-person release and shop admission first.
+/// Inventory writes of an offline weapon grant. The caller must actually
+/// complete/check alternate-weapon cleanup and shop admission first.
 /// No wield/network/audio operation is acknowledged here. Work is staged so a
 /// missing declaration or invalid payload cannot leave a partial inventory.
 pub fn grant_component(

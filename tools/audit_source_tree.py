@@ -662,6 +662,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     'bdbd4921faa0a8b550b2e9dde4549a5fa241dd08619aac4a2e1ae6f2517907db'
 )
 
+# Reviewed shop navigation adds three literal prototype search routes, all
+# unknown. Existing minimal PC aliases remain unchanged; exact path/blob only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '2a50f87937909339320be261eb47c03215d73a8cee9fd141ccb441fa5fe264da'
+)
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
