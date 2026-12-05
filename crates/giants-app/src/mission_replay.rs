@@ -74,6 +74,21 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
             "Kabuto input fixture requires muted showcase-mecc on authored Kstory1 mission0".into(),
         );
     }
+    if crate::mission_player::kabuto::probe::input_requested() {
+        // Offscreen mode has no primary/OS window. Supply the device-focus
+        // fixture explicitly so the ordinary input gate still runs unchanged.
+        // Winit is disabled here: this creates no window or Windows input.
+        app.world_mut().spawn((
+            Window {
+                focused: true,
+                ..Default::default()
+            },
+            bevy::window::CursorOptions::default(),
+        ));
+        println!(
+            "kabuto_input_device_fixture focused=true os_window=false os_input=false native_ready=false"
+        );
+    }
     crate::mission_player::ripper_probe::validate(app)?;
     if std::env::var_os("GIANTS_MISSION_KABUTO_MOTION").is_some()
         && (!kabuto_motion_probe()
