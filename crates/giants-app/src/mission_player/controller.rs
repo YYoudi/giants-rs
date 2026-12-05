@@ -408,7 +408,7 @@ impl Controller {
                 // Observe repeated source attack/orbit cycles after approach.
                 // The capture predicate and ordinary runtime are unchanged.
                 24000
-            } else if Self::campaign_probe() {
+            } else if Self::campaign_probe() || crate::frontend_scene::building_objectives_probe() {
                 120000
             } else if Self::vimp_contact_probe() {
                 12000
@@ -1026,15 +1026,17 @@ pub(super) fn update(
                 }
             }
             if replay_running && crate::frontend_scene::building_interaction_probe() {
+                let objectives = crate::frontend_scene::building_objectives_probe()
+                    .then(|| runtime.campaign_death_targets(controller.ticket));
                 axes = Vec2::ZERO;
                 thrust = false;
                 boost = false;
                 let position = controller.state.mission_snapshot().0;
-                if let Some((id, target)) = controller
-                    .state
-                    .buildings
-                    .probe_target(position, controller.building_probe_target)
-                {
+                if let Some((id, target)) = controller.state.buildings.probe_target(
+                    position,
+                    controller.building_probe_target,
+                    objectives.as_deref(),
+                ) {
                     if controller.building_probe_target.is_none() {
                         controller.building_probe_entry = controller
                             .state
@@ -1657,12 +1659,20 @@ pub(super) fn update(
                                         result.update.geometry.is_none()
                                     };
                                     if reached {
-                                        controller.building_probe_terminal = true;
-                                        controller.finish_step = if phase == "settled" {
-                                            120000
+                                        if crate::frontend_scene::building_objectives_probe() {
+                                            // Select the next actual source owner; only normal
+                                            // movement/aim/fire inputs produce further damage.
+                                            controller.building_probe_target = None;
+                                            controller.building_probe_entry = None;
+                                            controller.probe_route = None;
                                         } else {
-                                            tick + 60
-                                        };
+                                            controller.building_probe_terminal = true;
+                                            controller.finish_step = if phase == "settled" {
+                                                120000
+                                            } else {
+                                                tick + 60
+                                            };
+                                        }
                                     }
                                 }
                                 audio.building.write(result.update);

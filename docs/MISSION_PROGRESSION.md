@@ -172,6 +172,15 @@ and translation services are supplied; world scheduling, HUD and rendered
 progression require separate acceptance. The installed owner control supplies
 terminal health/retirement inputs; it does not produce damage or play the game.
 
+A first rendered diagnostic on source `4b9ea008e7400af63af53e87b6146b33920041e0`
+and GNU executable `47f74ecdb29d39ae3776a0eadc8e305337c6ff416f73844cc1e932bcc954d28b`
+reaches one authored High Village barracks using supplied ordinary movement,
+look and pistol commands. It observes actual player contact, hits, retirement,
+one canonical credit out of five and expiry of all 198 emitted effect owners.
+It correctly leaves the mission incomplete. The inspected image shows ordinary
+rendering at the cleared target; this is neither a complete mission nor Windows
+input acceptance. The full five-target continuation remains the release blocker.
+
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated
 collection credit is a different value. Proximity tests include the acquired

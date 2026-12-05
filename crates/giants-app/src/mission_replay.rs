@@ -5,6 +5,9 @@ use super::*;
 pub(crate) fn building_interaction_probe() -> bool {
     std::env::var("GIANTS_MISSION_BUILDING_PROBE").as_deref() == Ok("1")
 }
+pub(crate) fn building_objectives_probe() -> bool {
+    std::env::var("GIANTS_MISSION_BUILDING_OBJECTIVES").as_deref() == Ok("1")
+}
 pub(crate) fn vimp_interaction_probe() -> bool {
     std::env::var("GIANTS_MISSION_VIMP_PROBE").as_deref() == Ok("1")
 }
@@ -60,6 +63,16 @@ pub(crate) struct Replay {
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     crate::mission_player::ripper_probe::validate(app)?;
+    if std::env::var_os("GIANTS_MISSION_BUILDING_OBJECTIVES").is_some()
+        && (!building_objectives_probe()
+            || !building_interaction_probe()
+            || std::env::var("GIANTS_MISSION_BUILDING_CAPTURE").as_deref() != Ok("destroyed"))
+    {
+        return Err(
+            "building objective navigation requires the explicit destroyed-building input probe"
+                .into(),
+        );
+    }
     if let Ok(class) = std::env::var("GIANTS_MISSION_BUILDING_CLASS")
         && (!building_interaction_probe() || !class.parse::<i32>().is_ok_and(|c| c > 0))
     {
@@ -766,6 +779,24 @@ fn drive(
                             .unwrap()
                             .request
                             .mission_name
+                    );
+                }
+                ready
+            } else if mode == "showcase-mecc" && building_objectives_probe() {
+                let ready = frontend.flow.ticket > 1
+                    && playing
+                    && environment.presentation_ready()
+                    && runtime.meat_status(frontend.flow.ticket).is_some();
+                if ready {
+                    println!(
+                        "mission_building_objectives_probe_finished ticket={} name={} ordinary_next_player=true supplied_controller=true forced_pose=false os_input=false",
+                        frontend.flow.ticket,
+                        frontend
+                            .prepared_mission
+                            .as_ref()
+                            .unwrap()
+                            .request
+                            .mission_name,
                     );
                 }
                 ready

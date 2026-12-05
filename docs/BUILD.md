@@ -19,6 +19,16 @@ The installed control constructs real declared owners but supplies terminal
 health/retirement inputs. It checks mark consumption, suppression and ticket
 re-entry, not actual weapon hits, FX, HUD, rendering or ordinary gameplay.
 
+For rendered multi-target building-objective acceptance, the existing exclusive
+muted/offscreen `showcase-mecc` building-input probe also accepts
+`GIANTS_MISSION_BUILDING_OBJECTIVES=1` with
+`GIANTS_MISSION_BUILDING_CAPTURE=destroyed`. It selects only the admitted mission's
+actual death-target keys, supplies ordinary movement/look/fire commands and
+waits for the normal next ticket. It never writes health, poses, marks, counters
+or completion. Mission credit is wired in normal gameplay without these flags;
+this option only drives and observes the acceptance run. Keep OS input and full
+native fidelity separate.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 

@@ -2045,6 +2045,20 @@ impl Runtime {
             })
             .map(|(_, t)| t.position)
     }
+    /// Read-only diagnostic navigation targets from the admitted source program.
+    /// This grants no hit, health change, credit or transport acknowledgement.
+    pub(crate) fn campaign_death_targets(
+        &self,
+        ticket: u64,
+    ) -> Vec<giants_game::declared_residents::Key> {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|a| a.campaign.as_ref())
+            .and_then(|c| c.as_ref().ok())
+            .map(|c| c.program.death_targets.clone())
+            .unwrap_or_default()
+    }
     pub(crate) fn npc_hint(&self, ticket: u64) -> Option<String> {
         let a = self
             .active
