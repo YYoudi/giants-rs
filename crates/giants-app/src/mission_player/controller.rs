@@ -42,6 +42,7 @@ pub(crate) struct Controller {
     probe_recharge: bool,
     ripper_navigation: ripper_probe::Navigation,
     probe_route: Option<route_probe::Route>,
+    probe_hunt_route: Option<route_probe::Route>,
     probe_escape: route_probe::Escape,
     owned_backend: bool,
     owned_audio_backend: bool,
@@ -470,6 +471,7 @@ impl Controller {
             probe_recharge: false,
             ripper_navigation: Default::default(),
             probe_route: None,
+            probe_hunt_route: None,
             probe_escape: Default::default(),
             initial,
             minimum_fuel: 100.,
@@ -942,11 +944,71 @@ pub(super) fn update(
                         .next(position)
                         .unwrap_or(goal)
                 });
-                if let Some(target) = route_target.or(meat_target).or_else(|| {
-                    (!crate::frontend_scene::objective_interaction_probe())
-                        .then(|| runtime.npc_target(controller.ticket))
-                        .flatten()
-                }) {
+                let hunt_target = (return_target.is_none()
+                    && meat_target.is_none()
+                    && !crate::frontend_scene::objective_interaction_probe())
+                .then(|| runtime.npc_target(controller.ticket))
+                .flatten();
+                let hunt_waypoint =
+                    hunt_target
+                        .filter(|_| Controller::campaign_probe())
+                        .map(|goal| {
+                            let position = controller.state.mission_snapshot().0;
+                            if controller.probe_hunt_route.is_none() {
+                                let obstacles = controller
+                                    .state
+                                    .mission_colliders()
+                                    .iter()
+                                    .filter(|o| o.fields.object_flags & 0x8000 == 0)
+                                    .map(|o| [o.fields.bounds.min, o.fields.bounds.max])
+                                    .collect::<Vec<_>>();
+                                controller.probe_hunt_route =
+                                    Some(
+                                        [
+                                            scene.asset.config.slope_thresholds[0],
+                                            scene.asset.config.slope_thresholds[1],
+                                            0.35,
+                                        ]
+                                        .into_iter()
+                                        .find_map(|normal| {
+                                            route_probe::Route::prepare_avoiding(
+                                                &scene.asset.terrain,
+                                                position,
+                                                goal,
+                                                normal,
+                                                &obstacles,
+                                            )
+                                            .ok()
+                                        })
+                                        .unwrap_or_else(
+                                            || {
+                                                route_probe::Route::direct(
+                            &scene.asset.terrain, position, goal,
+                        ).expect("diagnostic hunt flight approach within source terrain")
+                                            },
+                                        ),
+                                    );
+                            }
+                            if let Some(waypoint) =
+                                controller.probe_hunt_route.as_mut().unwrap().next(position)
+                            {
+                                waypoint
+                            } else {
+                                // Replan from the current actor to a new live target only
+                                // after traversing the sampled route. No actor is moved.
+                                controller.probe_hunt_route = None;
+                                goal
+                            }
+                        });
+                if hunt_target.is_none() {
+                    controller.probe_hunt_route = None;
+                }
+                let following_route = route_target.is_some() || hunt_waypoint.is_some();
+                if let Some(target) = route_target
+                    .or(meat_target)
+                    .or(hunt_waypoint)
+                    .or(hunt_target)
+                {
                     let position = controller.state.mission_snapshot().0;
                     let dx = target[0] - position[0];
                     let dy = target[1] - position[1];
@@ -966,9 +1028,9 @@ pub(super) fn update(
                         ),
                         false,
                     );
-                    if (return_target.is_some() && target[2] - position[2] > 5.)
+                    if (following_route && target[2] - position[2] > 5.)
                         || distance
-                            > if meat_target.is_some() || return_target.is_some() {
+                            > if meat_target.is_some() || following_route {
                                 2.
                             } else if Controller::vimp_contact_probe() {
                                 0.
