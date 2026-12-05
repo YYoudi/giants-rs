@@ -45,7 +45,7 @@ fn landing_turn_steps() -> Result<u32, String> {
             .ok()
             .filter(|steps| *steps <= 120)
             .ok_or_else(|| "Delphi landing turn requires 0..=120 supplied command steps".into()),
-        Err(std::env::VarError::NotPresent) => Ok(44),
+        Err(std::env::VarError::NotPresent) => Ok(32),
         Err(_) => Err("Delphi landing turn selection is not Unicode".into()),
     }
 }
@@ -89,17 +89,17 @@ impl State {
         if landing_capture() && self.shore_dry_frames >= 32 {
             // Earn the higher shore and subsequent downhill jump through the
             // normal controller; never change pose, terrain or impact limits.
-            if self.ground_approach < 96 {
+            if self.ground_approach < 32 {
                 self.ground_approach += 1;
                 return Ok(Some(Commands {
-                    axes: [0, 0, 32, 0],
+                    axes: [0, 0, -32, 0],
                     buttons: 0,
                 }));
             }
             if self.ground_turn < landing_turn_steps()? {
                 self.ground_turn += 1;
                 return Ok(Some(Commands {
-                    axes: [0, 0, -32, 0],
+                    axes: [0, 0, 32, 0],
                     buttons: 0,
                 }));
             }
@@ -112,14 +112,14 @@ impl State {
                 );
             }
             return Ok(Some(Commands {
-                axes: [0, 0, if self.ground_steps < 72 { -32 } else { 0 }, 0],
+                axes: [0, 0, if self.ground_steps < 72 { 32 } else { 0 }, 0],
                 buttons: if self.ground_steps < 45 { 0x200 } else { 0 },
             }));
         }
         if boost_capture() && self.wet_frames >= 32 {
             self.boost_started = true;
             return Ok(Some(Commands {
-                axes: [0, 0, 32, 0],
+                axes: [0, 0, if landing_capture() { -32 } else { 32 }, 0],
                 buttons: if shore_capture() || self.boost_steps < 48 {
                     0x2000000
                 } else {
