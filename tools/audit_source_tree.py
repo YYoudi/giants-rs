@@ -901,7 +901,7 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/a2db5e69bbeb2c59c14d99acfd87adc22
 
 # Exact concurrent Kabuto/Ripper consumer prose: unchanged unknown route,
 # explicit CPU-only scope and required marked-objective owners; parent diff reviewed.
-REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c525dca67999c8fd5bd08e4ea8461d8292866f23de2f01695bbe81ef213506c5')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c9782a27cb570ea67681fd14d31e0a0107a30b9459103ddde9e41809ab9d7c34')
 
 # Exact concurrent dialog navigation: three ELF literals checked, PC routes
 # explicitly unknown, no ABI/layout or ordinary gameplay claim.
