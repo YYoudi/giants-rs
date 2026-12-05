@@ -907,5 +907,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c9782a27cb570ea676
 # explicitly unknown, no ABI/layout or ordinary gameplay claim.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('89ce91801742514524130f12512f8c45e5eecfaa9ee6a00f7ac51fe3c2948d14')
 
+# Exact reviewed NPC validation prose; existing aliases unchanged, no native attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('4ca5f71cf88112eac457afa44794fb73706f08c3b683747da3e9e066dae99e0c')
+# Inspected metadata-free Bevy display copy from the identified ordinary runtime.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp'] = 'db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0'
+
 if __name__ == '__main__':
     main()

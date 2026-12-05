@@ -82,8 +82,20 @@ the corpse and shading/deformation remain incomplete. Each entry retires 125
 finite FX bodies and both menu returns have zero entities/audio assets with no
 pending audio. The untimed carrier is released by cancellation. OWNED_NPCS.md
 retains exact receipts and the supplied-command/Windows-input distinction.
+The same executable now passes a separate 254.000-second The Wife control with
+class73 as the selected actor: both entries observe real class73 and class230
+horizontal movement, class73 pistol death/core retirement, 94 finite FX-body
+retirements and clean entity/audio menu releases. Ten enemy shots launch; one
+large-Ripper projectile inflicts twenty damage and controller recoil. The final
+mission menu was inspected. This supplies the previously missing The Wife
+movement evidence, but is not a class73 attack-hit or visible medium death-frame
+witness. A separate 132.078-second inspected capture on the same executable
+observes the actual class73 projectile hit (12.319277 damage plus controller
+recoil), then its pistol death and visible scattered pieces/blood. That capture
+is not a second menu/reentry control and does not establish melee or full visual
+fidelity. See OWNED_NPCS.md for source/build and command/input boundaries.
 Keep health-item primary/rendering, held-melee evidence, other maps/recipients,
-medium-Ripper rendered coverage and full native fidelity open. No competing
+medium-Ripper melee and full native fidelity open. No competing
 preview download is introduced; .12.05.1 remains a separately identified build.
 
 
