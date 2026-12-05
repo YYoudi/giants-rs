@@ -1,5 +1,34 @@
 # Owned Delphi construction, physical state and animation
 
+## Owned candidate health, context and action guards - 5 December 2026
+
+Ordinary terrestrial dash remains refused in the App. The pre-physical candidate
+filter now reads actual acquired actor headers, including the class limit,
+exclusion byte and position. Health comes from existing live typed owners; an
+unknown health owner never becomes zero. The selected-player identity remains
+an explicitly required world callback, independent of owner/camera identity.
+Health, selected context and preceding owner facing are resolved only when the
+acquired branch reaches them. Special states do not require ordinary health.
+The physics and busy-action guards also read the actual owner's current fields.
+
+The installed viewport control now consumes these readers in place of its
+scripted candidate/physics/busy booleans. A separate two-step owned control uses
+controlled context, combat-state and exclusion writes, a distinct selected
+player, cold/preceding caches, and unread poisoned health on an early rejection.
+Twelve admitted decisions agree with the complete original-PC body and reached
+class/dot callees on 24 return/selected-read values; original headers remain
+unchanged. Missing health is separately checked as a required-service error,
+including retained caller candidate, failed phase and refusal to replay.
+
+These are field/decision controls, not hits, NPC AI, complete world timing or
+App targeting. The twelve installed target/movement controls pass. Actual
+mission selection, pending/linked selection, target scalar/bounds producers,
+override and remaining item/authority services, notification, sequence transport
+and post-world display consumers still need integration. Unsupported health stays
+unavailable. The common runtime and older rendered receipts below retain their
+own source identities; no new Windows download or rendered claim is made here.
+Prototype PS2 attribution remains unknown after the fresh required lookup.
+
 ## Pre-physical normal-view geometry and item readiness - 5 December 2026
 
 Ordinary terrestrial dash remains refused in the App. Its next source providers
@@ -13,7 +42,7 @@ An installed component control runs actual terrain and owned mesh queries over
 three local/physical steps, checks separate terrain/aim points, nearest mesh
 selection, both independent selector reads, cold/previous cache ownership and
 clear. An inadmissible held cache does not block the camera route. Camera inputs,
-override, pending/candidate readiness and physical floor remain supplied; this
+override, pending/linked readiness and physical floor remain supplied; this
 does not establish the native world caller or App targeting admission.
 
 `delphi_item_query` implements eligibility and the effect-free availability

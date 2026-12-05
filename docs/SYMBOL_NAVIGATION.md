@@ -9,6 +9,12 @@ item eligibility/effect-free availability in
 or demangled name. Private records retain earlier PC aliases and both binary
 identities. These bounded services do not establish App targeting, item execution,
 native world scheduling or ordinary dash availability.
+Actual header/health/context readers are in
+[`resident_states::delphi_readiness`](../crates/giants-game/src/resident_states/delphi_readiness.rs),
+using the lazy service boundaries in
+[`delphi_target_readiness`](../crates/giants-game/src/delphi_target_readiness.rs).
+Their prototype attribution remains **unknown**, separately from the original-PC
+decision checks. No recovered routine name is assigned by these adapters.
 
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the

@@ -208,6 +208,10 @@ struct Plan {
     view: Option<crate::delphi_target_scan::View>,
     viewport_sources: Vec<crate::delphi_target_ray::Source>,
     item_override: Option<u32>,
+    owned_readiness: bool,
+    selected_player: Option<Id>,
+    eligibility_probes: Vec<Id>,
+    eligibility_results: Vec<(Id, Result<bool, String>, usize)>,
 }
 struct Bound<'a> {
     session: &'a mut Session,
@@ -220,9 +224,17 @@ impl Providers for Plan {
         &'a mut self,
         session: &'a mut Session,
         owner: Id,
-        _: u64,
+        number: u64,
     ) -> Result<Self::Bound<'a>, String> {
         self.binds += 1;
+        for &id in &self.eligibility_probes {
+            let mut reads = 0;
+            let result = session.delphi_prephysical_target_eligible(owner, number, id, || {
+                reads += 1;
+                Ok(self.selected_player)
+            });
+            self.eligibility_results.push((id, result, reads));
+        }
         Ok(Bound {
             session,
             owner,
@@ -374,8 +386,16 @@ impl target::World<Id, Id> for Bound<'_> {
         self.event("query")?;
         Ok(self.plan.target)
     }
-    fn eligible(&mut self, _: Id) -> Result<bool, String> {
+    fn eligible(&mut self, id: Id) -> Result<bool, String> {
         self.event("eligible")?;
+        if self.plan.owned_readiness {
+            let number = self.session.delphi_local_target(self.owner).unwrap().number;
+            return self
+                .session
+                .delphi_prephysical_target_eligible(self.owner, number, id, || {
+                    Ok(self.plan.selected_player)
+                });
+        }
         Ok(!self.plan.reject_pending)
     }
     fn personality(&mut self, id: Id) -> Result<u32, String> {
@@ -450,10 +470,20 @@ impl target::World<Id, Id> for Bound<'_> {
     }
     fn physics_blocks_action(&mut self) -> Result<bool, String> {
         self.event("physics")?;
+        if self.plan.owned_readiness {
+            let number = self.session.delphi_local_target(self.owner).unwrap().number;
+            return self
+                .session
+                .delphi_prephysical_physics_blocks_action(self.owner, number);
+        }
         Ok(false)
     }
     fn busy(&mut self) -> Result<bool, String> {
         self.event("busy")?;
+        if self.plan.owned_readiness {
+            let number = self.session.delphi_local_target(self.owner).unwrap().number;
+            return self.session.delphi_prephysical_busy(self.owner, number);
+        }
         Ok(false)
     }
     fn class(&mut self, id: Id) -> Result<i32, String> {
@@ -1116,8 +1146,9 @@ fn source_delphi_local_phase_viewport_keeps_camera_ray_and_owner_basis_distinct(
         geometry: Some(source.clone()),
         terrain: Some(terrain.clone()),
         view: Some(view),
-        reject_pending: true,
         item_override: Some(0),
+        owned_readiness: true,
+        selected_player: Some(owner),
         ..Default::default()
     };
     assert!(s.delphi_prephysical_target_basis(owner, 1).is_err());
@@ -1183,6 +1214,8 @@ fn source_delphi_local_phase_viewport_keeps_camera_ray_and_owner_basis_distinct(
         geometry: Some(Arc::new(source)),
         view: Some(view),
         item_override: Some(0),
+        owned_readiness: true,
+        selected_player: Some(owner),
         ..Default::default()
     };
     s.advance_delphi_local_target(owner, context(owner, 1, &g), &mut plan)
@@ -1310,4 +1343,205 @@ fn source_delphi_marker_copy_feeds_first_target_then_completed_held_frame() {
     );
     s.clear();
     assert!(s.get(owner).is_none());
+}
+
+#[test]
+#[ignore = "Requires GIANTS_DELPHI_ROOT and executable; real owned header/health/cache readers with controlled context/combat writes and selected-player input, not hits/App targeting"]
+fn source_delphi_owned_readiness_uses_selected_context_and_retains_unknown_health_barrier() {
+    let (mut s, owner, source, g, factory) = setup(1460);
+    let selected = make(&mut s, &factory);
+    s.residents
+        .get_mut(&selected.serial)
+        .unwrap()
+        .construction_fields
+        .as_mut()
+        .unwrap()
+        .dispatch_context = 3;
+    let targets: Vec<_> = (0..7)
+        .map(|_| place_candidate(&mut s, &source, [0., -5., 10.]))
+        .collect();
+    for &id in &targets {
+        let fields = s
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap();
+        fields.dispatch_context = 0;
+        fields.configuration[12] = 100_f32.to_bits();
+        fields.configuration[14] |= 0x20000;
+        fields.configuration[25] &= !0xff00;
+    }
+    s.residents
+        .get_mut(&targets[1].serial)
+        .unwrap()
+        .construction_fields
+        .as_mut()
+        .unwrap()
+        .dispatch_context = 3;
+    let mut dead = s.state23_snapshot(targets[2]).unwrap();
+    dead.damage = 100.;
+    s.residents
+        .get_mut(&targets[2].serial)
+        .unwrap()
+        .state23_combat = Some(dead);
+    s.residents
+        .get_mut(&targets[3].serial)
+        .unwrap()
+        .construction_fields
+        .as_mut()
+        .unwrap()
+        .configuration[25] |= 0x100;
+    // Both have deliberately unowned payload relationships. The retired one
+    // must reject without asking for health; the live one must retain an error.
+    for &id in &targets[4..6] {
+        let payload = s
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .seed
+            .storage
+            .data_mut()
+            .unwrap();
+        payload[12..16].copy_from_slice(&0x1234_u32.to_le_bytes());
+    }
+    s.residents
+        .get_mut(&targets[4].serial)
+        .unwrap()
+        .construction_fields
+        .as_mut()
+        .unwrap()
+        .object_flags |= 0x8000;
+    s.residents
+        .get_mut(&targets[6].serial)
+        .unwrap()
+        .construction_fields
+        .as_mut()
+        .unwrap()
+        .position[1] = 5.;
+    let mut plan = Plan {
+        owned_readiness: true,
+        selected_player: Some(selected),
+        item_override: Some(0),
+        eligibility_probes: targets.clone(),
+        ..Default::default()
+    };
+    assert!(
+        s.delphi_prephysical_target_eligible(owner, 1, targets[0], || Ok(Some(selected)))
+            .is_err()
+    );
+    let source = Arc::new(source);
+    let mut contexts = crate::attached_effect_context::Pool::from_active_resources(1460, &source);
+    let mut random = crate::audio_parameters::Random(1);
+    let mut stamp = crate::animation_epoch::Stamp::default();
+    let mut post = crate::delphi_post_physical::World::default();
+    let mut records = String::new();
+    for number in 1..=2 {
+        let column = if number == 1 {
+            [0.; 3]
+        } else {
+            let m = s.actor_current_affine(owner).unwrap().matrix;
+            [m[1], m[5], m[9]]
+        };
+        s.advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+            .unwrap();
+        let rows = &plan.eligibility_results[(number as usize - 1) * 7..number as usize * 7];
+        let expected = [true, false, false, false, false, false, number == 1];
+        for (index, (id, result, reads)) in rows.iter().enumerate() {
+            if index == 5 {
+                assert!(
+                    result
+                        .as_ref()
+                        .unwrap_err()
+                        .contains("health owner unacquired")
+                );
+                assert_eq!(*reads, 0);
+                continue;
+            }
+            assert_eq!(result, &Ok(expected[index]), "frame={number} case={index}");
+            assert_eq!(*reads, if [0, 1, 6].contains(&index) { 1 } else { 0 });
+            let actor = s.get(*id).unwrap();
+            let f = actor.construction_fields.as_ref().unwrap();
+            let root = s.get(owner).unwrap().construction_fields.as_ref().unwrap();
+            let selected_context = s
+                .get(selected)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .dispatch_context;
+            // Poison is intentional for the unread health word on an early
+            // rejection, never a default health value supplied to the source.
+            let damage = if index == 4 {
+                f32::NAN
+            } else {
+                s.state23_snapshot(*id).unwrap().damage
+            };
+            let mut words = vec![
+                number as u32,
+                index as u32,
+                u32::from(actor.seed.storage.state()),
+                actor.class as u32,
+                f.object_flags,
+                f.configuration[14],
+                f.configuration[12],
+                damage.to_bits(),
+                (f.configuration[25] >> 8) & 0xff,
+                f.dispatch_context,
+                selected_context,
+            ];
+            words.extend(root.position.map(f32::to_bits));
+            words.extend(f.position.map(f32::to_bits));
+            words.extend(column.map(f32::to_bits));
+            words.extend([u32::from(*result.as_ref().unwrap()), *reads as u32]);
+            records.push_str(
+                &words
+                    .into_iter()
+                    .map(|w| w.to_string())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            );
+            records.push('\n');
+        }
+        assert!(!plan.events.contains(&"linked"));
+        physical(
+            &mut s,
+            owner,
+            number,
+            0,
+            &g,
+            (&mut contexts, &mut random, &mut stamp, &mut post),
+        )
+        .unwrap();
+        let held = s.delphi_special(owner).unwrap().held;
+        s.update_current_references_at(held, stamp.0 + 1).unwrap();
+        s.advance_delphi_held_pose(owner, number).unwrap();
+    }
+    // The same missing health must stop a required query, retain its candidate
+    // prefix and prevent a replay; it is not converted into scripted rejection.
+    plan.target = Some(targets[5]);
+    assert!(
+        s.advance_delphi_local_target(owner, context(owner, 3, &g), &mut plan)
+            .unwrap_err()
+            .contains("health owner unacquired")
+    );
+    let failed = s.delphi_local_target(owner).unwrap();
+    assert_eq!(failed.phase, Phase::Failed);
+    assert_eq!(failed.state.candidate, Some(targets[5]));
+    assert_eq!(s.delphi_physical(owner).unwrap().number, 2);
+    let binds = plan.binds;
+    assert!(
+        s.advance_delphi_local_target(owner, context(owner, 3, &g), &mut plan)
+            .is_err()
+    );
+    assert_eq!(plan.binds, binds);
+    if let Some(path) = std::env::var_os("GIANTS_DELPHI_READINESS_EXPORT") {
+        std::fs::write(path, records).unwrap();
+    }
+    s.clear();
+    assert!(
+        s.delphi_prephysical_target_eligible(owner, 3, targets[0], || Ok(Some(selected)))
+            .is_err()
+    );
 }

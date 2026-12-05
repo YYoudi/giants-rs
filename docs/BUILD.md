@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+For the owned candidate reader control, use the compatible Delphi root/executable
+setup below and run:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_owned_readiness_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It reads actual owned headers/health/caches with controlled context/combat writes
+and explicitly supplied selected-player identity. It checks early rejection,
+unknown-health refusal, retained caller failure and cleanup. It is not damage
+production, NPC AI, App target admission or GPU/OS-input acceptance.
+
 The pre-physical normal-camera target component uses the compatible
 `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` setup below:
 

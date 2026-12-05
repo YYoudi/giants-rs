@@ -545,6 +545,9 @@ REVIEWED_HISTORICAL_IMAGES.update({
     'docs/gallery/media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp': 'f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd',
 })
 
+# Reviewed minimal owned-readiness navigation; exact Git blob/path only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("97a7dc98781fc79030a98bc64f719e0a22ec03ed535b45794e66ce5a4ca549e9")
+
 
 def scan(root):
     approved = approved_images(root)

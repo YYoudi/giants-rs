@@ -76,6 +76,17 @@ pub struct Candidate {
     pub shares_current_player_context: bool,
     pub position: [f32; 3],
 }
+/// Current header fields independent of the health and selected-player owners.
+/// Required providers below are evaluated only on the acquired branches.
+#[derive(Clone, Copy, Debug)]
+pub struct Header {
+    pub state: u32,
+    pub class: u32,
+    pub flags: u32,
+    pub personality: u32,
+    pub exclusion: u8,
+    pub position: [f32; 3],
+}
 /// This is the readiness helper's eligibility policy, distinct from the simpler
 /// geometry-scan predicate. The supplied affine column remains unnormalized.
 pub fn eligible(
@@ -83,34 +94,50 @@ pub fn eligible(
     owner_position: [f32; 3],
     owner_second_column: [f32; 3],
 ) -> Result<bool, String> {
-    if candidate.flags & 0x4000c000 != 0 {
+    eligible_with(
+        Header {
+            state: candidate.state,
+            class: candidate.class,
+            flags: candidate.flags,
+            personality: candidate.personality,
+            exclusion: candidate.exclusion,
+            position: candidate.position,
+        },
+        || Ok([candidate.accumulated, candidate.limit]),
+        || Ok(candidate.shares_current_player_context),
+        |position| {
+            crate::delphi_target_predicate::in_front(position, owner_position, owner_second_column)
+        },
+    )
+}
+/// Actual health/context services stay required. In particular, special states
+/// do not read ordinary health, and rejected health does not read player context.
+pub fn eligible_with(
+    header: Header,
+    health: impl FnOnce() -> Result<[f32; 2], String>,
+    shares_context: impl FnOnce() -> Result<bool, String>,
+    facing: impl FnOnce([f32; 3]) -> Result<bool, String>,
+) -> Result<bool, String> {
+    if header.flags & 0x4000c000 != 0 {
         return Ok(false);
     }
-    if matches!(candidate.state, 0x4a | 0x20 | 0x53 | 0x52) {
-        if candidate.personality & 0x20000 == 0 {
+    if matches!(header.state, 0x4a | 0x20 | 0x53 | 0x52) {
+        if header.personality & 0x20000 == 0 {
             return Ok(false);
         }
     } else {
-        if ![candidate.limit, candidate.accumulated]
-            .into_iter()
-            .all(f32::is_finite)
-        {
+        let [accumulated, limit] = health()?;
+        if ![limit, accumulated].into_iter().all(f32::is_finite) {
             return Err("Delphi target eligibility outside acquired finite profile".into());
         }
-        if candidate.limit <= candidate.accumulated || candidate.exclusion != 0 {
+        if limit <= accumulated || header.exclusion != 0 {
             return Ok(false);
         }
     }
-    if candidate.shares_current_player_context
-        || (candidate.class != 0xb && candidate.personality & 0x20000 == 0)
-    {
+    if shares_context()? || (header.class != 0xb && header.personality & 0x20000 == 0) {
         return Ok(false);
     }
-    crate::delphi_target_predicate::in_front(
-        candidate.position,
-        owner_position,
-        owner_second_column,
-    )
+    facing(header.position)
 }
 
 /// Typed CPU composition state. Native pointer slots remain caller-owned typed
@@ -201,6 +228,98 @@ pub fn complete<K: Copy, P: Copy>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn eligibility_preserves_required_provider_order_and_unused_service_boundaries() {
+        let header = Header {
+            state: 23,
+            class: 11,
+            flags: 0,
+            personality: 0x20000,
+            exclusion: 0,
+            position: [1., 2., 3.],
+        };
+        let events = std::cell::RefCell::new(Vec::new());
+        assert!(
+            eligible_with(
+                header,
+                || {
+                    events.borrow_mut().push("health");
+                    Ok([0., 10.])
+                },
+                || {
+                    events.borrow_mut().push("context");
+                    Ok(false)
+                },
+                |p| {
+                    events.borrow_mut().push("facing");
+                    assert_eq!(p, header.position);
+                    Ok(true)
+                },
+            )
+            .unwrap()
+        );
+        assert_eq!(*events.borrow(), ["health", "context", "facing"]);
+        assert!(
+            !eligible_with(
+                Header {
+                    flags: 0x8000,
+                    ..header
+                },
+                || panic!("rejected header needs no health"),
+                || panic!("rejected header needs no selector"),
+                |_| panic!("rejected header needs no affine"),
+            )
+            .unwrap()
+        );
+        assert!(
+            eligible_with(
+                Header {
+                    state: 0x53,
+                    ..header
+                },
+                || panic!("special state needs no ordinary health"),
+                || Ok(false),
+                |_| Ok(true),
+            )
+            .unwrap()
+        );
+        assert!(
+            !eligible_with(
+                header,
+                || Ok([0., 10.]),
+                || Ok(true),
+                |_| panic!("same-context rejection needs no affine"),
+            )
+            .unwrap()
+        );
+        assert!(
+            !eligible_with(
+                header,
+                || Ok([10., 10.]),
+                || panic!("dead target needs no selector"),
+                |_| panic!("dead target needs no affine"),
+            )
+            .unwrap()
+        );
+        assert!(
+            eligible_with(
+                header,
+                || Err("health missing".into()),
+                || panic!("missing health must stop"),
+                |_| panic!("missing health must stop"),
+            )
+            .is_err()
+        );
+        assert!(
+            eligible_with(
+                header,
+                || Ok([0., 10.]),
+                || Err("selection missing".into()),
+                |_| panic!("missing selection must stop"),
+            )
+            .is_err()
+        );
+    }
 
     #[test]
     fn late_shape_refusal_retains_ready_retarget_birth_flags_and_identity() {

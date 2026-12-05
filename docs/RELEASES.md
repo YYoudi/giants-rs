@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Delphi owned candidate readers - 5 December 2026
+
+Actual header/health/context/facing readers and physics/busy guards now replace
+scripted booleans in the installed viewport component. Twelve admitted decisions
+agree with the original PC on 24 return/selected-read values over controlled
+context/combat writes and supplied selection. Missing health retains the caller
+prefix and prevents replay. Twelve installed target/movement controls pass.
+These are field/decision controls, not hits, AI or App targeting. Pending/linked,
+scalar/bounds/global producers and notification/audio/display consumers remain
+required before ordinary dash. No new Windows download or rendered receipt is
+established. Earlier executable receipts remain separately pinned below.
+
 ## Delphi normal-view target dependencies - 5 December 2026
 
 Pre-physical camera terrain and viewport collision now retain their distinct

@@ -2062,6 +2062,20 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned candidate readers: the pre-physical filter now binds actual
+header/class/exclusion/position fields, acquired health owners and lazily required
+selected-player context/facing. Physics/busy guards consume the owner's real
+fields. The viewport control uses these instead of three scripted booleans.
+Twelve admitted owned decisions agree with the original PC on 24 return/selector
+read values; controlled context/combat writes and supplied selection stay explicit.
+Unknown health stops a required query with retained candidate/failed phase and no
+replay. Twelve installed target/movement controls pass. Before App targeting,
+integrate latest main's shared NPC/pub-health services, then actual mission
+selection, pending/linked, target scalar/bounds, override and remaining item/
+authority services, notification, sequence transport and post-world display.
+Do not invent cold/live health, scalar or bounds for an unacquired owner, or close
+this gameplay objective on these field controls. Ordinary dash remains refused.
+
 5 December target providers: the running local caller now has separate normal
 camera terrain and viewport candidate routes, using the preceding owner facing
 cache without reading held-child caches. An installed three-step terrain/mesh
