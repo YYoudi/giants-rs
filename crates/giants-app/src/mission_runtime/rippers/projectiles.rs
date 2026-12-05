@@ -258,7 +258,7 @@ impl State {
     // never replay, draw it as flying, mark a fake death or acknowledge damage.
     fn quarantine_projectile(&mut self, frame: &live::Frame<'_>, id: Id, error: String) {
         eprintln!(
-            "mission_ripper_projectile_quarantined ticket={} step={} owner={id:?} error={error} damage_acknowledged=false retained_until_mission_retirement=true independent_ai_continues=true",
+            "mission_ripper_projectile_quarantined ticket={} step={} owner={id:?} error={error} full_reaction_completed=false partial_prefix_retained=true retained_until_mission_retirement=true independent_ai_continues=true",
             frame.ticket, frame.step
         );
         self.driver.projectile_failures.insert(id, error);

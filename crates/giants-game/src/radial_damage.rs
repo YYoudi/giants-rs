@@ -493,7 +493,10 @@ impl Machine {
                 } else {
                     let [damage, limit] = actor
                         .health
-                        .ok_or("radial current health producer absent")?;
+                        .ok_or_else(|| format!(
+                            "radial current health producer absent: class={} state={} actor_context={} source_context={}",
+                            actor.class, actor.state, actor.context, input.context
+                        ))?;
                     if ![damage, limit].into_iter().all(f32::is_finite) {
                         return Err("radial target health outside finite profile".into());
                     }
