@@ -440,6 +440,19 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("82f09231496d1471e4
 # Reviewed concurrent Ripper held-adapter links against its approved parent:
 # unknown naming routes and explicit runtime/fidelity limits, without corpus.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("cde5afc3277c7b48e0295f540b5e1690a4cf81c7e9e54e107d33f478bea25699")
+# Reviewed concurrent mission-death navigation: one retained PC alias in a
+# Rustdoc header, curated attribution summaries and receipt-bound diagnostic
+# limits. No corpus/listing, original payload or general label exception.
+REVIEWED_ATTRIBUTION_LABELS.setdefault("crates/giants-game/src/mission_objectives.rs", set()).add(
+    "d8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba")
+REVIEWED_ATTRIBUTION_LABELS.setdefault("docs/MISSION_PROGRESSION.md", set()).update({
+    "451d56ef6c767dea3e2f7c6be8f6bb73b80a8130d60b5b627359a21a8fa7f5e4",
+    "afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c",
+    "28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db"})
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].update({
+    "b950e4f5955f11349c3dab304117716ca766230e9af71db53114884f88701a17",
+    "6c9e7ea26cb2735e1d3f273576e25293fd59c87b17bf55fc3626b1ea97782793",
+    "6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67"})
 
 def scan(root):
     approved = approved_images(root)
