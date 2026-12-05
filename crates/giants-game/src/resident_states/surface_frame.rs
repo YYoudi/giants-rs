@@ -201,7 +201,13 @@ impl Session {
     /// Validate the real callback-owned class219 child before accepting a lethal
     /// pistol hit. This neither marks it nor claims closing animation completion.
     pub fn check_ripper_lethal_surface_marker(&self, owner: Id, marker: Id) -> Result<(), String> {
-        let source = self.ordinary_frame_actor(owner)?;
+        // A service executes inside the damage scope, where ordinary primary
+        // access deliberately refuses reentrancy. Retain the same owned actor.
+        let source = if self.ripper_damage_is_running(owner) {
+            self.get(owner).ok_or("lethal callback owner absent")?
+        } else {
+            self.ordinary_frame_actor(owner)?
+        };
         let combat = self.state23_snapshot(owner)?;
         let target = self.surface_frame_actor(marker)?;
         let frame = target
