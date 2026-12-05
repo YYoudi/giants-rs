@@ -16,6 +16,27 @@ fn flights() -> Result<u64, String> {
 fn wait_failed_shot() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").as_deref() == Ok("1")
 }
+// Reuse the mission lane's supplied-look geometry: the shot starts at the real
+// muzzle and ends on the camera's current aim sphere. This changes test input
+// only, never weapon/actor state or ordinary player aiming policy.
+fn pistol_look_point(
+    muzzle: Vec3,
+    eye: Vec3,
+    current_aim: Vec3,
+    target: Vec3,
+) -> Result<Vec3, String> {
+    let direction = (target - muzzle)
+        .try_normalize()
+        .ok_or("pistol target coincides with muzzle or is not finite")?;
+    let offset = muzzle - eye;
+    let along = offset.dot(direction);
+    let radius = current_aim.distance(eye);
+    let discriminant = along * along + radius * radius - offset.length_squared();
+    if !discriminant.is_finite() || discriminant < 0. {
+        return Err("pistol aim sphere has no forward intersection".into());
+    }
+    Ok(muzzle + direction * (-along + discriminant.sqrt()))
+}
 fn check(
     replay: &str,
     world: &str,
@@ -510,7 +531,20 @@ pub(super) fn input(
                 .or(snapshot.impact.map(|(position, _)| position))
                 .unwrap_or([target[0], target[1], target[2] + 8.])
         };
-        let desired = (aim[0] - position[0]).atan2(-(aim[1] - position[1]));
+        let aim = if pistol && waypoint.is_none() {
+            let (muzzle, current_aim) = state.combat_pose().map_err(|e| e.to_string())?;
+            pistol_look_point(
+                muzzle.into(),
+                camera.position.into(),
+                current_aim.into(),
+                aim.into(),
+            )?
+            .to_array()
+        } else {
+            aim
+        };
+        let look_origin = if pistol { camera.position } else { position };
+        let desired = (aim[0] - look_origin[0]).atan2(-(aim[1] - look_origin[1]));
         let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
         let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
         state.mission_look(
@@ -537,6 +571,21 @@ pub(super) fn input(
             if step < first + 240 {
                 input.axes = Vec2::NEG_Y;
             } else if distance < 200. {
+                input.axes = Vec2::ZERO;
+            }
+        }
+        if pistol
+            && !grab
+            && !inspect_navigation
+            && waypoint.is_none()
+            && departure_goal.is_none()
+            && snapshot.death.is_none()
+        {
+            // Supplied LMB/look/backward commands in an actual encounter. Do not
+            // walk into melee while waiting for the ordinary pistol cadence.
+            if distance < 100. {
+                input.axes = Vec2::NEG_Y;
+            } else if distance < 150. {
                 input.axes = Vec2::ZERO;
             }
         }
@@ -652,6 +701,20 @@ pub(super) fn input(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn supplied_pistol_look_preserves_actual_muzzle_ray_and_camera_sphere() {
+        let eye = Vec3::new(0., 0., 15.);
+        let muzzle = Vec3::new(8., -3., 10.);
+        let aim = Vec3::new(0., -1000., 15.);
+        for target in [Vec3::new(40., -80., 30.), Vec3::new(-25., -120., -5.)] {
+            let point = pistol_look_point(muzzle, eye, aim, target).unwrap();
+            assert!((point.distance(eye) - aim.distance(eye)).abs() < 0.001);
+            let ray = (point - muzzle).normalize();
+            assert!(ray.dot((target - muzzle).normalize()) > 0.99999);
+        }
+        assert!(pistol_look_point(muzzle, eye, aim, muzzle).is_err());
+        assert!(pistol_look_point(muzzle, eye, Vec3::NAN, aim).is_err());
+    }
     #[test]
     fn supplied_jet_releases_until_refuelled_and_holds_across_hover_boundary() {
         let mut navigation = Navigation::default();
