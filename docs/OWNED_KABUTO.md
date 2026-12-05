@@ -15,8 +15,19 @@ The installed two-entry lethal-contact control requires real child owners beyond
 the hidden carrier, a failure-free graph and actual child geometry. This is a
 CPU/source-render-input result, not a new GPU death capture or ordinary attack
 availability. Further normally selected attack profiles, rendered combat and
-individual corpse retirement remain open. The local playable launcher retains
-the separately accepted `6f60783a` camera-repair build above.
+individual corpse retirement remain open.
+
+The exact combined GNU source build is
+`40aca0f06e80785c9be81e65bb672ef9750cf8ae`, executable SHA256
+`9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db`.
+Two rendered common-menu entries pass supplied movement/look, standing/running
+jump, natural landing/recovery, release and clean intervening retirement, with
+terrain clip/both UV upload checks. The inspected capture retains lower-leg
+cropping. The local launcher now selects this build; no public preview ZIP is
+created. Workspace 1,174 portable tests, strict GNU Clippy, seven installed
+Kabuto menu controls, six shared installed regressions and 45 Python checks pass.
+The contact pilot collects 6,364 actual child draw packets per entry; that CPU
+geometry evidence is distinct from the movement-only graphical control.
 
 ## Keyboard direction and terrain camera repair - 5 December 2026
 

@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Kabuto with common main death services - source build, 6 December 2026
+
+Source `40aca0f06e80785c9be81e65bb672ef9750cf8ae` includes main `3c8d51ec`.
+GNU executable SHA256:
+`9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db`.
+Two rendered supplied-input movement/camera/jump/landing/recovery/release entries
+pass with clean intervening retirement and actual terrain clip/UV upload checks.
+Separate installed contacts reach the main's actual Ripper death children and
+common geometry consumers. They do not establish rendered combat or ordinary
+attack availability. Native initialization, further attack profiles, core corpse
+retirement, capture, feeding, growth and fidelity remain open. The movement
+capture has its own receipt; the public Windows download is unchanged.
+
 ## Kabuto keyboard and terrain camera repair - source build, 5 December 2026
 
 Source `6f60783ad52193e4b2cd86acaa97af4c421fa3d8`, GNU executable SHA256

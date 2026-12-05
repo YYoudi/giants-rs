@@ -926,5 +926,8 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e96
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5864e87db2fa7e1d43a9d15929a4a85d2adbb9433aaebab3f027272f6d2a98de')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('722fd1271aa1b64400a88d936419e84ae71adae3d31ade95ac2db3cdbab08a2a')
 
+# Inspected combined Kabuto/main camera display copy; exact source-build receipt.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp'] = 'afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0'
+
 if __name__ == '__main__':
     main()
