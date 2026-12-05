@@ -8,7 +8,7 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn fast_water() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-        Ok("splash" | "splash-shore")
+        Ok("splash" | "splash-shore" | "water-jump")
     )
 }
 #[derive(bevy::prelude::Resource, Default)]
@@ -17,6 +17,9 @@ pub(crate) struct State {
     steps: u32,
     wet_frames: u32,
     splash_frames: u32,
+    jump_requested: bool,
+    jump_dry_frames: u32,
+    reentry_frames: u32,
     pub done: bool,
 }
 impl State {
@@ -32,6 +35,22 @@ impl State {
         }
         if self.steps >= 992 {
             return Err("Delphi supplied shoreline route did not finish".into());
+        }
+        if std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("water-jump")
+            && self.wet_frames >= 32
+        {
+            let buttons = if self.jump_requested { 0 } else { 0x200 };
+            if !self.jump_requested {
+                println!(
+                    "delphi_water_jump_requested ticket={} steps={} actual_prior_wet_frames={} supplied_command=true os_input=false",
+                    ticket, self.steps, self.wet_frames
+                );
+            }
+            self.jump_requested = true;
+            return Ok(Some(Commands {
+                axes: [0; 4],
+                buttons,
+            }));
         }
         Ok(Some(Commands {
             axes: [
@@ -58,6 +77,25 @@ impl State {
         }
         if splash {
             self.splash_frames += 1;
+        }
+        if self.jump_requested {
+            if wet && self.jump_dry_frames > 0 {
+                self.reentry_frames += 1;
+            } else if !wet {
+                self.jump_dry_frames += 1;
+            }
+            if self.reentry_frames >= 12 && splash {
+                self.done = true;
+                println!(
+                    "delphi_water_jump_finished ticket={} steps={} dry_frames={} reentry_frames={} actual_splash_draw=true supplied_commands=true os_input=false",
+                    self.ticket.unwrap(),
+                    self.steps,
+                    self.jump_dry_frames,
+                    self.reentry_frames
+                );
+                return;
+            }
+            return;
         }
         let splash_capture =
             std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("splash");

@@ -89,6 +89,11 @@ pub fn select(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
+    // On the first ordinary jump out of swimming, the held child remains
+    // concealed until the following physical dry reset. Preserve that bit
+    // through this selection; other internal states still need their producers.
+    let leaving_water =
+        s.internal == 2 && s.active & 0x100 != 0 && matches!(s.mode, 37 | 38 | 41..=43);
     // The dry secondary also consumes the preceding ordinary swim mode on
     // contact with a shore. It must select a supported dry clip below; a mode
     // that remains aquatic still refuses at the final resource lookup.
@@ -118,7 +123,7 @@ pub fn select(
         || s.damage < 0.
         || s.damage >= s.maximum_damage
         || s.physics & 0x40 != 0
-        || s.internal != 0
+        || (s.internal != 0 && !leaving_water)
         || s.active & 0x800 != 0
         || s.controls & !(0x4 | 0x800 | 0x4000000) != 0
         || clips.slots().any(|slot| slot >= 254)
@@ -292,6 +297,30 @@ mod tests {
                 fall: [21, 22],
             },
         )
+    }
+    #[test]
+    fn swimming_jump_preserves_concealed_held_until_the_next_physical_reset() {
+        for (prior, forward, expected) in [(38, 0., 21), (37, 32., 25)] {
+            let (mut state, parameters, clips) = fixture();
+            state.mode = prior;
+            state.internal = 2;
+            state.active = 0x100;
+            state.physics = 0;
+            state.clip = 90;
+            state.model[1] = forward;
+            let mut random = Random(1);
+            let result = select(state, parameters, clips, &mut random).unwrap();
+            assert_eq!(result.mode, expected);
+            assert_eq!(result.internal, 2);
+            assert_eq!(random.0, 1);
+            for (mode, internal, active) in [(prior, 2, 0), (21, 2, 0x100), (prior, 6, 0x100)] {
+                state.mode = mode;
+                state.internal = internal;
+                state.active = active;
+                assert!(select(state, parameters, clips, &mut random).is_err());
+                assert_eq!(random.0, 1);
+            }
+        }
     }
     #[test]
     fn ordinary_shore_contact_consumes_the_preceding_swim_mode() {
