@@ -867,6 +867,14 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("866efba509ee6aa4b3
 # Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("5b94a6362d4afcb231e777ba27eba8b1add1cd1a6e5ad3db3cd5bc9b94cfc8d9")
 
+# Reviewed bounded concurrent NPC/Kabuto summaries and the exact display copy
+# pinned by gallery manifest 626549d5. Existing attribution/hazard checks remain.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add(
+    '5689eb275e3a231a483bae324a4378011d6e3b253e27f1f3d523798146384628')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    'f83c1d0cf737bd57643ad5c8f9395354fa055c149c587222bd260f451a735b23')
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp'] = '56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728'
+
 
 def scan(root):
     approved = approved_images(root)
