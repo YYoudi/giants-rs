@@ -657,17 +657,34 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                     throw: None,
                 },
             )?,
-            (230, 69) => session.update_ripper_variant_grab(
-                id,
-                input,
-                self.controlled_contact,
-                self.random,
-                &mut Melee {
-                    primary: &mut services,
-                    combat: self.combat,
-                    throw: None,
-                },
-            )?,
+            (230, 69) => {
+                if std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").is_some()
+                    && self.frame.step.is_multiple_of(15)
+                    && let Some(packet) = self.controlled_contact
+                {
+                    println!(
+                        "mission_ripper_grab_geometry step={} source={id:?} point={:?} target={:?} bounds={:?} radius={} personality={} active={}",
+                        self.frame.step,
+                        session.current_primary_reference_point(id, 0)?,
+                        packet.owner,
+                        packet.bounds,
+                        packet.radius,
+                        packet.personality,
+                        packet.active
+                    );
+                }
+                session.update_ripper_variant_grab(
+                    id,
+                    input,
+                    self.controlled_contact,
+                    self.random,
+                    &mut Melee {
+                        primary: &mut services,
+                        combat: self.combat,
+                        throw: None,
+                    },
+                )?
+            }
             (230, 70) => session.update_ripper_variant_throw(
                 id,
                 input,

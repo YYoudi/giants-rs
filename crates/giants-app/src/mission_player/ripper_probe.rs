@@ -350,7 +350,10 @@ pub(super) fn input(
         );
     }
     if let Some(target) = snapshot.target {
-        let target = if grab && (target[0] - position[0]).hypot(target[1] - position[1]) < 150. {
+        let target = if grab
+            && matches!(snapshot.target_mode, Some(69 | 70))
+            && (target[0] - position[0]).hypot(target[1] - position[1]) < 150.
+        {
             snapshot.grab_point.unwrap_or(target)
         } else {
             target
@@ -458,8 +461,15 @@ pub(super) fn input(
         {
             // Supplied RMB feedback from real reference/bounds/velocity only.
             // No actor position, mode, RNG, clock or health is overridden.
-            input.thrust = center[2] + vz * 0.2 < point[2] && fuel > 10.;
+            input.thrust = matches!(snapshot.target_mode, Some(68 | 69))
+                && center[2] + vz * 0.2 < point[2]
+                && fuel > 10.
+                && !navigation.recharging;
             input.boost = false;
+            if snapshot.target_mode == Some(68) {
+                input.axes = Vec2::NEG_Y;
+                input.thrust = !navigation.recharging;
+            }
             if distance < 6. || snapshot.player_held {
                 input.axes = Vec2::ZERO;
             }
