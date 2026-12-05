@@ -85,6 +85,16 @@ This dependency does not replace the mission/film flow or establish High Village
 completion or following-mission acceptance. See OWNED_NPCS.md for encounter
 results and SYMBOL_NAVIGATION.md for the separately probable name attribution.
 
+Broader Ripper encounter checks expose additional source death/proximity owners
+outside this admitted subset. In particular, marked Rippers and other declared
+actor families cannot inherit a barracks health predicate or a stationary
+destination snapshot. Their actual current Session health, bounds/position,
+retirement and one-shot marks must be connected independently. Until then the
+ordinary combat guard retains the unbound-program refusal; no absent objective
+program becomes a fabricated zero counter. The separate Grandpa entry refusal
+also retains command11's real relocation/continuity requirements. NPC encounter
+work must not replace the source mission/film flow to bypass either boundary.
+
 ## Bounded ordinary Mecc failure and retry
 
 The failure continuation uses the same process, source scenario, objective count
