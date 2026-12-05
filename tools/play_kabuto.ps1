@@ -70,6 +70,7 @@ try {
     if ($savedEnvironment.ContainsKey('GIANTS_INSPECTION_FONT')) {
         $env:GIANTS_INSPECTION_FONT = $savedEnvironment['GIANTS_INSPECTION_FONT']
     }
+    New-Item -ItemType Directory -Force -Path $UserDataRoot | Out-Null
     & $executable --mecc-menu --data-root $DataRoot --user-data-root $UserDataRoot
     if ($LASTEXITCODE -ne 0) { throw "Common application exited with code $LASTEXITCODE." }
 } finally {
