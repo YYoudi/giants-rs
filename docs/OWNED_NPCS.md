@@ -30,6 +30,21 @@ without writing actor poses, health, modes, clocks, RNG or availability. This is
 **implemented-unverified**, not a new delivered gameplay claim. The installed
 main receipt below remains the playable authority until matching rendered proof.
 
+
+Candidate runtime `779b98008c8cd25df99d963168f399d13e9a52bd`, GNU executable
+SHA256 `1af6ec03639f1732579281273ed5ab2744aa24f4ffa76b3968c2abb64bc68b1d`,
+passes a separate 222.079-second The Wife regression: two actual class230 pistol
+deaths, two core corpse retirements, four enemy launches, no actor quarantine
+and two zero-entity menu returns. Both entries also observe a real 20-point
+class232 injury to the controlled Mecc; do not attribute that injury to the
+class230 melee branch. The final captured mission menu was inspected. This run
+observes no horizontal Ripper movement and no held-parent injury. Audio assets
+reach zero in both releases; the first still reports pending=true and the second
+pending=false. Commands are supplied through the ordinary input consumers,
+not Windows input. The separate 620.078-second Story1 held-hit attempt exhausts
+its diagnostic budget without witnessing the new receiver case. Neither control
+validates that case or creates a new main build, download or fidelity claim.
+
 ### Held-player parent in ordinary enemy projectile scenes, 5 December 2026
 
 Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256

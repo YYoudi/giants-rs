@@ -79,6 +79,9 @@ controller response with its actual parent before claiming this path delivered.
 The ordinary-input held-hit endpoint is a measurement only; never supply damage,
 pose, actor mode, clock, RNG or availability to make it pass. Keep the existing
 main build/captures and full NPC/FX/item/map scope authoritative below.
+Candidate `779b9800` separately passes two The Wife death/core-retirement/menu
+cycles in rendered supplied-input testing; it observes no horizontal Ripper
+movement or held-melee injury. This regression does not close the pending case.
 
 Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
 world-lock pose in ordinary enemy projectile scenes. Eight supplied native
