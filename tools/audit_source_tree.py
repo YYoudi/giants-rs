@@ -447,6 +447,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('451d56ef6c767dea
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f223a1d2e2b3f2b2d26f26d182e9868353f18d29e6d03d8185dd3b51b2ed88fc')
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db')
 
+# Reviewed exact concurrent Kabuto navigation merge; aliases remain minimal.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47')
+
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
