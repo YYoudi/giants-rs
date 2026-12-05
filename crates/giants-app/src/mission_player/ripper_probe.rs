@@ -64,6 +64,7 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
         return Ok(());
     }
     target_class()?;
+    target_action()?;
     if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
         && (!matches!(mode.as_str(), "1" | "hold" | "held-combat") || target_class()? != Some(230))
     {
@@ -101,6 +102,18 @@ fn target_class() -> Result<Option<i32>, String> {
         Some("230") => Ok(Some(230)),
         _ => Err("Ripper diagnostic target class must be an actual class73 or class230".into()),
     }
+}
+// Select an existing canonical declaration for observation, never assign its
+// action. Other actors and every quarantine remain present in the ordinary run.
+fn target_action() -> Result<Option<u32>, String> {
+    std::env::var("GIANTS_MISSION_RIPPER_TARGET_ACTION")
+        .ok()
+        .map(|value| {
+            value
+                .parse()
+                .map_err(|_| "invalid Ripper source action selector".into())
+        })
+        .transpose()
 }
 pub(super) struct Input {
     pub axes: Vec2,
@@ -164,7 +177,8 @@ pub(super) fn input(
     terrain: &giants_formats::gti::Terrain,
 ) -> Result<Input, String> {
     let position = state.mission_snapshot().0;
-    let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
+    let snapshot =
+        runtime.ripper_input_snapshot(ticket, position, target_class()?, target_action()?)?;
     let inspect_navigation =
         std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() == Ok("1");
     let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
