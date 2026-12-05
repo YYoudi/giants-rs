@@ -47,6 +47,12 @@ Ripper facing the free Mecc, impact blood, the second declared Ripper in the
 background and player health100. This supplies the encounter view independently
 of the two-cycle final-menu capture; it does not add enemy-hit or death proof.
 
+A same-binary RoadHome regression also passes two encounter/death/core-retirement/
+menu-re-entry sessions in 83.360 seconds with the ordinary carried wife, three
+enemy launches and no actor quarantine. Both returns release all entities/audio
+assets, but both audio snapshots retain a pending request. This is a separate
+receipt and does not inherit the earlier RoadHome build's drained-audio result.
+
 The earlier High Village controls on main `4951202` and observation `738fcbc`
 remain failed. The first refused pistol combat for the absent objective program;
 the latter completed one death/menu cycle but failed on the next session's real
