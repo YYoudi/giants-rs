@@ -572,6 +572,10 @@ REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add(
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc'
 )
+# Exact merge of that six-line action3 summary with existing Kabuto navigation.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '2f8e95c41d6c7ce9cb7e88d24ed1e1e09a3588ca4529fd9a980ec898277dedcd'
+)
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
     '8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a',
     '6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109',
