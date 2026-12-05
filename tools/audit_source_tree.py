@@ -1000,5 +1000,15 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/35a51080b2ac34d2dc549a3f0ab4f7cb6
 # Visually inspected actual-build Kabuto display copy, VP8-only; exact bytes/path.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp'] = '4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894'
 
+# Reviewed concurrent bounded Kabuto range navigation and NPC path/house
+# prerequisite summary. Unknown attributions and failed/runtime limits remain;
+# exact historical prose blobs at their sole paths, no corpus/ABI allowance.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '6557407f359d296e2ef9fb3e2faf9a69c9ede9c19c7e27865e0939ac09c0be98'
+)
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add(
+    '11e0ea7a4c014742edf2a607959c1e41f148ffc823b876fe0dc249853898f35f'
+)
+
 if __name__ == '__main__':
     main()
