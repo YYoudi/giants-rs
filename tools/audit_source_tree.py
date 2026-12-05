@@ -567,5 +567,8 @@ REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add(
 # Reviewed local milestone summary: existing probable alias, no new corpus.
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a')
 
+# Reviewed query-dependency integration: unchanged probable death alias only.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('11c9d5b7d58d4c9df2679cbed1cf714d6e51ee2bc4da0d02e7c88121948c8b51')
+
 if __name__ == '__main__':
     main()

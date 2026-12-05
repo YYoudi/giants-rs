@@ -49,6 +49,12 @@ checks actual current geometry and stale-session rejection. With
 `installed_high_village_effect_platforms_match_current_scene` constructs and
 advances the actual ordinary pub before binding its current platform geometry.
 That control supplies clock samples and has no GPU/OS acceptance.
+The ignored App control
+`installed_damaged_house_preserves_non_raster_platform_dependency` uses
+`GIANTS_NPC_ROOT` to change actual class1002 health geometry and check the
+solid/raster dependency split, including rejection of a newly raster-capable
+cohort. It supplies hits and does not establish a rendered encounter.
+
 
 The exclusive supplied objective pilots share normal look/fire/retreat commands
 against actual nearby live Rippers. A carried player first leaves an actual

@@ -31,6 +31,16 @@ mission counts or ordinary gameplay. Recheck Starving, The Wife, RoadHome,
 High Village, incomplete objectives, cancellation/re-entry and fresh Borjoyzee
 entry on the executable including the latest reviewed main NPC changes before
 publishing. Main and the downloadable preview do not yet contain this delivery.
+Later candidate `18cd6a2` completes rendered High Village with five unique credits,
+source notice, exact outgoing pose, profile write and zero old mission/audio
+owners. Its Starving regression remains failed: player shots changed a real
+class1002 house's health geometry and the NPC effect guard compared that
+non-raster solid as a cached platform. The candidate now shares the existing
+Bounds1/Pair2-versus-Raster3 criterion with platform preparation; the installed
+actual house damage/solid-geometry/new-raster-rejection control passes. Rebuild
+and repeat the full campaign on that executable before publication. Fresh
+prototype PS2 collgrid lookup remains unknown; this dependency correction adds
+no new confirmed native attribution.
 Full native world/player continuity, post-film no-marker starts and persistent
 inventory/health/checkpoints remain open.
 

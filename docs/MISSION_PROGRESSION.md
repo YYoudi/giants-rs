@@ -256,6 +256,20 @@ source query order and unresolved candidates remain intact. This is a current
 typed query projection, not full native footprint allocation, neighbor mutation
 or world scheduling. Installed source-owner controls pass after the merge.
 
+The cached platform dependency must use the same source candidate criterion
+as preparation. An actual Starving run changed class1002 house geometry after
+accumulating 84 damage; the old comparison incorrectly treated that Bounds1
+solid as a raster platform and refused the NPC effect continuation. The shared
+`platform_queries::may_use_raster_platform` now expresses the already acquired
+Bounds1/Pair2 precedence for both preparation and the cache guard. Those profiles
+cannot supply byte-profile3's platform membership bit; current solid contacts
+still consume the actual health geometry. This is not a new footprint owner or
+permission to ignore changed raster candidates. Their ordered identities,
+headers, bounds and geometry retain the existing checks; current pubs still need
+the canonical Session provider above. An installed house-health control checks
+the changed solid geometry and rejects a newly raster-capable cohort. It supplies
+hits and is separate from GPU or complete world scheduling acceptance.
+
 Harmonized local runtime `7d7d82e5dd62f19c1c2458f65483b13841e70753`, GNU executable
 `c8445b4efc5eb368b290d20b0edb7eb8dfc53091bc13b368eb243c483483561f`,
 passes the rendered five-target path and the actual next ordinary Borjoyzee

@@ -6,6 +6,13 @@ use crate::{arithmetic::Precision, terrain_queries::HEIGHT_FLOOR};
 
 pub const MIN_PLATFORM_NORMAL_Z: f32 = 0.64278;
 
+/// Coarse acquired profile precedence only, never footprint readiness.
+/// Bounds1/Pair2 precede Raster3 and cannot supply its platform membership bit,
+/// even when bit8 is set. Solid collision still uses actual current geometry.
+pub fn may_use_raster_platform(collision_flags: u32) -> bool {
+    collision_flags & 8 != 0 && collision_flags & (0x80000 | 0x100000) == 0
+}
+
 pub struct PreparedPlatform<'a> {
     pub id: u32,
     pub object_flags: u32,
