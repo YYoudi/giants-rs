@@ -1,5 +1,129 @@
 # Owned cold Kabuto construction
 
+## Latest combined-main receipt - 5 December 2026
+
+Source `697fd8bc5c71b053bc0f765e70c807b153061295` also retains main `7784017c`'s
+real state0 enemy-contact consumer. GNU executable SHA256:
+`c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4`.
+Two fresh rendered menu-owned movement/camera/standing-and-running-jump/recovery/
+release entries pass, with clean intervening retirement; the inspected final
+post-recovery image is pinned in the gallery. Resource input/offscreen focus are
+supplied. Sustained Windows walking/jump and native fidelity remain unverified.
+
+The latest source passes 1,166 portable tests (347 external controls ignored),
+strict Clippy, seven ordinary Kabuto menu controls and six shared installed
+Delphi/NPC/Mecc/platform/state0/house controls. The earlier full seventeen-Kabuto
+suite below passed before this NPC-only main update; Kabuto Rust sources are
+unchanged. No successful callback, damage or readiness is fabricated, and
+ordinary attack remains disabled.
+The published Windows download remains separate from this source receipt.
+
+## Combined current-main movement build - 5 December 2026
+
+Source `0035ccd93128565592b98b89b34300f646174570` combines main `81f8040c`
+with the Kabuto target-query and brief-jump-input work. GNU executable SHA256:
+`b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a`.
+The common menu route and configured controls below remain available.
+
+Two rendered supplied-input sessions pass movement, mouse-camera, standing then
+running jump, natural landing/recovery and release. The intervening menu return
+releases entities/audio owners with no pending audio; the inspected final image
+is the second mission after recovery. It is pinned in the gallery. These are
+key/mouse-resource controls with supplied offscreen focus, not sustained Windows
+walking/jump evidence or native/campaign admission.
+
+The combined source passes 1,165 portable Rust tests (346 external controls
+ignored), strict workspace/all-target Clippy, seventeen installed Kabuto controls
+and four shared Delphi-entry, NPC-frame, house-platform and Mecc-jet controls.
+Forty-five Python checks pass. The native hit consumer, combat, feeding, growth,
+four initializer requirements and visible scenery/body-framing issues remain
+open. This receipt does not update the existing preview download. The later
+audit-pin-only revision changes no runtime source or executable content.
+
+## Normal-menu input follow-up - 5 December 2026
+
+Launchable source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable
+SHA256 `2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d`,
+passes two rendered common-menu movement/camera/jump/recovery/release sessions,
+with a zero-entity/audio-owner menu return between entries. Key/mouse resources
+and offscreen focus are supplied. The inspected final capture is after recovery
+and is pinned in the gallery. Use the receipt-checked launcher and mission route
+in BUILD.md. This source build is separate from main and the existing download.
+
+The common source input adapter now retains a configured jump press until its
+next simulation step, using the existing shared press latch. A released brief
+press survives a zero-step update; multiple substeps do not repeat it, and focus
+loss or menu cancellation clears it. The regression uses a rebound Kabuto key,
+separate from Mecc bindings. This changes host input retention, not native jump
+physics or initialization.
+
+A fresh Windows interaction on the earlier movement build `866f4ccd` successfully
+uses the real common menu, selects the first Kabuto mission, skips its partial
+opening, displays Kabuto, changes the camera with mouse input and returns to the
+mission menu. Short key taps alone do not establish sustained Windows movement,
+an airborne/landing cycle or collision acceptance. Keep the existing supplied-
+input graphical results separate. Loading the partial opening is visibly slow;
+distant scenery omissions and body framing remain unresolved.
+
+## Retained melee animation sampling - 5 December 2026
+
+Intermediate CPU/ECS integration: the retained canonical action target now feeds
+the animation-window sampler through real previous/current ANM clocks, source
+fields, shared epoch/cache, target motion and common world bounds. Both fresh
+menu-owned close-attack controls progress beyond the first declared animation
+at frame2052 to the explicit missing hit-consumer boundary at frame2123. The
+retained distance and successive points survive; replay remains quarantined.
+Ordinary attack input remains disabled and no injury is fabricated.
+
+One hundred complete original-PC sampler calls agree, including 881 ordered
+samples and 33 positive triggers. Those comparisons supply already-retained
+cache-hit nodes and field inputs; they do not prove cache construction, hits or
+graphical combat. Prototype PS2 attribution remains unknown. The following hit,
+wrapped-caller variants, capture, feeding and growth remain open. No new preview
+download or native-fidelity claim follows from this dependency.
+
+## First real melee selection and typed target - 5 December 2026
+
+Intermediate CPU/ECS integration: three actual menu-owned pilots now distinguish
+raw query, visual acceptance and melee range. The first two press outside local
+attack reach, complete their frames and ten released cycles, then retire and
+re-enter normally. The closer held-input pilot selects definition39/clip114 at
+frame2052 on both fresh entries. Actual primary channels match the declared
+animation; the source body/camera stay current and the canonical action target
+is retained. No target, pose, mask, animation or health is supplied by the pilot.
+
+The next tick refuses the following caller's nonempty-target continuation.
+Rejected replay changes no RNG, epoch or actor counts; partial-frame cleanup
+keeps its existing refusal and whole-scope retirement releases the real owners.
+This establishes no hit, full attack, rendered encounter or Windows input.
+The original-PC parent comparison covers 384 supplied local-resource/selector
+contexts, including exact threshold ordering, float stores, negative indices and
+side-flag changes. The reaction reader now consumes the same typed target as the
+charge/attack producers. The reached pending-target sampler and following
+action/impact consumers remain required; ordinary attack input stays disabled.
+No new graphical build, capture or preview accompanies this dependency.
+
+## Actual attack-range owner binding - 5 December 2026
+
+Intermediate CPU/ECS dependency only: the common menu-owned Flag8 prefix now
+uses the existing gameplay random stream, actual retained ANM caches and epoch,
+current source affine/velocity, target finalization/model rates and common world
+bounds. Raw-only and visually accepted target controls each repeat on two fresh
+entries. They reach a retained range result before the next explicit
+`Flag8RangeDecision` refusal; replay remains quarantined and scope/audio owners
+retire. Neither target identity, mask, pose nor velocity is supplied by the pilot.
+
+The installed reference-cache control checks 61 nodes; same-epoch queries retain
+the existing matrix and 55 matrices change with a new epoch. Current reference
+storage/channels remain distinct from raw hierarchy sampling. A separate 1,024
+varied-seed original-PC mask-prefix comparison executes the actual bounded RNG
+with supplied existing TLS state. It does not execute complete CRT startup.
+Prototype PS2 attribution remains unknown. The parent's resource-dimension range
+threshold, typed target/action transition and hit consumers remain open, as do
+other target families without owned field producers. Ordinary attack input stays
+disabled. No new graphical build, image or preview accompanies this dependency;
+the movement build and its Windows-input limitation below remain unchanged.
+
 ## Actual-target navigation dependency - 5 December 2026
 
 Testable source build `866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6`, GNU SHA256

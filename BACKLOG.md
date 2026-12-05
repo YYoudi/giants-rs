@@ -419,6 +419,94 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Latest combined source `697fd8bc` also retains main `7784017c` state0 projectile
+contacts. Its exact build repeats both graphical Kabuto movement/camera/jump/
+recovery/release entries with clean intervening retirement. Seven normal-menu
+Kabuto controls and six shared installed checks pass alongside 1,166 portable
+tests and strict Clippy. The preceding full seventeen-Kabuto receipt below is
+kept separate from this NPC-only update. OWNED_KABUTO.md pins both builds and
+the current inspected source capture; sustained Windows input and full native
+admission remain unverified, ordinary attack remains disabled.
+
+Combined source `0035ccd9` includes current main `81f8040c`, preserving its NPC
+path and declared-house-contact services. Exact-build supplied-input graphical
+Kabuto movement/mouse-camera/standing-and-running-jump/recovery/release and fresh
+entry pass twice. Seventeen installed Kabuto and four shared Mecc/Delphi/NPC/
+house controls pass, alongside 1,165 portable tests, strict Clippy and 45 Python
+checks. OWNED_KABUTO.md pins the receipt and inspected recovery capture. Keep
+sustained Windows input, native initialization, combat/feed/growth and the
+existing separate download boundaries explicit. The first-hit and unsupported
+wrapped-caller refusals remain required; no attack is enabled by this merge.
+
+Current owner-facing delivery remains Kabuto movement/camera/jump through the
+common menu with the supplied installation. The source adapter now retains a
+brief configured jump press across zero-step updates, without repeating it on
+substeps; focus/menu loss cancels it. A rebound-key regression covers this host
+input gap. Fresh real Windows menu selection, opening skip, visible Kabuto,
+mouse-camera interaction and menu return succeed on movement build `866f4ccd`.
+Short key taps do not establish sustained Windows walking or jump/landing.
+Retain the separate supplied-input graphical evidence and slow-opening/scenery/
+body-framing limitations. Do not divert this delivery into unrelated native work.
+
+The receipt-checked `tools/play_kabuto.ps1` source launcher takes a build folder,
+user-supplied installation and separate profile. It opens the common menu with
+muted audio and no inherited diagnostic input/replay flags. BUILD.md documents
+the exact Kabuto mission route and configured movement/mouse/jump controls.
+This launch aid does not upgrade the existing rendered supplied-input evidence
+to Windows-device acceptance or change the published preview.
+
+Earlier attack frontier, before the range-decision extension: after actual
+menu-owned navigation accepts its real
+Ripper, a button4 request at source frame1856 reaches the required Flag8 action
+continuation. Two fresh entries preserve that refusal, completed prefix effects,
+quarantined replay and full scope retirement without inventing a completed frame.
+The flagged policy now correctly consumes the raw query identity, separately
+from visual acceptance. A second two-entry control reaches the same explicit
+requirement at frame823 with a genuine raw target and no accepted target or
+selection indication; the former accepted-only adapter incorrectly suppressed it.
+The ordered attack-range selector and sample arithmetic are now ported as CPU
+dependencies, reusing the shared matrix transform: 256 complete original-PC
+sample comparisons and 32 full selectors agree, including 2,144 ordered sample
+inputs. These controls supply already-retained nodes, affine/motion/bounds fields
+and math context; they do not prove ANM cache production or delivered attacks.
+
+The actual Flag8 prefix now draws its side mask from the existing executable
+gameplay stream and invokes that selector with the source actor's shared retained
+ANM cache/epoch, current affine/velocity, target finalization/model rates and the
+common current-pose bounds producer. The raw-only and accepted-target controls
+each pass both fresh entries through this prefix without supplied masks, targets,
+poses or rates. That prefix's former `Flag8RangeDecision` boundary is now
+extended through the actual local-resource dimensions, wide threshold and typed
+target/action stores. Raw-only and visually accepted requests outside melee
+range complete normally, then release ten frames and retire cleanly. A held
+request with closer movement selects its real definition39/clip114 at frame2052
+on both fresh entries, commits the ANM and retains the actual target. The next
+tick explicitly refuses the still-unported following caller with target
+relationships; replay preserves its completed effects and stays quarantined.
+Three supplied-command CPU/ECS controls establish these paths, not GPU pixels,
+Windows input, a successful hit or delivered combat. The parent threshold and
+side flags separately agree with 384 original-PC contexts on supplied bounds,
+selector outputs and scratch, including primary/animation resource selection.
+The installed ANM control checks 61 nodes, unchanged epochs and 55 changed-epoch
+matrices; 1,024 varied-seed original-PC mask-prefix contexts match. TLS state is
+supplied in that native control; complete CRT startup is not established.
+
+The reached following caller's pending-target sampler is now connected to the
+actual retained target, ANM clocks, shared cache/epoch, fields and world bounds.
+Both fresh close-attack controls reach the explicit missing hit-consumer boundary
+at frame2123, after the real frame2052 selection. One hundred complete original-PC
+calls agree with 881 ordered samples and 33 triggers on supplied retained cache-
+hit nodes/fields. This is a CPU/ECS dependency, not ordinary attack availability.
+
+Next acquire the selected animation's actual hit consumer. The existing typed charge
+target is authoritative, including its reaction-class reader; normalized pointer
+storage must not make it appear absent. Keep explicit hit and unsupported wrapped-
+caller refusals until their required consumers are acquired. Local resource dimensions stay separate from
+world sample bounds. Preserve same-epoch cache reuse; never
+substitute missing nodes, fresh poses or default actor velocities. Other target
+families without owned finalization/motion remain explicit boundaries. Ordinary
+attack input remains disabled and the full gameplay objective stays open.
+
 Current movement dependency: actual menu-owned Rippers exposed an incorrect
 target adapter (actor class/personality were used in place of state/category).
 The adapter now shares the existing acquired predicate and consumes the actual

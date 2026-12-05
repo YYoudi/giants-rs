@@ -248,6 +248,7 @@ impl Driver {
                         parameters: factory.contact_impact_parameters()?,
                         resources: plan.resources(),
                         epoch: stamp,
+                        random,
                     },
                 )?;
                 match policy.next {
