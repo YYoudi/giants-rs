@@ -45,7 +45,8 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'a0c4addf0a738b4bf910f9f730d85fd8410c09ffed60c7ba683fd7de201a868a',
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
- 'docs/SYMBOL_NAVIGATION.md': {'2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
+ 'docs/SYMBOL_NAVIGATION.md': {'8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
+                                '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
                                 '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
                                 'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
                                 'b60d231c0acf95fcf24777bd85514376b87ecdcceb0a3a9d940b69b7deffb659',
@@ -433,6 +434,17 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('
 
 # Reviewed merge of the same minimal mission-death navigation prose.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b950e4f5955f11349c3dab304117716ca766230e9af71db53114884f88701a17')
+
+# Reviewed exact concurrent navigation/method prose; no new listing allowance.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('6c9e7ea26cb2735e1d3f273576e25293fd59c87b17bf55fc3626b1ea97782793')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c97c0a11b8a46d397caf1e3a452bc9659086e82e419160ba398ad3ab717bfc37')
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('451d56ef6c767dea3e2f7c6be8f6bb73b80a8130d60b5b627359a21a8fa7f5e4')
+
+
+# Reviewed exact concurrent Delphi navigation and mission-provider prose.
+# No additional path or pattern exemption is introduced.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f223a1d2e2b3f2b2d26f26d182e9868353f18d29e6d03d8185dd3b51b2ed88fc')
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db')
 
 
 def approved_images(root):

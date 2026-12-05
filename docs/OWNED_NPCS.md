@@ -9,6 +9,149 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### High Village ordinary combat blockers, 5 December 2026
+
+Runtime `560782af0aa8dfe1de6c15ff4bcf4d5dc9a2d7a4` resolves two encountered
+ordinary consumers rather than enabling a diagnostic-only NPC path. First, the
+combat guard binds the actual campaign death-objective producer, reused from
+`4b9ea008e7400af63af53e87b6146b33920041e0`; MISSION_PROGRESSION.md records its
+separate ownership and bounded acceptance. An absent program is never replaced
+with a default counter. Second, Ripper effects use the same current canonical
+class53/state7 pub platform projection as the ordinary building consumer.
+Session body identity, current posed triangles, header fields and the acquired
+footprint-policy/raster decisions supply that projection. The whole pub cohort
+is validated before updating effect query inputs; stale, absent, foreign or
+unprovided owners remain errors. Other platform candidates retain their guards.
+This is a current-body query projection, not native cache/neighbor registration
+or complete native world-list scheduling. No clock/RNG or readiness is supplied.
+
+Its GNU executable SHA256
+`6884067aa87bc0b30f2b2c8ac8456e8b0870a3ef9d9a39134373756e401becf2`
+passes two rendered High Village encounters in 206.516 seconds. Each session
+admits its two declared class73 owners; actor227 moves horizontally more than
+five units on both tickets. Two actual enemy projectiles launch and expire
+through the ordinary consumers, passing the formerly failing effect boundary.
+Ticket1 pistol shot11 kills actor227 at step9701; fresh ticket3 shot13 kills its
+actor227 at step9804. Both corpse cores retire one resident, 88 payload bytes and
+three registrations. Both menu returns leave zero entities/audio assets with no
+pending audio and no actor quarantine. The final mission-selection image is
+inspected. These are supplied normal player/menu commands, not Windows input,
+actor poses/states, health, RNG, clock or availability overrides. No player injury
+is established by this particular control. The source death effect remains held
+at its explicit unacquired initial-skip boundary; corpse-core retirement does
+not establish complete death FX or loot.
+
+A separate actual encounter capture on the same binary exits0 in 94.203 seconds,
+after a genuine pistol injury. The inspected image shows a living classic
+Ripper facing the free Mecc, impact blood, the second declared Ripper in the
+background and player health100. This supplies the encounter view independently
+of the two-cycle final-menu capture; it does not add enemy-hit or death proof.
+
+A same-binary RoadHome regression also passes two encounter/death/core-retirement/
+menu-re-entry sessions in 83.360 seconds with the ordinary carried wife, three
+enemy launches and no actor quarantine. Both returns release all entities/audio
+assets, but both audio snapshots retain a pending request. This is a separate
+receipt and does not inherit the earlier RoadHome build's drained-audio result.
+
+The earlier High Village controls on main `4951202` and observation `738fcbc`
+remain failed. The first refused pistol combat for the absent objective program;
+the latter completed one death/menu cycle but failed on the next session's real
+pub addition during projectile effects. Zero actor quarantines did not make
+those whole-component failures acceptable. Keep these receipts distinct from
+later connected-build acceptance.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> High
+Village. Approach the declared Rippers using configured movement, right mouse
+thrust, Space boost and left mouse pistol. No NPC activation flag is required.
+Full mission completion, all declared actors, hot/linked-kill, active peer/radial
+hits, complete death effects/items and Windows-input combat remain separate.
+Fresh prototype PS2 lookups add no confirmed identity: the reused
+`mission_check_obj_death__FP6OBJECT` route remains probable; `collgrid_make_grid`
+and `collgrid_forcemake_grid` remain unknown routes for the footprint services.
+
+### RoadHome encounters with the carried wife, 5 December 2026
+
+Revision `2ed71b88b07f7623089ef9a699a1556fecb60d55`, GNU executable SHA256
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+verifies the existing ordinary Ripper and carried-Mecc consumers on RoadHome.
+The failed earlier pilots were aiming through the underside of an actual
+support building. A read-only frame inspection shows that collision scene and
+the retained carried load; it does not establish an NPC encounter. The corrected
+supplied-player pilot follows the actual authored return destination until
+outside its initial support bounds, then resumes the ordinary Ripper pursuit.
+No collider, player/NPC pose, carried actor, damage or mission state is changed.
+This changes diagnostic commands, not ordinary admission or gameplay behavior.
+
+A separate two-session encounter/death/retirement/menu-re-entry control exits 0
+in 77.109 seconds. Both sessions admit their own seven class73/one class230
+owners, and class73 actors 174 and 175 move horizontally more than five units.
+Four actual enemy projectiles launch. Pistol shot 11 kills actor 174 at step 2251
+on ticket 1; fresh ticket 3 kills its actor 174 with shot 13 at step 2382. Both
+corpse cores retire one resident, 88 payload bytes and three registrations.
+Ticket 3 receives an actual 25-point melee hit and a 10-point projectile hit,
+with canonical damage and controller responses copied while carrying the wife.
+Both returns leave zero entities/audio assets with no pending audio. No Ripper
+actor is quarantined. The final mission-selection image is inspected.
+
+A separate bounded inspection on this same binary exits 0 in 32.797 seconds:
+it observes the real building departure, a pistol death and an actual 10-point
+enemy projectile injury. Its inspected image shows the carried wife, free Mecc
+at health90 and the Rippers outside the building. This is supplementary scene
+evidence; its inspection endpoint is explicitly not encounter acceptance and
+does not replace the complete two-session control above. The earlier failed
+navigation receipts remain failed. Full death FX/items, all actors' behavior,
+mission completion and native fidelity remain separate.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> The Road
+Home. Leave the starting structure toward the mission destination, then
+approach the declared Rippers. Use configured movement, right mouse thrust,
+Space boost and left mouse pistol. No NPC activation flag is required. These
+checks supply player/menu commands and do not establish Windows-input gameplay.
+The related prototype PS2 `MeccPhysicsExApplyLocation` navigation key remains
+unknown; the inspection acquires no PC routine or new attribution.
+
+### Authored Story2 encounter coverage, 5 December 2026
+
+The ordinary component already follows each selected scenario's declarations;
+its diagnostic was restricted to The Wife. Revision
+`6b4aba5de5eb75aa172e4282bc5b00be4840cc2a` admits the existing five Story2 scenario
+indices to that guarded supplied-player diagnostic, without changing ordinary
+NPC admission or AI. The installed declaration/binding control passes for all
+five scenarios with their separate populations. This is not live encounter proof
+for all five, nor evidence about other worlds.
+
+Its GNU executable SHA256
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two rendered Starving! NPC-death/menu/re-entry cycles in 182.875 seconds.
+Each session admits its actual seven class73 and four class230 owners. Class73
+actor 161 moves horizontally more than five units in both sessions; two actual
+enemy projectiles launch across the control. Pistol shot 12 kills actor 161 at
+step 6476 on ticket 1; fresh ticket 3 kills its actor 161 with shot 11 at step
+6437. Both corpse cores retire one resident, 88 payload bytes and three
+registrations. Both returns leave zero entities/audio assets with no pending
+audio; no Ripper actor is quarantined. The final mission-selection image is
+inspected.
+
+A separate actual Starving! encounter image on this same binary exits 0 in
+78.860 seconds after pistol shot 3 causes 12 damage and 24 blood particles.
+The inspected image shows the living Ripper facing the free Mecc on the beach,
+with impact blood and player health 100. This separates the actual encounter
+view from the two-cycle final-menu capture. All controls supply ordinary player
+and menu commands, not NPC poses/states, health, RNG, clocks or Windows input.
+They do not establish all actors' full behavior or mission completion.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> Starving!;
+use configured movement, right mouse thrust, Space boost and left mouse pistol.
+No NPC activation flag is required. RoadHome's first navigation control stalls
+at an actual collision owner; it is a failed supplied-player route, not a passed
+encounter or a demonstrated Ripper AI failure. A separate local collision-bound
+route experiment also stalls before the encounter and remains outside this
+delivery. Both failed receipts are retained; the later RoadHome delivery above
+addresses the supplied approach and encounter. Preserve the actual carried-wife load, collision
+and control owners while diagnosing this limit; do not remove a collider or
+force a player/NPC pose to reach the target.
+No native-function acquisition or new prototype PS2 attribution is made here.
+
 ### Rendered pistol kill while held, 5 December 2026
 
 Observation/probe revision `d4761ce9f613a472d2cf37eacceab8a2cad165ea` uses the

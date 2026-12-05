@@ -12,6 +12,48 @@ submission lifetime and actual initializer/device consumers remain unverified.
 All four native requirements and ordinary admission refusal stay intact.
 No new preview download, main delivery or fidelity claim follows.
 
+## High Village Ripper combat integration - 5 December 2026
+
+Runtime `560782a`, GNU executable
+`6884067aa87bc0b30f2b2c8ac8456e8b0870a3ef9d9a39134373756e401becf2`,
+passes two ordinary High Village movement/enemy-launch/expiry/pistol-death/
+corpse-core-retirement/menu-re-entry encounters in 206.516 seconds. Both menu
+returns release every entity/audio asset with no pending audio or Ripper actor
+quarantine. The actual campaign death-objective owner and canonical current pub
+platform projection remove the encountered combat/effect blockers. No player
+injury, full death FX/items, High Village mission completion, Windows-input combat
+or native world scheduling is established by this control. OWNED_NPCS.md records
+exact receipts, earlier failures and attribution boundaries. This source/local
+build milestone does not publish or update a downloadable preview package.
+
+## RoadHome Ripper encounter coverage - 5 December 2026
+
+Revision `2ed71b8`, GNU executable
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+passes two complete RoadHome movement/attack/reciprocal-damage/pistol-death/
+corpse-retirement/menu-re-entry sessions with the actual carried-wife owner.
+Both returns leave zero entities/audio assets and no pending audio or Ripper
+quarantine. A separate inspected scene shows the wife, injured Mecc and Rippers
+after leaving the starting structure. The supplied pilot uses the actual return
+destination to leave its support, without changing ordinary gameplay, collision
+or mission state. Earlier failed navigation controls remain failed. OWNED_NPCS.md
+records exact receipts and the distinction between scene inspection, encounter
+acceptance and Windows input. No preview package or new attribution is claimed.
+
+## Starving! Ripper encounter coverage - 5 December 2026
+
+Revision `6b4aba5` extends only the guarded supplied-player diagnostic to the
+five already admitted Story2 scenarios. Its exact GNU executable
+`f31b35463b77e7fbfd0596b38423d08361eff83780a1dad196e0d500d425d846`
+passes two Starving! movement/enemy-launch/pistol-death/corpse-retirement/menu-
+re-entry sessions, with zero quarantined Rippers and zero remaining entities,
+audio assets or pending audio at both returns. A separate inspected encounter
+image shows the living Ripper and actual pistol injury/blood. OWNED_NPCS.md pins
+the source/build, ordinary menu, separate populations and supplied-input limits.
+At this earlier milestone RoadHome remained unverified after two failed pilot approaches;
+its experimental collision-bound route is outside this delivery. No native
+acquisition, new attribution, mission completion or preview package is claimed.
+
 ## Ripper held-combat observation follow-up - 5 December 2026
 
 Revision `d4761ce` observes the already integrated ordinary consumers, with no

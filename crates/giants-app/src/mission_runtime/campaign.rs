@@ -71,6 +71,23 @@ impl State {
                 );
             }
         }
+        for key in &self.program.death_targets {
+            let owner = session
+                .declaration(*key)
+                .ok_or("objective live death owner absent; disappearance is not credit")?;
+            if let Some(request) =
+                session.check_barracks_mission_death(owner, &mut self.progress, context)?
+            {
+                session.post_mission_lookup(&request, catalog, now)?;
+                println!(
+                    "mission_objective_death ticket={} placement={} counter={} required={} canonical_owner=true source_predicate=true",
+                    player.ticket(),
+                    key.index,
+                    self.progress.counter,
+                    self.program.required
+                );
+            }
+        }
         if self.progress.counter as i32 >= self.program.required {
             self.completed = true;
             println!(

@@ -707,6 +707,21 @@ not a hit. For two menu/re-entry cycles, also select its explicit
 the lifecycle admission guard requires that existing death selector. Neither
 selector activates NPCs in ordinary play or supplies health/availability.
 
+The guarded ordinary Ripper diagnostic also admits authored Story2 scenario
+indices 0 through 4 with the existing normal Mecc controller. This changes only
+test selection; ordinary NPC admission still follows the selected source plan.
+Starving! scenario0 has separate rendered encounter and two-session death/
+retirement/menu-re-entry acceptance in OWNED_NPCS.md. Admission of another index
+is not its encounter acceptance. RoadHome now has separate carried-player
+encounter/cleanup acceptance. Its supplied pilot first follows the actual return
+destination out of its initial support bounds; no collider or pose is changed.
+
+`GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION=1` is an exclusive RoadHome diagnostic
+with the existing death pilot and no cycles/grab selector. It captures after
+2,400 actual player steps and reports nearby collider projections, physical
+support and carried load. This is scene inspection, explicitly not an NPC
+encounter-success endpoint or proof of contact with every nearby collider.
+
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
 rustup target add x86_64-pc-windows-gnu --toolchain stable-x86_64-pc-windows-gnu
@@ -2224,15 +2239,16 @@ For ordinary local testing, launch the receipt-bound executable with
 In **Preview tools → Browse all missions**, select **The Wife** in the Mecc
 campaign. Movement/aim, right mouse jet and Space nitro use the ordinary Mecc
 controller; Esc returns to the menu. Rippers are admitted by source declarations
-without any environment flag. This candidate currently supports their acquired
-movement, flight, missed-ground-shot reactions and bounded nonlethal damage in
-both directions, including shared blood and actual muted audio sinks. These
-newer source additions are outside the .14.1 downloadable executable. Ripper
-lethal services, player lethal continuation and special close attacks remain
-unfinished. An unsupported hit is not a kill or mission completion. The exact
+without any environment flag. Current main source connects acquired movement,
+flight, missed-ground-shot reactions, reciprocal damage, bounded pistol death,
+corpse-core retirement and the source large-Ripper grab/throw/release consumers.
+Rendered acceptance is mission- and receipt-specific in OWNED_NPCS.md; this does
+not establish every lethal variant, complete death effects/items or a played
+mission victory. Source changes do not update an older downloadable executable.
+An unsupported hit is not a kill or mission completion. The exact
 builds, rendered supplied-command results and separate ordinary Windows
 menu/fire/re-entry checks are recorded in [OWNED_NPCS.md](OWNED_NPCS.md).
-A complete encounter/death still requires acceptance on the final connected build.
+A new encounter still requires acceptance on its final connected build.
 
 The optional `GIANTS_MISSION_RIPPER_CAPTURE_IMPACT=1` changes only the existing
 muted supplied-input diagnostic's capture condition to an actual ground reaction
@@ -2247,7 +2263,8 @@ navigation/look/jet commands for a first-flight GPU check, set
 `GIANTS_SHOWCASE_MISSION=1`, `GIANTS_MISSION_RIPPER_PROBE=1` and
 `GIANTS_AUDIO_MUTE=1`. Use a fresh
 user-data directory with `--offscreen --silent-capture --muted-transport --capture`.
-The guard refuses other missions, unmuted transport, owned-controller inspection
+The guard admits the five Story2 scenario indices and refuses other worlds,
+unmuted transport, owned-controller inspection
 and a simultaneous Vimp probe. The capture endpoint requires an actual canonical
 projectile draw revision,80 by default; the optional
 `GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS` accepts1..120. It follows current source
