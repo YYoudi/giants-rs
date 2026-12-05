@@ -4,6 +4,17 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
+## Delphi source lane - pre-heading camera, 6 December 2026
+
+The common water/turbo/landing motion path now borrows the real launch dialog
+reader at its pre-heading phase and writes the shared camera override using the
+actual selected identity and viewport. Missing/failed/retired UI refuses with
+retained failure and no replay. The ordinary no-button clear route is connected;
+held authored-view controls, forced-view rendering, target production and the
+remaining primary/dash services stay open. The existing rendered executable
+receipt remains separately pinned in OWNED_DELPHI.md. No new preview or ordinary
+Windows movement acceptance follows from these source controls.
+
 ## Active main objective - modular Mecc mission progression, 5 December 2026
 
 Continue the ordinary Mecc campaign after Starving, The Wife and The Road Home.

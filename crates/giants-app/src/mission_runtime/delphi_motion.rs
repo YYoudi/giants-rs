@@ -98,6 +98,7 @@ impl Driver {
             &executable,
         )?
         .with_manual_rotation()?
+        .with_authored_camera()?
         .with_swimming(
             giants_game::delphi_animation_definitions::Definitions::read(&executable)?
                 .sword_swimming()?,
@@ -190,7 +191,7 @@ impl Driver {
         seconds: f32,
         sensitivity: f32,
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
-        target_inputs: &TargetInputs<'_>,
+        target_inputs: TargetInputs<'_>,
     ) -> Result<(), String> {
         if self.failure.is_some() {
             return Err("Delphi motion driver is quarantined".into());
@@ -215,7 +216,7 @@ impl Driver {
         seconds: f32,
         sensitivity: f32,
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
-        target_inputs: &TargetInputs<'_>,
+        target_inputs: TargetInputs<'_>,
     ) -> Result<(), String> {
         let target_camera = &target_inputs.camera;
         let item_bypass = target_inputs.items.word()?;
@@ -260,7 +261,7 @@ impl Driver {
         let mut request_sounds = vec![];
         let mut splash = self.effects.requests(&mut request_sounds);
         let mut landing = self.landing.requests(self.owner);
-        let result = active.resident_states.advance_delphi_water_landing(
+        let result = active.resident_states.advance_delphi_camera_water_landing(
             self.owner,
             giants_game::delphi_physical::Environment {
                 number,
@@ -272,30 +273,35 @@ impl Driver {
                 launch_blocked: false,
                 objects: &self.objects,
             },
-            Some(giants_game::delphi_physical::ManualRotation {
+            giants_game::delphi_physical::ManualRotation {
                 sensitivity,
                 local_owner: true,
                 paused: false,
-            }),
-            giants_game::resident_states::DelphiLandingWater {
-                landing: &mut landing,
-                display: Some(giants_game::delphi_display::Current {
-                    state: &self.display,
-                    camera_owner,
-                }),
-                water: giants_game::delphi_water::Context {
-                    controls: Some(&mut self.swim_controls),
-                    reset: giants_game::delphi_dry_reset::Context {
-                        // Living owned health makes visibility independent of the
-                        // unbound opaque shared mode. The service refuses otherwise.
-                        view_mode: None,
-                        stop_sound: &mut |sound| {
-                            sounds
-                                .push(crate::mission_audio::Event::StopActorSound { owner, sound });
-                            Ok(())
+            },
+            giants_game::delphi_camera::WaterContext {
+                camera: target_inputs.authored_camera,
+                water: giants_game::resident_states::DelphiLandingWater {
+                    landing: &mut landing,
+                    display: Some(giants_game::delphi_display::Current {
+                        state: &self.display,
+                        camera_owner,
+                    }),
+                    water: giants_game::delphi_water::Context {
+                        controls: Some(&mut self.swim_controls),
+                        reset: giants_game::delphi_dry_reset::Context {
+                            // Living owned health makes visibility independent of the
+                            // unbound opaque shared mode. The service refuses otherwise.
+                            view_mode: None,
+                            stop_sound: &mut |sound| {
+                                sounds.push(crate::mission_audio::Event::StopActorSound {
+                                    owner,
+                                    sound,
+                                });
+                                Ok(())
+                            },
                         },
+                        splash: &mut splash,
                     },
-                    splash: &mut splash,
                 },
             },
             |xy| {

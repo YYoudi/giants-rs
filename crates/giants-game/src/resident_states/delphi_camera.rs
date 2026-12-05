@@ -122,21 +122,44 @@ impl Session {
         state: &mut crate::delphi_camera::State,
         stamp: &mut crate::animation_epoch::Stamp,
     ) -> Result<(), String> {
-        self.check_delphi_camera_owner(id, state)?;
-        if environment.current_player != Some(id) {
+        self.advance_delphi_camera_from_world(
+            id,
+            environment.buttons,
+            &mut crate::delphi_camera::LiveContext {
+                state,
+                current_player: environment.current_player,
+                dialogs: environment.dialogs,
+                aspect: environment.aspect,
+                target: environment.target,
+            },
+            stamp,
+        )
+    }
+    /// Entered live callback. Read actual dialog state after selected-owner
+    /// admission, in the caller's BeforeHeading phase, before inspecting target
+    /// or camera inputs that the original gate may skip.
+    pub fn advance_delphi_camera_from_world(
+        &self,
+        id: Id,
+        buttons: u32,
+        context: &mut crate::delphi_camera::LiveContext<'_>,
+        stamp: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.check_delphi_camera_owner(id, context.state)?;
+        if context.current_player != Some(id) {
             return Ok(());
         }
-        let mode = environment.dialogs.level()?;
+        let mode = context.dialogs.level()?;
         self.run_delphi_camera(
             id,
             crate::delphi_camera::Environment {
                 local_owner: true,
                 mode,
-                buttons: environment.buttons,
-                aspect: environment.aspect,
-                target: environment.target,
+                buttons,
+                aspect: context.aspect,
+                target: context.target,
             },
-            state,
+            context.state,
             stamp,
         )
     }

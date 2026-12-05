@@ -75,6 +75,7 @@ struct TargetCamera {
 struct TargetInputs<'a> {
     camera: TargetCamera,
     items: &'a giants_game::spell_access::Process,
+    authored_camera: giants_game::delphi_camera::LiveContext<'a>,
 }
 impl State {
     fn accept_camera(
@@ -487,6 +488,7 @@ impl Runtime {
         buffers: &mut Assets<bevy::render::storage::ShaderBuffer>,
     ) -> Result<(), String> {
         let items = self.spell_access.as_ref();
+        let dialogs = self.dialogs.as_ref();
         let active = self.active.as_mut().ok_or("Delphi mission absent")?;
         let mut state = active
             .payload
@@ -503,6 +505,15 @@ impl Runtime {
             }
             let target_camera = state.target_camera(active)?;
             let controlled = Some(target_camera.selected);
+            let viewport = scene
+                .validation_camera
+                .as_ref()
+                .ok_or("Delphi live viewport absent")?
+                .viewport;
+            if viewport.z == 0 || viewport.w == 0 {
+                return Err("Delphi live viewport has zero extent".into());
+            }
+            let aspect = viewport.z as f32 / viewport.w as f32;
             match state.motion.as_mut() {
                 Some(driver) => driver.advance(
                     active,
@@ -516,9 +527,19 @@ impl Runtime {
                         controlled,
                         owner: target_camera.owner,
                     },
-                    &TargetInputs {
+                    TargetInputs {
                         camera: target_camera,
                         items: items.ok_or("Delphi item access requires actual process startup")?,
+                        authored_camera: giants_game::delphi_camera::LiveContext {
+                            state: &mut state.camera,
+                            current_player: controlled,
+                            dialogs: dialogs.ok_or(
+                                "Delphi authored camera requires actual launch dialog owner",
+                            )?,
+                            aspect,
+                            // Target selection has no ordinary producer in this profile.
+                            target: None,
+                        },
                     },
                 ),
                 None => Err("Delphi motion component is not prepared".into()),
@@ -854,8 +875,41 @@ mod tests {
         let mut runtime = Runtime {
             spell_access: config.take_spell_access(),
             input_context: config.take_input_context(),
+            clock: config.take_clock(),
+            dialogs: config.take_dialogs(),
             ..Default::default()
         };
+        // Observe an actual frontend camera and its transition using the same
+        // UI synchronizer as production; never inject a base-level snapshot.
+        let mut frontend = App::new();
+        frontend
+            .insert_resource(runtime)
+            .add_systems(Update, crate::mission_runtime::dialogs::sync);
+        let frontend_camera = frontend
+            .world_mut()
+            .spawn((Camera::default(), crate::frontend_scene::FrontendCamera))
+            .id();
+        frontend.update();
+        assert_eq!(
+            frontend
+                .world()
+                .resource::<Runtime>()
+                .dialogs
+                .as_ref()
+                .unwrap()
+                .level()
+                .unwrap(),
+            0
+        );
+        frontend
+            .world_mut()
+            .entity_mut(frontend_camera)
+            .get_mut::<Camera>()
+            .unwrap()
+            .is_active = false;
+        frontend.update();
+        runtime = frontend.world_mut().remove_resource::<Runtime>().unwrap();
+        assert_eq!(runtime.dialogs.as_ref().unwrap().level().unwrap(), -1);
         assert!(config.take_spell_access().is_none());
         assert!(config.take_input_context().is_none());
         let baseline = ecs.query::<Entity>().iter(&ecs).count();
@@ -1154,6 +1208,16 @@ mod tests {
                     )
                 })
                 .collect();
+            runtime
+                .active
+                .as_mut()
+                .unwrap()
+                .payload
+                .delphi_entry
+                .as_mut()
+                .unwrap()
+                .camera
+                .vertical_fov = Some(45.);
             for number in 1..=32 {
                 let expected_display = runtime
                     .active
@@ -1203,6 +1267,10 @@ mod tests {
                     );
                 }
                 assert_eq!(entry.camera.owner(), Some(owner));
+                assert_eq!(
+                    entry.camera.vertical_fov, None,
+                    "pre-heading callback clears the canonical lens"
+                );
                 assert_eq!(
                     display.gate(number, entry.camera.owner(), owner).unwrap(),
                     expected_display
@@ -1398,8 +1466,27 @@ mod tests {
             } else {
                 None
             };
+            let detached_dialogs = if ticket == 1203 {
+                let mut unobserved = crate::startup_configuration::Configuration::begin();
+                let previous = runtime.dialogs.replace(unobserved.take_dialogs().unwrap());
+                runtime
+                    .active
+                    .as_mut()
+                    .unwrap()
+                    .payload
+                    .delphi_entry
+                    .as_mut()
+                    .unwrap()
+                    .camera
+                    .vertical_fov = Some(45.);
+                previous
+            } else {
+                None
+            };
             let expected_error = if ticket == 1201 {
                 "actual process startup"
+            } else if ticket == 1203 {
+                "no observed UI owner"
             } else if ticket == 1204 {
                 runtime
                     .spell_access
@@ -1451,6 +1538,28 @@ mod tests {
             }
             if let Some(items) = detached_items {
                 runtime.spell_access = Some(items);
+            }
+            if let Some(dialogs) = detached_dialogs {
+                let active = runtime.active.as_ref().unwrap();
+                assert!(
+                    active
+                        .resident_states
+                        .delphi_physical(owner)
+                        .unwrap()
+                        .failure
+                        .is_some()
+                );
+                assert_eq!(
+                    active
+                        .payload
+                        .delphi_entry
+                        .as_ref()
+                        .unwrap()
+                        .camera
+                        .vertical_fov,
+                    Some(45.)
+                );
+                runtime.dialogs = Some(dialogs);
             }
             let mut queue = CommandQueue::default();
             clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));

@@ -1,5 +1,31 @@
 # Owned Delphi construction, physical state and animation
 
+## Delphi pre-heading camera ownership - 6 December 2026
+
+The common Delphi motion path now borrows the actual launch-owned frontend
+dialog reader during the pre-heading callback, before manual rotation, while
+sharing the existing water, turbo, landing and display services. Selection comes
+from the actual preceding camera publication, independently of camera ownership;
+the aspect comes from the live viewport. The callback writes the canonical
+camera override. Its ordinary no-button route clears the override and lens.
+An unobserved, failed or retired frontend owner refuses instead of supplying an
+invented base level. A callback failure retains the completed physical prefix
+and quarantines further motion; replacing the UI owner cannot replay that frame.
+
+This connects the ordinary clear route, not a held authored-view input or its
+renderer: target selection, forced-view consumption, the full primary schedule,
+Windows movement acceptance and complete Delphi fidelity remain open. The
+published rendered receipt below still identifies the older tested executable;
+these source changes do not replace it or constitute a new preview download.
+
+Validation: 1,203 portable Rust tests, strict workspace/all-target Clippy and
+formatting pass, plus the installed owned Delphi composition and all three
+installed App entry/water/re-entry controls. Those controls observe the real host
+frontend-camera transition and check canonical lens clearing, unobserved-UI
+failure and refusal to replay. All 48 Python checks, local dashboard export and
+JavaScript syntax pass. These are source/CPU controls, not new rendered or
+ordinary Windows-input acceptance.
+
 ## Common process clock and frontend dialog consumers - 5 December 2026
 
 The common application now retains one launch-owned process clock, sampled

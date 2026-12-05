@@ -46,6 +46,11 @@ impl Dialogs {
         self.level().map(|_| ())
     }
 }
+impl giants_game::delphi_camera::DialogLevel for Dialogs {
+    fn level(&self) -> Result<i32, String> {
+        Dialogs::level(self)
+    }
+}
 struct Consumers<'a> {
     clock: Option<&'a mut crate::process_clock::Clock>,
     input: Option<&'a mut giants_game::input_context::Process>,
@@ -76,7 +81,20 @@ pub(super) fn sync(
     mut reported: Local<bool>,
 ) {
     let mut cameras = cameras.iter();
-    let Some(camera) = cameras.next() else { return };
+    let Some(camera) = cameras.next() else {
+        if let Some(dialogs) = runtime.dialogs.as_mut()
+            && dialogs.visible.is_some()
+        {
+            dialogs
+                .failure
+                .get_or_insert_with(|| "observed frontend camera owner retired".into());
+            if !*reported {
+                error!("frontend_dialog_refused observed frontend camera owner retired");
+                *reported = true;
+            }
+        }
+        return;
+    };
     if cameras.next().is_some() {
         if let Some(dialogs) = runtime.dialogs.as_mut() {
             dialogs.failure = Some("frontend camera owner ambiguous".into());
@@ -175,6 +193,66 @@ mod tests {
                 .is_err()
         );
         app.world_mut().despawn(camera);
+        app.update();
+        assert!(
+            app.world()
+                .resource::<Runtime>()
+                .dialogs
+                .as_ref()
+                .unwrap()
+                .level()
+                .is_err()
+        );
+    }
+    #[test]
+    fn retired_observed_frontend_cannot_leave_a_stale_base_gate_or_heal_on_replacement() {
+        let mut configuration = crate::startup_configuration::Configuration::begin();
+        let mut app = App::new();
+        app.insert_resource(Runtime {
+            dialogs: configuration.take_dialogs(),
+            ..Default::default()
+        })
+        .add_systems(Update, sync);
+        let camera = app
+            .world_mut()
+            .spawn((
+                Camera {
+                    is_active: false,
+                    ..Default::default()
+                },
+                crate::frontend_scene::FrontendCamera,
+            ))
+            .id();
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<Runtime>()
+                .dialogs
+                .as_ref()
+                .unwrap()
+                .level()
+                .unwrap(),
+            -1
+        );
+        app.world_mut().despawn(camera);
+        app.update();
+        assert!(
+            app.world()
+                .resource::<Runtime>()
+                .dialogs
+                .as_ref()
+                .unwrap()
+                .level()
+                .unwrap_err()
+                .contains("retired")
+        );
+        app.world_mut().spawn((
+            Camera {
+                is_active: false,
+                ..Default::default()
+            },
+            crate::frontend_scene::FrontendCamera,
+        ));
         app.update();
         assert!(
             app.world()

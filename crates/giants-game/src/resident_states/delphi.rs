@@ -13,6 +13,7 @@ enum Entry<'a> {
         context: crate::delphi_water::Context<'a>,
         landing: Option<&'a mut dyn DelphiLandingServices>,
         display: Option<crate::delphi_display::Current<'a>>,
+        camera: Option<crate::delphi_camera::LiveContext<'a>>,
     },
     Controlled {
         manual: crate::delphi_physical::ManualRotation,
@@ -24,6 +25,10 @@ enum Entry<'a> {
         landing: Option<&'a mut dyn DelphiLandingServices>,
         swimming: Option<&'a mut dyn crate::delphi_water::SplashWorld>,
     },
+}
+enum PhaseCamera<'a> {
+    Snapshot(crate::delphi_camera::Context<'a>),
+    Live(crate::delphi_camera::LiveContext<'a>),
 }
 struct TailEntry<'a> {
     session_mode: u32,
@@ -374,6 +379,7 @@ impl Session {
                 context,
                 landing: None,
                 display: None,
+                camera: None,
             },
         )
     }
@@ -396,6 +402,33 @@ impl Session {
                 context: context.water,
                 landing: Some(context.landing),
                 display: context.display,
+                camera: None,
+            },
+        )
+    }
+    /// Water/landing with the real pre-heading camera callback, reading its
+    /// required dialog owner at that phase and writing the shared override.
+    /// Forced-view rendering, targeting and the full primary remain separate.
+    pub fn advance_delphi_camera_water_landing(
+        &mut self,
+        id: Id,
+        e: crate::delphi_physical::Environment<'_>,
+        manual: crate::delphi_physical::ManualRotation,
+        context: crate::delphi_camera::WaterContext<'_>,
+        ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+    ) -> Result<crate::delphi_physical::View, String> {
+        self.advance_delphi_phases(
+            id,
+            e,
+            ground,
+            services,
+            Entry::Water {
+                manual: Some(manual),
+                context: context.water.water,
+                landing: Some(context.water.landing),
+                display: context.water.display,
+                camera: Some(context.camera),
             },
         )
     }
@@ -694,6 +727,7 @@ impl Session {
                 context,
                 landing: owned_landing,
                 display: owned_display,
+                camera: owned_camera,
             } => {
                 landing = owned_landing;
                 display = owned_display;
@@ -701,7 +735,7 @@ impl Session {
                 (
                     true,
                     manual,
-                    None,
+                    owned_camera.map(PhaseCamera::Live),
                     None,
                     None,
                     None,
@@ -725,7 +759,7 @@ impl Session {
                 (
                     true,
                     Some(manual),
-                    camera,
+                    camera.map(PhaseCamera::Snapshot),
                     post,
                     reserve,
                     primary_tail,
@@ -855,18 +889,27 @@ impl Session {
                     let manual = manual.ok_or("Delphi entered camera control absent")?;
                     // Prefix history/rate bookkeeping does not change the
                     // channels or prior caches read by this camera getter.
-                    self.advance_delphi_camera(
-                        id,
-                        crate::delphi_camera::Environment {
-                            local_owner: manual.local_owner,
-                            mode: context.mode,
-                            buttons: u32::from_le_bytes(commands[4..8].try_into().unwrap()),
-                            aspect: context.aspect,
-                            target: context.target,
-                        },
-                        context.state,
-                        pipeline.stamp,
-                    )
+                    let buttons = u32::from_le_bytes(commands[4..8].try_into().unwrap());
+                    match context {
+                        PhaseCamera::Snapshot(context) => self.advance_delphi_camera(
+                            id,
+                            crate::delphi_camera::Environment {
+                                local_owner: manual.local_owner,
+                                mode: context.mode,
+                                buttons,
+                                aspect: context.aspect,
+                                target: context.target,
+                            },
+                            context.state,
+                            pipeline.stamp,
+                        ),
+                        PhaseCamera::Live(context) => self.advance_delphi_camera_from_world(
+                            id,
+                            buttons,
+                            context,
+                            pipeline.stamp,
+                        ),
+                    }
                 }
                 crate::delphi_physical::Phase::DryReset {
                     fields,
@@ -3381,6 +3424,35 @@ mod physical_tests {
                 &mut stamp,
             );
             assert_eq!(result.is_err(), current_player.is_some());
+            assert!(camera.enabled);
+            assert_eq!(view_words(&camera), retained);
+            assert_eq!(stamp.0, before_stamp);
+        }
+        // A live reader is lazy behind selected-owner admission, and its error
+        // cannot silently clear the canonical override or consume an epoch.
+        struct MissingUi(std::cell::Cell<u32>);
+        impl crate::delphi_camera::DialogLevel for MissingUi {
+            fn level(&self) -> Result<i32, String> {
+                self.0.set(self.0.get() + 1);
+                Err("actual frontend has not been observed".into())
+            }
+        }
+        let missing_ui = MissingUi(std::cell::Cell::new(0));
+        for current_player in [None, Some(camera_owner)] {
+            let result = session.advance_delphi_camera_from_world(
+                camera_owner,
+                0,
+                &mut crate::delphi_camera::LiveContext {
+                    state: &mut camera,
+                    current_player,
+                    dialogs: &missing_ui,
+                    aspect: f32::NAN,
+                    target: Some(foreign),
+                },
+                &mut stamp,
+            );
+            assert_eq!(result.is_err(), current_player.is_some());
+            assert_eq!(missing_ui.0.get(), u32::from(current_player.is_some()));
             assert!(camera.enabled);
             assert_eq!(view_words(&camera), retained);
             assert_eq!(stamp.0, before_stamp);

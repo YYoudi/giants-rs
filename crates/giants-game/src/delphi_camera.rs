@@ -33,6 +33,32 @@ pub struct DialogEnvironment<'a, K> {
     pub target: Option<crate::resident_states::Id>,
 }
 
+/// Required live dialog owner. An absent, failed or unobserved UI producer must
+/// return an error rather than manufacture the base level.
+pub trait DialogLevel {
+    fn level(&self) -> Result<i32, String>;
+}
+impl<K: Copy + Eq> DialogLevel for crate::dialog_stack::State<K> {
+    fn level(&self) -> Result<i32, String> {
+        crate::dialog_stack::State::level(self)
+    }
+}
+/// Live world inputs reborrowed at the actual pre-heading callback. The selected
+/// player is independent of the preceding viewport/camera owner.
+pub struct LiveContext<'a> {
+    pub state: &'a mut State,
+    pub current_player: Option<crate::resident_states::Id>,
+    pub dialogs: &'a dyn DialogLevel,
+    pub aspect: f32,
+    pub target: Option<crate::resident_states::Id>,
+}
+/// Additive water/landing composition. Older supplied-snapshot controlled APIs
+/// retain their explicit boundaries; neither variant acknowledges a full primary.
+pub struct WaterContext<'a> {
+    pub camera: LiveContext<'a>,
+    pub water: crate::resident_states::DelphiLandingWater<'a>,
+}
+
 /// Base class-3 third-person profile from user-supplied initialized PC data.
 /// No native code is executed. Dynamic profile selection and lens effects are
 /// separate; the acquired layout is not authentication or cross-build parity.
