@@ -218,6 +218,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('57a6c15df729acf8c5
 # Reviewed minimal grab-selector navigation only; unknown attribution and the
 # missing ordinary hold/throw consumer stay explicit. Exact blob and sole path.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('192ec1b8302dedf7a3578474cdbab8cc439ef9bafa4bea5b1589d1bfd084204c')
+# Reviewed concurrent minimal no-target Kabuto navigation revisions only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '4d60d2742be90e72f0c6fa4f139f5141330f6e9bbc78061d1afcb019ab2d0185',
+    '8ece7fa3cfca859b9ea9d542d9d1a9c040ff60b4adf428f66a7bc7ad737f3998',
+})
 # Concurrent minimal index adds process/configuration guard search routes only;
 # the existing unknown attribution and no-layout-import qualifications remain.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('5f479681589fc1461eab9ded86dba93f9916c8b0852975d36d2e5738753a5d4e')
@@ -383,6 +388,8 @@ for _reviewed_swim_image in (
     '6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5',
     'c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281',
     'd991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53',
+    '4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147',
+    'cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702',
 ):
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_swim_image}.webp'] = _reviewed_swim_image
 
