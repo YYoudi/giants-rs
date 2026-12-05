@@ -184,6 +184,94 @@ mod tests {
         calls: u32,
         fail: bool,
     }
+    #[test]
+    fn corpse_keeps_real_perception_before_its_countdown_service() {
+        let mut primary = state();
+        primary.entry.mode = 94;
+        primary.entry.flags = 0x40000010;
+        primary.primary = [44, 0, 0, 0, 0, 0, 0, 0, 0];
+        primary.retaliation = None;
+        primary.effect = None;
+        let candidates = [Candidate {
+            id: 7,
+            class: 2,
+            state: 2,
+            active: 0,
+            personality: 1,
+            control: 0,
+            position: [0.; 3],
+            damage: 0.,
+            limit: 100.,
+            parent_present: false,
+        }];
+        let frame = Frame::new(&candidates, &[7]).unwrap();
+        let mut corpse = crate::state23_damage::State::<u32, u32> {
+            id: 1,
+            class: 73,
+            limit: 40.,
+            damage: 50.,
+            mode: 94,
+            action: 0,
+            flags: 0x40000010,
+            personality: 0xe00,
+            control: 0,
+            timer: 1.25,
+            position: [0.; 3],
+            parent: None,
+            owner: None,
+            retaliation: None,
+            target: None,
+            group: None,
+            group_index: -1,
+            effect: None,
+        };
+        struct Mana;
+        impl crate::ripper_corpse::Services<u32, u32> for Mana {
+            fn create_mana(
+                &mut self,
+                corpse: &crate::state23_damage::State<u32>,
+                _: f32,
+                _: &mut Random,
+            ) -> Result<bool, String> {
+                assert_eq!(corpse.retaliation, Some(7));
+                assert_eq!(
+                    corpse.timer.to_bits(),
+                    f32::from_bits(0x3f9e_eeef).to_bits()
+                );
+                Ok(false)
+            }
+        }
+        let mut machine = Machine::new(primary);
+        let mut random = Random(1);
+        let outcome = machine
+            .advance_corpse(
+                FrameInput {
+                    context: context(),
+                    frame: &frame,
+                    range: 100.,
+                },
+                &mut corpse,
+                1. / 120.,
+                crate::ripper_corpse::Parameters {
+                    large_mana: 1.,
+                    medium_mana: 1.,
+                },
+                &mut random,
+                &mut Mana,
+                &mut Backend {
+                    removals: 0,
+                    sounds: 0,
+                    fail_sound: true,
+                },
+            )
+            .unwrap();
+        assert_eq!(outcome, Outcome::CompletedCorpse);
+        assert_eq!(machine.state().retaliation, Some(7));
+        assert_eq!(
+            random.0, 1,
+            "read-only perception and no-recipient mana consume no draws"
+        );
+    }
     impl Services<u32, u32> for InitialAudio {
         fn owner_sound(
             &mut self,
@@ -1704,7 +1792,7 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn advance_corpse(
         &mut self,
-        context: Context,
+        input: FrameInput<'_, K>,
         corpse: &mut crate::state23_damage::State<K, E>,
         global_seconds: f32,
         parameters: crate::ripper_corpse::Parameters,
@@ -1721,14 +1809,27 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
             return Err("corpse primary requires its idle completed lethal owner".into());
         }
         let result: Result<Outcome, String> = (|| {
-            let Some(entry) =
-                state23_entry::ordinary_prefix(self.state.entry, context).map_err(str::to_owned)?
+            let Some(entry) = state23_entry::ordinary_prefix(self.state.entry, input.context)
+                .map_err(str::to_owned)?
             else {
                 return Ok(Outcome::Skipped);
             };
             self.state.entry = entry;
             self.state.steering.flags = entry.flags;
             self.state.steering.commands[..4].copy_from_slice(&entry.packed.to_le_bytes());
+            // The original common body still performs its real lookup before
+            // the corpse countdown. A dead source does not invent an empty
+            // perception provider or preserve stale retaliation implicitly.
+            self.state.retaliation = input
+                .frame
+                .select(Query {
+                    position: entry.position,
+                    retained_timer: entry.retained_timer,
+                    range: input.range,
+                    previous: self.state.retaliation,
+                })
+                .map_err(str::to_owned)?;
+            corpse.retaliation = self.state.retaliation;
             corpse.flags = entry.flags;
             let corpse_result = crate::ripper_corpse::ripper_death_logic(
                 corpse,

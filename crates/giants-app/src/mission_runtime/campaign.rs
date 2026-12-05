@@ -22,9 +22,20 @@ impl State {
         packet: &giants_game::mission_loading::PreparedMission,
         plan: &giants_game::instances::Plan,
     ) -> Result<Self, String> {
+        let loaded = mission_notice::Loaded::from_parsed(packet)?;
+        let program = mission_objectives::Program::prepare(packet, plan)?;
+        if loaded.scenario != program.scenario_index
+            || loaded.required != program.required
+            || loaded.prefix != program.prefix
+        {
+            return Err("objective program differs from its parsed counter owner".into());
+        }
         Ok(Self {
-            program: mission_objectives::Program::prepare(packet, plan)?,
-            progress: Default::default(),
+            program,
+            progress: mission_notice::State {
+                counter: loaded.counter,
+                ..Default::default()
+            },
             completed: false,
             queued: false,
             consumed_deaths: Default::default(),

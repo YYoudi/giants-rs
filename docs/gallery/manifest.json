@@ -4280,10 +4280,24 @@
     "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
     "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262",
     "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp": "fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c",
+    "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp": "4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77",
     "media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp": "953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2",
-    "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp": "db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0"
+    "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp": "db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0",
+    "media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp": "afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0"
   },
   "screenshots": [
+    {
+      "title": "Kabuto camera repair retained with current main services",
+      "image": "media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp",
+      "commit": "40aca0f06e80785c9be81e65bb672ef9750cf8ae",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source combines main 3c8d51ec with Kabuto and retains corrected screen-side bindings and terrain camera uploads. First entry leaves zero entities/audio owners before re-entry. Key/mouse resources and offscreen focus are supplied; sustained Windows input remains unverified. Separate CPU contacts consume actual common Ripper death-child geometry; this image is not rendered combat evidence. Lower-leg cropping remains visible. Combat input, feeding, growth, full initialization and fidelity remain open. Source build only; no new public download. Exact executable SHA256: 9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db."
+    },
+    {
+      "title": "Kabuto terrain camera synchronization repair",
+      "image": "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp",
+      "commit": "6f60783ad52193e4b2cd86acaa97af4c421fa3d8",
+      "caption": "Actual common-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source fixes reversed side bindings and terrain retaining its entry camera while objects moved. Actual terrain clip and both UV uploads match the published camera throughout both sessions. First entry retires all entities/audio owners before re-entry. Key/mouse resources and offscreen focus are supplied; sustained Windows input remains unverified. Lower-leg cropping remains visible. Combat, feeding, growth, full initialization and fidelity remain open. Source build only; no new public download. Exact executable SHA256: 8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201."
+    },
     {
       "title": "Kabuto menu movement with current main contacts retained",
       "image": "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp",

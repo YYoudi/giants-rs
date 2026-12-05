@@ -96,6 +96,14 @@ pub(super) fn same_static_platform_projection(
 }
 
 impl Effects {
+    pub(super) fn world_inputs(
+        &self,
+    ) -> (
+        &[giants_game::actor_environment::Collider],
+        &giants_game::declared_platform_scene::Prepared,
+    ) {
+        (&self.world.objects, &self.platforms)
+    }
     pub(super) fn load(
         ticket: u64,
         plan: &Plan,
@@ -234,9 +242,11 @@ impl<D: giants_game::actor_retirement::Services> giants_game::actor_retirement::
 }
 impl State {
     pub(in crate::mission_runtime) fn impact_geometry_pending(&self) -> bool {
-        self.effects
-            .as_ref()
-            .is_some_and(|effects| effects.awaiting_geometry)
+        self.death_geometry_pending()
+            || self
+                .effects
+                .as_ref()
+                .is_some_and(|effects| effects.awaiting_geometry)
     }
     pub(in crate::mission_runtime) fn impact_snapshot(&self) -> Option<([f32; 3], u64)> {
         self.effects.as_ref()?.last_impact

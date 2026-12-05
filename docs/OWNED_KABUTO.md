@@ -1,5 +1,169 @@
 # Owned cold Kabuto construction
 
+## Common main death-effect integration - source dependency, 5 December 2026
+
+The Kabuto branch now includes main `3c8d51ec` and reuses its medium/large
+Ripper piece, spray and emission owners. The shared death population consumes
+Kabuto's real source step, terrain, retained declared colliders, current platform
+owners, slow areas and RNG without constructing a Mecc controller frame. Every
+fixed step consumes the actual common geometry before effect cleanup and the
+next step. Missing world/context owners and individual graph failures remain
+explicit. The state1 health-drop branch remains skipped through the acquired
+callback guard; no Mecc rates or health item are fabricated.
+
+The installed two-entry lethal-contact control requires real child owners beyond
+the hidden carrier, a failure-free graph and actual child geometry. This is a
+CPU/source-render-input result, not a new GPU death capture or ordinary attack
+availability. Further normally selected attack profiles, rendered combat and
+individual corpse retirement remain open.
+
+The exact combined GNU source build is
+`40aca0f06e80785c9be81e65bb672ef9750cf8ae`, executable SHA256
+`9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db`.
+Two rendered common-menu entries pass supplied movement/look, standing/running
+jump, natural landing/recovery, release and clean intervening retirement, with
+terrain clip/both UV upload checks. The inspected capture retains lower-leg
+cropping. The local launcher now selects this build; no public preview ZIP is
+created. Workspace 1,174 portable tests, strict GNU Clippy, seven installed
+Kabuto menu controls, six shared installed regressions and 45 Python checks pass.
+The contact pilot collects 6,364 actual child draw packets per entry; that CPU
+geometry evidence is distinct from the movement-only graphical control.
+
+## Keyboard direction and terrain camera repair - 5 December 2026
+
+The Kabuto host maps named left/right actions to their actual screen direction,
+including saved bindings. A regression projects acquired movement targets through
+the source camera at five headings. Shared native channel/force kernels remain
+unchanged. The normal and diagnostic camera publishers now update the common
+terrain clip/UV, sky, underside and water materials after publishing the camera;
+previously only the object view followed Kabuto. The graphical input control
+checks the actual terrain buffer uploads against the current published camera.
+Exact GNU build `6f60783ad52193e4b2cd86acaa97af4c421fa3d8`, executable
+SHA256 `8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201`,
+passes two rendered common-menu entries with supplied keyboard/mouse resources,
+movement, standing/running jump, natural landing/recovery, release and clean
+intervening retirement. Terrain clip and both UV uploads match the published
+camera throughout. The inspected capture shows the current terrain and objects
+after camera movement; lower-leg cropping remains. This is a source build, not a
+new public download or proof of sustained Windows input. Portable workspace
+1,172 tests, strict GNU Clippy, seven installed menu controls and 45 Python
+checks pass. Ordinary combat availability and full fidelity remain open.
+
+## Corpse continuity - source dependency, 5 December 2026
+
+The earned lethal-contact control now checks 241 post-hit samples in each
+of two menu-owned entries, including real corpse callbacks with world geometry,
+perception, primary/motion/secondary, animation and finalization until source
+expiry. The count is continuation samples, not 241 fresh callback receipts.
+The original dead body is
+hidden by its actual draw flags; it is not forced visible. The shared death
+effect executor's earlier fragment/spray initialization refusal is superseded
+by the common main integration above. GPU death feedback and individual
+expired-corpse retirement remain open.
+
+The cold state1 player's actual constructor health header is owned separately
+from Mecc movement rates. Native controls show that corpse perception precedes
+the countdown and can update retaliation; the runtime preserves that query.
+Portable tests and the seven installed menu controls pass. This remains a
+dependency: ordinary attacks, feeding and growth are unavailable.
+
+## First earned Ripper death - source integration, 5 December 2026
+
+The installed normal-menu CPU pilot now completes the actual first contact:
+source strength50 against the real unmarked Ripper's limit40, canonical damage50
+and death mode94, three complete shared impact families, a real prepared death
+effect context and both positional death-sound requests. The callback uses the
+common Ripper consumers without a Mecc projectile or completed AI frame.
+The actual state1 player skips the health-drop branch; no fake drop is supplied.
+
+The cold constructor supplies the independently checked null source-owner
+relation. The common wrapper consumes the target's actual one-shot40 into a
+separate source-world hit score, clears that actor word and returns through its
+unmarked objective finalizer. The objective counter stays0. The marked
+class1207/state61 mission owner still needs its own real producer/context.
+Missing source-owner or marked-finalizer providers remain explicit refusals.
+
+Two fresh menu-owned entries pass the earned hit, 240 released continuation
+cycles, current body/camera, one-shot score and clean owner retirement/re-entry.
+Only movement/look/attack commands guide the pilot; no pose, target, damage,
+health, readiness or completed NPC frame is injected. Separate original-PC
+controls cover eight lethal wrapper/callback/finalizer cases with supplied
+effect boundaries, 144 outer wrappers with supplied callback outcomes and three
+reset slices. Those supplied boundaries do not establish live effects or native
+initialization; prototype PS2 correspondence remains unknown.
+
+This is CPU/runtime integration, **not ordinary combat availability**. Ordinary
+attack remains disabled. Death-effect execution/rendering, corpse continuity,
+actual playback, further attack profiles and real keyboard/mouse combat still
+need their producer/consumer validation. The exact graphical movement build and
+download receipt below are unchanged. Capture, feeding, growth, full native
+initialization, campaign completion and fidelity remain open.
+
+## Earlier parsed-counter and common-hit-guard checkpoint
+
+Kabuto's ordinary entry now owns the counter written by the actual source parse,
+independently of objective-predicate admission. It retains the exact request,
+scenario, slot, required count and prefix. Unsupported objectives remain an
+explicit error, rather than becoming an empty program. The common Mecc campaign
+also reads this counter projection; Kabuto keeps one owner instead of allocating
+a second campaign counter. Pending pickup, suppression and clocks are separate
+owners, not supplied by this projection.
+
+The hit continuation reads the existing process/configuration owner with the
+matching actual source scope and routes the owned target through `hit_routing`.
+Missing launch configuration, missing parsed counter, foreign scope and unknown
+process transitions refuse the request. A retained guard value cannot replace
+a missing counter owner. The next explicit refusal is the real Ripper damage
+service; ordinary attack is still disabled and no damage is applied.
+
+Read-only inspection of the first Kabuto record distinguishes its marked
+class1207/state61 objective from the unmarked Ripper used by the contact control.
+No Ripper hit or mesh removal is credited as that mission's completion.
+Seventy-two original offline wrapper controls execute the actual dispatch,
+nonlethal callback and objective finalizer with supplied fields/guards and
+absent sound/zero-count blood. Their living marked/unmarked targets leave the
+deliberately unavailable mission-counter context unread. This does not establish
+live damage services, particles, playback, death or campaign completion.
+Validation passes 1,169 portable tests (349 external controls ignored), strict
+workspace/all-target GNU Clippy, seven installed Kabuto menu controls, the
+separate Mecc/Kabuto parsed-counter control and six shared installed
+Mecc/Delphi/NPC/platform/house regressions. Forty-five Python checks pass.
+No new graphics receipt or downloadable preview is created by this source work.
+
+## Pending-contact effects - source work in progress, 5 December 2026
+
+The menu-owned supplied-command contact now reaches the acquired hit helper
+after its real retained animation-window trigger. Three complete impact families
+use the existing Session factory, source resources and shared ANM epoch. The
+current definition index travels with the earned pending sample; an expired
+earlier range observation is not substituted for that caller record.
+
+Two fresh source entries construct three centers and eighteen linked children
+at the actual sampled contact, retain the canonical target on the following
+common-hit-wrapper refusal, reject replay without extra draws/actors/epochs,
+and retire the whole scope. This is a CPU integration control, not a rendered
+attack, applied damage or ordinary combat availability. Ordinary attack remains
+disabled. The next consumer is the common wrapper and its real target receiver,
+including health, blood/audio, death and wrapper accounting when reached.
+
+The helper matches 140 complete original offline controls with supplied field,
+random and downstream-entry inputs. Separate controls execute 128 original
+material-helper/descriptor-lookup compositions and 36 nonlethal Ripper callbacks
+with the relevant action kinds and a Kabuto-shaped source. Their supplied banks,
+TLS state and absent/zero-count services do not establish live initialization,
+particles, playback, lethal services or complete hit delivery. In this acquired
+PC profile the material helper consumes selection draws and discards pure
+descriptor-lookup returns; it does not play positional sounds. No synthetic
+audio acknowledgment is introduced. Prototype PS2 attribution remains unknown.
+
+This source work does not replace the exact graphical movement build below or
+the separately pinned Windows download. Combat, capture, feeding, growth,
+native initialization, complete campaign and fidelity remain open.
+Validation passes 1,169 portable workspace tests (348 external controls ignored),
+the 140-case private helper comparison, strict workspace/all-target GNU Clippy,
+seven installed normal-menu Kabuto controls and 45 Python checks. These checks
+add no rendered, Windows-device or published-download acceptance.
+
 ## Latest combined-main receipt - 5 December 2026
 
 Source `697fd8bc5c71b053bc0f765e70c807b153061295` also retains main `7784017c`'s

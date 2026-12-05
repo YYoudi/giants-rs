@@ -3,6 +3,79 @@
 use super::*;
 use giants_game::mission_guard_state::Scope;
 impl Runtime {
+    /// The Kabuto path owns its parsed source counter even while a declared
+    /// objective predicate is unavailable. This neither admits that predicate
+    /// nor substitutes an empty program or counter for a missing owner.
+    pub(super) fn kabuto_hit_context(
+        &mut self,
+        ticket: u64,
+    ) -> Result<giants_game::hit_routing::Context, String> {
+        let a = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto combat mission absent")?;
+        let owner = a.player_owner()?;
+        if a.campaign.is_some()
+            || a.resident_states
+                .get(owner)
+                .is_none_or(|actor| actor.class != 1 || actor.seed.storage.state() != 1)
+            || a.resident_states
+                .kabuto_group(owner)
+                .is_none_or(|g| g.cleaned_up())
+        {
+            return Err(
+                "Kabuto combat requires its own live source and canonical progress owner".into(),
+            );
+        }
+        let entry = a
+            .kabuto_resources
+            .as_ref()
+            .ok_or("Kabuto combat source entry absent")?
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let loaded = entry.progress.as_ref().map_err(Clone::clone)?;
+        if !loaded.matches(&a.payload.packet)? || loaded.required <= 0 {
+            return Err("Kabuto combat source counter declaration absent or foreign".into());
+        }
+        if a.payload
+            .packet
+            .mission
+            .as_ref()
+            .ok_or("Kabuto combat mission stream absent")?
+            .commands
+            .iter()
+            .any(|&(_, op)| op == 18)
+        {
+            return Err("Kabuto combat requires actual timed-failure producer".into());
+        }
+        let scope = Scope {
+            ticket,
+            scenario: loaded.scenario,
+            slot: loaded.slot,
+        };
+        let process = self
+            .normal_combat_globals
+            .as_mut()
+            .ok_or("Kabuto combat requires actual launch configuration owner")?;
+        match process.scope() {
+            Some(previous) if previous != scope => {
+                return Err("combat process still belongs to another live source scenario".into());
+            }
+            None => process.begin_scenario(scope)?,
+            _ => {}
+        }
+        if loaded.counter as i32 >= loaded.required {
+            process.require_unbound_transition(
+                ticket,
+                "Kabuto source completion precheck/clock/health-suppression writer",
+            )?;
+        }
+        Ok(giants_game::hit_routing::Context {
+            blocked: process.world_guards(ticket)?,
+            mode: 0,
+        })
+    }
     pub(super) fn bind_normal_combat_globals(&mut self, ticket: u64) -> Result<(), String> {
         let a = self
             .active

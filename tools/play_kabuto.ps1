@@ -71,8 +71,20 @@ try {
         $env:GIANTS_INSPECTION_FONT = $savedEnvironment['GIANTS_INSPECTION_FONT']
     }
     New-Item -ItemType Directory -Force -Path $UserDataRoot | Out-Null
-    & $executable --mecc-menu --data-root $DataRoot --user-data-root $UserDataRoot
-    if ($LASTEXITCODE -ne 0) { throw "Common application exited with code $LASTEXITCODE." }
+    # GUI-subsystem applications may return from PowerShell's call operator
+    # without setting LASTEXITCODE. Wait explicitly, preserving the launch
+    # environment and passing paths as separate arguments (including spaces).
+    $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = $executable
+    $startInfo.UseShellExecute = $false
+    foreach ($argument in @('--mecc-menu', '--data-root', $DataRoot, '--user-data-root', $UserDataRoot)) {
+        $startInfo.ArgumentList.Add($argument)
+    }
+    $gameProcess = [System.Diagnostics.Process]::Start($startInfo)
+    try {
+        $gameProcess.WaitForExit()
+        if ($gameProcess.ExitCode -ne 0) { throw "Common application exited with code $($gameProcess.ExitCode)." }
+    } finally { $gameProcess.Dispose() }
 } finally {
     Get-ChildItem Env: | Where-Object Name -Like 'GIANTS_*' | ForEach-Object {
         [Environment]::SetEnvironmentVariable($_.Name, $null, 'Process')

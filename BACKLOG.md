@@ -465,6 +465,52 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Owner-reported ordinary input/rendering defects take priority: the Kabuto host
+now resolves left/right to their actual screen directions and publishes the
+camera to terrain clip/UV, sky, underside and water materials, alongside the
+existing object view. The directional regression covers saved bindings and five
+headings; the graphical control checks actual terrain uploads. Exact replacement
+build and rendered acceptance are recorded in OWNED_KABUTO.md.
+
+The earned first Ripper hit now completes its bounded CPU/runtime path: actual
+strength50/limit40, death mode94, shared impact/death-context/audio requests,
+independent one-shot world score40 and unchanged objective counter0. Two fresh
+menu-owned entries pass the contact, 241 post-hit samples, real corpse callbacks until expiry, released continuation and clean
+retirement/re-entry. The callback reuses common Ripper services with the actual
+state1 source, not a Mecc projectile or supplied completed AI. Native controls
+retain their supplied effect/callback boundaries; see OWNED_KABUTO.md.
+Corpse perception, animation and world finalization now use the shared services;
+the native hidden-body flag remains intact. The branch now includes main 3c8d51ec
+shared pieces, spray, emission and geometry cleanup; the installed two-entry
+contact requires actual child geometry. GPU combat feedback, further ordinary
+attack profiles and individual corpse retirement remain open.
+Next connect and inspect the actual death-effect feedback and remaining
+ordinary attack profiles, then validate real controls before enabling combat.
+Marked mission completion, capture, feeding and growth remain open. The existing
+graphical movement build and download receipt are unchanged.
+
+The earlier source checkpoint retains the parsed mission counter independently of an
+unavailable predicate program, then obtains the actual persistent process
+guards and shared owned-actor hit route. Missing/foreign counter and configuration
+owners refuse lazily at the reached contact. The source declaration's marked
+class1207/state61 owner is distinct from the real unmarked Ripper struck by the
+pilot; neither a Ripper hit nor mesh removal supplies its mission credit.
+That checkpoint preceded actual Ripper damage/blood/audio/death and the
+wrapper accounting described above. Ordinary attack remains disabled; this does not
+replace the graphical movement build or published preview receipt.
+
+The earlier basic-action dependency targeted the ordinary mission's
+real Ripper. Its source-only CPU wiring advanced the retained contact
+through the hit helper and three actual shared impact families, then refuses
+the missing common wrapper/recipient. Two fresh entries preserve the real target,
+all completed effects and replay quarantine with clean whole-scope retirement.
+The helper has a 140-case original offline comparison. Its material dependency
+is a descriptor lookup without playback in this acquired PC profile, not a
+missing positional-audio acknowledgment. Bind the real wrapper context, Ripper
+health/blood/audio/death and accounting before enabling ordinary attacks; reuse
+the common services rather than the Mecc pistol owner. See OWNED_KABUTO.md for
+the CPU boundaries. The graphical movement receipt/download below is unchanged.
+
 Latest combined source `697fd8bc` also retains main `7784017c` state0 projectile
 contacts. Its exact build repeats both graphical Kabuto movement/camera/jump/
 recovery/release entries with clean intervening retirement. Seven normal-menu

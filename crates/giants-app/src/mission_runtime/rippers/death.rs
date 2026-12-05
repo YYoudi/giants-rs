@@ -12,6 +12,17 @@ use giants_game::{
     },
     ripper_health_drop,
 };
+pub(in crate::mission_runtime) struct WorldFrame<'a> {
+    pub ticket: u64,
+    pub sample: u64,
+    pub seconds: f32,
+    pub resources: &'a giants_game::scene_resources::SceneResources,
+    pub world: &'a giants_game::WorldAsset,
+    /// None selects this population's retained declared-world collider owner,
+    /// also used by the Kabuto corpse callbacks; never an empty/default scene.
+    pub objects: Option<&'a [giants_game::actor_environment::Collider]>,
+    pub areas: &'a [giants_game::object_time::SlowArea],
+}
 pub(super) struct Effect {
     population: Population,
     awaiting_geometry: bool,
@@ -50,7 +61,21 @@ impl Services<'_> {
 }
 impl PartialPistolDeathServices for Services<'_> {
     fn check(&self, session: &Session, actor: &RipperDamageState) -> Result<(), String> {
-        self.factory.map_err(Clone::clone)?;
+        self.check_callback(session, actor, true)
+    }
+}
+impl Services<'_> {
+    /// Validate only services reached by the actual callback branch. A state1
+    /// player skips the health-drop branch before its random selection.
+    pub(super) fn check_callback(
+        &self,
+        session: &Session,
+        actor: &RipperDamageState,
+        health_drop: bool,
+    ) -> Result<(), String> {
+        if health_drop {
+            self.factory.map_err(Clone::clone)?;
+        }
         if let Some((marker, 219)) = actor.owner {
             session.check_ripper_lethal_surface_marker(actor.id, marker)?;
         }
@@ -74,11 +99,12 @@ impl PartialPistolDeathServices for Services<'_> {
         session.check_ripper_corpse_without_mana()?;
         let selection = self.selection(session, actor.position)?;
         let lite = selection.prefer_lite()?;
-        for name in if actor.class == 230 {
+        let names = if actor.class == 230 {
             ["fx_ripper_death_large", "fx_ripper_large_health"]
         } else {
             ["fx_ripper_death_medium", "fx_ripper_medium_health"]
-        } {
+        };
+        for name in names.into_iter().take(if health_drop { 2 } else { 1 }) {
             let (_, entry) = self
                 .image
                 .adaptive_find(name, lite)
@@ -286,31 +312,57 @@ impl State {
         session: &mut Session,
         frame: &live::Frame<'_>,
         random: &mut Random,
-    ) {
-        let Some(contexts) = self.contexts.as_mut() else {
-            return;
-        };
-        let Some(shared) = self.effects.as_mut() else {
-            return;
-        };
+    ) -> Result<(), String> {
+        self.advance_death_effects_world(
+            session,
+            WorldFrame {
+                ticket: frame.ticket,
+                sample: frame.sample,
+                seconds: frame.seconds,
+                resources: frame.resources,
+                world: frame.world,
+                objects: Some(frame.objects),
+                areas: frame.areas,
+            },
+            random,
+        )
+    }
+    /// Actual current world providers; no fabricated controlled-Mecc frame.
+    pub(in crate::mission_runtime) fn advance_death_effects_world(
+        &mut self,
+        session: &mut Session,
+        frame: WorldFrame<'_>,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        self.view(session, frame.ticket)?;
+        if self.death_effects.is_empty() {
+            return Ok(());
+        }
+        let contexts = self
+            .contexts
+            .as_mut()
+            .ok_or("death execution context owner absent")?;
+        let shared = self
+            .effects
+            .as_mut()
+            .ok_or("death effect world owner absent")?;
         for effect in &mut self.death_effects {
             if effect.failure.is_some() || effect.population.settled() {
                 continue;
             }
             let result = (|| -> Result<(), String> {
-                let pubs = shared
-                    .platforms
-                    .refresh_current_pubs(session, frame.objects)?;
+                let objects = frame.objects.unwrap_or(&shared.world.objects);
+                let pubs = shared.platforms.refresh_current_pubs(session, objects)?;
                 if !super::impacts::same_static_platform_projection(
                     &shared.world.objects,
-                    frame.objects,
+                    objects,
                     &pubs,
                 ) {
                     return Err("death effect requires the current declared platform owner".into());
                 }
                 let mut world = giants_game::cinematic_timed::world::World::new(
                     &frame.world.terrain,
-                    frame.objects,
+                    objects,
                     &[],
                     shared.platforms.inputs(),
                     frame.seconds,
@@ -356,6 +408,7 @@ impl State {
                 effect.failure = Some(error);
             }
         }
+        Ok(())
     }
     /// Clean this family's real expired owners only after geometry consumed the
     /// frame. A failure stays scoped to its effect, without a successful ack.
@@ -388,5 +441,34 @@ impl State {
                 }
             }
         }
+    }
+    pub(super) fn death_geometry_pending(&self) -> bool {
+        self.death_effects
+            .iter()
+            .any(|effect| effect.awaiting_geometry && effect.failure.is_none())
+    }
+    #[cfg(test)]
+    pub(in crate::mission_runtime) fn death_effect_owns(&self, id: Id) -> bool {
+        self.death_effects
+            .iter()
+            .any(|e| e.population.actors().any(|actor| actor == id))
+    }
+    #[cfg(test)]
+    pub(in crate::mission_runtime) fn death_effect_observation(
+        &self,
+    ) -> Result<(usize, usize, bool), String> {
+        for effect in &self.death_effects {
+            if let Some(error) = &effect.failure {
+                return Err(error.clone());
+            }
+        }
+        Ok((
+            self.death_effects.len(),
+            self.death_effects
+                .iter()
+                .map(|e| e.population.actors().count())
+                .sum(),
+            self.death_geometry_pending(),
+        ))
     }
 }

@@ -690,6 +690,9 @@ mod tests {
                 global_request: false,
                 protocol_error: None,
                 sound: &mut sound,
+                receiver: &mut |_, _, _, _, _| {
+                    Err("source query control has no hit recipient".into())
+                },
             };
             let resources = factory
                 .advance_resources(&mut session, owner, 1, &mut services)
