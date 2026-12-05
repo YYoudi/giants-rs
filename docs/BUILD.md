@@ -1,14 +1,30 @@
 # Build on Windows with MinGW
 
-The installed `source_kabuto_` App controls include the common menu owner's
-bounded idle -> supplied turn/look/walk -> release -> cleanup -> fresh-entry
-sequence. The projection-asset walk now earns900 forward cycles with current
-body/camera and source impact callbacks, ANM/shared epoch and children-first
-retirement. It removes378 expired actors. A longer idle control preserves the
-actual cycle237 random-variation refusal and replay quarantine. These controls
-use supplied input; ordinary gameplay admission, hardware input, dynamic GPU
-output, retained footprint rendering and initializer/device consumers remain
-unverified.
+The installed `source_kabuto_` App controls now include 1,200 continuous idle
+cycles and two common-menu-owned sequences of 400 idle/400 turn-look-walk/400
+released cycles, cleanup and fresh entry. They resolve the former cycle 237
+random-idle refusal with actual shared random, owned sound requests, loaded
+static terrain and the retained post-heading direction. The 900-cycle walking
+control still exercises current body/camera and source impact lifecycle.
+These are supplied-input CPU controls: ordinary admission, hardware input,
+dynamic GPU output, retained footprint rendering and initializer/device consumers
+remain unverified. No forced clip or synthetic readiness is used.
+
+Optional private original-PC controls for that following caller and its direction:
+
+```powershell
+cargo test --locked -p giants-game source_kabuto_random_idle_matches_original_caller_and_service_order --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_idle_forward_matches_original_post_orientation_prefix --target x86_64-pc-windows-gnu -- --ignored
+```
+
+`GIANTS_KABUTO_RANDOM_IDLE` supplies sixteen identity-bound original caller cases;
+random answers, terrain heights, offline and sound endpoints are supplied. It
+compares scratch words, sampled points and cross-service order. The separate
+`GIANTS_KABUTO_IDLE_PREFIX` fixture has five original post-orientation vectors
+with supplied yaw/header/PC math setup. Neither proves native RNG/audio stream
+interleaving, process initialization, playback or ordinary gameplay. Keep these
+inputs and reports private. The prior 1,024-case no-target caller control remains
+separate under `GIANTS_KABUTO_IDLE_CONTROL`.
 
 The optional positive-mode foot-contact comparison requires a private,
 identity-bound `GIANTS_KABUTO_CONTACT_CONTROL` fixture:

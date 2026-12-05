@@ -14,12 +14,23 @@ The last draw-owner check retains 154 live family handles. Impact drawing, the
 retained footprint queue, material device routing and initializer consumers remain
 required. No ordinary controls or new preview are enabled by this checkpoint.
 
-The longer idle probe identifies a concrete earlier everyday blocker: cycle237
-requires the random idle continuation. Cycles1..236 complete; the reached missing
-consumer retains its prefix and quarantines replay. Do not mask this with a
-forced clip, altered RNG or a readiness flag. Acquire and connect that exact
-following-caller route next, then its required visible effects before ordinary
-menu/input acceptance. Keep the 900-cycle walking result separate from idle.
+The former cycle 237 idle refusal is resolved by the real following-caller
+consumer. It uses the mission's shared integer random state, owned sound requests
+and loaded static-terrain queries. The post-heading direction is produced in the
+motion prefix and retained for the later probes; a missing direction refuses.
+Sixteen original-PC caller controls agree on scratch words, ground points, sounds
+and service ordering with supplied random/height/offline endpoints. Five original
+post-orientation prefix controls separately agree on the retained direction.
+Neither control establishes native RNG/audio interleaving or process readiness.
+
+The installed driver completes 1,200 supplied idle cycles. The actual common menu
+owner additionally completes 400 idle,400 turn/look/walk and400 released cycles,
+then cleans up and enters a fresh owner; that sequence passes on both tickets.
+Body/camera stay current, and owned projection meshes/images/materials retire.
+This remains CPU/source evidence. The first ordinary-entry work is now the actual
+impact draw and retained footprint/device/initializer consumers, followed by real
+menu/keyboard/mouse validation. Special actions, targets and full fidelity remain
+open; no readiness flag, default terrain or forced idle clip is substituted.
 
 Earlier intermediate dependency: the menu-owned source driver reaches its
 first foot contacts using the installed texture and real Bevy mesh/material assets.

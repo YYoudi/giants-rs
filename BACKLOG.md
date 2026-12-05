@@ -200,10 +200,15 @@ negative control protects the whole family while an outside owner refers to it.
 The earlier frame275 creation refusal is resolved; its failed receipt is retained.
 These are source actors and CPU assets, not an ordinary input/rendered session.
 
-The longer ordinary-idle probe now identifies the first controller blocker:
-cycles1..236 complete, then cycle237 requires the random idle continuation.
-The prefix and replay quarantine are retained. The successful walk does not
-establish continuous waiting/release or ordinary menu availability.
+The former idle refusal at cycle 237 is resolved through the actual following
+caller and mission-owned random, sound and static-terrain services. Sixteen PC
+caller controls match local state and ordered service requests with supplied
+endpoints; five actual post-orientation prefix controls match the retained
+forward vector. No helper-name, native RNG/audio interleaving or readiness follows.
+The installed driver completes 1,200 idle cycles. The common menu owner completes
+400 idle/400 turn-look-walk/400 released cycles, retires, and repeats on a fresh
+ticket. Both source sequences pass with current body/camera and released draw
+assets; these are supplied CPU controls, not graphical/hardware acceptance.
 
 The earlier source checkpoint connects actual installed footprint texture, Bevy
 mesh/material assets and static terrain projection to the existing owner. The
@@ -219,14 +224,14 @@ evidence only: the current-frame diagnostic batch does not establish the native
 retained queue, fading, device output or ordinary controls. The failed initial
 600-cycle attempt remains private evidence of this boundary.
 
-**Next ordinary blocker:** acquire and connect the actual random idle caller
-continuation reached at cycle237; preserve real RNG, source terrain inputs and
-sound/selection ordering rather than forcing a stable clip. Then complete impact
-drawing, retained footprint submission/fading and actual initializer/device
-consumers. Nonempty target continuations remain open. Camera/controls, continuous
-play, pause, return and re-entry need ordinary graphical/hardware validation.
-All four native initializer requirements remain pending. No new playable preview
-or fidelity is claimed.
+**Next ordinary blocker:** connect the actual impact draw consumer and retained
+footprint submission/fading, with real device/initializer ownership. Reuse the
+common current ANM/model/camera and renderer services, including the retained
+source specification flags; do not make a separate character executable or force
+Ready. Then validate menu -> mission, hardware walk/look/release, pause, return
+and re-entry on an exact common build. Unsupported special-action/target paths
+remain open. All four native initializer requirements stay pending; no new
+playable preview or fidelity is claimed.
 
 ## Kabuto ordinary entry ownership - 4 December 2026
 

@@ -298,6 +298,16 @@ impl Factory {
     ) -> Result<crate::kabuto_action_select::Continuation, String> {
         session.continue_kabuto_held_actions(owner, &self.resources, number)
     }
+    /// Same guarded caller, with actual shared random, terrain and sound owners.
+    pub fn continue_held_actions_with_idle(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        services: &mut crate::kabuto_idle_continuation::Services<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        session.continue_kabuto_held_actions_with_idle(owner, &self.resources, number, services)
+    }
 
     /// Publish an already selected reference and its acquired scale. Selection,
     /// capture policy and scale production remain caller prerequisites; this

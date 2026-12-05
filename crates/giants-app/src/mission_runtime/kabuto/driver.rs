@@ -233,7 +233,14 @@ impl Driver {
         };
         let continuation = if continuation == kabuto_action_select::Continuation::HeldReferences {
             factory.advance_captured_held_references(session, owner, number, &mut services)?;
-            factory.continue_held_actions(session, owner, number)?
+            factory.continue_held_actions_with_idle(
+                session,
+                owner,
+                number,
+                &mut |session, owner, request| {
+                    services::idle(&mut services, random, terrain, session, owner, request)
+                },
+            )?
         } else {
             continuation
         };
@@ -317,9 +324,9 @@ mod tests {
         check_source_driver(true, true, false);
     }
     #[test]
-    #[ignore = "Requires installation/metadata; retains the actual unsupported idle boundary and quarantine, no gameplay availability"]
-    fn source_kabuto_driver_idle_refuses_unconnected_variation() {
-        check_source_driver(false, false, true);
+    #[ignore = "Requires installation/metadata; continuous source idle with real shared random/terrain/sound providers, no graphical/input acceptance"]
+    fn source_kabuto_driver_continuous_idle_uses_owned_variations() {
+        check_source_driver(false, true, true);
     }
     fn check_source_driver(forward: bool, rendered_assets: bool, long_idle: bool) {
         use bevy::prelude::{App, AssetApp, AssetPlugin, AudioSource, MinimalPlugins};
@@ -467,7 +474,7 @@ mod tests {
             }
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            let steps=if rendered_assets {900} else if forward {21} else if long_idle {237} else {20};
+            let steps=if long_idle {1200} else if rendered_assets {900} else if forward {21} else {20};
             for step in 1..=steps {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
                 let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
@@ -496,8 +503,6 @@ mod tests {
                     );
                 let expected_failure = if forward && !rendered_assets && step==21 {
                     Some(("Kabuto foot projection renderer not connected",20))
-                } else if long_idle && step==237 {
-                    Some(("Kabuto random idle variation continuation not connected",236))
                 } else {None};
                 if let Some((expected,last)) = expected_failure {
                     let error = result.err().expect("required event must refuse");
@@ -516,7 +521,7 @@ mod tests {
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
                 assert!(body.current(&session));
                 assert!(camera.current(&session));
-                if rendered_assets && step==21 {
+                if rendered_assets && forward && step==21 {
                     assert_eq!(monitored.seen.last().copied(),Some((Some(session.kabuto_group(owner).unwrap().motion_prefix().model),expected_gain)));
                     eprintln!("First actual source foot packet completed with gain={expected_gain} and no required impact creation");
                 }
@@ -531,14 +536,16 @@ mod tests {
                 );
             }
             if rendered_assets {
-                assert!(draw_calls.get()>2,"continuous source walk must submit both feet across animation cycles");
-                assert_eq!(driver.number,900);
-                assert!(driver.impact_retired >= 7,"continuous walking must outlive a real impact family");
+                if forward {
+                    assert!(draw_calls.get()>2,"continuous source walk must submit both feet across animation cycles");
+                    assert!(driver.impact_retired >= 7,"continuous walking must outlive a real impact family");
+                }
+                assert_eq!(driver.number,if long_idle {1200} else {900});
                 assert_eq!(driver.impact_retired % 7,0);
                 assert_eq!(driver.impact_report.as_ref().unwrap().number,driver.number);
                 let projection=projection.borrow();
                 let families=projection.as_ref().unwrap().impact_families();
-                assert!(!families.is_empty(),"walk must reach real impact births");
+                if forward {assert!(!families.is_empty(),"walk must reach real impact births");}
                 for family in families {
                     if session.get(family.center).is_none() {
                         assert!(family.children.iter().all(|id| session.get(*id).is_none()));

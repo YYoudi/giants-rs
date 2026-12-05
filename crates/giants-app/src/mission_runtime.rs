@@ -1170,7 +1170,7 @@ impl Runtime {
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
             entry.validate_world()?;
-            return Err("Kabuto ordinary controls still require retained foot-draw queue/render validation, contact-impact drawing, material device routing and remaining idle/target continuations".into());
+            return Err("Kabuto ordinary controls still require retained foot-draw queue/render validation, contact-impact drawing, material device routing and unsupported action/target continuations".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -4258,6 +4258,30 @@ mod tests {
             // These are global plugin resources, installed before mission
             // ownership in the real App. Bevy stores resources as entities.
             world.init_resource::<Assets<AudioSource>>();
+            world.init_resource::<Assets<Mesh>>();
+            world.init_resource::<Assets<Image>>();
+            world.init_resource::<Assets<bevy::render::storage::ShaderBuffer>>();
+            world.init_resource::<Assets<crate::rigid_attachment_scene::Material>>();
+            world.init_resource::<crate::source_view::SourceView>();
+            // Register the global Scene resource entity before the baseline.
+            // Bevy retains that entity after removing its value; it is not a
+            // session actor. Keep the final entity assertion unchanged.
+            world.insert_resource(crate::world_scene::Scene {
+                asset: payload.world.as_ref().unwrap().clone(),
+                oblique: false,
+                validation_camera: None,
+                camera_source: "kabuto_entry_world",
+                camera_origin: Some(start.position),
+                cinematic_capture_ready: false,
+                no_fog: false,
+                render_terrain: true,
+                render_sky: true,
+                render_underside: false,
+                reflection_profile: false,
+                water: None,
+                render_water: false,
+            });
+            world.remove_resource::<crate::world_scene::Scene>();
             crate::mission_audio::install_actor_engine_for_test(&mut world);
         }
         let baseline = world.query::<Entity>().iter(&world).count();
@@ -4423,6 +4447,45 @@ mod tests {
                             std::env::var_os("GIANTS_KABUTO_EXECUTABLE").unwrap(),
                         ))
                         .unwrap();
+                    let candidate = runtime.environment_candidate().unwrap().unwrap();
+                    let active = runtime.active.as_ref().unwrap();
+                    world.insert_resource(crate::world_scene::Scene {
+                        asset: active.payload.world.as_ref().unwrap().clone(),
+                        oblique: false,
+                        validation_camera: Some(candidate.camera),
+                        camera_source: "kabuto_entry_world",
+                        camera_origin: Some(start.position),
+                        cinematic_capture_ready: false,
+                        no_fog: false,
+                        render_terrain: true,
+                        render_sky: true,
+                        render_underside: false,
+                        reflection_profile: false,
+                        water: None,
+                        render_water: false,
+                    });
+                    let projection = std::cell::RefCell::new(
+                        crate::mission_player::kabuto_steps::State::prepare_for_installed_control(
+                            &mut world,
+                            ticket,
+                            owner,
+                            active.payload.plan.resources(),
+                            &profile,
+                            active
+                                .payload
+                                .kabuto
+                                .as_ref()
+                                .unwrap()
+                                .as_ref()
+                                .unwrap()
+                                .factory
+                                .contact_impact_parameters()
+                                .unwrap(),
+                        )
+                        .unwrap(),
+                    );
+                    let meshes =
+                        std::cell::RefCell::new(world.remove_resource::<Assets<Mesh>>().unwrap());
                     crate::mission_audio::with_actor_stops(&mut world, ticket, |audio| {
                         let audio = std::cell::RefCell::new(audio);
                         let mut sound = |s: &giants_game::resident_states::Session, id, kind, cue| match kind {
@@ -4430,14 +4493,15 @@ mod tests {
                             giants_game::kabuto_action_select::Sound::Start => audio.borrow_mut().start_owner(s,id,cue),
                         };
                         let mut primary = |id,cue| audio.borrow_mut().enqueue_owner(id,cue);
-                        let mut draw = |_| Err("required foot renderer unavailable in bounded source entry control".into());
-                        let mut contact=|_:&mut giants_game::resident_states::Session,_:giants_game::animation_event_dispatch::Actor<'_>,_,_,_:&mut giants_game::animation_epoch::Stamp|Err("required foot contact continuation unavailable in bounded menu control".into());
+                        let mut draw = |packet| projection.borrow_mut().draw(ticket,owner,&mut meshes.borrow_mut(),packet);
+                        let mut contact=|session:&mut giants_game::resident_states::Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,gain,epoch:&mut giants_game::animation_epoch::Stamp|projection.borrow_mut().contact(session,actor,kind,gain,epoch);
                         let mut events = kabuto::AnimationEvents {
                             owner, primary:&mut primary, profile:&profile, draw:&mut draw,contact:&mut contact,
                         };
                         let initial=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
-                        for step in 0..44 {
-                            let axes=if (20..24).contains(&step) {[8,4,32,0]} else {[0;4]};
+                        for step in 0..1200 {
+                            projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
+                            let axes=if (400..404).contains(&step) {[8,4,32,0]} else if (404..800).contains(&step) {[0,0,32,0]} else {[0;4]};
                             runtime.advance_kabuto(ticket, giants_game::player_input_channels::Commands {
                                 axes,buttons:0,
                             },1./120.,1.,false,&mut sound,&mut events)?;
@@ -4449,11 +4513,27 @@ mod tests {
                             assert!(candidate.eye.into_iter().all(f32::is_finite));
                         }
                         let current=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap();
-                        assert_ne!(initial.position[..2],current.position[..2],"four source movement inputs must change horizontal position");
+                        assert_ne!(initial.position[..2],current.position[..2],"real source walking after idle must change horizontal position");
                         assert_ne!(initial.angles,current.angles,"supplied turn/look must retain their current owner");
                         assert!(runtime.startup().is_err(),"bounded source cycles must not fabricate Ready");
                         Ok(())
                     }).unwrap();
+                    world.insert_resource(meshes.into_inner());
+                    projection
+                        .into_inner()
+                        .release_for_installed_control(&mut world);
+                    world.remove_resource::<crate::world_scene::Scene>();
+                    assert_eq!(world.resource::<Assets<Mesh>>().len(), 0);
+                    assert_eq!(world.resource::<Assets<Image>>().len(), 0);
+                    assert_eq!(
+                        world
+                            .resource::<Assets<crate::rigid_attachment_scene::Material>>()
+                            .len(),
+                        0
+                    );
+                    eprintln!(
+                        "Menu-owned Kabuto ticket={ticket}:400idle/400walk/400released source cycles completed; no ordinary input or GPU claim"
+                    );
                     crate::mission_audio::release_actor_bank_for_test(&mut world, ticket);
                 }
                 if camera {

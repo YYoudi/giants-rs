@@ -17,6 +17,41 @@ pub(super) struct Offline<'a> {
     pub protocol_error: Option<String>,
     pub sound: &'a mut OwnerSound<'a>,
 }
+pub(super) fn idle(
+    services: &mut Offline<'_>,
+    random: &mut giants_game::audio_parameters::Random,
+    terrain: &giants_formats::gti::Terrain,
+    session: &Session,
+    owner: Id,
+    request: giants_game::kabuto_idle_continuation::Request,
+) -> Result<giants_game::kabuto_idle_continuation::Response, String> {
+    use giants_game::kabuto_idle_continuation::{Request, Response};
+    services.check(session, owner)?;
+    match request {
+        Request::Random(upper) if matches!(upper, 5 | 100) => {
+            Ok(Response::Random((random.next_15() * upper) >> 15))
+        }
+        Request::Sound(cue) => {
+            (services.sound)(
+                session,
+                owner,
+                giants_game::kabuto_action_select::Sound::Start,
+                cue,
+            )?;
+            Ok(Response::Done)
+        }
+        Request::SessionMode => Ok(Response::SessionMode(0)), // Actual offline source runtime, same as the selector.
+        Request::Ground(point) => {
+            let query = giants_game::terrain_queries::StaticTerrainQuery::new(
+                terrain,
+                1. / terrain.spacing,
+                giants_game::arithmetic::Precision::Double53,
+            )?;
+            Ok(Response::Height(query.sample([point[0], point[1]])?.height))
+        }
+        _ => Err("Kabuto idle request outside acquired service profile".into()),
+    }
+}
 impl giants_game::kabuto_held_reference::World for Offline<'_> {
     fn session_mode(&self, session: &Session) -> Result<u32, String> {
         self.check(session, self.owner).map(|()| 0)

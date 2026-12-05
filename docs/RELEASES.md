@@ -64,11 +64,23 @@ change the .12.04.1 download or create a competing preview.
 
 ## Kabuto source continuation - 5 December 2026
 
+Current source follow-up resolves the cycle 237 idle caller with the mission's
+shared random state, owned sound requests and actual static-terrain queries,
+using its retained post-heading direction. Sixteen original caller controls and
+five direction controls agree within their supplied-endpoint/setup boundaries.
+The installed source driver passes 1,200 continuous idle cycles; the common menu
+owner passes 400 idle/400 turn-look-walk/400 released cycles, cleanup and fresh
+entry on both tickets. This does not enable ordinary gameplay: impact drawing,
+retained footprints and actual initializer/device consumers remain required.
+No native RNG/audio interleaving, hardware interaction, raster fidelity, live
+Pages deployment or new download is claimed. Historical refusals below retain
+their original scope; the idle237 refusal is now resolved in this source path.
+
 Latest source follow-up connects actual impact callbacks, ANM/shared epoch and
 children-first retirement to the menu-owned driver. A supplied 900-cycle walk
 keeps body/camera current and retires378 impact actors. Fifty original-PC frames
 agree on the acquired state/marking with supplied host traversal/history and a
-no-area frame clock. A longer idle probe refuses cycle237 at the missing random
+no-area frame clock. A longer idle probe refuses cycle 237 at the missing random
 idle continuation and preserves replay quarantine. That caller is the next
 ordinary-control blocker. Impact drawing, retained footprint rendering and
 initializer/device consumers still prevent ordinary play. This is source/CPU

@@ -217,6 +217,17 @@ impl Session {
         resources: &Resources,
         number: u64,
     ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        self.continue_kabuto_held_actions_with_idle(owner, resources, number, &mut |_, _, _| {
+            Err("Kabuto random idle variation continuation not connected".into())
+        })
+    }
+    pub(crate) fn continue_kabuto_held_actions_with_idle(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        services: &mut crate::kabuto_idle_continuation::Services<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
         use crate::{kabuto_action_select as select, kabuto_idle_continuation as idle};
         self.check_kabuto_reference_owner(owner, resources, number)?;
         let g = self.kabuto_group(owner).unwrap();
@@ -307,7 +318,33 @@ impl Session {
                     Ok(select::Continuation::Commit)
                 }
                 idle::Exit::RequiredRandomIdle => {
-                    Err("Kabuto random idle variation continuation not connected".into())
+                    let a = self.get(owner).unwrap();
+                    let position = a.construction_fields.as_ref().unwrap().position;
+                    let forward = a
+                        .kabuto_group
+                        .as_ref()
+                        .unwrap()
+                        .motion
+                        .forward
+                        .ok_or("Kabuto idle prefix direction was not produced")?;
+                    match idle::variation(
+                        &mut scratch,
+                        captured.slot,
+                        position,
+                        forward,
+                        |request| services(self, owner, request),
+                    )? {
+                        idle::Exit::Commit => {
+                            scratch.reference_speed = 0.;
+                            Ok(select::Continuation::Commit)
+                        }
+                        idle::Exit::Selection(next) => {
+                            Ok(select::resolve(&mut scratch, next, captured.slot))
+                        }
+                        idle::Exit::RequiredRandomIdle => {
+                            Err("Kabuto idle variation recursively requested itself".into())
+                        }
+                    }
                 }
             }
         })();

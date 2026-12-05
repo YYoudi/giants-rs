@@ -3,6 +3,9 @@
 //! random idle variations remain required continuations, never successful tails.
 //! Prototype PS2 parent-name candidates remain unknown attributions.
 use crate::kabuto_action_select::{Next, Scratch};
+mod variation;
+pub(crate) use variation::advance as variation;
+pub use variation::{Request, Response, Services};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Input {
