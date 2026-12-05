@@ -829,6 +829,9 @@ REVIEWED_HISTORICAL_IMAGES[
     "docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp"
 ] = "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894"
 
+# Reviewed owned pending source link: unknown attribution, required live producers; sole exact navigation blob.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac")
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

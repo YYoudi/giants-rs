@@ -1,5 +1,41 @@
 # Owned Delphi construction, physical state and animation
 
+## Owned pending selection and held health - 5 December 2026
+
+The running local caller can now search the Session's actual common-list order
+through `query_delphi_prephysical_pending_target`. It reads current owner
+position, preceding facing and the lazy owned eligibility services. A rejected
+candidate needs no eager health/context projection, scalar or cached bounds.
+The existing complete-candidate API delegates to the same numerical search.
+Selected-player identity, viewport and actual scalar/cached-bounds producers
+remain required; this is not App target admission or ordinary ground dash.
+
+The whole-list control exposed a missing constructor-owned damage header on
+Delphi's live held class669/state0 object. Its acquired cold constructor now
+retains the shared passive damage owner once before publication. Eight original
+PC constructions with poisoned free/template storage and varied class limits
+confirm the allocation's zero store, independently of class/state copying.
+This establishes initialization, not a damage callback or a zero fallback for
+other health owners. Unknown Ripper health still refuses at its real reader.
+
+One actual 25-actor owned search agrees with the full original PC selector and
+eligibility callees on chosen identity, five selected-player reads and ordered
+scalar/bounds accesses. All original headers remain unchanged and no modeled
+actor read reaches an unspecified field. The controlled viewport, class/context,
+caller kind/window, scalar and cached bounds remain supplied. Poisoned unread
+comparison inputs never feed source providers. The installed control separately
+checks a first tie, threshold rejection without bounds, typed pending publication,
+missing health/scalar/bounds/selection, retained failed prefix, no replay, phase
+guards and cleanup. Unacquired linked consumers still prevent physical admission.
+
+Thirteen installed target/movement controls and three App scene/water/re-entry
+regressions pass, along with 1,172 portable Rust tests and strict Clippy. These
+are component/constructor checks; new rendered and Windows-device acceptance
+remain separate. Actual mission selection, live scalar/bounds publication,
+linked/proxy, override/authority, notification, sequence transport and post-world
+display consumers still block ordinary dash. Prototype PS2 attribution remains
+unknown after fresh lookups; no ABI/layout or corpus is published.
+
 ## Combined main regression - 5 December 2026
 
 Runtime `57fea9c06c803719d854378e5b2f510d169b4293` includes main `9ea3384`.

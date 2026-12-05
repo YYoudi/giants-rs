@@ -4,7 +4,7 @@ use super::*;
 use crate::delphi_target_readiness as readiness;
 
 impl Session {
-    fn delphi_readiness_header(&self, id: Id) -> Result<readiness::Header, String> {
+    pub(super) fn delphi_readiness_header(&self, id: Id) -> Result<readiness::Header, String> {
         let actor = self.get(id).ok_or("Delphi candidate absent or foreign")?;
         let fields = actor
             .construction_fields

@@ -1743,6 +1743,12 @@ impl Session {
         let actor = staged.residents.get_mut(&id.serial).unwrap();
         actor.channels = Some(channels);
         actor.acquired_construction = true;
+        if actor.seed.storage.state() == 0 {
+            // The acquired class669/mask20 allocation clears the independent
+            // common damage header before its state0/class copy. Retain that
+            // constructor-owned value once, never synthesize it on a read.
+            actor.passive_damage = Some(0.);
+        }
         self.publish_staged(staged, id)
     }
     pub(crate) fn begin_delphi_special(

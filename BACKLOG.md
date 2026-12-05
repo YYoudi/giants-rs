@@ -2457,6 +2457,22 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned pending selection: the running local caller now consumes the
+actual common list, owner pose/preceding facing and lazy owned eligibility. The
+whole-list control exposed an absent held state0 damage owner; cold class669
+construction now retains the independently verified common allocation store
+once before publication. Eight poisoned-storage PC constructor cases pass.
+One 25-actor Source/PC search agrees on chosen identity, five selected-player
+reads and scalar/bounds order, with unchanged original headers. Viewport,
+scalar/cached bounds and caller kind/window remain supplied; this is not their
+live production or App targeting. The installed caller checks first ties,
+threshold rejection, actual typed pending publication, missing required services,
+retained failure/no replay and cleanup. Thirteen target/movement and three App
+entry/water/re-entry regressions pass. Next bind actual mission selection and
+live scalar/bounds owners, then linked/proxy/override/authority, notification,
+sequence transport and post-world display. Do not infer a current cached box
+from mesh geometry or constructor storage. Ordinary dash remains unavailable.
+
 5 December common-source harmonization: the Delphi branch now incorporates
 main `9ea3384`, retaining the shared NPC/pub-health owners, mission progression
 and Kabuto controller. Common body refresh preserves current completed poses,

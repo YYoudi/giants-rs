@@ -1,6 +1,8 @@
 use super::*;
 #[path = "movement_tests.rs"]
 mod movement_tests;
+#[path = "pending_tests.rs"]
+mod pending_tests;
 
 #[test]
 fn phase_checks_frame_consumption_and_all_typed_reference_slots() {
@@ -212,6 +214,36 @@ struct Plan {
     selected_player: Option<Id>,
     eligibility_probes: Vec<Id>,
     eligibility_results: Vec<(Id, Result<bool, String>, usize)>,
+    pending_input: Option<DelphiPendingInput>,
+    pending_scalars: BTreeMap<Id, f32>,
+    pending_bounds: BTreeMap<Id, crate::volume_queries::Bounds>,
+    pending_events: Vec<(&'static str, Option<Id>)>,
+    pending_results: Vec<Result<Option<Id>, String>>,
+    pending_snapshots: Vec<Vec<u32>>,
+}
+impl DelphiPendingWorld for Plan {
+    fn selected_player(&mut self, _: &Session) -> Result<Option<Id>, String> {
+        self.pending_events.push(("selected", self.selected_player));
+        Ok(self.selected_player)
+    }
+    fn threshold_value(&mut self, _: &Session, target: Id) -> Result<f32, String> {
+        self.pending_events.push(("scalar", Some(target)));
+        self.pending_scalars
+            .get(&target)
+            .copied()
+            .ok_or("required pending scalar missing".into())
+    }
+    fn current_bounds(
+        &mut self,
+        _: &Session,
+        target: Id,
+    ) -> Result<crate::volume_queries::Bounds, String> {
+        self.pending_events.push(("bounds", Some(target)));
+        self.pending_bounds
+            .get(&target)
+            .copied()
+            .ok_or("required pending cached bounds missing".into())
+    }
 }
 struct Bound<'a> {
     session: &'a mut Session,
@@ -415,6 +447,20 @@ impl target::World<Id, Id> for Bound<'_> {
     }
     fn pending(&mut self) -> Result<Option<Id>, String> {
         self.event("pending")?;
+        if let Some(mut input) = self.plan.pending_input {
+            input.number = self.session.delphi_local_target(self.owner).unwrap().number;
+            self.plan.pending_snapshots.push(pending_tests::snapshot(
+                self.session,
+                self.owner,
+                input,
+                self.plan,
+            ));
+            let result = self
+                .session
+                .query_delphi_prephysical_pending_target(self.owner, input, self.plan);
+            self.plan.pending_results.push(result.clone());
+            return result;
+        }
         Ok(self.plan.pending)
     }
     fn item_eligible(&mut self, selected: i32) -> Result<bool, String> {

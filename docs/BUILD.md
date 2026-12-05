@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+For the owned common-list pending-selection control, use the compatible Delphi
+root/executable setup below and run:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_pending_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It uses actual constructor/health/list owners with supplied viewport, caller
+kind/window and scalar/cached bounds. It checks pending publication, lazy reads,
+required-service failures/no replay and cleanup. It does not produce live cached
+bounds, grant linked physical admission or validate App dash/GPU/Windows input.
+
 For the owned candidate reader control, use the compatible Delphi root/executable
 setup below and run:
 

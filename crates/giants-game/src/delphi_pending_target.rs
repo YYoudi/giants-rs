@@ -39,6 +39,20 @@ pub trait Services<K> {
     fn threshold_value(&mut self, key: K) -> Result<f32, String>;
     fn current_bounds(&mut self, key: K) -> Result<Bounds, String>;
 }
+/// Header fields read after a successful eligibility decision. A rejected
+/// candidate needs neither a scalar nor cached bounds.
+#[derive(Clone, Copy, Debug)]
+pub struct Eligible {
+    pub flags: u32,
+    pub personality: u32,
+}
+/// Live owners can resolve health/context/facing lazily inside eligibility.
+/// A complete eager Candidate is not required on an early rejection.
+pub trait SelectionServices<K> {
+    fn eligible(&mut self, key: K) -> Result<Option<Eligible>, String>;
+    fn threshold_value(&mut self, key: K) -> Result<f32, String>;
+    fn current_bounds(&mut self, key: K) -> Result<Bounds, String>;
+}
 /// Original ordered selection. Equal perpendicular distances keep the earlier
 /// candidate; along-segment distance does not rank candidates. The near endpoint
 /// is inclusive, the far endpoint and current perpendicular limit are strict.
@@ -46,6 +60,40 @@ pub fn query<K: Copy>(
     input: Input,
     order: &[K],
     services: &mut impl Services<K>,
+) -> Result<Option<K>, String> {
+    struct Complete<'a, S> {
+        services: &'a mut S,
+        input: Input,
+    }
+    impl<K: Copy, S: Services<K>> SelectionServices<K> for Complete<'_, S> {
+        fn eligible(&mut self, key: K) -> Result<Option<Eligible>, String> {
+            let candidate = self.services.candidate(key)?;
+            Ok(readiness::eligible(
+                candidate,
+                self.input.owner_position,
+                self.input.owner_second_column,
+            )?
+            .then_some(Eligible {
+                flags: candidate.flags,
+                personality: candidate.personality,
+            }))
+        }
+        fn threshold_value(&mut self, key: K) -> Result<f32, String> {
+            self.services.threshold_value(key)
+        }
+        fn current_bounds(&mut self, key: K) -> Result<Bounds, String> {
+            self.services.current_bounds(key)
+        }
+    }
+    query_with(input, order, &mut Complete { services, input })
+}
+/// The same acquired search with eligibility owned by its required provider.
+/// Population and viewport inputs remain explicit; no missing scalar/bounds
+/// producer is replaced by a value or by newly computed mesh bounds.
+pub fn query_with<K: Copy>(
+    input: Input,
+    order: &[K],
+    services: &mut impl SelectionServices<K>,
 ) -> Result<Option<K>, String> {
     let p = input.parameters;
     if !input
@@ -70,13 +118,10 @@ pub fn query<K: Copy>(
     let mut limit = p.width_squared;
     let mut result = None;
     for &key in order {
-        let candidate = services.candidate(key)?;
-        let flags = candidate.flags;
-        let personality = candidate.personality;
-        if !readiness::eligible(candidate, input.owner_position, input.owner_second_column)?
-            || flags & 0x4000c000 != 0
-            || personality & 0x400000 == 0
-        {
+        let Some(candidate) = services.eligible(key)? else {
+            continue;
+        };
+        if candidate.flags & 0x4000c000 != 0 || candidate.personality & 0x400000 == 0 {
             continue;
         }
         let threshold = services.threshold_value(key)?;

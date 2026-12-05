@@ -20,6 +20,8 @@ mod delphi_camera;
 mod delphi_copies;
 mod delphi_held;
 mod delphi_landing;
+mod delphi_pending;
+pub use delphi_pending::{Input as DelphiPendingInput, World as DelphiPendingWorld};
 mod delphi_readiness;
 pub use delphi_landing::{
     ClipChange as DelphiClipChange, Damage as DelphiLandingDamage,

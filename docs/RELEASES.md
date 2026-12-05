@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Delphi owned pending selection - 5 December 2026
+
+The component now binds the actual common population, owner pose/facing and
+lazy eligibility without requiring unused candidate fields. The live held
+state0 object's damage owner is retained at its acquired constructor, validated
+independently by eight poisoned-storage PC cases. A 25-actor owned search agrees
+with the complete original selector on target, selected reads and scalar/bounds
+order. Required-service failures retain the caller prefix and refuse replay.
+Thirteen installed target/movement and three App entry/water/re-entry controls,
+1,172 portable Rust tests and strict Clippy pass. Scalar/bounds/world producers,
+linked/proxy and remaining notification/audio/display consumers still prevent
+ordinary dash. This source milestone creates no new Windows download; rendered
+and device receipts retain their own exact build identities below.
+
 ## Delphi shared-source harmonization - 5 December 2026
 
 The Delphi branch incorporates main `9ea3384` with the shared NPC/pub-health,
