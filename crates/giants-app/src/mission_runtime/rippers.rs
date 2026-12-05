@@ -196,6 +196,22 @@ impl State {
                 session.prepare_actor_environment(owner.id, resources, &terrain)?;
                 session.prepare_actor_finalization(owner.id)?;
                 session.prepare_actor_motion(owner.id)?;
+                if session
+                    .get(owner.id)
+                    .unwrap()
+                    .construction_fields
+                    .as_ref()
+                    .unwrap()
+                    .action
+                    == 1
+                    && let Err(error) = session.prepare_ripper_source_path(owner.id, plan)
+                {
+                    eprintln!(
+                        "mission_ripper_path_refused ticket={ticket} owner={:?} error={error} frame_acknowledged=false",
+                        owner.id
+                    );
+                    self.driver.quarantine_actor(owner.id, 0, error);
+                }
             }
             Ok(())
         })();

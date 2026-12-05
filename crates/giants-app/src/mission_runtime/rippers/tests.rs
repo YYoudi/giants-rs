@@ -368,6 +368,19 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
                 )
             };
             result.unwrap_or_else(|e| panic!("frame {number}: {e}"));
+            if number == 1 && !marker_fixture && matches!(approach_fixture, Approach::None) {
+                let before = runtime.active.as_ref().unwrap().variant_random.0;
+                let repeated = runtime
+                    .advance_normal_rippers_with_player(
+                        ticket,
+                        number,
+                        viewer.enemy_hit_frame().unwrap(),
+                        &mut MissingCombatDevice,
+                    )
+                    .expect("presentation can read a completed shared sample twice");
+                assert!(repeated.is_empty());
+                assert_eq!(runtime.active.as_ref().unwrap().variant_random.0, before);
+            }
             if number == 1 {
                 assert_eq!(
                     runtime

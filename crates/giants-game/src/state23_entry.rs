@@ -66,6 +66,25 @@ pub(crate) fn ordinary_prefix(
     state: State,
     context: Context,
 ) -> Result<Option<State>, &'static str> {
+    let Some(mut output) = retained_prefix(state, context)? else {
+        return Ok(None);
+    };
+    if output
+        .target
+        .is_some_and(|t| t.flags & 0x8000 != 0 || !matches!(t.state, 47 | 49))
+    {
+        output.target = None;
+    }
+    output.flags &= 0xfcff_ffff;
+    output.packed &= 0xff00_ff00;
+    Ok(Some(output))
+}
+/// Gates and retained-player timer before action dispatch. Action1 returns
+/// before the ordinary auxiliary-target and steering reset on several routes.
+pub(crate) fn retained_prefix(
+    state: State,
+    context: Context,
+) -> Result<Option<State>, &'static str> {
     if context.native_mode == 4 {
         return Err("state23 entry requires the network callback gate service");
     }
@@ -107,14 +126,6 @@ pub(crate) fn ordinary_prefix(
         }
         _ => output.retained_timer = 0.,
     }
-    if output
-        .target
-        .is_some_and(|t| t.flags & 0x8000 != 0 || !matches!(t.state, 47 | 49))
-    {
-        output.target = None;
-    }
-    output.flags &= 0xfcff_ffff;
-    output.packed &= 0xff00_ff00;
     Ok(Some(output))
 }
 pub fn plan(state: State, context: Context) -> Result<Plan, &'static str> {

@@ -1,5 +1,33 @@
 // Supplied expiry boundary, not a flight query, complete world or device.
 #[test]
+fn quarantined_declared_contact_retains_payload_and_clears_only_marked_source() {
+    use crate::enemy_projectile::{FlightOutcome, Phase};
+    for class in [90, 232] {
+        let mut session = Session::new(1933);
+        let shot = expiry_fixture(&mut session, class);
+        let source = session.enemy_projectile(shot).unwrap().launch.as_ref().unwrap().source;
+        session.residents.get_mut(&shot.serial).unwrap().enemy_projectile.as_mut().unwrap().pending_flight = Some(FlightOutcome::DeclaredContact {
+            target: (false, 69), point: [4., 5., 0.], tag: 0,
+        });
+        let payload = session.get(shot).unwrap().seed.storage.data().unwrap().to_vec();
+        session.retain_enemy_projectile_failure(shot, "unported declared contact boundary").unwrap();
+        assert_eq!(session.enemy_projectile(shot).unwrap().phase, Phase::Failed);
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 0);
+        session.residents.get_mut(&source.serial).unwrap().construction_fields.as_mut().unwrap().object_flags |= 0x8000;
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 1);
+        assert!(!session.incoming_actor_references(source).unwrap().contains(&shot));
+        assert_eq!(session.get(shot).unwrap().seed.storage.data().unwrap(), payload);
+        assert_eq!(session.actor_world_flags(shot).unwrap() & 0x8000, 0);
+        let meta = session.enemy_projectile(shot).unwrap();
+        assert_eq!(meta.launch.as_ref().unwrap().source, source);
+        assert!(matches!(meta.pending_flight, Some(FlightOutcome::DeclaredContact { target: (false, 69), point: [4., 5., 0.], tag: 0 })));
+        assert_eq!(meta.failure.as_deref(), Some("unported declared contact boundary"));
+        assert!(meta.ground_impact.is_none() && meta.object_impact.is_none());
+        assert!(session.get(shot).is_some());
+        assert_eq!(session.clear_failed_enemy_marked_sources().unwrap(), 0);
+    }
+}
+#[test]
 fn failed_enemy_reference_pass_preserves_failure_and_launch_history() {
     for class in [90, 232] {
         let mut session = Session::new(1931);

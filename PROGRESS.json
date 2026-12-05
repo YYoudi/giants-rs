@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw, held pistol kill and the stationary action2 guard. Combined runtime 78c69d7 additionally passes two rendered The Wife free-large pistol deaths, corpse retirements and menu/re-entry with four enemy projectiles and actual player damage/recoil, without actor quarantine. That receipt observes ranged attacks, not horizontal NPC movement. Earlier Story1 radial injury/recoil remains separately pinned. Action1, other active radial/peer-hit recipients, declared-object impacts, full effects/items, other map prerequisites, Windows input and native fidelity remain open. The .12.05.1 download has a separate older receipt; see OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw, held pistol kill and the stationary guard. Runtime 9fbc24b adds authored large-Ripper path movement and attack transitions: rendered Story1 controls observe 142.10260 post-alignment units, class232 launches and actual pistol injury/blood, with a visible large/classic-Ripper capture. The same binary passes two The Wife free-large deaths/core retirements/menu entries and actual class232 Mecc injury/recoil. Failed declared-contact reactions remain retained; full action1 reciprocal combat/death/re-entry, other recipients/maps, full effects/items, Windows input and native fidelity remain open. The .12.05.1 download is older and separately identified; see OWNED_NPCS.md."
     },
     {
       "id": "wildlife",

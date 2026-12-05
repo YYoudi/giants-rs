@@ -18,7 +18,10 @@ mod classic_melee;
 pub use classic_melee::ClassicMeleeContext;
 mod cooldown;
 mod guard;
+mod path;
 pub use cooldown::VariantCooldownContext;
+pub(crate) use path::OwnedPathContext;
+pub use path::PathParameters;
 #[derive(Clone, Debug)]
 pub struct State<K, E> {
     pub entry: Entry,
@@ -1479,6 +1482,7 @@ pub enum Outcome {
     CompletedClassicMelee,
     CompletedCorpse,
     CompletedGuard,
+    CompletedPath,
 }
 #[derive(Clone, Debug)]
 pub struct Machine<K, E> {

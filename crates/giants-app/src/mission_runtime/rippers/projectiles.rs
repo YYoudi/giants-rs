@@ -159,7 +159,7 @@ impl State {
                 ) {
                     Ok(outcome) => outcome,
                     Err(error) => {
-                        self.quarantine_projectile(frame, id, error);
+                        self.quarantine_projectile(session, frame, id, error);
                         continue;
                     }
                 };
@@ -170,7 +170,7 @@ impl State {
                     if let Err(error) =
                         self.ground_impact(session, frame, id, random, sounds, device)
                     {
-                        self.quarantine_projectile(frame, id, error);
+                        self.quarantine_projectile(session, frame, id, error);
                     }
                     continue;
                 }
@@ -181,7 +181,7 @@ impl State {
                     if let Err(error) =
                         self.expire_projectile(session, frame, id, random, sounds, device)
                     {
-                        self.quarantine_projectile(frame, id, error);
+                        self.quarantine_projectile(session, frame, id, error);
                     }
                     continue;
                 }
@@ -202,6 +202,7 @@ impl State {
                         Ok(result) => result,
                         Err(error) => {
                             self.quarantine_projectile(
+                                session,
                                 frame,
                                 id,
                                 format!("object contact target={target:?}: {error}"),
@@ -231,6 +232,7 @@ impl State {
                         | giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. }
                 ) {
                     self.quarantine_projectile(
+                        session,
                         frame,
                         id,
                         format!("ordinary Ripper projectile has pending {outcome:?}; impact/damage/retirement consumers not connected"),
@@ -256,7 +258,16 @@ impl State {
     // An unavailable impact consumer fails this shot, not every independent
     // living actor. Retain its canonical partial state for scope retirement;
     // never replay, draw it as flying, mark a fake death or acknowledge damage.
-    fn quarantine_projectile(&mut self, frame: &live::Frame<'_>, id: Id, error: String) {
+    fn quarantine_projectile(
+        &mut self,
+        session: &mut Session,
+        frame: &live::Frame<'_>,
+        id: Id,
+        mut error: String,
+    ) {
+        if let Err(latch) = session.retain_enemy_projectile_failure(id, &error) {
+            error = format!("{error}; canonical failure latch refused: {latch}");
+        }
         eprintln!(
             "mission_ripper_projectile_quarantined ticket={} step={} owner={id:?} error={error} full_reaction_completed=false partial_prefix_retained=true retained_until_mission_retirement=true independent_ai_continues=true",
             frame.ticket, frame.step

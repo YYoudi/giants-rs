@@ -4288,7 +4288,8 @@
     "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp": "d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb",
     "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
     "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd",
-    "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894"
+    "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
+    "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b"
   },
   "screenshots": [
     {
@@ -4314,6 +4315,20 @@
       "image": "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp",
       "caption": "After 54 actual boost frames, Delphi continues ordinary ground movement for 32 consecutive physical frames while the supplied boost request stays held. The looping boost voice stops and the held-object visibility flag is restored. The avatar remains at the shallow shoreline in this image. Actual mission terrain, normal camera/body and source-start path; automated commands. Windows input, held attachment pose, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
       "commit": "cac290bc381e2bf3943ab4e83559c996be0ab688"
+    },
+    {
+      "title": "Authored large Ripper after a normal pistol hit",
+      "image": "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp",
+      "commit": "9fbc24becf68019105a7842cd58eccdc42a9d081",
+      "caption": "Actual A Boy Called Timmy encounter after authored path motion, normal attack transitions and a partial-pistol hit: 12 actual damage and 38 blood births. The large Ripper and nearby classic Rippers are drawn. Supplied ordinary movement/look/fire commands, not Windows input; no NPC pose or health injection. This run does not establish reciprocal injury, NPC death or re-entry. Declared-contact projectile reactions remain incomplete; model deformation, materials and scenery clipping remain visibly imperfect. Local/source build only, not the older downloadable preview. Exact executable SHA256: 3e47628e9c41968ebb3ba0f80d1d9c55161adb626cd3a827c36a1df375e31260."
+    },
+    {
+      "title": "RoadHome return enters High Village at 0/5",
+      "image": "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp",
+      "caption": "Actual carried-wife return and natural source completion film enter ordinary High Village with five remaining marked-building objectives. This image shows the new mission at 0/5; the complete five-target control is a separate receipt on this same executable. Supplied ordinary commands, real profile write and old-ticket cleanup; Windows held input and native fidelity remain unverified.",
+      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
+      "preview_tag": "preview-2026.12.05.1",
+      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
     },
     {
       "title": "Delphi swimming boost",

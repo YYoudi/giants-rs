@@ -61,6 +61,7 @@ pub(crate) fn constructor_profile(class: i32, state: u8) -> bool {
     matches!(state, 0 | 23)
         || class == 53 && state == 7
         || class == 215 && state == 51
+        || class == 1052 && state == 96
         || matches!(class, 686 | 1060 | 1226) && state == 98
 }
 impl Template {
@@ -122,8 +123,8 @@ impl Template {
     ) -> Result<Id, String> {
         if source.mission_word_174.is_some()
             && !(key.scope == Scope::Mission
-                && self.seed.storage.state() == 98
-                && matches!(source.class, 1060 | 1226))
+                && ((self.seed.storage.state() == 98 && matches!(source.class, 1060 | 1226))
+                    || (source.class == 1052 && self.seed.storage.state() == 96)))
         {
             return Err("declared actor word174 consumer is not implemented".into());
         }
@@ -164,7 +165,7 @@ impl Template {
         } else {
             session.construct_declaration_with_state_writes(key, input, writes)
         }?;
-        if let Some(value) = source.mission_word_174 {
+        if let Some(value) = source.mission_word_174.filter(|_| source.class != 1052) {
             session.retain_barracks_word_174(key, id, value)?;
         }
         Ok(id)
@@ -180,7 +181,7 @@ pub fn construct_acquired(plan: &Plan, session: &mut Session) -> Report {
     construct_states(
         plan,
         session,
-        |state| matches!(state, 0 | 7 | 23 | 51 | 98),
+        |state| matches!(state, 0 | 7 | 23 | 51 | 96 | 98),
         true,
     )
 }
@@ -303,6 +304,29 @@ fn construct_states(
                 .construct(session, key, source, pitch_roll, &writes)
         })();
         let result = result.and_then(|id| {
+            let actor = session.get(id).unwrap();
+            if actor.class == 1052
+                || (matches!(actor.class, 73 | 230)
+                    && actor
+                        .construction_fields
+                        .as_ref()
+                        .is_some_and(|f| f.action == 1))
+            {
+                let (index, words) = match key.scope {
+                    Scope::World => {
+                        let source = &plan.world_entries[key.index].declaration;
+                        (source.word_174, source.values_f4)
+                    }
+                    Scope::Mission => {
+                        let source = plan.entries[key.index]
+                            .source
+                            .as_ref()
+                            .map_err(Clone::clone)?;
+                        (source.mission_word_174, source.mission_values_f4)
+                    }
+                };
+                session.retain_ripper_path_declaration(key, id, index, words)?;
+            }
             let marks = plan.mission_objective_flags(key.index);
             if key.scope == Scope::Mission && marks != 0 {
                 session.mark_declaration_objective(key, id, marks)?;
