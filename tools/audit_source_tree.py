@@ -755,5 +755,14 @@ REVIEWED_HISTORICAL_IMAGES.update({
 # same existing probable alias, no new corpus or confirmed attribution.
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('80e06a7a9c3314acc00a01abf06bc60b39afbbd5bff1058f95265d88b745b734')
 
+# Reviewed concurrent public navigation summaries: bounded Kabuto jump and
+# Delphi display/water routes retain unknown identities and existing aliases.
+# No raw corpus, new ABI/layout or attribution promotion. Exact path/blobs only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'f29791931c1203c10e36f3aa779494159c90bdb5696adcaf9ebfbdf2752c24af',
+    'fbb49d51abb611a3ecb587075dfa1a879e0c99bdcd535b276d278de63028d27c',
+    'db32f55bc58b482c0b7f1eb0c10248120667becb0c09653e9f8b86ccfa43862b',
+})
+
 if __name__ == '__main__':
     main()

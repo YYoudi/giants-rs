@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw, held pistol kill and the stationary action2 guard. Runtime 4e287ef additionally passes rendered Story1 radial player injury/recoil: six ground reactions complete traversal/effect/audio/projectile retirement without projectile quarantine; one 11.0416765 radial hit and three 25-point melee hits leave HUD health14. Three classic actors move. The pub retains real constructor health and its callbackless damage behavior. This control does not validate NPC death/menu/re-entry or Windows input. Action1, other active radial/peer-hit recipients, declared-object impacts, full effects/items, other map prerequisites and native fidelity remain open. The .12.04.1 download remains older; see OWNED_NPCS.md and BACKLOG.md."
+      "detail": "Main connects ordinary Ripper movement, attacks, Mecc death/retry, grab/throw, held pistol kill and the stationary action2 guard. Combined runtime 78c69d7 additionally passes two rendered The Wife free-large pistol deaths, corpse retirements and menu/re-entry with four enemy projectiles and actual player damage/recoil, without actor quarantine. That receipt observes ranged attacks, not horizontal NPC movement. Earlier Story1 radial injury/recoil remains separately pinned. Action1, other active radial/peer-hit recipients, declared-object impacts, full effects/items, other map prerequisites, Windows input and native fidelity remain open. The .12.05.1 download has a separate older receipt; see OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",
