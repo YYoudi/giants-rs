@@ -687,6 +687,22 @@ fn drive(
             }
             let playing = showcase.controls(frontend.flow.phase);
             let opened = cinematic.as_ref().is_some_and(|c| c.clock_steps() > 180);
+            if delphi_slide_cycles()
+                && let Some(emitter) = runtime.delphi_slide_emitter(frontend.flow.ticket)
+            {
+                println!(
+                    "delphi_slide_cycle_gate ticket={} emitter={emitter:?} body={} player={} environment={} pipelines={} audio_ticket={:?} actor_started={} actor_active={} exact_voice_owner={}",
+                    frontend.flow.ticket,
+                    initial_body_inspection_present(&runtime),
+                    players.iter().any(|p| p.ticket == frontend.flow.ticket),
+                    environment.presentation_ready(),
+                    pipelines.0,
+                    audio.ticket,
+                    audio.actor_started,
+                    audio.actor_active,
+                    audio.actor_owners.contains(&emitter)
+                );
+            }
             if initial_body_inspection_present(&runtime)
                 && players.iter().any(|p| p.ticket == frontend.flow.ticket)
                 && environment.presentation_ready()
