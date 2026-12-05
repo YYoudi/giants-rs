@@ -44,7 +44,77 @@ fn held(
         .map_or(*initial, String::as_str);
     crate::mecc_input::physical_pressed(physical, keys, mouse, false)
 }
+pub(crate) mod probe;
+/// Common source step for real input and the explicitly isolated graphical
+/// control. Neither caller can acknowledge native startup requirements.
+pub(super) fn advance_source(
+    world: &mut World,
+    ticket: u64,
+    owner: giants_game::resident_states::Id,
+    profile: &giants_game::kabuto_step_draw::Profile,
+    command: channels::Commands,
+    seconds: f32,
+) -> Result<(), String> {
+    world.resource_scope(|world, mut steps: Mut<super::kabuto_steps::State>| {
+        world.resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
+            world.resource_scope(|world, mut runtime: Mut<crate::mission_runtime::Runtime>| {
+                crate::mission_audio::with_actor_stops(world, ticket, |audio| {
+                    let audio = std::cell::RefCell::new(audio);
+                    let mut sound =
+                        |session: &giants_game::resident_states::Session, id, kind, cue| match kind
+                        {
+                            giants_game::kabuto_action_select::Sound::Stop => {
+                                audio.borrow_mut().stop(session, id, cue)
+                            }
+                            giants_game::kabuto_action_select::Sound::Start => {
+                                audio.borrow_mut().start_owner(session, id, cue)
+                            }
+                        };
+                    let mut primary = |id, cue| audio.borrow_mut().enqueue_owner(id, cue);
+                    let target = std::cell::RefCell::new((&mut *steps, &mut *meshes));
+                    let mut draw = |packet| {
+                        let mut target = target.borrow_mut();
+                        let (steps, meshes) = &mut *target;
+                        steps.draw(ticket, owner, meshes, packet)
+                    };
+                    let mut contact =
+                        |session: &mut giants_game::resident_states::Session,
+                         actor: giants_game::animation_event_dispatch::Actor<'_>,
+                         kind,
+                         scalar,
+                         epoch: &mut giants_game::animation_epoch::Stamp| {
+                            target
+                                .borrow_mut()
+                                .0
+                                .contact(session, actor, kind, scalar, epoch)
+                        };
+                    let mut events = crate::mission_runtime::kabuto::AnimationEvents {
+                        owner,
+                        primary: &mut primary,
+                        profile,
+                        draw: &mut draw,
+                        contact: &mut contact,
+                    };
+                    runtime.advance_kabuto(
+                        ticket,
+                        command,
+                        seconds,
+                        1.,
+                        false,
+                        &mut sound,
+                        &mut events,
+                    )
+                })
+            })
+        })
+    })
+}
 pub(super) fn update(world: &mut World) {
+    if crate::frontend_scene::kabuto_motion_probe() {
+        probe::update(world);
+        return;
+    }
+
     let source = world
         .resource::<crate::mission_runtime::Runtime>()
         .kabuto_input_source();
@@ -113,23 +183,7 @@ pub(super) fn update(world: &mut World) {
                 }).map_err(str::to_owned)?;
                 let profile=input.profile.as_ref().ok_or("Kabuto event profile not prepared")?
                     .as_ref().map_err(Clone::clone)?;
-                world.resource_scope(|world,mut steps:Mut<super::kabuto_steps::State>| world.resource_scope(|world,mut meshes:Mut<Assets<Mesh>>| world.resource_scope(|world,mut runtime:Mut<crate::mission_runtime::Runtime>| {
-                    crate::mission_audio::with_actor_stops(world,ticket,|audio| {
-                        let audio=std::cell::RefCell::new(audio);
-                        let mut sound=|session:&giants_game::resident_states::Session,id,kind,cue|match kind {
-                            giants_game::kabuto_action_select::Sound::Stop=>audio.borrow_mut().stop(session,id,cue),
-                            giants_game::kabuto_action_select::Sound::Start=>audio.borrow_mut().start_owner(session,id,cue),
-                        };
-                        let mut primary=|id,cue|audio.borrow_mut().enqueue_owner(id,cue);
-                        let target=std::cell::RefCell::new((&mut *steps,&mut *meshes));
-                        let mut draw=|packet| {let mut target=target.borrow_mut();let (steps,meshes)=&mut *target;steps.draw(ticket,owner,meshes,packet)};
-                        let mut contact=|session:&mut giants_game::resident_states::Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar,epoch:&mut giants_game::animation_epoch::Stamp|target.borrow_mut().0.contact(session,actor,kind,scalar,epoch);
-                        let mut events=crate::mission_runtime::kabuto::AnimationEvents {
-                            owner,primary:&mut primary,profile,draw:&mut draw,contact:&mut contact,
-                        };
-                        runtime.advance_kabuto(ticket,command,step as f32,1.,false,&mut sound,&mut events)
-                    })
-                })))
+                advance_source(world,ticket,owner,profile,command,step as f32)
             })();
             if let Err(error)=result {
                 error!("mission_kabuto_input_refused ticket={ticket} error={error} ready_not_synthesized=true");

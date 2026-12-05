@@ -14,6 +14,9 @@ pub(crate) fn objective_interaction_probe() -> bool {
 fn ripper_cancellation_cycles() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_CYCLES").as_deref() == Ok("2")
 }
+pub(crate) fn kabuto_motion_probe() -> bool {
+    std::env::var("GIANTS_MISSION_KABUTO_MOTION").as_deref() == Ok("1")
+}
 pub(crate) fn kabuto_body_inspection_replay() -> bool {
     matches!(
         std::env::var("GIANTS_MISSION_REPLAY").as_deref(),
@@ -60,6 +63,18 @@ pub(crate) struct Replay {
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     crate::mission_player::ripper_probe::validate(app)?;
+    if std::env::var_os("GIANTS_MISSION_KABUTO_MOTION").is_some()
+        && (!kabuto_motion_probe()
+            || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-kabuto-body")
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>())
+    {
+        return Err(
+            "Kabuto source motion diagnostic requires explicit body replay and muted transport"
+                .into(),
+        );
+    }
     if let Ok(class) = std::env::var("GIANTS_MISSION_BUILDING_CLASS")
         && (!building_interaction_probe() || !class.parse::<i32>().is_ok_and(|c| c > 0))
     {
@@ -402,6 +417,7 @@ struct Presentation<'w> {
     ambient: Res<'w, crate::mission_ambient::ProbeStatus>,
     flight: Res<'w, crate::mission_flight_audio::ProbeStatus>,
     showcase: Res<'w, crate::mission_showcase::State>,
+    kabuto_motion: Res<'w, crate::mission_player::kabuto::probe::State>,
     keys: ResMut<'w, ButtonInput<KeyCode>>,
 }
 #[allow(clippy::too_many_arguments)]
@@ -430,6 +446,7 @@ fn drive(
         ambient,
         flight,
         showcase,
+        kabuto_motion,
         mut keys,
     } = presentation;
     if replay.done {
@@ -632,6 +649,12 @@ fn drive(
                 && environment.presentation_ready()
                 && pipelines.0
             {
+                if kabuto_motion_probe() && !kabuto_motion.complete() {
+                    if let Ok(Some(candidate)) = runtime.environment_candidate() {
+                        environment.inspect(frontend.flow.ticket, candidate.eye);
+                    }
+                    return;
+                }
                 if mode == "showcase-kabuto-camera" {
                     let result = std::env::var_os("GIANTS_KABUTO_EXECUTABLE")
                         .ok_or_else(|| "GIANTS_KABUTO_EXECUTABLE is required for the explicit camera inspection".to_string())
@@ -656,7 +679,9 @@ fn drive(
                             );
                         }
                     }
-                    environment.inspect(frontend.flow.ticket, candidate.eye);
+                    if !kabuto_motion_probe() {
+                        environment.inspect(frontend.flow.ticket, candidate.eye);
+                    }
                 }
                 if replay.since == 0. {
                     replay.since = time.elapsed_secs();

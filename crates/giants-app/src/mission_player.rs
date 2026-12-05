@@ -8,7 +8,7 @@ use bevy::{asset::RenderAssetUsages, prelude::*};
 use std::collections::BTreeMap;
 mod controller;
 pub(crate) mod jet;
-mod kabuto;
+pub(crate) mod kabuto;
 pub(crate) mod kabuto_steps;
 pub(crate) mod ripper_probe;
 pub(crate) mod route_probe;
@@ -29,6 +29,7 @@ impl bevy::app::Plugin for Plugin {
             .add_message::<crate::mission_buildings::ordinary::Pose>()
             .init_resource::<State>()
             .init_resource::<kabuto::Input>()
+            .init_resource::<kabuto::probe::State>()
             .init_resource::<kabuto_steps::State>()
             .add_systems(
                 Update,
