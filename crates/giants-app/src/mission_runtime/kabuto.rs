@@ -384,12 +384,10 @@ impl Runtime {
         }
         Ok((
             active.payload.plan.resources().clone(),
-            active
-                .payload
-                .packet
-                .terrain
-                .as_ref()
-                .ok_or("Kabuto foot terrain absent")?,
+            // Same postprocessed terrain as the physical driver, camera and
+            // rendered WorldAsset. The packet retains the raw GTI decode;
+            // native terrain preparation can change its tags before use.
+            &active.payload.world.as_ref().map_err(Clone::clone)?.terrain,
             active
                 .payload
                 .kabuto

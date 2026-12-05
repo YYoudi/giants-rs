@@ -345,6 +345,17 @@ pub(super) fn update(world: &mut World) {
         {
             return;
         }
+        // A previous/default scene can still exist while this ticket's real
+        // environment is being prepared. Do not retain a failed mount against
+        // that unrelated scene; the equality guard below still rejects a
+        // changed terrain after the correct environment owner is mounted.
+        if world
+            .get_resource::<crate::mission_environment::State>()
+            .and_then(|state| state.mounted_ticket())
+            != Some(ticket)
+        {
+            return;
+        }
         if world
             .resource::<crate::world_scene::Scene>()
             .validation_camera

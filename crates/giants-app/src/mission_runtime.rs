@@ -4440,6 +4440,17 @@ mod tests {
                 );
                 assert!(runtime.startup().is_err());
                 if drive {
+                    let (_, terrain, _) = runtime.kabuto_step_resources(ticket, owner).unwrap();
+                    let active = runtime.active.as_ref().unwrap();
+                    assert!(
+                        std::ptr::eq(terrain, &active.payload.world.as_ref().unwrap().terrain),
+                        "foot projection must borrow the actual physical/render terrain owner"
+                    );
+                    let raw = active.payload.packet.terrain.as_ref().unwrap();
+                    assert_ne!(
+                        raw.tags, terrain.tags,
+                        "this installed regression must exercise raw versus prepared GTI tags"
+                    );
                     let bank = runtime.sound_bank(ticket).unwrap();
                     crate::mission_audio::mount_actor_bank_for_test(&mut world, ticket, bank)
                         .unwrap();
