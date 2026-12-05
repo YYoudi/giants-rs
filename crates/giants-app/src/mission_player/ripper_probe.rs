@@ -179,6 +179,11 @@ pub(super) fn objective_defense(
         aim[2] += 8.;
     }
     let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
+    // Keep progressing toward the objective outside the close encounter.
+    // A distant actor behind cover must not monopolize this input pilot.
+    if distance > 180. {
+        return Ok(None);
+    }
     let fuel = state.mission_snapshot().1;
     if fuel <= 10. {
         navigation.defense_recharging = true;

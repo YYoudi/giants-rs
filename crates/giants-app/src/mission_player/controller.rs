@@ -1018,12 +1018,26 @@ pub(super) fn update(
                     let camera = controller.state.subjective_inputs().0;
                     let yaw = camera.angles[0].to_radians();
                     let desired = dx.atan2(-dy);
+                    let aim = if let Some(mut live) =
+                        hunt_target.filter(|_| Controller::campaign_probe())
+                    {
+                        live[2] += 8.;
+                        ripper_probe::pistol_look_target(&controller.state, live)
+                            .expect("diagnostic live hunt aim from actual muzzle")
+                    } else {
+                        [target[0], target[1], target[2] + 8.]
+                    };
+                    let aim_yaw = if hunt_target.is_some() && Controller::campaign_probe() {
+                        (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]))
+                    } else {
+                        desired
+                    };
                     let horizontal =
-                        (target[0] - camera.position[0]).hypot(target[1] - camera.position[1]);
-                    let pitch = (camera.position[2] - target[2] - 8.).atan2(horizontal.max(1.));
+                        (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
+                    let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
                     controller.state.mission_look(
                         Vec2::new(
-                            (yaw - desired + std::f32::consts::PI)
+                            (yaw - aim_yaw + std::f32::consts::PI)
                                 .rem_euclid(std::f32::consts::TAU)
                                 - std::f32::consts::PI,
                             pitch + camera.angles[1].to_radians(),
@@ -1088,6 +1102,9 @@ pub(super) fn update(
                             }
                         }
                     }
+                    // Aim at the live actor while following the sampled route.
+                    // Rotate only the supplied keyboard axes into that look frame.
+                    axes = Vec2::from_angle(aim_yaw - desired).rotate(axes);
                 }
             }
             if replay_running && crate::frontend_scene::building_interaction_probe() {
