@@ -126,6 +126,35 @@ fn source_delphi_slide_retains_two_channels_and_requires_audio_cleanup() {
         )
         .unwrap();
     assert!(first.first && first.children.is_empty());
+    session.prepare_actor_affine(parent).unwrap();
+    // This cold fixture has no player animation turn; sample an actual declared
+    // descriptor so a foreign-parent reference would be distinguishable.
+    let parent_clip = *session
+        .specification(parent)
+        .unwrap()
+        .animations
+        .keys()
+        .next()
+        .unwrap();
+    session
+        .update_references_unblended(parent, parent_clip, 0.)
+        .unwrap();
+    let own = session.current_reference_matrices(actor).unwrap()[0];
+    let parent_reference = session.reference_matrix(parent, 0).unwrap();
+    assert_ne!(own.values, parent_reference.values);
+    session.prepare_retained_emitter(actor).unwrap();
+    let world = session.retained_emitter_world_matrix(actor).unwrap();
+    let anchor = world.transform_point([own.values[3], own.values[7], own.values[11]]);
+    let parent_position = session
+        .get(parent)
+        .unwrap()
+        .construction_fields
+        .as_ref()
+        .unwrap()
+        .position;
+    for axis in 0..3 {
+        assert!((anchor[axis] - parent_position[axis]).abs() < 0.0001);
+    }
     let before = random.0;
     assert!(
         session

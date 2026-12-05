@@ -139,7 +139,6 @@ impl Effects {
                     );
                     continue;
                 }
-                active.resident_states.prepare_retained_emitter(id)?;
                 struct Guides;
                 impl giants_game::mecc_smoke_effect::Guide for Guides {
                     fn point(
@@ -167,6 +166,10 @@ impl Effects {
                     &mut active.cinematic_epoch,
                     &mut Guides,
                 )?;
+                // Emission reads the preceding completed attachment; the
+                // callback's ANM tail prepares this effect's own references
+                // before publishing its next parent-bound world transform.
+                active.resident_states.prepare_retained_emitter(id)?;
                 self.children.extend(result.children);
                 sliders.push((id, step + 1));
             }

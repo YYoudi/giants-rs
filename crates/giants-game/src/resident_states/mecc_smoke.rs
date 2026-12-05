@@ -55,7 +55,14 @@ impl Session {
             .and_then(|a| a.construction_fields.as_ref())
             .ok_or("retained attachment parent fields absent")?
             .scale;
-        let reference = self.reference_matrix(parent, reference as usize)?;
+        // The inverse reference belongs to the effect model, as in the other
+        // state78 attachment consumers. The parent supplies its world affine
+        // and scale, not a local reference from the controlled character.
+        // The callback must complete its animation/reference tail first.
+        let reference = *self
+            .current_reference_matrices(id)?
+            .get(reference as usize)
+            .ok_or("retained attachment own reference absent")?;
         let actor = self.residents.get_mut(&id.serial).unwrap();
         let fields = actor
             .construction_fields
