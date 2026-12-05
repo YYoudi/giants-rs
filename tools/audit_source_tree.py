@@ -435,6 +435,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("a3ca9815ba2b343503
 # Reviewed concurrent contact-impact source links and explicit limits; the parent
 # document is already pinned above. No corpus, ABI or new attribution is added.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("82f09231496d1471e46b03eb2530eb456b1fbae6e1ae60868b294726ab2771c2")
+# Reviewed concurrent Ripper held-adapter links against its approved parent:
+# unknown naming routes and explicit runtime/fidelity limits, without corpus.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("cde5afc3277c7b48e0295f540b5e1690a4cf81c7e9e54e107d33f478bea25699")
 
 def scan(root):
     approved = approved_images(root)
