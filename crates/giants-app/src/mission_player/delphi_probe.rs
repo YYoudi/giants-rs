@@ -52,6 +52,7 @@ pub(crate) struct State {
     jump_dry_frames: u32,
     reentry_frames: u32,
     ground_jump: bool,
+    ground_approach: u32,
     ground_steps: u32,
     ground_air: u32,
     ground_animation: u32,
@@ -74,6 +75,15 @@ impl State {
             return Err("Delphi supplied shoreline route did not finish".into());
         }
         if landing_capture() && self.shore_dry_frames >= 32 {
+            // Earn the higher shore and subsequent downhill jump through the
+            // normal controller; never change pose, terrain or impact limits.
+            if self.ground_approach < 96 {
+                self.ground_approach += 1;
+                return Ok(Some(Commands {
+                    axes: [0, 0, 32, 0],
+                    buttons: 0,
+                }));
+            }
             let first = !self.ground_jump;
             self.ground_jump = true;
             if first {
@@ -83,8 +93,8 @@ impl State {
                 );
             }
             return Ok(Some(Commands {
-                axes: [0; 4],
-                buttons: if self.ground_steps < 4 { 0x200 } else { 0 },
+                axes: [0, 0, if self.ground_steps < 72 { -32 } else { 0 }, 0],
+                buttons: if self.ground_steps < 45 { 0x200 } else { 0 },
             }));
         }
         if boost_capture() && self.wet_frames >= 32 {
@@ -149,6 +159,12 @@ impl State {
             } else {
                 0
             };
+            if self.ground_steps.is_multiple_of(32) {
+                println!(
+                    "delphi_ground_landing_observed step={} mode={mode} wet={wet} air_frames={} landing_frames={} settled={}",
+                    self.steps, self.ground_air, self.ground_animation, self.ground_settled
+                );
+            }
             return;
         }
         if self.boost_started {
