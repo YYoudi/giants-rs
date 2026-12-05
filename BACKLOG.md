@@ -404,6 +404,15 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Latest combined source `697fd8bc` also retains main `7784017c` state0 projectile
+contacts. Its exact build repeats both graphical Kabuto movement/camera/jump/
+recovery/release entries with clean intervening retirement. Seven normal-menu
+Kabuto controls and six shared installed checks pass alongside 1,166 portable
+tests and strict Clippy. The preceding full seventeen-Kabuto receipt below is
+kept separate from this NPC-only update. OWNED_KABUTO.md pins both builds and
+the current inspected source capture; sustained Windows input and full native
+admission remain unverified, ordinary attack remains disabled.
+
 Combined source `0035ccd9` includes current main `81f8040c`, preserving its NPC
 path and declared-house-contact services. Exact-build supplied-input graphical
 Kabuto movement/mouse-camera/standing-and-running-jump/recovery/release and fresh

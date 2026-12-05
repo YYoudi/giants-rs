@@ -1,5 +1,24 @@
 # Owned cold Kabuto construction
 
+## Latest combined-main receipt - 5 December 2026
+
+Source `697fd8bc5c71b053bc0f765e70c807b153061295` also retains main `7784017c`'s
+real state0 enemy-contact consumer. GNU executable SHA256:
+`c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4`.
+Two fresh rendered menu-owned movement/camera/standing-and-running-jump/recovery/
+release entries pass, with clean intervening retirement; the inspected final
+post-recovery image is pinned in the gallery. Resource input/offscreen focus are
+supplied. Sustained Windows walking/jump and native fidelity remain unverified.
+
+The latest source passes 1,166 portable tests (347 external controls ignored),
+strict Clippy, seven ordinary Kabuto menu controls and six shared installed
+Delphi/NPC/Mecc/platform/state0/house controls. The earlier full seventeen-Kabuto
+suite below passed before this NPC-only main update; Kabuto Rust sources are
+unchanged. The first state0 control attempt lacked its required building-root
+environment variable; the configured repeat passes. No successful callback,
+damage or readiness is fabricated, and ordinary attack remains disabled.
+The published Windows download remains separate from this source receipt.
+
 ## Combined current-main movement build - 5 December 2026
 
 Source `0035ccd93128565592b98b89b34300f646174570` combines main `81f8040c`

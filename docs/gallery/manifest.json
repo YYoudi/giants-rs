@@ -4278,9 +4278,16 @@
     "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp": "56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728",
     "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
     "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
-    "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262"
+    "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262",
+    "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp": "fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c"
   },
   "screenshots": [
+    {
+      "title": "Kabuto menu movement with current main contacts retained",
+      "image": "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp",
+      "commit": "697fd8bc5c71b053bc0f765e70c807b153061295",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source combines main 7784017c with Kabuto; the first standing-jump entry returns with zero entities/audio owners and no pending audio. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump remain unverified. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4."
+    },
     {
       "title": "Kabuto movement and camera on the combined main build",
       "image": "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp",

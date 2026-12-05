@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Kabuto with current main state0 contacts retained - 5 December 2026
+
+Source `697fd8bc5c71b053bc0f765e70c807b153061295` includes main `7784017c`.
+GNU executable SHA256:
+`c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4`.
+Two rendered supplied-input Kabuto movement/camera/jump/recovery/release entries,
+clean intervening retirement and fresh entry pass on this exact build. Its
+inspected post-recovery capture is pinned in the gallery. OWNED_KABUTO.md records
+the latest portable/installed checks and separate earlier seventeen-control
+receipt. Sustained Windows controls, native initialization, combat/feed/growth
+and fidelity remain open. This source milestone creates no preview download.
+
 ## Combined-source Kabuto menu regression - 5 December 2026
 
 Source `0035ccd93128565592b98b89b34300f646174570`, including main `81f8040c`,
