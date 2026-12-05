@@ -832,6 +832,14 @@ REVIEWED_HISTORICAL_IMAGES[
 # Reviewed owned pending source link: unknown attribution, required live producers; sole exact navigation blob.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac")
 
+# Reviewed concurrent NPC path summaries: unchanged bounded aliases, unknown
+# attribution and explicit failed/runtime-unverified receipts. Sole exact path.
+REVIEWED_ATTRIBUTION_LABELS["docs/OWNED_NPCS.md"].update({
+    "99a048aa836aaba9bb4978c345680d6d4c7ab43cc6a97370042d9de0ca275478",
+    "f7cd2205c7003c8ee7f4b2a51172a4ba31d4ed48ccc7b30cafadce34d4483539",
+    "9897376f20619b012e8c9597cc76ef8eb0e3b2fa5be197ca7baf7bb9c7f1acd8",
+})
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

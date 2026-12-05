@@ -36,6 +36,17 @@ linked/proxy, override/authority, notification, sequence transport and post-worl
 display consumers still block ordinary dash. Prototype PS2 attribution remains
 unknown after fresh lookups; no ABI/layout or corpus is published.
 
+The exact common build at `3fcfa3e48183d60a317baefb2e58f4df3a8d4962`, GNU
+executable SHA256
+`3572bd197c4435dc284174fe1a4d2d00f9dd35c20e2fa557e7883be93d3ec15d`, also passes
+the existing supplied-command full-slide route in 13.55s and two live-descendant
+cancellation/fresh-entry cycles in 22.58s. Actual voices/draw owners retire;
+14/28 cumulative particle assets release with none missing and no premature
+voice stop. The inspected final image remains a partial water/back view after
+retirement, not dust-pixel or pending-target rendering proof. This regresses the
+partial common controller; it does not exercise ordinary dash, live cached-bound
+production, Windows input or native complete-world scheduling.
+
 ## Combined main regression - 5 December 2026
 
 Runtime `57fea9c06c803719d854378e5b2f510d169b4293` includes main `9ea3384`.

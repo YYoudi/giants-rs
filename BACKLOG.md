@@ -2473,6 +2473,13 @@ live scalar/bounds owners, then linked/proxy/override/authority, notification,
 sequence transport and post-world display. Do not infer a current cached box
 from mesh geometry or constructor storage. Ordinary dash remains unavailable.
 
+Runtime `3fcfa3e`, executable SHA256
+`3572bd197c4435dc284174fe1a4d2d00f9dd35c20e2fa557e7883be93d3ec15d`, regresses
+the existing rendered full-slide route and two live-descendant cancellation/
+re-entry cycles with real muted voices and clean old draw/audio ownership.
+This does not validate pending-target rendering, live boxes or ordinary dash;
+the new pending path still requires its explicit world providers.
+
 5 December common-source harmonization: the Delphi branch now incorporates
 main `9ea3384`, retaining the shared NPC/pub-health owners, mission progression
 and Kabuto controller. Common body refresh preserves current completed poses,

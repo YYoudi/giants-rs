@@ -14,6 +14,13 @@ linked/proxy and remaining notification/audio/display consumers still prevent
 ordinary dash. This source milestone creates no new Windows download; rendered
 and device receipts retain their own exact build identities below.
 
+Runtime `3fcfa3e`, GNU executable SHA256
+`3572bd197c4435dc284174fe1a4d2d00f9dd35c20e2fa557e7883be93d3ec15d`, passes
+the existing rendered full-slide route and two live-descendant cancellation/
+fresh-entry cycles, with actual muted voices, old draw/audio retirement and no
+missing assets. This is a regression of the partial common controller, not
+rendered targeting/dash or Windows input. OWNED_DELPHI.md retains image limits.
+
 ## Delphi shared-source harmonization - 5 December 2026
 
 The Delphi branch incorporates main `9ea3384` with the shared NPC/pub-health,
