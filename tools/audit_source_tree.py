@@ -373,6 +373,7 @@ REVIEWED_HISTORICAL_IMAGES = {
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('efe9c66cabd03f388efc4578ca474a6b83fcf7f55008c833c643e323ecbacf1b')
 
 # Reviewed concurrent navigation-only prose revisions; other checks retained.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('d09f529b98909cc014ac10a840013a923e085a0fa833a90f9d526cab5b5dd886')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('645283bd0022de502e3cdb62dce3acceb0815217e9727dd77deccff222100647')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('2717e01bfc6836f1b0315c730e07d4250c2c90c687d880e3a4affbec3d0b6efe')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7ed0000590cb225d3e9622c3f7f81dc9a9171e83bcee5edef88b0b250f6c62f5')
@@ -393,6 +394,45 @@ for _reviewed_swim_image in (
     'd3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c',
 ):
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_swim_image}.webp'] = _reviewed_swim_image
+
+
+# Exact concurrent navigation prose and the handwritten mode70 continuation.
+# No listing export or broader decompiler-label exemption.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '0c63059b6579e15d4d9a265d1a74958164aacbae8ac373f41b7344ea6f783a4c',
+    '82f09231496d1471e46b03eb2530eb456b1fbae6e1ae60868b294726ab2771c2',
+    '051db3423d62e0b494ba39e7aa53840adef7473310c30cc6ca967448b26ffc04',
+    '8df60652cf9bb472d9053e4dceb1898575818848bf273ab172fc4eae8c8cacd2',
+    'a3ca9815ba2b343503f6d9963653f11b66a1ca8566b380ce1cddff963c765533',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cde5afc3277c7b48e0295f540b5e1690a4cf81c7e9e54e107d33f478bea25699')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b7d4012cc2d7d0223de1652ab291f206a37633f8de447cb2b1d9ee7a3e764a77')
+REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/ripper_primary_turn.rs'].add('f5686c820cffe2a42ab833bb9de5e45db8dbc0fe3fc4c220fa0b39deaa3d8347')
+# Concurrent Bevy Delphi display copies pinned by manifest31c48c5; visually
+# reviewed, VP8-only and without embedded metadata. Other checks remain active.
+REVIEWED_HISTORICAL_IMAGES.update({
+    # Exact additional Bevy display copy pinned by manifest4fd0fa2; VP8-only,
+    # visually reviewed with no embedded metadata or broader binary exception.
+    'docs/gallery/media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp':
+        'ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74',
+    'docs/gallery/media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp':
+        '1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f',
+    'docs/gallery/media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp':
+        'ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97',
+    'docs/gallery/media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp':
+        'e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a',
+})
+
+# Exact reviewed concurrent handwritten mission predicates and navigation prose.
+# These digest/path pins do not authorize native listings or broader patterns.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add('d8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('70fa82a4652d958acd47ceb239829770c1e95a06ac8b894db48d5089d988f498')
+
+# Reviewed merge of the same minimal mission-death navigation prose.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b950e4f5955f11349c3dab304117716ca766230e9af71db53114884f88701a17')
 
 
 def approved_images(root):

@@ -1,7 +1,7 @@
 //! Owned contact selection for the ordinary class230 grab. Prototype PS2
 //! `ripper_move` / `object_lock_logic` remain unknown attribution routes.
 //! The caller must commit the returned control prefix even on a later failure.
-//! This does not create a parent binding or acknowledge a held-player consumer.
+//! Positive selection requires the real held-player controller before binding.
 use super::*;
 use crate::ripper_grab_query::{Candidate, Owner};
 use crate::{audio_parameters::Random, ripper_primary_turn as primary};
@@ -12,9 +12,10 @@ struct Bridge<'a, S> {
     source: Id,
     contact: Option<&'a crate::controlled_mecc_contacts::Snapshot>,
     services: &'a mut S,
+    selected: Option<Id>,
 }
-impl<S: primary::Services<Id, crate::attached_effect_context::Id>>
-    primary::Services<Id, crate::attached_effect_context::Id> for Bridge<'_, S>
+impl<S: RipperHeldServices> primary::Services<Id, crate::attached_effect_context::Id>
+    for Bridge<'_, S>
 {
     fn grab_target(&mut self, state: &mut State) -> Result<Option<(Id, i32)>, String> {
         let contact = self
@@ -22,8 +23,8 @@ impl<S: primary::Services<Id, crate::attached_effect_context::Id>>
             .ok_or("actual grab controller packet unavailable")?;
         let selection = self.session.select_ripper_grab(self.source, state, contact);
         state.entry.control = selection.control;
-        selection
-            .target?
+        self.selected = selection.target?;
+        self.selected
             .map(|id| {
                 self.session
                     .get(id)
@@ -31,6 +32,29 @@ impl<S: primary::Services<Id, crate::attached_effect_context::Id>>
                     .ok_or_else(|| "selected grab actor disappeared".into())
             })
             .transpose()
+    }
+    fn grab_bind(&mut self, state: &State, target: Id) -> Result<(), String> {
+        if self.selected != Some(target) {
+            return Err("held start differs from the actual selected contact".into());
+        }
+        let contact = self
+            .contact
+            .ok_or("held start actual contact packet absent")?;
+        contact.validate_current(self.session, target, contact.step)?;
+        contact.grab_child_reference()?;
+        self.services
+            .preflight_held_player(self.session, self.source, target, contact.step)?;
+        let start = self
+            .session
+            .begin_ripper_held_player(self.source, target, state, contact)?;
+        self.services.start_held_player(self.session, start)
+    }
+    fn throw_held(&mut self, state: &State, random: &mut Random) -> Result<(), String> {
+        let Some(target) = self.session.ripper_held_target(self.source)? else {
+            return Ok(());
+        };
+        self.services
+            .throw_held_player(self.session, self.source, target, state, random)
     }
     fn grab_position_sound(&mut self, state: &State, random: &mut Random) -> Result<(), String> {
         self.services.grab_position_sound(state, random)
@@ -59,13 +83,40 @@ pub struct GrabSelection {
 }
 
 impl Session {
+    pub fn update_ripper_variant_throw(
+        &mut self,
+        id: Id,
+        input: primary::FrameInput<'_, Id>,
+        random: &mut Random,
+        services: &mut impl RipperHeldServices,
+    ) -> Result<primary::Outcome, String> {
+        self.update_ripper_owned_primary(
+            id,
+            input,
+            random,
+            services,
+            |session, machine, input, random, services| {
+                machine.advance_variant_throw(
+                    input,
+                    random,
+                    &mut Bridge {
+                        session,
+                        source: id,
+                        contact: None,
+                        services,
+                        selected: None,
+                    },
+                )
+            },
+        )
+    }
     pub fn update_ripper_variant_grab(
         &mut self,
         id: Id,
         input: primary::FrameInput<'_, Id>,
         contact: Option<&crate::controlled_mecc_contacts::Snapshot>,
         random: &mut Random,
-        services: &mut impl primary::Services<Id, crate::attached_effect_context::Id>,
+        services: &mut impl RipperHeldServices,
     ) -> Result<primary::Outcome, String> {
         self.update_ripper_owned_primary(
             id,
@@ -81,6 +132,7 @@ impl Session {
                         source: id,
                         contact,
                         services,
+                        selected: None,
                     },
                 )
             },
@@ -145,14 +197,7 @@ impl Session {
                 if health.damage >= health.limit {
                     continue;
                 }
-                let motion = self.controlled_mecc_motion(candidate, contact.step)?;
-                if contact.owner != candidate
-                    || contact.active != f.object_flags
-                    || contact.personality != f.configuration[14]
-                    || !motion.current(f, contact.step)
-                {
-                    return Err("grab Mecc packet is stale or belongs to another actor".into());
-                }
+                contact.validate_current(self, candidate, contact.step)?;
                 if let Some(selected) = crate::ripper_grab_query::select_after_reference(
                     &mut owner,
                     point,

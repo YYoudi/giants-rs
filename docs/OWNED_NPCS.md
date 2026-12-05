@@ -9,7 +9,126 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Rendered pistol kill while held, 5 December 2026
+
+Observation/probe revision `d4761ce9f613a472d2cf37eacceab8a2cad165ea` uses the
+already integrated ordinary pistol, Ripper hurt/death and marked-parent release
+consumers. Its GNU executable SHA256 is
+`ff8bf6c4872cffbc403b04970d60711c26dc2a8cf7f005168a9c3f7426d5e673`.
+It adds explicit parent identity to actual emitted-shot/contact logs, separately
+from the older `held` field that means fire-button state. It changes no ordinary
+weapon, NPC, damage or parent behavior.
+
+A rendered The Wife encounter exits 0 in 147.734 seconds. The actual class230
+actor 160 holds Mecc at step 11113. Shots 11 through 14 are emitted while its
+parent identity is active and hit that same actor. Actual injuries advance from
+48 to 60, 72 and 84; shot 14 completes the death callback at step 11294. The
+normal marked-parent consumer releases the controller at step 12396 and the
+corpse core retires one resident, 88 payload bytes and three registrations.
+The inspected image shows a free Mecc with health 100. This is a supplied-player
+command GPU control, not a Windows-input encounter or complete death-FX proof.
+Its pilot first inflicts ordinary pistol injuries, then approaches for the real
+RNG-selected grab and fires again; it supplies no actor pose/state/health or
+service availability.
+
+A separate two-session rendered held-combat/menu/re-entry control exits 0 in
+295.797 seconds on the same executable. Ticket 1 kills actor 160 with held shot
+17 at step 12500 and releases at 13783. Ticket 3 kills its fresh actor 160 with
+held shot 12 at step 8423 and releases at 9545. Both corpses retire and both menu
+returns leave zero entities/audio assets. The first audio snapshot retains a
+pending request; the second does not. The final mission-selection image is
+inspected. No Ripper actor quarantine occurs. Ticket 1 also observes four lethal
+contacts refused by the existing hierarchy/group/protected-target guard, a real
+throw and subsequent melee injury, before another natural grab permits the
+bounded death path. This preserves that unsupported lethal variant; it does not
+claim every lethal contact succeeds. Both players survive their session endpoint.
+An earlier repeat launch rejected its incomplete diagnostic selectors before
+gameplay; its failed setup receipt remains separate from this accepted control.
+
+Fresh prototype PS2 `mecc_fire` and `ripper_shot` lookups remain **unknown**
+attributions. No new identity, signature or layout is imported. A separate normal
+main Windows launch displays the menu but twice refuses tool window activation
+after recovery; it establishes no new keyboard/mouse interaction acceptance.
+
+### Rendered positive grab and throw, 5 December 2026
+
+Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) into main
+`fe77645aabafe18309e564c1fb197b7daa38504a`. The exact main rebuild is byte-identical
+to the runtime below. Its [Windows workflow](https://github.com/YYoudi/giants-rs/actions/runs/47467860213)
+and Pages deployment complete successfully. Source/local main availability is
+separate from the older downloadable preview.
+
+Runtime `33d6c839256cd7d141b3b56cb013b1b9db83c6ed`, MinGW executable SHA256
+`648cbc31cbd20699b5765db3f5903e4e7ef95e5f4bcfef40b8aaa4ca5a273387`,
+connects the ordinary class 230 modes 69/70 positive path. It uses the real ordered
+contact query, current partial Mecc body reference 4 and Ripper reference 0,
+canonical actor identities/epochs and the actual controller. The retained Mecc
+descriptor keeps advancing during the hold. Release clears the parent, copies
+the source-scaled impulse into the controller, then executes the shared kind 3
+damage/voice/death guards. It never substitutes mode 68 or a supplied injury.
+The common marked-parent prefix also has an explicit controller release; its
+linked-kill child variant still requires an actual death consumer. After release,
+contacts are rebuilt against the same partial-controller pose used for drawing.
+
+A rendered The Wife encounter exits 0 in 111.125 seconds: actual hold at step 10820,
+current held poses through the source animation, release at step 11090, actual 25-point
+damage and controller health 100 -> 75. The inspected capture shows the released
+Mecc airborne and the living Ripper. A separate complete two-session rendered
+hold/throw/cancel/re-entry control exits 0 in 209.281 seconds on this same binary.
+Ticket 1 holds at step 8858 and throws at 9239; fresh ticket 3 holds at 11264 and throws
+at 11551. Both throw callbacks inflict 25 points. Both returns release all session
+entities/audio assets with no pending audio. The final mission-selection image
+is inspected. No Ripper actor quarantine occurs in these accepted controls.
+
+A further rendered active-hold cancellation/re-entry control exits 0 in 237.235
+seconds on the identical main executable. Ticket 1 binds at step 14310 and fresh
+ticket 3 at step 10021. Each actual hold is cancelled through the common menu
+request before a throw; neither session emits a throw release. Both returns leave
+zero entities/audio assets. Both audio snapshots retain a pending request.
+The final mission-selection image is inspected. This checks cancellation during
+the parent relationship, separately from cancellation after a completed throw;
+it supplies player/menu commands and does not establish Windows-input gameplay.
+
+A separate reciprocal pistol/Ripper-death/menu re-entry regression exits 0 in
+248.812 seconds on the same executable. Class 73 actor 164 dies at 10529 on ticket 1
+and 11737 on ticket 3; both corpse cores release one resident, 88 payload bytes and
+three registrations. Both returns leave zero entities/audio assets. The second
+audio snapshot retains a pending request, so this control does not establish
+all-queues-empty audio cleanup. Its final mission-selection image is inspected.
+
+The controls supply ordinary movement/look/right-mouse commands and menu/opening
+skip requests over the common runtime. They do not supply NPC placement/modes,
+RNG, clocks, health or service success, and are not Windows-input encounters.
+Earlier approaches that ended in actual Mecc death before a hold remain failed
+controls, not rendered acceptance. One earlier hold-only image reaches the real
+binding but shows substantial camera occlusion inside the Ripper. Camera behavior,
+native parented Mecc physics/blending, hot/linked-kill variants,
+active peer/radial hits, broader death FX and
+health-item presentation remain incomplete. The full Ripper goal remains open.
+
+The prototype PS2 keys `ripper_move`, `object_lock_logic` and `mecc_animselect`
+remain **unknown** attribution routes. No signature, ABI or layout is imported;
+no new identity is confirmed. Fresh private worksheets pin both binary identities
+and old PC aliases. Five complete original-PC primary controls check the throw
+clock/order with supplied gates, query, facing, globals and hurt boundaries.
+Six original common-reference-prefix controls check marked parents, retained
+reference indices and the separate linked-kill flag; they do not execute the
+outer death/retirement services. These controls are distinct from the actual
+rendered evidence above and from complete native fidelity.
+
+Normal menu/controls are the same as below: approach the declared large Ripper
+in The Wife and use normal movement/jet controls. The original attack choice,
+contact range and placements are preserved. No script/environment activation
+is required. This source milestone does not update the .12.04.1 download.
+
 ### Rendered missed-grab combat and failure/retry, 5 December 2026
+
+Merged through [PR #39](https://github.com/YYoudi/giants-rs/pull/39) into main
+`50e6af047f1ce15045aa0f7aa601207f2b577277`. Its exact local rebuild and the
+rendered runtime below have byte-identical executables, verified by hashing
+both files. The [main Windows build](https://github.com/YYoudi/giants-rs/actions/runs/47456567664)
+completed successfully; CI success is separate from the rendered controls.
+The public .12.04.1 download remains an older receipt, not this main executable.
 
 Runtime `c399276e5641d090797b56ed00b5a8dd6ba4bdbe`, MinGW executable SHA256
 `d73080e524555450afe057993ead89379018e743ac0d3a02dd07016a7f014928`,
@@ -45,8 +164,9 @@ No returns. These features require no activation script or environment selector.
 The controls above supply player/menu commands over these same ordinary paths;
 they do not establish Windows-input or complete native fidelity.
 
-Positive grab/throw, active radial/peer-hit paths, excess/hot death variants and
-full fidelity remain incomplete. This source milestone is not an update
+Positive grab/throw was outside this earlier runtime; see the later continuation
+above. Active radial/peer-hit paths, excess/hot death variants and full fidelity
+remain incomplete. This source milestone is not an update
 to the published .12.04.1 download. No new prototype PS2 identity is confirmed.
 
 ### Grab-selector dependency and main recheck, 5 December 2026

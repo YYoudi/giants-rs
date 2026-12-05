@@ -107,6 +107,7 @@ impl State {
             .0;
         let source = hit.into_source()?;
         let shooter = source.owner();
+        let shooter_parent = session.ripper_held_player(shooter);
         let serial = source.serial();
         let amount = source.damage();
         let before = session
@@ -158,7 +159,7 @@ impl State {
             Ok(giants_game::resident_states::PartialPistolContact::Applied(outcome, counts)) => {
                 self.last_pistol_hit = Some((target, serial, step));
                 println!(
-                    "mission_ripper_pistol_hit ticket={ticket} owner={target:?} shooter={shooter:?} serial={serial} amount={amount} before_damage={before} after_damage={} outcome={outcome:?} particles={} credit_writes={} source=actual_partial_pistol canonical_projectile=false playback_acknowledged=false",
+                    "mission_ripper_pistol_hit ticket={ticket} owner={target:?} shooter={shooter:?} serial={serial} amount={amount} before_damage={before} after_damage={} outcome={outcome:?} particles={} credit_writes={} shooter_ripper_parent={shooter_parent:?} source=actual_partial_pistol canonical_projectile=false playback_acknowledged=false",
                     session.state23_combat(target).unwrap().damage,
                     counts.particles,
                     counts.credit_writes
@@ -187,7 +188,7 @@ impl State {
                 // the owned projection before another ordinary collision query.
                 session.refresh_actor_environment_geometry(target)?;
                 println!(
-                    "mission_ripper_pistol_death ticket={ticket} owner={target:?} serial={serial} step={step} callback_completed=true retirement_completed=false"
+                    "mission_ripper_pistol_death ticket={ticket} owner={target:?} serial={serial} step={step} shooter_ripper_parent={shooter_parent:?} callback_completed=true retirement_completed=false"
                 );
                 Ok(std::mem::take(&mut self.sounds))
             }

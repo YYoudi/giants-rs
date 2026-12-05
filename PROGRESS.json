@@ -352,7 +352,7 @@
       "title": "Enemy and boss behaviour",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .12.04.1 includes Ripper movement/attacks, bounded reciprocal damage and acquired death/cleanup; source PR #38 adds bounded Mecc death. Runtime c399276 renders class230 missed-grab continuation, real melee/player death and a complete sourced failure/retry/death/quit cycle. Two reciprocal pistol/Ripper-death/menu re-entry cycles pass on the same executable, with clean session/audio retirement. This source milestone does not update the download. Positive grab/throw, active radial/peer-hit paths, excess/hot death variants, Ripper death FX, health-item presentation and Windows-aimed encounters remain incomplete. See OWNED_NPCS.md and BACKLOG.md for exact receipts and limits."
+      "detail": "Main fe77645 integrates ordinary Ripper movement, attacks, Mecc death/retry and positive grab/throw. Its exact build passes The Wife hold/throw and two-session menu re-entry. Observation revision d4761ce additionally verifies actual pistol hits while held, the holding Ripper death, controller release and corpse retirement. The .12.04.1 download remains older. Held camera/physics fidelity, active radial/peer hits, death FX/items, broader rendered map coverage and Windows combat remain open; see OWNED_NPCS.md and BACKLOG.md."
     },
     {
       "id": "wildlife",

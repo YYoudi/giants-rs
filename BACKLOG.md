@@ -6,7 +6,45 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Current local candidate `c399276`, 5 December: ordinary class230 mode69 uses
+Runtime `33d6c83`, 5 December: the ordinary positive class230 hold/throw is now
+connected to the real partial Mecc controller, current references, canonical
+parent/step/epoch checks, source impulse and existing kind3 hurt/death guards.
+An exact-build rendered The Wife hold/throw passes with actual25-point damage;
+a separate two-session hold/throw/menu cancellation/re-entry control also passes,
+both returns leaving zero entities/audio assets and no pending audio.
+OWNED_NPCS.md pins the receipt, controls and observed boundaries. The common
+marked-parent release is connected. Observation revision `d4761ce` now passes a
+rendered pistol kill while held: four actually emitted held shots hit the same
+source actor, followed by its death, controller release and corpse retirement.
+The same build also passes two actual held kills, releases, corpse retirements
+and menu/re-entry cycles. Both returns release all entities/audio assets; the
+first retains pending audio. Existing hierarchy/group/protected-target lethal
+refusals remain explicit, with no affected actor quarantine. OWNED_NPCS.md pins
+the exact build and boundaries. Keep this delivery independent of rare FX.
+No new preview is published and the existing download remains a separate receipt.
+
+The same executable also passes two actual pistol/NPC-death/core-retirement/
+menu re-entry cycles. Both returns leave zero entities/audio assets; the second
+audio snapshot retains a pending request. Keep this explicit cleanup boundary.
+
+PR #41 integrates this delivery into main `fe77645`. Its exact main rebuild is
+byte-identical to the rendered runtime above; the main Windows workflow and
+Pages deployment both pass. A further two-session rendered control cancels
+while actually held, before either throw, and re-enters successfully. Both
+returns release all entities/assets; both audio snapshots retain a pending
+request. This does not claim Windows-input gameplay or a new preview download.
+
+**Next ordinary acceptance:** extend rendered encounters to other authored maps
+rather than rare fragments.
+Retain the held-camera
+occlusion, partial native parented physics/blending, hot/linked-kill variants,
+active radial/peer hits, death FX and health-item presentation as open work.
+Do not invent a linked-kill Mecc death consumer or infer it from parent removal.
+
+Integrated into main by PR #39 at `50e6af0`, 5 December: runtime `c399276`
+and the exact main rebuild have byte-identical executables (receipt and SHA256
+in OWNED_NPCS.md). The main Windows build workflow completed successfully.
+Ordinary class230 mode69 uses
 the actual Session reference point, ordered actors and current partial-controller
 contact geometry/radius. A rendered The Wife encounter passes through missed
 grabs and three actual35-point melee hits to Mecc death and the sourced failure
@@ -15,17 +53,19 @@ both session returns releasing audio assets and the endpoint idle with zero
 entities. OWNED_NPCS.md pins the exact executable and supplied-input boundaries.
 The reciprocal NPC-death/menu re-entry regression also passes twice on this
 same binary, with zero remaining entities/audio assets and no pending audio.
-Integrate these validated bounded paths independently of positive hold/throw;
-no new preview has been published.
+These validated bounded paths are on main independently of positive hold/throw;
+no new preview has been published. The .12.04.1 download is a separate, older
+receipt; do not identify it as the main rebuild or require the new hold consumer
+before delivering the already accepted movement/attacks.
 
 Earlier candidate `90a57b5` failed the selected graphical controls (navigation
 bound for class73; unacquired mode69 for class230). Retain those receipts as
 history; they do not describe the later c399276 result. Portable checks and
 original-PC controls remain dependencies, not replacements for rendered evidence.
 
-**Next ordinary blocker after integrating this bounded delivery:** positive
+**Historical main50e blocker, addressed by the continuation above:** positive
 class230 grab ownership, held-player pose/controller and mode70 throw continuation.
-The selector and wind-up are acquired; an actual positive hold still refuses
+At main50e the selector/wind-up are acquired and a positive hold still refuses
 its missing consumer before creating a parent relationship. Do not substitute
 empty contacts, force mode68, alter RNG or acknowledge a missing grab/throw
 consumer. Keep this ahead of failure-menu refinements and fragment work. Class73 close

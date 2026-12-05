@@ -55,6 +55,96 @@ struct CanonicalMeleeHost {
     local: Option<crate::controlled_mecc::HitState>,
     response: Option<crate::controlled_mecc::HitResponse>,
     replacement_ticket: Option<u64>,
+    held: Option<HeldPlayer>,
+}
+impl RipperHeldServices for CanonicalMeleeHost {
+    fn release_held_player(&mut self, session: &Session, release: HoldRelease) -> Result<(), String> {
+        self.events.push("release");
+        let token = self.held.ok_or("supplied controller token absent")?;
+        let before = self.local.ok_or("supplied controller state absent")?;
+        let after = release.validate_controller(session, release.owner(), token, melee_pose(), before)?;
+        if !before.same_bits(after) {
+            assert!(release.validate_controller(session, release.owner(), token, melee_pose(), after).is_err());
+        }
+        self.held = None;
+        self.local = Some(after);
+        Ok(())
+    }
+}
+
+#[test]
+fn canonical_throw_detaches_and_copies_impulse_before_shared_kind3_and_refuses_replay() {
+    for (world, failure) in [(false, None), (true, None), (false, Some("gates"))] {
+        let mut session = Session::new(1979);
+        let (source, target, mut random) = canonical_melee_fixture(&mut session);
+        let actor = session.residents.get_mut(&source.serial).unwrap();
+        actor.ripper_primary_running = true;
+        actor.ripper_primary_epoch = 2;
+        actor.state23_combat.as_mut().unwrap().mode = 70;
+        actor.channels.as_mut().unwrap()[0][0] = 51;
+        actor.channels.as_mut().unwrap()[0][1] = 3.433_333_4f32.to_bits();
+        let scale = actor.construction_fields.as_ref().unwrap().scale;
+        let mut state = actor.ripper_primary.as_ref().unwrap().state().clone();
+        state.entry.mode = 70;
+        state.primary = actor.channels.unwrap()[0];
+        let held = ripper_held::Owned::fixture(source, 1, 1);
+        let mut host = CanonicalMeleeHost {
+            world, fail: failure, local: Some(local_melee_state(&session, target)),
+            held: Some(held.fixture_token()), ..Default::default()
+        };
+        let target_actor = session.residents.get_mut(&target.serial).unwrap();
+        target_actor.presentation_parent = Some(source);
+        target_actor.ripper_held = Some(held);
+        let parameters = ThrowParameters { horizontal: 10., vertical: 20., damage: 25. };
+        let mut early = state.clone();
+        early.primary[1] = 3f32.to_bits();
+        assert!(session.throw_ripper_held_player(source, target, &early, parameters, 1, &mut random, &mut host).is_err());
+        assert!(host.events.is_empty());
+        let result = session.throw_ripper_held_player(source, target, &state, parameters, 1, &mut random, &mut host);
+        assert_eq!(result.is_err(), failure.is_some(), "{result:?}");
+        assert_eq!(host.events[0], "release");
+        assert_eq!(host.events[1], "world");
+        assert!(host.held.is_none());
+        assert!(session.get(target).unwrap().presentation_parent.is_none());
+        assert_eq!(session.state23_combat(source).unwrap().mode, 70);
+        assert_eq!(session.mecc_health(target).unwrap().damage, if world || failure.is_some() {0.} else {25.});
+        if world { assert_eq!(host.local.unwrap().velocity, [0., -10. * scale, 20. * scale]); }
+        assert!(session.throw_ripper_held_player(source, target, &state, parameters, 1, &mut random, &mut host).is_err());
+    }
+}
+
+#[test]
+fn marked_grab_parent_releases_real_controller_without_impulse_or_fake_linked_death() {
+    for linked in [false, true] {
+        let mut session = Session::new(1980);
+        let (source, target, _) = canonical_melee_fixture(&mut session);
+        let held = ripper_held::Owned::fixture(source, 1, 1);
+        let mut host = CanonicalMeleeHost { local: Some(local_melee_state(&session, target)),
+            held: Some(held.fixture_token()), ..Default::default() };
+        let a = session.residents.get_mut(&target.serial).unwrap();
+        a.presentation_parent = Some(source);
+        a.ripper_held = Some(held);
+        if linked { a.construction_fields.as_mut().unwrap().object_flags |= 0x400000; }
+        assert!(session.clear_actor_parent(target).is_err());
+        assert!(session.release_marked_ripper_parent(target, 1).unwrap().is_none());
+        session.residents.get_mut(&source.serial).unwrap().construction_fields.as_mut().unwrap().object_flags |= 0x8000;
+        let before = host.local.unwrap();
+        let result = session.release_marked_ripper_parent(target, 1);
+        if linked {
+            assert!(result.is_err());
+            assert!(session.ripper_held_player(target).is_some());
+        } else {
+            let release = result.unwrap().unwrap();
+            host.release_held_player(&session, release).unwrap();
+            assert!(host.local.unwrap().same_bits(before));
+            assert_eq!(host.events, ["release"]);
+            assert!(host.held.is_none());
+            assert!(host.release_held_player(&session, release).is_err());
+            assert!(session.release_marked_ripper_parent(target, 1).unwrap().is_none());
+            assert!(session.ripper_player_throw(target).is_none());
+            assert!(session.ripper_held_player(target).is_none());
+        }
+    }
 }
 fn melee_pose() -> crate::controlled_mecc::HitPose {
     crate::controlled_mecc::HitPose {

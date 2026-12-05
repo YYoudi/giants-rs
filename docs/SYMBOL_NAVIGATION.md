@@ -150,8 +150,13 @@ navigation relationship remains unknown; see [OWNED_NPCS.md](OWNED_NPCS.md).
 The acquired grab-candidate and held-target selectors are separately searchable
 in [`ripper_grab_query`](../crates/giants-game/src/ripper_grab_query.rs), through
 `ripper_move` and `object_lock_logic`. Both relationships remain **unknown**.
-The selectors do not establish an ordinary contact census, a held Mecc/controller
-consumer or completed mode 69/70 integration.
+The selectors alone do not establish those runtime consumers. The separate
+ordinary [`ripper_held`](../crates/giants-game/src/resident_states/ripper_held.rs)
+adapter owns the actual Mecc parent/ref4/ref0, late pose and release/throw
+continuation; `mecc_animselect` also supplies an **unknown** navigation route to
+its retained partial-controller descriptor. Neither the rendered integration
+nor the acquired PC controls confirms a new prototype identity or full native
+parented physics/camera fidelity. See [OWNED_NPCS.md](OWNED_NPCS.md).
 The same route reaches the classic stored-angle close pursuit and horizontal
 attack selection, without establishing its subsequent melee or world guards.
 
