@@ -39,7 +39,7 @@ pub struct Input {
     pub index: u32,
     pub delay: f32,
     /// Actual active-movement/equipment gate, combined with the independently
-    /// evaluated selected-owner display predicate. No view mode is inferred.
+    /// evaluated owner/display predicate. No view mode or global producer is inferred.
     pub visible: bool,
     pub blending: Blending,
 }

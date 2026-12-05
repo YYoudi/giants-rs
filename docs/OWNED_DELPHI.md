@@ -13,7 +13,7 @@ still required.
 Two isolated original-PC/Rust controls agree on 1,280 and 1,920 copy-tail samples
 (494,080 and 741,120 complete copy/held header words). Actual native branch traces
 cover heading wrap, matching/changed clips, positive/zero transition weights,
-inactive slots, selected-owner suppression and 160 exhausted-history samples in
+inactive slots, matching-owner display suppression and 160 exhausted-history samples in
 the second control. They use the actual cold copy cohort and native physical
 history. Its captured history is an explicit input boundary to the independent
 Rust sampler, not a source-owned full-frame trajectory. Physical pause, poses,
