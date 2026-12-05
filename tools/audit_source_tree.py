@@ -1220,5 +1220,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('220b96ca26e2b226f9
 # source ownership link and explicit device/query/UI/clock limitations only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('0b8c03b3b8543ce205c80f536607f277c1cedd3b627a976a6c6b511024896057')
 
+# Reviewed exact concurrent NPC runtime receipt: retained minimal aliases and
+# explicit supplied-command/rendered limits; no corpus or new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('4ca5f71cf88112eac457afa44794fb73706f08c3b683747da3e9e066dae99e0c')
+# Visually inspected game-only display copy, VP8-only, no metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp'] = 'db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0'
+
 if __name__ == '__main__':
     main()
