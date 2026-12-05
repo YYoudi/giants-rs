@@ -823,6 +823,12 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add(
     "f6d93b77aa5a901b486d8b184c60cab8fb2766a080e3cf8f2d998f0185b7fda6"
 )
 
+# Concurrent public Kabuto display copy pinned by manifest e0e2d3d. Visually
+# inspected; exact VP8-only WebP without metadata. No other path/data allowance.
+REVIEWED_HISTORICAL_IMAGES[
+    "docs/gallery/media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp"
+] = "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894"
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
