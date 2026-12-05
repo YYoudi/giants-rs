@@ -921,5 +921,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('220b96ca26e2b226f9
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5864e87db2fa7e1d43a9d15929a4a85d2adbb9433aaebab3f027272f6d2a98de')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('722fd1271aa1b64400a88d936419e84ae71adae3d31ade95ac2db3cdbab08a2a')
 
+# Reviewed concurrent input navigation prose: unchanged PC aliases, unknown
+# attribution, explicit device/query/UI/clock limitations; no extraction.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('0b8c03b3b8543ce205c80f536607f277c1cedd3b627a976a6c6b511024896057')
+
 if __name__ == '__main__':
     main()
