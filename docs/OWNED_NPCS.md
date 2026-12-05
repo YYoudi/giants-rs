@@ -11,6 +11,12 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Rendered positive grab and throw, 5 December 2026
 
+Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) into main
+`fe77645aabafe18309e564c1fb197b7daa38504a`. The exact main rebuild is byte-identical
+to the runtime below. Its [Windows workflow](https://github.com/YYoudi/giants-rs/actions/runs/47467860213)
+and Pages deployment complete successfully. Source/local main availability is
+separate from the older downloadable preview.
+
 Runtime `33d6c839256cd7d141b3b56cb013b1b9db83c6ed`, MinGW executable SHA256
 `648cbc31cbd20699b5765db3f5903e4e7ef95e5f4bcfef40b8aaa4ca5a273387`,
 connects the ordinary class 230 modes 69/70 positive path. It uses the real ordered
@@ -32,6 +38,15 @@ Ticket 1 holds at step 8858 and throws at 9239; fresh ticket 3 holds at 11264 an
 at 11551. Both throw callbacks inflict 25 points. Both returns release all session
 entities/audio assets with no pending audio. The final mission-selection image
 is inspected. No Ripper actor quarantine occurs in these accepted controls.
+
+A further rendered active-hold cancellation/re-entry control exits 0 in 237.235
+seconds on the identical main executable. Ticket 1 binds at step 14310 and fresh
+ticket 3 at step 10021. Each actual hold is cancelled through the common menu
+request before a throw; neither session emits a throw release. Both returns leave
+zero entities/audio assets. The second audio snapshot retains a pending request.
+The final mission-selection image is inspected. This checks cancellation during
+the parent relationship, separately from cancellation after a completed throw;
+it supplies player/menu commands and does not establish Windows-input gameplay.
 
 A separate reciprocal pistol/Ripper-death/menu re-entry regression exits 0 in
 248.812 seconds on the same executable. Class 73 actor 164 dies at 10529 on ticket 1

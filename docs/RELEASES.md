@@ -2,6 +2,13 @@
 
 ## Ripper positive hold/throw source milestone - 5 December 2026
 
+Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) at main
+`fe77645aabafe18309e564c1fb197b7daa38504a`; the exact main rebuild is byte-identical
+to the runtime below. The main Windows workflow and Pages deployment both pass.
+A further rendered two-session cancellation while actually held, before a throw,
+also passes on this executable. Both returns leave zero entities/audio assets;
+the second retains a pending audio request. See OWNED_NPCS.md for evidence scope.
+
 Runtime `33d6c83` connects the ordinary held Mecc pose/controller and source
 detach/impulse/kind3 continuation. Its exact MinGW executable
 `648cbc31cbd20699b5765db3f5903e4e7ef95e5f4bcfef40b8aaa4ca5a273387`

@@ -21,8 +21,15 @@ The same executable also passes two actual pistol/NPC-death/core-retirement/
 menu re-entry cycles. Both returns leave zero entities/audio assets; the second
 audio snapshot retains a pending request. Keep this explicit cleanup boundary.
 
-**Next ordinary acceptance:** integrate the validated source/local main build,
-then exercise a player shot and source death while held. Retain the held-camera
+PR #41 integrates this delivery into main `fe77645`. Its exact main rebuild is
+byte-identical to the rendered runtime above; the main Windows workflow and
+Pages deployment both pass. A further two-session rendered control cancels
+while actually held, before either throw, and re-enters successfully. Both
+returns release all entities/assets; the second audio snapshot retains a pending
+request. This does not claim Windows-input gameplay or a new preview download.
+
+**Next ordinary acceptance:** exercise a player shot and source death while held.
+Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.
 Do not invent a linked-kill Mecc death consumer or infer it from parent removal.
