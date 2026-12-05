@@ -775,7 +775,8 @@ pub(super) fn input(
             if distance < 6. || snapshot.player_held {
                 input.axes = Vec2::ZERO;
             }
-            if matches!(snapshot.target_mode, Some(61..=67))
+            if !held_hit
+                && matches!(snapshot.target_mode, Some(61..=67))
                 && let Some(range) = snapshot.target_attack_range
             {
                 let feet_distance = snapshot.target_position.map_or(distance, |p| {
@@ -787,7 +788,7 @@ pub(super) fn input(
                     input.axes = Vec2::ZERO;
                 }
             }
-            if snapshot.target_mode == Some(68) {
+            if !held_hit && snapshot.target_mode == Some(68) {
                 input.axes = Vec2::NEG_Y;
                 input.thrust = !navigation.recharging;
             }
