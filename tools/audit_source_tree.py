@@ -545,6 +545,20 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     '6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47'
 )
+# Reviewed concurrent public mission/source revisions. The retained PC aliases
+# remain bounded navigation comments, with probable/unknown attribution stated.
+# No listing, corpus, new path allowance or relaxed hazard pattern is included.
+REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add(
+    '44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553'
+)
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc'
+)
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    '8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a',
+    '6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109',
+    '5dc94851cc034fc9c4865af25ccbc15cfb8e7b86d306729d0e36231476425853',
+})
 
 
 def scan(root):
