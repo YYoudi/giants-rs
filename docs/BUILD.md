@@ -1488,6 +1488,18 @@ has that layout. When it differs, set `GIANTS_DELPHI_EXECUTABLE` explicitly to t
 read-only, identity-checked reference used for the acquisition. A layout refusal
 is an unsupported input profile, not permission to bypass the reader or claim a
 successful composition. The portable synthetic checks need no such executable.
+
+The ignored `source_delphi_camera_target_matches_original_points` control also
+requires `GIANTS_DELPHI_CAMERA_TARGET_CONTROL`, a private text fixture with ten
+hexadecimal u32 words per row: actual camera position (three), published third
+axis (three), external distance (one), original point result (three). It reads
+the distance independently from `GIANTS_DELPHI_EXECUTABLE` and compares result
+bits. Keep original observations and fixtures private. Run it with
+`cargo test --locked -p giants-game source_delphi_camera_target_matches_original_points --target x86_64-pc-windows-gnu -- --ignored`.
+This verifies the bounded point calculation, not the complete primary, override
+route or ordinary dash. The common App entry/water/re-entry controls additionally
+bind the point to the actual preceding camera publication and selected owner.
+
 With the same Delphi inputs, the ignored
 `source_delphi_proximity_retains_counter_failure_and_refuses_profile_replay`
 control exercises the explicit physical/item/proximity/secondary sequence with

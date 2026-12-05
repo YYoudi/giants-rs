@@ -820,3 +820,15 @@ attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,
 disassembly and detailed research remain private. The central method pins the
 prototype identity and the PC identities used by reviewed attributions. Symbols
 do not grant redistribution rights to those inputs or to game assets.
+
+## Delphi camera-point search routes awaiting attribution
+
+Literal prototype PS2 `camera_get_info` (`0x001148f8`) and `XFGetCameraAxis`
+(`0x001f62e0`) are **unknown** navigation candidates for PC debug-1.1 getters
+`FUN_0040d1f0` and `FUN_0051dfc0`, respectively. The acquired camera-point block
+belongs to `FUN_004c2520`; it is not a separately established function entry.
+[`delphi_target_camera`](../crates/giants-game/src/delphi_target_camera.rs)
+retains these aliases and search keys. The central reconstruction method pins
+both binary identities. PC caller/getter observations and scoped controls establish
+the implemented PC point calculation, not these prototype correspondences, a
+prototype signature/layout, the complete primary or playable dash fidelity.

@@ -239,14 +239,15 @@ impl Driver {
         }
         if number == 1 || number.is_multiple_of(32) {
             println!(
-                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={:?} forward={:?} app_targeting_ready=false",
+                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={:?} forward={:?} fallback={:?} app_targeting_ready=false",
                 target_camera.physical_number,
                 target_camera.output.number,
                 target_camera.selected,
                 target_camera.owner,
                 target_camera.view_owner,
                 target_camera.output.viewport_origin,
-                target_camera.output.viewport_forward
+                target_camera.output.viewport_forward,
+                target_camera.fallback
             );
         }
         let owner = self.owner;

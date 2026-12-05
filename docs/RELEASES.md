@@ -39,6 +39,32 @@ passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecess
 menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
 milestone leaves the public preview download unchanged and the full goal open.
 
+## Delphi source camera-point provider - 5 December 2026
+
+The camera-point provider now reads its immutable distance from the external
+PC metadata and combines the actual camera-position getter with the published
+third axis. It preserves wide multiply/add before the final point store, rather
+than using the inverse-view origin, pose direction or an angle reconstruction.
+The App reader binds this point to its same successful preceding camera receipt.
+This is source integration of one required provider; the target query, override
+route, pending actor schedule, proxy drawing and linked consumers remain open.
+
+A bounded original-PC control runs the actual ordinary dispatcher/cache math and
+then the acquired primary camera-point block for 384 distinct positions/bases.
+The source metadata reader and camera-derived point match all 24,576 compared
+words. Supplied actor/clock/lens inputs, no-hit camera walls and skipped device
+calls remain explicit. This is not a full primary, OS-input or fidelity result.
+Prototype PS2 searches retain unknown getter/primary correspondences. The earlier
+rendered executable and public download keep their separate receipts.
+
+
+Validation of this source follow-up: 1,185 portable Rust tests and all three
+installed Delphi App entry/water/re-entry controls pass, including the point
+bound to each actual preceding camera sample. Strict workspace/all-target Clippy,
+formatting, 45 Python checks and dashboard export/syntax checks pass. The separate
+installed original-point test consumes all 384 private observations. These checks
+do not replace the earlier rendered build receipt or establish ordinary dash.
+
 ## Delphi App camera/selection reader - 5 December 2026
 
 Ordinary motion now consumes actual selected-player and preceding normal-camera

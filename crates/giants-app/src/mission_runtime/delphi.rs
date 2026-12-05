@@ -47,6 +47,7 @@ pub(super) struct State {
     audio_view: Option<[f32; 16]>,
     camera_stamp: Option<CameraStamp>,
     catalog: camera_profile::ExecutableCatalog,
+    target_parameters: giants_game::delphi_target_camera::Parameters,
     objects: Vec<giants_game::player_world_collision::Object>,
     modes: camera_mode::State,
     owners: camera_owner::State<ActorId>,
@@ -69,6 +70,7 @@ struct TargetCamera {
     view_owner: ActorId,
     physical_number: u64,
     output: mecc_camera_update::Output,
+    fallback: [f32; 3],
 }
 impl State {
     fn accept_camera(
@@ -134,6 +136,7 @@ impl State {
             view_owner: stamp.owner,
             physical_number: stamp.physical_number,
             output: output.clone(),
+            fallback: self.target_parameters.from_camera(output)?,
         })
     }
     pub fn prepare(
@@ -145,6 +148,7 @@ impl State {
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| root.join("Giants.exe"));
         let catalog = camera_profile::ExecutableCatalog::read(&executable)?;
+        let target_parameters = giants_game::delphi_target_camera::Parameters::read(&executable)?;
         let terrain = packet.terrain.as_ref().ok_or("Delphi terrain absent")?;
         let prepared = giants_game::declared_mesh_scene::prepare_camera(plan, terrain);
         if !prepared.needs.is_empty() {
@@ -174,6 +178,7 @@ impl State {
             audio_view: None,
             camera_stamp: None,
             catalog,
+            target_parameters,
             objects: prepared.player_objects,
             // Explicit normal-profile inspection lifecycle. This does not
             // certify the original enclosing global reset or authored startup.
@@ -758,6 +763,13 @@ mod tests {
         assert_eq!(
             sample.output.viewport_forward,
             entry.pose.output().unwrap().viewport_forward
+        );
+        assert_eq!(
+            sample.fallback,
+            entry
+                .target_parameters
+                .from_camera(entry.pose.output().unwrap())
+                .unwrap()
         );
     }
 

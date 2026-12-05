@@ -1128,5 +1128,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182
 # Reviewed concurrent Kabuto game-only VP8 display copy, no metadata.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp'] = 'fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c'
 
+# Reviewed minimal camera-point navigation routes; unknown correspondences only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f707ed900b3c1ed0e81a6c3f6a5b26f4ec2649ed3c5e31aa187e994fb91875c6')
+
 if __name__ == '__main__':
     main()

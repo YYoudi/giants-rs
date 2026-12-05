@@ -2593,6 +2593,19 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December source camera-point provider: external immutable metadata plus the
+actual camera position/published axis now feed the same preceding-view App
+reader. Bounded original dispatcher/fallback controls cover 384 distinct samples
+and match 24,576 source words. Device calls, actor/clock/lens and wall providers
+retain their controlled boundaries. This supplies one required target provider;
+real override routing, target/pending geometry owners, proxy drawing and linked
+consumers still block ordinary terrestrial dash. Keep the existing rendered build
+and download receipts distinct; this is not another playable-preview claim.
+
+The source follow-up passes 1,185 portable tests, the separate installed original-
+point comparison and three App entry/water/re-entry controls, strict Clippy/fmt,
+45 Python checks and site export/syntax. No new rendered executable is claimed.
+
 5 December App camera/selection reader: ordinary motion now consumes actual
 selected binding and preceding successful normal-camera publication. The camera
 and physical clocks have explicit correspondence, while selection, current camera
