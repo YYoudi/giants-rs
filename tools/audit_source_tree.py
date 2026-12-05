@@ -1226,5 +1226,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('4ca5f71cf88112eac457afa44
 # Visually inspected game-only display copy, VP8-only, no metadata.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp'] = 'db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0'
 
+# Reviewed minimal process-clock navigation: unknown attribution, actual source
+# ownership links and explicit nested-UI/scheduling/ABI limitations only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4da36c4b90df85e2cd228883984df8733b8d55f681c80fff61518655c7e0ece2')
+
 if __name__ == '__main__':
     main()

@@ -57,6 +57,13 @@ identities. The viewport predicate retains **unknown** attribution after fresh
 prototype PS2 lookup; the new reader assigns no additional native identity and
 supplies no override route, query result or ordinary dash admission.
 
+Fresh prototype PS2 clock/time/frame searches leave **unknown** attribution for
+the process origin/reset/update owner in
+[`frame_clock`](../crates/giants-game/src/frame_clock.rs). The App now shares its
+actual launch clock through menus and identified world receipts; frontend gate
+pop consumes that same reset. These connections establish no prototype ABI,
+original nested UI identity or complete native scheduling equivalence.
+
 Fresh prototype PS2 input/character/buffer searches select no correspondence for
 [`input_context`](../crates/giants-game/src/input_context.rs), whose acquired PC
 reset/append/context service now has an actual App launch owner and portable

@@ -9,6 +9,8 @@ pub(crate) struct Configuration {
     combat_process: Option<giants_game::mission_guard_state::Process>,
     spell_access: Option<giants_game::spell_access::Process>,
     input_context: Option<giants_game::input_context::Process>,
+    clock: Option<crate::process_clock::Clock>,
+    dialogs: Option<crate::mission_runtime::dialogs::Dialogs>,
 }
 
 impl Configuration {
@@ -27,6 +29,8 @@ impl Configuration {
             combat_process: Some(combat_process),
             spell_access: Some(giants_game::spell_access::Process::start_process()),
             input_context: Some(giants_game::input_context::Process::start_process()),
+            clock: Some(crate::process_clock::Clock::begin()),
+            dialogs: Some(crate::mission_runtime::dialogs::Dialogs::begin()),
         }
     }
 
@@ -43,5 +47,11 @@ impl Configuration {
     }
     pub(crate) fn take_input_context(&mut self) -> Option<giants_game::input_context::Process> {
         self.input_context.take()
+    }
+    pub(crate) fn take_clock(&mut self) -> Option<crate::process_clock::Clock> {
+        self.clock.take()
+    }
+    pub(crate) fn take_dialogs(&mut self) -> Option<crate::mission_runtime::dialogs::Dialogs> {
+        self.dialogs.take()
     }
 }

@@ -127,9 +127,251 @@ pub fn advance(
     Ok(s)
 }
 
+/// Required actual counter boundary. Each call is a distinct observation;
+/// implementations must not manufacture a successful missing clock.
+pub trait Counter {
+    fn milliseconds(&mut self) -> Result<u32, String>;
+}
+/// Process-owned origin and the acquired shared clock words. Prototype PS2
+/// clock/time searches retain unknown attribution; no prototype ABI is used.
+pub struct Process {
+    state: State,
+    origin_ms: u32,
+    precision: Precision,
+    failure: Option<String>,
+}
+impl Process {
+    /// Independently checked loader state, before game initialization. This is
+    /// not a complete native startup or a mode-provider acknowledgement.
+    pub fn start_process(precision: Precision) -> Self {
+        Self::from_snapshot(
+            State {
+                warmup: 0,
+                last_ms: 0,
+                deadline_ms: 0,
+                virtual_ms: 0,
+                seconds: 0.,
+                smoothed_seconds: 0.,
+                elapsed_seconds: 0.,
+                blend: 0.,
+            },
+            u32::MAX,
+            precision,
+        )
+    }
+    pub fn from_snapshot(state: State, origin_ms: u32, precision: Precision) -> Self {
+        Self {
+            state,
+            origin_ms,
+            precision,
+            failure: None,
+        }
+    }
+    pub fn prefix(&self) -> (State, u32) {
+        (self.state, self.origin_ms)
+    }
+    pub fn current(&self) -> Result<State, String> {
+        self.check()?;
+        Ok(self.state)
+    }
+    fn check(&self) -> Result<(), String> {
+        if let Some(error) = &self.failure {
+            return Err(format!("process clock quarantined: {error}"));
+        }
+        Ok(())
+    }
+    fn elapsed(&mut self, clock: &mut impl Counter) -> Result<u32, String> {
+        if self.origin_ms == u32::MAX {
+            self.origin_ms = clock.milliseconds()?;
+        }
+        Ok(clock.milliseconds()?.wrapping_sub(self.origin_ms))
+    }
+    fn reset_inner(&mut self, slow: bool, clock: &mut impl Counter) -> Result<(), String> {
+        self.state.blend = 0.;
+        self.state.smoothed_seconds = 0.025;
+        self.state.seconds = if slow { 0.25 } else { 0.025 };
+        let elapsed = self.elapsed(clock)?;
+        self.state.warmup = 0;
+        self.state.elapsed_seconds =
+            self.precision
+                .round(f64::from(elapsed) * f64::from(0.001_f32)) as f32;
+        Ok(())
+    }
+    fn run(
+        &mut self,
+        operation: impl FnOnce(&mut Self) -> Result<(), String>,
+    ) -> Result<State, String> {
+        self.check()?;
+        let result = operation(self);
+        if let Err(error) = &result {
+            self.failure = Some(error.clone());
+        }
+        result.map(|()| self.state)
+    }
+    /// Reset the same state consumed by frame updates. Last/virtual/deadline
+    /// counters survive. Failed counter observations retain completed writes.
+    pub fn reset(&mut self, slow: bool, clock: &mut impl Counter) -> Result<State, String> {
+        self.run(|s| s.reset_inner(slow, clock))
+    }
+    pub fn sample(&mut self, modes: Modes, clock: &mut impl Counter) -> Result<State, String> {
+        self.run(|s| {
+            let selected = if modes.synthetic {
+                s.state.virtual_ms.wrapping_add(50)
+            } else {
+                s.elapsed(clock)?
+            };
+            s.state.elapsed_seconds =
+                s.precision
+                    .round(f64::from(selected) * f64::from(0.001_f32)) as f32;
+            if s.state.last_ms == 0 {
+                s.reset_inner(modes.slow, clock)?;
+                s.state.last_ms = selected;
+                s.state.deadline_ms = selected.wrapping_add(25);
+            } else {
+                s.state = advance(s.state, modes, selected, s.precision).map_err(str::to_owned)?;
+            }
+            Ok(())
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "Requires GIANTS_PROCESS_CLOCK_CONTROL; original clock bodies with supplied OS observations"]
+    fn original_process_reset_and_frame_samples_match_distinct_counter_reads() {
+        struct Reads {
+            values: std::collections::VecDeque<u32>,
+        }
+        impl Counter for Reads {
+            fn milliseconds(&mut self) -> Result<u32, String> {
+                self.values
+                    .pop_front()
+                    .ok_or("clock observation absent".into())
+            }
+        }
+        let text =
+            std::fs::read_to_string(std::env::var_os("GIANTS_PROCESS_CLOCK_CONTROL").unwrap())
+                .unwrap();
+        let mut programs = 0;
+        for line in text.lines() {
+            let w: Vec<u32> = line
+                .split_whitespace()
+                .map(|x| u32::from_str_radix(x, 16).unwrap())
+                .collect();
+            let state = State {
+                warmup: w[0] as i32,
+                last_ms: w[1],
+                deadline_ms: w[2],
+                virtual_ms: w[3],
+                seconds: f32::from_bits(w[4]),
+                smoothed_seconds: f32::from_bits(w[5]),
+                elapsed_seconds: f32::from_bits(w[6]),
+                blend: f32::from_bits(w[7]),
+            };
+            let mut process = Process::from_snapshot(
+                state,
+                w[8],
+                if w[9] == 24 {
+                    Precision::Single24
+                } else {
+                    Precision::Double53
+                },
+            );
+            let mut at = 10;
+            for _ in 0..8 {
+                let mut reads = Reads {
+                    values: w[at + 5..at + 13].iter().copied().collect(),
+                };
+                if w[at] != 0 {
+                    process.reset(w[at + 2] != 0, &mut reads).unwrap();
+                } else {
+                    process
+                        .sample(
+                            Modes {
+                                synthetic: w[at + 1] != 0,
+                                slow: w[at + 2] != 0,
+                                fixed: w[at + 3] != 0,
+                                scale: f32::from_bits(w[at + 4]),
+                            },
+                            &mut reads,
+                        )
+                        .unwrap();
+                }
+                let (s, origin) = process.prefix();
+                let actual = [
+                    s.warmup as u32,
+                    s.last_ms,
+                    s.deadline_ms,
+                    s.virtual_ms,
+                    s.seconds.to_bits(),
+                    s.smoothed_seconds.to_bits(),
+                    s.elapsed_seconds.to_bits(),
+                    s.blend.to_bits(),
+                    origin,
+                ];
+                assert_eq!(actual, w[at + 13..at + 22], "program {programs} input {at}");
+                assert_eq!(8 - reads.values.len(), w[at + 22] as usize);
+                at += 23;
+            }
+            assert_eq!(at, w.len());
+            programs += 1;
+        }
+        assert_eq!(programs, 64);
+    }
+    #[test]
+    fn failed_clock_reset_retains_origin_and_early_writes_without_replay() {
+        struct Reads {
+            calls: usize,
+        }
+        impl Counter for Reads {
+            fn milliseconds(&mut self) -> Result<u32, String> {
+                self.calls += 1;
+                if self.calls == 1 {
+                    Ok(42)
+                } else {
+                    Err("required counter unavailable".into())
+                }
+            }
+        }
+        let initial = State {
+            warmup: 7,
+            last_ms: 91,
+            deadline_ms: 93,
+            virtual_ms: 95,
+            seconds: 9.,
+            smoothed_seconds: 8.,
+            elapsed_seconds: 7.,
+            blend: 0.6,
+        };
+        let mut process = Process::from_snapshot(initial, u32::MAX, Precision::Double53);
+        let mut reads = Reads { calls: 0 };
+        assert!(process.reset(true, &mut reads).is_err());
+        let (prefix, origin) = process.prefix();
+        assert_eq!(
+            (
+                origin,
+                prefix.warmup,
+                prefix.last_ms,
+                prefix.deadline_ms,
+                prefix.virtual_ms
+            ),
+            (42, 7, 91, 93, 95)
+        );
+        assert_eq!(
+            (
+                prefix.seconds,
+                prefix.smoothed_seconds,
+                prefix.blend,
+                prefix.elapsed_seconds
+            ),
+            (0.25, 0.025, 0., 7.)
+        );
+        assert!(process.current().is_err());
+        assert!(process.reset(false, &mut reads).is_err());
+        assert_eq!(reads.calls, 2);
+    }
     #[test]
     fn first_frame_keeps_separate_real_and_synthetic_observations() {
         let s = State {

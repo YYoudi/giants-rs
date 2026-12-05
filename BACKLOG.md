@@ -2594,7 +2594,14 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 ### Delphi next steps
 
 5 December dialog-backed camera gate: the authored camera's legacy `mode` is the
-actual dialog level, distinct from camera mode/view/reference. Its context
+actual dialog level, distinct from camera mode/view/reference. The ordinary
+application now binds one actual launch-owned process clock through menus and
+uses its receipts in world signals, Mecc and Delphi components. An actual
+frontend-camera gate pushes/pops the dialog stack; pop consumes the same clock
+reset and persistent input-context history backend. Missing/ambiguous UI and
+late consumer failures cannot acknowledge a successful empty gate. This is one
+host frontend gate, not complete native UI/cinematic ownership. The pre-heading
+camera reader and actual target/dash consumers remain required. Its context
 publication now has a real process-owned character-history backend and an ASCII /
 Backspace Bevy message producer. Original reset/append/context bodies match 96
 supplied programs with no substituted consumer. Held controls are independent;

@@ -108,6 +108,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
             runtime::spawn(&mut Commands::new(&mut queue, &world), ticket, &mut payload);
         queue.apply(&mut world);
         let mut runtime = runtime::Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
             active: Some(runtime::Active {
                 ticket,
                 root: scene_root,

@@ -73,6 +73,7 @@ mod mission_weapon;
 mod offscreen;
 mod owned_effect_scene;
 mod positional_pcm;
+mod process_clock;
 mod prop_scene;
 mod reflection_cube;
 mod render_profile;

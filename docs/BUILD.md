@@ -1424,6 +1424,19 @@ body, initial words and mode/force/profile inputs remain declared boundaries.
 Run it alongside `source_mecc_preworld_camera_prepares_or_retires_actual_display`;
 both are silent CPU compositions, not App input or complete world-order checks.
 
+The process-clock control uses the private original fixture in
+`GIANTS_PROCESS_CLOCK_CONTROL`:
+`cargo test --locked -p giants-game frame_clock --target x86_64-pc-windows-gnu -- --include-ignored`.
+It checks 64 reset/frame programs / 512 actual original operations, retaining
+individual supplied OS reads, origin and both acquired precision profiles.
+`process_clock` and `mission_runtime::dialogs` App controls use the real portable
+counter backend without opening a window. They check actual frontend-camera
+transitions, shared reset/history effects, scope retention, absent/ambiguous UI
+and retained late failure. `mission_runtime::signals` checks identified common
+clock receipts rather than a second mission-owned timer. Source world controls
+use an explicit supplied origin/counter fixture; none replaces missing startup
+or certifies ordinary OS-input/rendered/native-world acceptance.
+
 The portable `input_context` controls cover actual character reset/context
 publication, unknown text translation and the independent pending word. With
 `GIANTS_INPUT_CONTEXT_CONTROL` pointing to the private original-control fixture,

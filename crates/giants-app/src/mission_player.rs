@@ -222,7 +222,6 @@ fn delphi_motion(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     delta: Res<bevy::input::mouse::AccumulatedMouseMotion>,
-    time: Res<Time>,
     mut windows: Query<(&Window, &mut bevy::window::CursorOptions)>,
     scene: Option<ResMut<crate::world_scene::Scene>>,
     view: Res<crate::source_view::SourceView>,
@@ -231,7 +230,7 @@ fn delphi_motion(
     mut cursor_owner: Local<Option<u64>>,
     mut probe: ResMut<delphi_probe::State>,
 ) {
-    if !showcase.is_delphi_preview() || time.delta_secs() <= 0. {
+    if !showcase.is_delphi_preview() {
         if cursor_owner.take().is_some() {
             input.1 = Default::default();
             for (_, mut cursor) in &mut windows {
@@ -289,6 +288,16 @@ fn delphi_motion(
         } else {
             None
         };
+        let seconds = if probe_commands.is_some() {
+            1. / 60.
+        } else {
+            runtime.clock_stamp()?.state.seconds
+        };
+        // The partial driver admits positive physical steps only. Preserve a
+        // genuine zero counter delta instead of substituting a made-up step.
+        if seconds == 0. {
+            return Ok(());
+        }
         let mut commands = crate::mecc_input::owned_commands(
             Some(options),
             &mut input.1,
@@ -315,11 +324,7 @@ fn delphi_motion(
         }
         runtime.advance_delphi_motion(
             commands,
-            if probe_commands.is_some() {
-                1. / 60.
-            } else {
-                time.delta_secs()
-            },
+            seconds,
             1.,
             &mut scene,
             &view,
@@ -350,17 +355,7 @@ fn delphi_motion(
                 frontend.feedback_volume(),
                 listener,
                 owner,
-                |device| {
-                    runtime.advance_delphi_landing_world(
-                        ticket,
-                        if probe_commands.is_some() {
-                            1. / 60.
-                        } else {
-                            time.delta_secs()
-                        },
-                        device,
-                    )
-                },
+                |device| runtime.advance_delphi_landing_world(ticket, seconds, device),
             )?;
         }
         crate::world_scene::apply_camera(&scene, &mut materials);

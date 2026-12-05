@@ -632,6 +632,7 @@ mod tests {
         );
         queue.apply(&mut ecs);
         let mut runtime = runtime::Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
             active: Some(runtime::Active {
                 ticket: 727,
                 root: root_entity,

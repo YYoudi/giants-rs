@@ -30,6 +30,7 @@ mod barracks_tests;
 mod campaign;
 mod combat_globals;
 mod delphi;
+pub(crate) mod dialogs;
 mod failure;
 mod input_context;
 pub(crate) mod kabuto;
@@ -74,6 +75,28 @@ impl bevy::app::Plugin for Plugin {
             .and_then(|mut config| config.take_spell_access());
         app.world_mut().resource_mut::<Runtime>().spell_access = spell_access;
         input_context::install_owner(app.world_mut()).expect("input context installed once");
+        let clock = app
+            .world_mut()
+            .get_resource_mut::<crate::startup_configuration::Configuration>()
+            .and_then(|mut configuration| configuration.take_clock());
+        app.world_mut().resource_mut::<Runtime>().clock = clock;
+        let dialogs = app
+            .world_mut()
+            .get_resource_mut::<crate::startup_configuration::Configuration>()
+            .and_then(|mut configuration| configuration.take_dialogs());
+        app.world_mut().resource_mut::<Runtime>().dialogs = dialogs;
+        app.add_systems(
+            Update,
+            dialogs::sync
+                .after(crate::mission_environment::EnvironmentUpdate)
+                .before(crate::mission_player::PlayerUpdate),
+        );
+        app.add_systems(
+            Update,
+            crate::process_clock::update
+                .before(crate::frontend_scene::input)
+                .before(crate::mission_player::PlayerUpdate),
+        );
         app.add_systems(
             Update,
             input_context::collect.before(crate::frontend_scene::input),
@@ -236,6 +259,8 @@ impl Active {
 pub struct Runtime {
     spell_access: Option<giants_game::spell_access::Process>,
     input_context: Option<giants_game::input_context::Process>,
+    pub(crate) clock: Option<crate::process_clock::Clock>,
+    dialogs: Option<dialogs::Dialogs>,
     normal_combat_globals: Option<giants_game::mission_guard_state::Process>,
     normal_mecc_hit_clock: giants_game::controlled_mecc_hit_clock::Clock,
     normal_failure_sample: Option<(u64, u64)>,
@@ -641,18 +666,42 @@ impl Runtime {
         }
         Ok(())
     }
-    pub(crate) fn sample_world_clock(
+    pub(crate) fn clock_stamp(&self) -> Result<crate::process_clock::Stamp, String> {
+        self.clock
+            .as_ref()
+            .ok_or("actual process clock launch owner absent")?
+            .current()
+    }
+    pub(crate) fn publish_world_clock(
         &mut self,
         ticket: u64,
-        observed_ms: u32,
-    ) -> Result<(), String> {
+    ) -> Result<giants_game::frame_clock::State, String> {
+        let stamp = self.clock_stamp()?;
         let active = self
             .active
             .as_mut()
             .filter(|a| a.ticket == ticket)
             .ok_or("mission clock ticket absent")?;
         let owner = active.player_owner()?;
-        active.payload.signals.sample(owner, observed_ms)
+        active.payload.signals.publish(owner, stamp)?;
+        Ok(stamp.state)
+    }
+    #[cfg(test)]
+    pub(crate) fn sample_world_clock(
+        &mut self,
+        ticket: u64,
+        observed_ms: u32,
+    ) -> Result<(), String> {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("mission clock ticket absent")?
+            .player_owner()?;
+        self.clock
+            .as_mut()
+            .ok_or("supplied process clock owner absent")?
+            .sample_supplied(observed_ms)?;
+        self.publish_world_clock(ticket).map(|_| ())
     }
     pub(crate) fn publish_player_noise(&mut self, ticket: u64) -> Result<(), String> {
         let active = self
@@ -5538,6 +5587,7 @@ mod tests {
             spawn(&mut Commands::new(&mut queue, &world), 998, &mut payload);
         queue.apply(&mut world);
         let mut runtime = Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
             active: Some(Active {
                 ticket: 998,
                 root: scene_root,

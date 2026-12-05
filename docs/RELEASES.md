@@ -1,5 +1,48 @@
 # Preview releases and milestone integration
 
+## Common process clock and frontend dialog consumers - 5 December 2026
+
+The common application now retains one launch-owned process clock, sampled
+through menus as well as gameplay. On Windows its counter boundary calls the
+actual `timeGetTime` API. The acquired reset and frame routines share the same
+origin and state; first-frame/reset calls preserve distinct counter observations,
+retained last/virtual/deadline counters and partial failure writes. Clock failure
+prevents stale publication or replacement by another timing source. Ordinary
+mode selection remains the explicit existing normal profile; other native mode
+producers and timer-resolution configuration are not established here.
+
+Ticket-owned world signals now consume that clock's identified frame/revision
+receipt instead of advancing a separate mission clock. Repeated, stale or foreign
+publications refuse. Ordinary Mecc motion reads the same seconds, retaining its
+existing bounded physical-step budget; Delphi's ordinary physical and landing
+components read them too. Genuine zero deltas are not replaced with invented
+time. Supplied-command probes retain their explicit stepping boundaries. This
+is not the complete native callback schedule or all character/cinematic clocks.
+
+The actual host frontend camera's visibility now pushes/pops one process-owned
+frontend gate. Pop resets this same live clock and clears the actual persistent
+character history through its acquired context consumer. A missing, ambiguous or
+retired UI owner cannot become a successful empty-dialog result. Late failure
+retains real clock/stack prefixes and prevents replay. This single host gate does
+not assign original nested-menu callback identities, implement every native UI
+producer or grant mission/campaign readiness.
+
+A private original-PC control executes 64 reset/frame programs, 512 operations,
+with supplied individual OS counter readings and initial modes/state. All game
+clock bodies execute; only OS observations are supplied. Rust matches every
+state/origin word and the number of counter calls in both acquired precision
+profiles. Fresh prototype PS2 lookups remain unknown. The next Delphi consumer is
+the actual pre-heading camera phase; local-target providers and remaining dash
+services still need their own owners. No complete character or campaign is
+certified by these clock/UI dependencies.
+
+Validation: 1,202 portable Rust tests, all three installed Delphi App controls,
+six normal Mecc/NPC controls, the barracks/pub controls, the Ripper current-frame
+and Mecc hit-clock re-entry controls, plus owned Delphi composition pass. Strict
+workspace/all-target Clippy and formatting pass. Rendered/menu acceptance of this
+new source remains separate from these CPU/source controls.
+
+
 ## Process-owned input context for Delphi dialogs - 5 December 2026
 
 The context publication consumer now owns its acquired character-history reset,
