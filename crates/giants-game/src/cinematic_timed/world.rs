@@ -13,10 +13,6 @@ use crate::{
 /// Platform footprints are explicit unresolved dependencies, not fabricated hits.
 pub struct Prepared {
     pub objects: Vec<actor_environment::Collider>,
-    /// Footprint candidates are a distinct source cohort from ordinary solids.
-    /// A declared candidate can gain its ordinary body later without becoming
-    /// a new or changed platform surface.
-    pub platform_objects: Vec<actor_environment::Collider>,
     pub unresolved: Vec<UnpreparedPlatform>,
 }
 impl Prepared {
@@ -63,17 +59,6 @@ impl Prepared {
                 ],
             })
             .collect();
-        let platform_objects = platforms
-            .records
-            .iter()
-            .zip(platforms.objects)
-            .map(|(record, mesh)| actor_environment::Collider {
-                class: record.class as u32,
-                state: record.instance.state,
-                volume: None,
-                mesh,
-            })
-            .collect();
         let objects = solids
             .records
             .iter()
@@ -87,56 +72,8 @@ impl Prepared {
             .collect();
         Ok(Self {
             objects,
-            platform_objects,
             unresolved,
         })
-    }
-
-    /// Keep every immutable platform exact. Only pub IDs already reprojected
-    /// by their actual current Raster3 body provider are excluded here. Their
-    /// source candidate identity remains checked, and query order is unchanged.
-    pub fn matches_static_platforms(
-        &self,
-        current: &[actor_environment::Collider],
-        bound: &crate::declared_platform_scene::Current<'_>,
-    ) -> bool {
-        if !bound.matches_bodies(current)
-            || bound.pub_ids().iter().any(|id| {
-                !self
-                    .platform_objects
-                    .iter()
-                    .any(|o| o.mesh.fields.id == *id && o.class == 53 && o.state == 7)
-            })
-        {
-            return false;
-        }
-        let eligible = |o: &&actor_environment::Collider| {
-            o.mesh.fields.collision_flags & 8 != 0 && !bound.pub_ids().contains(&o.mesh.fields.id)
-        };
-        let mut initial = self.objects.iter().filter(eligible);
-        let mut current = current.iter().filter(eligible);
-        loop {
-            match (initial.next(), current.next()) {
-                (None, None) => return true,
-                (Some(a), Some(b)) => {
-                    let (x, y) = (a.mesh.fields, b.mesh.fields);
-                    if a.class != b.class
-                        || a.state != b.state
-                        || x.id != y.id
-                        || x.parent != y.parent
-                        || x.object_flags != y.object_flags
-                        || x.collision_flags != y.collision_flags
-                        || x.has_model != y.has_model
-                        || x.bounds.min != y.bounds.min
-                        || x.bounds.max != y.bounds.max
-                        || a.mesh.triangles != b.mesh.triangles
-                    {
-                        return false;
-                    }
-                }
-                _ => return false,
-            }
-        }
     }
 }
 

@@ -98,7 +98,17 @@ The supplementary inspected encounter shows the carried wife and an injured
 Mecc outside the structure. Earlier terrain-only/collision-bound pilots remain
 failed navigation controls. OWNED_NPCS.md pins receipts and boundaries.
 
-**Next ordinary acceptance:** verify High Village and the remaining authored
+High Village runtime `560782a` now passes two rendered movement/enemy-launch/
+expiry/pistol-death/core-retirement/menu-re-entry sessions on its exact GNU build.
+Both returns leave zero entities/audio assets or pending audio; neither actor
+is quarantined. The real campaign death-objective producer is reused from
+`4b9ea00`, and effects consume the ordinary current canonical pub footprint
+projection. No default counter, empty geometry or readiness is supplied.
+Earlier failed High Village receipts remain failed. OWNED_NPCS.md records
+the exact build, controls and full death-FX/native scheduling boundaries.
+This verifies an NPC encounter, not High Village mission completion.
+
+**Next ordinary acceptance:** verify Grandpa Borjoyzee and the remaining authored
 Ripper maps in the ordinary runtime. Resolve a missing platform/collision owner
 only when the actual encounter requires it; do not return to rare fragments or
 replace a provider with empty geometry. Keep carried-wife/collision owners and

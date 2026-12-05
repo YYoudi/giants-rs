@@ -29,14 +29,6 @@ pub(crate) struct Frame {
     pub player: giants_game::player_world_collision::Object,
     pub configured_health: u32,
 }
-struct Platform {
-    id: u32,
-    active: u32,
-    personality: u32,
-    bounds: [[f32; 2]; 2],
-    triangles: Vec<[[f32; 3]; 3]>,
-    bits: Option<giants_game::footprint_builder::PlatformBits>,
-}
 pub(crate) struct Bodies {
     source: Arc<giants_game::scene_resources::SceneResources>,
     entries: Vec<Entry>,
@@ -173,55 +165,19 @@ impl Bodies {
             })
             .collect()
     }
-    fn platforms(&self, session: &Session) -> Result<Vec<Platform>, String> {
+    fn platforms(
+        &self,
+        session: &Session,
+    ) -> Result<Vec<giants_game::platform_queries::OwnedPlatform>, String> {
         self.entries
             .iter()
             .map(|entry| {
                 let owner = entry.owner.ok_or("pub platform owner absent")?;
-                let body = session.ordinary_building_body(owner)?;
-                let f = body.fields();
-                let player = session.ordinary_building_player_mesh(owner)?;
-                let triangles = player
-                    .triangles
-                    .iter()
-                    .map(|t| t.vertices)
-                    .collect::<Vec<_>>();
-                let bounds = [[f.bounds[0], f.bounds[1]], [f.bounds[3], f.bounds[4]]];
-                let policy = giants_game::footprint_policy::select(
-                    giants_game::footprint_policy::Input {
-                        existing: false,
-                        object_flags: f.object_flags,
-                        collision_flags: f.collision_flags,
-                        object_kind: 7,
-                        building_query: 0,
-                        zero_gate: f.plane[2],
-                        z: f.current[2],
-                        floor: f.floor,
-                        ground_offset: f.ground_offset,
-                    },
-                    Precision::Double53,
-                )?;
-                let bits = match policy {
-                    giants_game::footprint_policy::Plan::Absent => None,
-                    giants_game::footprint_policy::Plan::Raster3 => {
-                        giants_game::footprint_builder::platform_bits(
-                            bounds,
-                            &triangles,
-                            Precision::Double53,
-                        )?
-                    }
-                    _ => {
-                        return Err("pub platform moved outside its acquired raster profile".into());
-                    }
-                };
-                Ok(Platform {
-                    id: entry.object,
-                    active: f.object_flags,
-                    personality: f.collision_flags,
-                    bounds,
-                    triangles,
-                    bits,
-                })
+                let platform = session.ordinary_building_platform(owner)?;
+                if platform.id() != entry.object {
+                    return Err("pub platform collision identity differs".into());
+                }
+                Ok(platform)
             })
             .collect()
     }
@@ -298,24 +254,11 @@ impl Bodies {
                         if !self.candidates.needs.is_empty() {
                             return Err("pub platform candidate lacks an acquired exclusion bound");
                         }
-                        let prepared = platforms
-                            .iter()
-                            .map(|v| {
-                                Ok(giants_game::platform_queries::PreparedPlatform {
-                                    id: v.id,
-                                    object_flags: v.active,
-                                    collision_flags: v.personality,
-                                    bounds_xy: v.bounds,
-                                    footprint_hit: v
-                                        .bits
-                                        .as_ref()
-                                        .map(|b| b.contains([p[0], p[1]], Precision::Double53))
-                                        .transpose()?
-                                        .unwrap_or(false),
-                                    triangles: &v.triangles,
-                                })
-                            })
-                            .collect::<Result<Vec<_>, &'static str>>()?;
+                        let prepared = platforms.iter().map(|v| v.at(p)).collect::<Result<
+                            Vec<_>,
+                            &'static str,
+                        >>(
+                        )?;
                         giants_game::platform_queries::sample_with_unprepared(
                             p,
                             &prepared,

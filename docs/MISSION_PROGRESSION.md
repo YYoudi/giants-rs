@@ -68,6 +68,23 @@ guard knowledge before fallible continuation work, even without a combat scope.
 This does not replace the mission/film flow below. See OWNED_NPCS.md for native
 control boundaries and remaining ordinary injury/lethal acceptance.
 
+## Shared death-objective owner used by NPC combat
+
+The High Village combat guard requires the actual campaign objective program;
+an absent program must not become a fabricated zero counter. The NPC integration
+reuses the existing source-owned selector4/5 death-target producer from revision
+`4b9ea008e7400af63af53e87b6146b33920041e0`. Source declaration command8 retains
+each canonical actor's objective marks independently of its children. The
+post-actor campaign pass checks the current marked barracks owners, actual
+health/retirement alternative and suppression/time guards, then advances the
+real counter and one-shot notice while clearing only the consumed low mark.
+Session identity, stale-owner rejection and the original high bits are retained.
+Installed controls exercise the five declared targets and two fresh sessions;
+their supplied health/retirement is CPU evidence, not a played mission victory.
+This dependency does not replace the mission/film flow or establish High Village
+completion or following-mission acceptance. See OWNED_NPCS.md for encounter
+results and SYMBOL_NAVIGATION.md for the separately probable name attribution.
+
 ## Bounded ordinary Mecc failure and retry
 
 The failure continuation uses the same process, source scenario, objective count

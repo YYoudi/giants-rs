@@ -2205,15 +2205,16 @@ For ordinary local testing, launch the receipt-bound executable with
 In **Preview tools → Browse all missions**, select **The Wife** in the Mecc
 campaign. Movement/aim, right mouse jet and Space nitro use the ordinary Mecc
 controller; Esc returns to the menu. Rippers are admitted by source declarations
-without any environment flag. This candidate currently supports their acquired
-movement, flight, missed-ground-shot reactions and bounded nonlethal damage in
-both directions, including shared blood and actual muted audio sinks. These
-newer source additions are outside the .14.1 downloadable executable. Ripper
-lethal services, player lethal continuation and special close attacks remain
-unfinished. An unsupported hit is not a kill or mission completion. The exact
+without any environment flag. Current main source connects acquired movement,
+flight, missed-ground-shot reactions, reciprocal damage, bounded pistol death,
+corpse-core retirement and the source large-Ripper grab/throw/release consumers.
+Rendered acceptance is mission- and receipt-specific in OWNED_NPCS.md; this does
+not establish every lethal variant, complete death effects/items or a played
+mission victory. Source changes do not update an older downloadable executable.
+An unsupported hit is not a kill or mission completion. The exact
 builds, rendered supplied-command results and separate ordinary Windows
 menu/fire/re-entry checks are recorded in [OWNED_NPCS.md](OWNED_NPCS.md).
-A complete encounter/death still requires acceptance on the final connected build.
+A new encounter still requires acceptance on its final connected build.
 
 The optional `GIANTS_MISSION_RIPPER_CAPTURE_IMPACT=1` changes only the existing
 muted supplied-input diagnostic's capture condition to an actual ground reaction
@@ -2228,7 +2229,8 @@ navigation/look/jet commands for a first-flight GPU check, set
 `GIANTS_SHOWCASE_MISSION=1`, `GIANTS_MISSION_RIPPER_PROBE=1` and
 `GIANTS_AUDIO_MUTE=1`. Use a fresh
 user-data directory with `--offscreen --silent-capture --muted-transport --capture`.
-The guard refuses other missions, unmuted transport, owned-controller inspection
+The guard admits the five Story2 scenario indices and refuses other worlds,
+unmuted transport, owned-controller inspection
 and a simultaneous Vimp probe. The capture endpoint requires an actual canonical
 projectile draw revision,80 by default; the optional
 `GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS` accepts1..120. It follows current source

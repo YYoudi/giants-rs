@@ -26,6 +26,75 @@ pub(super) struct Effects {
 /// Keep cached platform geometry exact while binding non-platform contacts to
 /// their actual current ordinary owner. No empty scene or guessed footprint is
 /// substituted, and source list order is retained among platform candidates.
+fn same_static_platform_projection(
+    initial: &[giants_game::actor_environment::Collider],
+    current: &[giants_game::actor_environment::Collider],
+    owned_pubs: &[u32],
+) -> bool {
+    let static_candidate = |a: &&giants_game::actor_environment::Collider| {
+        a.mesh.fields.collision_flags & 8 != 0
+            && !(a.class == 53 && a.state == 7 && owned_pubs.contains(&a.mesh.fields.id))
+    };
+    let mut initial = initial.iter().filter(static_candidate);
+    let mut current = current.iter().filter(static_candidate);
+    loop {
+        match (initial.next(), current.next()) {
+            (None, None) => return true,
+            (Some(a), Some(b)) => {
+                let (x, y) = (a.mesh.fields, b.mesh.fields);
+                if a.class != b.class
+                    || a.state != b.state
+                    || x.id != y.id
+                    || x.parent != y.parent
+                    || x.object_flags != y.object_flags
+                    || x.collision_flags != y.collision_flags
+                    || x.has_model != y.has_model
+                    || x.bounds.min != y.bounds.min
+                    || x.bounds.max != y.bounds.max
+                    || a.mesh.triangles != b.mesh.triangles
+                {
+                    eprintln!(
+                        "mission_ripper_platform_changed initial_id={} current_id={} initial_class={} current_class={} initial_state={} current_state={} initial_flags={:#x} current_flags={:#x} initial_collision={:#x} current_collision={:#x} bounds_changed={} geometry_changed={} initial_triangles={} current_triangles={} provider_acknowledged=false",
+                        x.id,
+                        y.id,
+                        a.class,
+                        b.class,
+                        a.state,
+                        b.state,
+                        x.object_flags,
+                        y.object_flags,
+                        x.collision_flags,
+                        y.collision_flags,
+                        x.bounds.min != y.bounds.min || x.bounds.max != y.bounds.max,
+                        a.mesh.triangles != b.mesh.triangles,
+                        a.mesh.triangles.len(),
+                        b.mesh.triangles.len()
+                    );
+                    return false;
+                }
+            }
+            (a, b) => {
+                eprintln!(
+                    "mission_ripper_platform_population_changed initial_next={:?} current_next={:?} provider_acknowledged=false",
+                    a.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    )),
+                    b.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    ))
+                );
+                return false;
+            }
+        }
+    }
+}
+
 impl Effects {
     pub(super) fn load(
         ticket: u64,
@@ -237,11 +306,10 @@ impl State {
         // projection. Ordinary solids below use the actual current controller
         // meshes, including canonical barracks initialization and damage.
         // Retain exact platform guards and all unresolved source candidates.
-        let current_platforms = effects.platforms.bind_current(frame.objects)?;
-        if !effects
-            .world
-            .matches_static_platforms(frame.objects, &current_platforms)
-        {
+        let owned_pubs = effects
+            .platforms
+            .refresh_current_pubs(session, frame.objects)?;
+        if !same_static_platform_projection(&effects.world.objects, frame.objects, &owned_pubs) {
             return Err(
                 "Ripper effect declared platform changed; current footprint owner required".into(),
             );
@@ -250,7 +318,7 @@ impl State {
             &frame.world.terrain,
             frame.objects,
             &[],
-            current_platforms.inputs(),
+            effects.platforms.inputs(),
             frame.seconds,
             frame.areas,
         )?
@@ -305,6 +373,53 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn collider(id: u32, collision_flags: u32) -> giants_game::actor_environment::Collider {
+        giants_game::actor_environment::Collider {
+            class: 1060,
+            state: 98,
+            volume: None,
+            mesh: giants_game::mecc_mesh_dispatch::MeshObject {
+                fields: giants_game::mecc_collision_candidates::Object {
+                    id,
+                    parent: 0,
+                    has_model: true,
+                    object_flags: 16,
+                    collision_flags,
+                    bounds: giants_game::volume_queries::Bounds {
+                        min: [0.; 3],
+                        max: [1.; 3],
+                    },
+                },
+                triangles: vec![[[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]]],
+            },
+        }
+    }
+    #[test]
+    fn current_solid_changes_do_not_stale_platform_footprints_but_platform_changes_do() {
+        let initial = [collider(1, 0x21000), collider(2, 8)];
+        let mut current = [collider(1, 0x21000), collider(2, 8)];
+        current[0].mesh.fields.object_flags = 1072;
+        current[0].mesh.triangles[0][1][2] = 0.25;
+        assert!(same_static_platform_projection(&initial, &current, &[]));
+        assert!(same_static_platform_projection(
+            &initial,
+            &current[1..],
+            &[]
+        ));
+        current[1].mesh.triangles[0][1][2] = 0.25;
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+        current[1] = collider(2, 8);
+        current[1].mesh.fields.object_flags |= 0x8000;
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+        assert!(!same_static_platform_projection(
+            &initial,
+            &current[..1],
+            &[]
+        ));
+        current[1] = collider(2, 8);
+        current[0].mesh.fields.collision_flags |= 8;
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+    }
     #[test]
     #[ignore = "requires GIANTS_NPC_ROOT; actual High Village cold/current geometry comparison only, not GPU or effect frame acceptance"]
     fn installed_high_village_effect_platforms_match_current_scene() {
@@ -336,12 +451,6 @@ mod tests {
             giants_game::cinematic_timed::world::Prepared::load(&plan, &asset.terrain).unwrap();
         let mut platforms =
             giants_game::declared_platform_scene::Prepared::load(&plan, &asset.terrain).unwrap();
-        assert!(
-            platforms
-                .bind_current(viewer.mission_environment_colliders())
-                .is_err(),
-            "the pub's actual body publication is still required"
-        );
         use crate::mission_runtime as runtime;
         let mut payload = runtime::tests::payload();
         payload.parameters = packet.slot_parameters(&root);
@@ -398,8 +507,14 @@ mod tests {
             .advance_normal_building_bodies(727, &mut viewer)
             .unwrap();
         let current = viewer.mission_environment_colliders();
-        let binding = platforms.bind_current(current).unwrap();
-        assert!(!binding.pub_ids().is_empty());
-        assert!(cold.matches_static_platforms(current, &binding));
+        let pubs = platforms
+            .refresh_current_pubs(&runtime.active.as_ref().unwrap().resident_states, current)
+            .unwrap();
+        assert!(!pubs.is_empty());
+        assert!(same_static_platform_projection(
+            &cold.objects,
+            current,
+            &pubs
+        ));
     }
 }
