@@ -1,10 +1,14 @@
 //! PC objective predicates, independent of a mission name or actor AI.
 //! Prototype PS2 navigation: `mission_check_obj_proximity`. Attribution remains
 //! probable: its resource gate agrees, but the PC uses a point/AABB fallback
-//! where the prototype uses summed radii. No prototype ABI/layout is imported.
+//! where the prototype uses summed radii. `mission_check_obj_death__FP6OBJECT`
+//! is a separate probable navigation route for PC alias FUN_00497480. Its
+//! acquired health/retirement predicate is not the barracks stock-credit loop.
+//! No prototype ABI/layout is imported.
 use crate::{mission_notice, volume_queries::Bounds};
 
-/// Source declarations admitted to the stationary destination subset. Other
+/// Source declarations admitted to stationary destinations and the acquired
+/// live selector4/5 death-owner subset. Other
 /// actor states need their live owner; their first placement is not a substitute
 /// for current position/bounds. This prepares data, not campaign readiness.
 pub struct Program {
@@ -13,6 +17,8 @@ pub struct Program {
     pub quota: Option<i32>,
     pub prefix: Vec<u8>,
     pub targets: Vec<(crate::declared_residents::Key, Target)>,
+    /// Live owners only; never snapshots of initial health or retirement.
+    pub death_targets: Vec<crate::declared_residents::Key>,
 }
 impl Program {
     pub fn prepare(
@@ -48,6 +54,7 @@ impl Program {
             *marks.entry(i).or_default() |= u32::from(mark.value);
         }
         let mut targets = Vec::new();
+        let mut death_targets = Vec::new();
         for (i, mark) in marks {
             if mark == 0 {
                 continue;
@@ -65,6 +72,21 @@ impl Program {
                 .map_err(Clone::clone)?
                 .storage
                 .state();
+            // These variants do not emit stock credits from their shot
+            // callback. Their common post-actor death predicate supplies one
+            // credit from the actual canonical owner. Other variants still
+            // require their independently acquired stock/spawn consumers.
+            if mark == 2
+                && state == 98
+                && source.class == 1226
+                && matches!(source.mission_selector, Some(4 | 5))
+            {
+                death_targets.push(crate::declared_residents::Key {
+                    scope: crate::declared_residents::Scope::Mission,
+                    index: i,
+                });
+                continue;
+            }
             if state != 94 || source.class != 1017 || !matches!(mark, 1 | 4) {
                 return Err("objective requires an unbound live actor or predicate service".into());
             }
@@ -123,10 +145,11 @@ impl Program {
                 },
             ));
         }
-        if targets.is_empty() && quota.is_none() {
+        if targets.is_empty() && death_targets.is_empty() && quota.is_none() {
             return Err("no admitted objective producer in selected mission".into());
         }
-        let producers = targets.len() + usize::from(quota.is_some_and(|v| v != -1));
+        let producers =
+            targets.len() + death_targets.len() + usize::from(quota.is_some_and(|v| v != -1));
         if record.parameter == 0 || producers != record.parameter as usize {
             return Err(
                 "objective producer coverage does not match the source required count".into(),
@@ -138,8 +161,66 @@ impl Program {
             quota,
             prefix: record.name.as_bytes().to_vec(),
             targets,
+            death_targets,
         })
     }
+}
+
+/// Acquired common death inputs. Actor-specific health remains with its owner;
+/// the same predicate accepts actual retirement independently of damage.
+#[derive(Clone, Copy, Debug)]
+pub struct Death {
+    pub damage: f32,
+    pub limit: f32,
+    pub object_flags: u32,
+    pub response_flags: u32,
+}
+
+fn validate_context(context: mission_notice::Context<'_>) -> Result<(), String> {
+    if !context.gates.time.is_finite()
+        || context.prefix.len() > 31
+        || !context.prefix.is_ascii()
+        || context.prefix.contains(&0)
+    {
+        return Err("objective requires a finite owned mission context".into());
+    }
+    Ok(())
+}
+
+/// Shared acquired one-shot counter/notice suffix. Translation/display remain
+/// actual services; consuming this request is not proof of HUD presentation.
+fn credit(
+    flags: &mut u32,
+    progress: &mut mission_notice::State,
+    context: mission_notice::Context<'_>,
+) -> Option<mission_notice::Lookup> {
+    if context.gates.suppress.into_iter().any(|v| v != 0) || context.gates.time > 0. {
+        return None;
+    }
+    progress.counter = progress.counter.wrapping_add(1);
+    *flags &= !15;
+    let mut key = context.prefix.to_vec();
+    key.extend_from_slice((progress.counter as i32).to_string().as_bytes());
+    Some(mission_notice::Lookup { key })
+}
+
+#[doc(alias = "mission_check_obj_death")]
+pub fn death(
+    target: &mut Death,
+    progress: &mut mission_notice::State,
+    context: mission_notice::Context<'_>,
+) -> Result<Option<mission_notice::Lookup>, String> {
+    validate_context(context)?;
+    if !target.damage.is_finite() || !target.limit.is_finite() {
+        return Err("objective death health outside finite acquired profile".into());
+    }
+    if context.gates.suppress[0] != 0
+        || target.response_flags & 15 != 2
+        || (target.damage < target.limit && target.object_flags & 0x8000 == 0)
+    {
+        return Ok(None);
+    }
+    Ok(credit(&mut target.response_flags, progress, context))
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -168,13 +249,7 @@ pub fn proximity(
     progress: &mut mission_notice::State,
     context: mission_notice::Context<'_>,
 ) -> Result<Option<mission_notice::Lookup>, String> {
-    if !context.gates.time.is_finite()
-        || context.prefix.len() > 31
-        || !context.prefix.is_ascii()
-        || context.prefix.contains(&0)
-    {
-        return Err("objective requires a finite owned mission context".into());
-    }
+    validate_context(context)?;
     if context.gates.suppress[0] != 0 {
         return Ok(None);
     }
@@ -222,19 +297,88 @@ pub fn proximity(
             return Ok(None);
         }
     }
-    if context.gates.suppress.into_iter().any(|v| v != 0) || context.gates.time > 0. {
-        return Ok(None);
-    }
-    progress.counter = progress.counter.wrapping_add(1);
-    target.response_flags &= !15;
-    let mut key = context.prefix.to_vec();
-    key.extend_from_slice((progress.counter as i32).to_string().as_bytes());
-    Ok(Some(mission_notice::Lookup { key }))
+    Ok(credit(&mut target.response_flags, progress, context))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn death_credits_live_terminal_owner_once_preserving_suppressed_marks() {
+        let context = mission_notice::Context {
+            prefix: b"fixture",
+            gates: mission_notice::Gates {
+                suppress: [0; 3],
+                time: 0.,
+            },
+        };
+        let mut progress = mission_notice::State {
+            counter: u32::MAX,
+            pending: 7,
+        };
+        let mut target = Death {
+            damage: 99.,
+            limit: 100.,
+            object_flags: 0,
+            response_flags: 0x80000012,
+        };
+        assert!(
+            death(&mut target, &mut progress, context)
+                .unwrap()
+                .is_none()
+        );
+        // Retirement independently qualifies even without a lethal health value.
+        target.object_flags |= 0x8000;
+        for suppress in [[1, 0, 0], [0, 1, 0], [0, 0, 1]] {
+            let blocked = mission_notice::Context {
+                gates: mission_notice::Gates { suppress, time: 0. },
+                ..context
+            };
+            assert!(
+                death(&mut target, &mut progress, blocked)
+                    .unwrap()
+                    .is_none()
+            );
+            assert_eq!(target.response_flags, 0x80000012);
+            assert_eq!(progress.counter, u32::MAX);
+        }
+        let delayed = mission_notice::Context {
+            gates: mission_notice::Gates {
+                suppress: [0; 3],
+                time: 0.001,
+            },
+            ..context
+        };
+        assert!(
+            death(&mut target, &mut progress, delayed)
+                .unwrap()
+                .is_none()
+        );
+        let request = death(&mut target, &mut progress, context).unwrap().unwrap();
+        assert_eq!(request.key, b"fixture0");
+        assert_eq!(
+            progress,
+            mission_notice::State {
+                counter: 0,
+                pending: 7
+            }
+        );
+        assert_eq!(target.response_flags, 0x80000010);
+        assert!(
+            death(&mut target, &mut progress, context)
+                .unwrap()
+                .is_none()
+        );
+        // A terminal actor carrying a different objective kind is not a death.
+        target.response_flags |= 1;
+        target.damage = 100.;
+        assert!(
+            death(&mut target, &mut progress, context)
+                .unwrap()
+                .is_none()
+        );
+    }
     #[test]
     fn return_requires_carried_quota_and_consumes_only_its_own_mark_once() {
         let mut target = Target {

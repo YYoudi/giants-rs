@@ -1969,8 +1969,9 @@ impl Runtime {
             let result = campaign::State::prepare(&a.payload.packet, &a.payload.plan);
             match &result {
                 Ok(c) => println!(
-                    "mission_objectives_bound ticket={ticket} targets={} quota={:?} required={} native_world_precheck=false",
+                    "mission_objectives_bound ticket={ticket} targets={} death_targets={} quota={:?} required={} native_world_precheck=false",
                     c.program.targets.len(),
+                    c.program.death_targets.len(),
                     c.program.quota,
                     c.program.required
                 ),

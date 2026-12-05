@@ -9,6 +9,66 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### High Village ordinary combat blockers, 5 December 2026
+
+Runtime `560782af0aa8dfe1de6c15ff4bcf4d5dc9a2d7a4` resolves two encountered
+ordinary consumers rather than enabling a diagnostic-only NPC path. First, the
+combat guard binds the actual campaign death-objective producer, reused from
+`4b9ea008e7400af63af53e87b6146b33920041e0`; MISSION_PROGRESSION.md records its
+separate ownership and bounded acceptance. An absent program is never replaced
+with a default counter. Second, Ripper effects use the same current canonical
+class53/state7 pub platform projection as the ordinary building consumer.
+Session body identity, current posed triangles, header fields and the acquired
+footprint-policy/raster decisions supply that projection. The whole pub cohort
+is validated before updating effect query inputs; stale, absent, foreign or
+unprovided owners remain errors. Other platform candidates retain their guards.
+This is a current-body query projection, not native cache/neighbor registration
+or complete native world-list scheduling. No clock/RNG or readiness is supplied.
+
+Its GNU executable SHA256
+`6884067aa87bc0b30f2b2c8ac8456e8b0870a3ef9d9a39134373756e401becf2`
+passes two rendered High Village encounters in 206.516 seconds. Each session
+admits its two declared class73 owners; actor227 moves horizontally more than
+five units on both tickets. Two actual enemy projectiles launch and expire
+through the ordinary consumers, passing the formerly failing effect boundary.
+Ticket1 pistol shot11 kills actor227 at step9701; fresh ticket3 shot13 kills its
+actor227 at step9804. Both corpse cores retire one resident, 88 payload bytes and
+three registrations. Both menu returns leave zero entities/audio assets with no
+pending audio and no actor quarantine. The final mission-selection image is
+inspected. These are supplied normal player/menu commands, not Windows input,
+actor poses/states, health, RNG, clock or availability overrides. No player injury
+is established by this particular control. The source death effect remains held
+at its explicit unacquired initial-skip boundary; corpse-core retirement does
+not establish complete death FX or loot.
+
+A separate actual encounter capture on the same binary exits0 in 94.203 seconds,
+after a genuine pistol injury. The inspected image shows a living classic
+Ripper facing the free Mecc, impact blood, the second declared Ripper in the
+background and player health100. This supplies the encounter view independently
+of the two-cycle final-menu capture; it does not add enemy-hit or death proof.
+
+A same-binary RoadHome regression also passes two encounter/death/core-retirement/
+menu-re-entry sessions in 83.360 seconds with the ordinary carried wife, three
+enemy launches and no actor quarantine. Both returns release all entities/audio
+assets, but both audio snapshots retain a pending request. This is a separate
+receipt and does not inherit the earlier RoadHome build's drained-audio result.
+
+The earlier High Village controls on main `4951202` and observation `738fcbc`
+remain failed. The first refused pistol combat for the absent objective program;
+the latter completed one death/menu cycle but failed on the next session's real
+pub addition during projectile effects. Zero actor quarantines did not make
+those whole-component failures acceptable. Keep these receipts distinct from
+later connected-build acceptance.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> High
+Village. Approach the declared Rippers using configured movement, right mouse
+thrust, Space boost and left mouse pistol. No NPC activation flag is required.
+Full mission completion, all declared actors, hot/linked-kill, active peer/radial
+hits, complete death effects/items and Windows-input combat remain separate.
+Fresh prototype PS2 lookups add no confirmed identity: the reused
+`mission_check_obj_death__FP6OBJECT` route remains probable; `collgrid_make_grid`
+and `collgrid_forcemake_grid` remain unknown routes for the footprint services.
+
 ### RoadHome encounters with the carried wife, 5 December 2026
 
 Revision `2ed71b88b07f7623089ef9a699a1556fecb60d55`, GNU executable SHA256

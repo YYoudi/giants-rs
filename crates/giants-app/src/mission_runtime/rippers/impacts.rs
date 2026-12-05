@@ -29,13 +29,14 @@ pub(super) struct Effects {
 fn same_static_platform_projection(
     initial: &[giants_game::actor_environment::Collider],
     current: &[giants_game::actor_environment::Collider],
+    owned_pubs: &[u32],
 ) -> bool {
-    let mut initial = initial
-        .iter()
-        .filter(|a| a.mesh.fields.collision_flags & 8 != 0);
-    let mut current = current
-        .iter()
-        .filter(|a| a.mesh.fields.collision_flags & 8 != 0);
+    let static_candidate = |a: &&giants_game::actor_environment::Collider| {
+        a.mesh.fields.collision_flags & 8 != 0
+            && !(a.class == 53 && a.state == 7 && owned_pubs.contains(&a.mesh.fields.id))
+    };
+    let mut initial = initial.iter().filter(static_candidate);
+    let mut current = current.iter().filter(static_candidate);
     loop {
         match (initial.next(), current.next()) {
             (None, None) => return true,
@@ -52,10 +53,44 @@ fn same_static_platform_projection(
                     || x.bounds.max != y.bounds.max
                     || a.mesh.triangles != b.mesh.triangles
                 {
+                    eprintln!(
+                        "mission_ripper_platform_changed initial_id={} current_id={} initial_class={} current_class={} initial_state={} current_state={} initial_flags={:#x} current_flags={:#x} initial_collision={:#x} current_collision={:#x} bounds_changed={} geometry_changed={} initial_triangles={} current_triangles={} provider_acknowledged=false",
+                        x.id,
+                        y.id,
+                        a.class,
+                        b.class,
+                        a.state,
+                        b.state,
+                        x.object_flags,
+                        y.object_flags,
+                        x.collision_flags,
+                        y.collision_flags,
+                        x.bounds.min != y.bounds.min || x.bounds.max != y.bounds.max,
+                        a.mesh.triangles != b.mesh.triangles,
+                        a.mesh.triangles.len(),
+                        b.mesh.triangles.len()
+                    );
                     return false;
                 }
             }
-            _ => return false,
+            (a, b) => {
+                eprintln!(
+                    "mission_ripper_platform_population_changed initial_next={:?} current_next={:?} provider_acknowledged=false",
+                    a.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    )),
+                    b.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    ))
+                );
+                return false;
+            }
         }
     }
 }
@@ -271,7 +306,10 @@ impl State {
         // projection. Ordinary solids below use the actual current controller
         // meshes, including canonical barracks initialization and damage.
         // Retain exact platform guards and all unresolved source candidates.
-        if !same_static_platform_projection(&effects.world.objects, frame.objects) {
+        let owned_pubs = effects
+            .platforms
+            .refresh_current_pubs(session, frame.objects)?;
+        if !same_static_platform_projection(&effects.world.objects, frame.objects, &owned_pubs) {
             return Err(
                 "Ripper effect declared platform changed; current footprint owner required".into(),
             );
@@ -280,7 +318,7 @@ impl State {
             &frame.world.terrain,
             frame.objects,
             &[],
-            &effects.world.unresolved,
+            effects.platforms.inputs(),
             frame.seconds,
             frame.areas,
         )?
@@ -362,16 +400,24 @@ mod tests {
         let mut current = [collider(1, 0x21000), collider(2, 8)];
         current[0].mesh.fields.object_flags = 1072;
         current[0].mesh.triangles[0][1][2] = 0.25;
-        assert!(same_static_platform_projection(&initial, &current));
-        assert!(same_static_platform_projection(&initial, &current[1..]));
+        assert!(same_static_platform_projection(&initial, &current, &[]));
+        assert!(same_static_platform_projection(
+            &initial,
+            &current[1..],
+            &[]
+        ));
         current[1].mesh.triangles[0][1][2] = 0.25;
-        assert!(!same_static_platform_projection(&initial, &current));
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
         current[1] = collider(2, 8);
         current[1].mesh.fields.object_flags |= 0x8000;
-        assert!(!same_static_platform_projection(&initial, &current));
-        assert!(!same_static_platform_projection(&initial, &current[..1]));
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
+        assert!(!same_static_platform_projection(
+            &initial,
+            &current[..1],
+            &[]
+        ));
         current[1] = collider(2, 8);
         current[0].mesh.fields.collision_flags |= 8;
-        assert!(!same_static_platform_projection(&initial, &current));
+        assert!(!same_static_platform_projection(&initial, &current, &[]));
     }
 }
