@@ -211,6 +211,21 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Current combined source includes main `a6cb658`, preserving its Ripper objective
+and combat work. The exact `2763ed5` build now passes two menu-owned input-
+resource movement/camera sessions, cancellation and fresh entry, with a final
+inspected common-renderer image. See OWNED_KABUTO.md for the receipt and controls.
+The source controller is reached from the existing partial opening path; native
+Ready and campaign admission are not supplied. Windows device interaction is
+still unverified after the activation helper failed twice. Keep that next check
+explicit, alongside native initialization and the remaining basic character
+actions. The full Kabuto goal stays active; no new downloadable preview is made.
+
+Combined validation: 1,139 portable Rust tests, 321 external controls ignored,
+nine installed Kabuto App controls, four component-frame controls and the four
+shared NPC-render/Delphi-entry/Mecc-pub regressions pass. Strict Clippy and the
+45 Python/dashboard checks pass; source tests do not establish native fidelity.
+
 Current source movement checkpoint `432890d` passes 900 supplied idle/walk-turn/
 released cycles in the real common renderer. Inspected cold/moved images show
 Kabuto and its following source camera; 16 real muted sinks start with no false
@@ -231,7 +246,7 @@ four native Pending requirements, real source providers and explicit unsupported
 actions. Native initialization, jump/attacks/feeding/growth and full fidelity
 remain open. No new main/Pages delivery or Windows preview is implied.
 
-This lane now combines main `50e6af0` on its own branch, preserving the current
+An earlier combined checkpoint used main `50e6af0` on its own branch, preserving the current
 Ripper/building work and the pinned .12.04.1 preview. The bounded Kabuto controls
 and Mecc pub/Delphi entry regressions pass again on that combined source; this is
 not a merge back to main, a new preview or ordinary input/GPU acceptance.

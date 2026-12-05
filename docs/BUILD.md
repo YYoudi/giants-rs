@@ -1,5 +1,15 @@
 # Build on Windows with MinGW
 
+The explicit Kabuto input-resource diagnostic uses
+`GIANTS_MISSION_KABUTO_INPUT=1`, `GIANTS_MISSION_REPLAY=showcase-mecc`,
+`GIANTS_SHOWCASE_WORLD=Kstory1` and `GIANTS_SHOWCASE_MISSION=0` with silent
+offscreen muted transport. `GIANTS_CINEMATIC_SKIP_PROBE=1` supplies actual skip
+input. It supplies a focus context because offscreen mode has no OS window,
+then uses the normal controller's saved-map key and mouse resources. Two entries,
+release and intervening menu cleanup are checked before capture. This fixture
+does not validate Windows events, natural opening completion or native Ready.
+OWNED_KABUTO.md pins the exact rendered control and remaining acceptance.
+
 Kabuto source controls now advance actual position history before model-rate
 derivation. The 900-cycle flat walk produces 15 foot projections and no positive
 impact family; older inflated cadence counts are superseded. The menu renderer's

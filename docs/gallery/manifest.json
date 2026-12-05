@@ -4266,9 +4266,16 @@
     "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
     "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
     "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp": "b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a",
-    "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e"
+    "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e",
+    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a"
   },
   "screenshots": [
+    {
+      "title": "Kabuto movement and camera after menu re-entry",
+      "image": "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp",
+      "commit": "2763ed530176ad6cfd79261102c4da3ada191aa9",
+      "caption": "Actual common-renderer output after two menu-owned movement, mouse-camera and release controls, with cancellation and a fresh actor between them. The diagnostic supplies key/mouse resources and offscreen device focus; opening skip uses the real input consumer. This is not Windows keyboard/mouse acceptance, native/campaign admission or a new downloadable preview. Character actions and full fidelity remain incomplete; distant scenery still has visible omissions."
+    },
     {
       "title": "Guard barracks health geometry after 21 ordinary hits",
       "caption": "Close view from actual player contact on the Story4 mission2 guard barracks. After 21 pistol hits, source health fraction 0.75 remains visible and collidable. Supplied ordinary commands on the downloadable executable; partial native fidelity.",

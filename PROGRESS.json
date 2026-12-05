@@ -208,7 +208,7 @@
       "title": "Kabuto movement and growth",
       "status": "todo",
       "scope": "Runtime integration",
-      "detail": "Growth is not playable. The ordinary mission owns source Kabuto, geometry registration, shared-random CPU texture, current physical/ANM driver and following camera over actual world terrain/static collision. Source movement is graphically verified with supplied commands; saved-map keyboard/mouse wiring is under exact-build validation. Native initialization/campaign admission and all four Pending requirements remain separate. Jump, combat, feeding, growth and native fidelity remain open. No new downloadable preview."
+      "detail": "Growth is not playable. The ordinary mission owns source Kabuto, geometry registration, shared-random CPU texture, current physical/ANM driver and following camera over actual world terrain/static collision. Source movement is graphically verified with supplied commands; the menu-owned source controller also passes two graphical key/mouse-resource sessions and fresh entry, with supplied offscreen focus rather than Windows events. Native initialization/campaign admission and all four Pending requirements remain separate. Jump, combat, feeding, growth and native fidelity remain open. No new downloadable preview."
     },
     {
       "id": "kabuto-feeding",
@@ -583,7 +583,7 @@
       "title": "Controlled Kabuto construction, growth and physical subphases",
       "status": "partial",
       "scope": "CPU phases + body inspection; gameplay pending",
-      "detail": "The menu-owned source driver uses actual per-frame position history, terrain, shared mission RNG/animation epochs, ANM, projected-foot assets, impact callbacks and current body/camera. The corrected 900-cycle flat walk produces 15 projections and no positive impact family; earlier inflated cadence is superseded. Positive renderer checks explicitly supply a birth fixture through the real mission factory. An exact common-renderer build completes 900 supplied idle/walk-turn/released cycles with inspected images and 16 real muted audio sinks, without false owner cancellation or backlog failure. The gallery pins the display copies. Menu keyboard/mouse wiring is under exact-build interaction validation. Four native initializer requirements and campaign admission remain separate; no ordinary Windows-input, complete actions, fidelity or new preview claim. See OWNED_KABUTO.md and BACKLOG.md."
+      "detail": "The menu-owned source driver uses actual per-frame position history, terrain, shared mission RNG/animation epochs, ANM, projected-foot assets, impact callbacks and current body/camera. The corrected 900-cycle flat walk produces 15 projections and no positive impact family; earlier inflated cadence is superseded. Positive renderer checks explicitly supply a birth fixture through the real mission factory. An exact common-renderer build completes 900 supplied idle/walk-turn/released cycles with inspected images and 16 real muted audio sinks, without false owner cancellation or backlog failure. The gallery pins the display copies. The menu-owned source controller now passes two graphical key/mouse-resource sessions, cancellation and fresh entry on an exact common build, with a pinned inspected image; offscreen focus and input are supplied, not Windows events. Four native initializer requirements and campaign admission remain separate; no ordinary Windows-input, complete actions, fidelity or new preview claim. See OWNED_KABUTO.md and BACKLOG.md."
     },
     {
       "id": "vimp-cpu",

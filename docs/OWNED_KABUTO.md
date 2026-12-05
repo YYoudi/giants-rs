@@ -1,5 +1,26 @@
 # Owned cold Kabuto construction
 
+## Menu-owned source movement and camera
+
+Source `2763ed5`, GNU executable
+`88bfa8501e489e9ce76e6ccef2178c3322c291db5c55c96e2b5deabaf04983bb`,
+passes two actual menu-owned source movement/camera controls in the common
+renderer. The first mission cancels with zero remaining entities and released
+draw/audio assets; a fresh actor repeats movement, mouse rotation and release.
+The final rendered image was inspected and is pinned in the dashboard gallery.
+The diagnostic supplies key/mouse resources and an explicit offscreen focus
+context; opening skip uses the real input consumer. It neither supplies Ready
+nor establishes Windows keyboard/mouse interaction. The attempted Windows menu
+test remains limited by the activation helper's failure.
+
+Enter through Preview tools -> Browse all missions -> Kabuto first world ->
+Attack of the Evil Smarties. After skipping the partial opening, the configured
+Kabuto movement keys (default WASD) and mouse use the actual source controller
+and camera; Escape returns to the menu. F7/free inspection is not needed for this
+controller. Full native/campaign admission and all four native requirements
+remain separate. Jump, combat, grabbing, feeding and growth remain unavailable.
+No new download, main delivery or native fidelity is claimed by this local build.
+
 ## Current movement checkpoint
 
 Source `432890d` passes an actual common-renderer control on its exact GNU
