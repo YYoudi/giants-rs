@@ -513,6 +513,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
     '6c9e7ea26cb2735e1d3f273576e25293fd59c87b17bf55fc3626b1ea97782793'
 )
 
+# Exact concurrent Delphi selector navigation; attribution remains unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    'c97c0a11b8a46d397caf1e3a452bc9659086e82e419160ba398ad3ab717bfc37'
+)
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

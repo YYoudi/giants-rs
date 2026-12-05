@@ -74,7 +74,15 @@ entry on both tickets. This does not enable ordinary gameplay: impact drawing,
 retained footprints and actual initializer/device consumers remain required.
 No native RNG/audio interleaving, hardware interaction, raster fidelity, live
 Pages deployment or new download is claimed. Historical refusals below retain
-their original scope; the idle237 refusal is now resolved in this source path.
+their original scope; the idle 237 refusal is now resolved in this source path.
+
+Source `8230b21` passes 1,135 portable Rust tests (317 external controls ignored),
+strict workspace/all-target Clippy and formatting. All nine installed Kabuto App
+controls pass, as do the 16-case following caller, five direction cases, the prior
+1,024-case caller, four component-frame controls, both source impact birth/world
+controls and the Mecc pub/Delphi entry regressions. Forty-five Python tests,
+roadmap generation, dashboard export and JavaScript syntax also pass. Other
+lanes' worktrees remain untouched; main/preview acceptance is still separate.
 
 Latest source follow-up connects actual impact callbacks, ANM/shared epoch and
 children-first retirement to the menu-owned driver. A supplied 900-cycle walk
