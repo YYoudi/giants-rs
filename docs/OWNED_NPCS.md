@@ -11,6 +11,13 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Rendered missed-grab combat and failure/retry, 5 December 2026
 
+Merged through [PR #39](https://github.com/YYoudi/giants-rs/pull/39) into main
+`50e6af047f1ce15045aa0f7aa601207f2b577277`. Its exact local rebuild and the
+rendered runtime below have byte-identical executables, verified by hashing
+both files. The [main Windows build](https://github.com/YYoudi/giants-rs/actions/runs/47456567664)
+completed successfully; CI success is separate from the rendered controls.
+The public .12.04.1 download remains an older receipt, not this main executable.
+
 Runtime `c399276e5641d090797b56ed00b5a8dd6ba4bdbe`, MinGW executable SHA256
 `d73080e524555450afe057993ead89379018e743ac0d3a02dd07016a7f014928`,
 connects ordinary mode69's wind-up and real missed-grab continuation. Its current

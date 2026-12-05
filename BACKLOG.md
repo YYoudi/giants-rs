@@ -6,7 +6,10 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Current local candidate `c399276`, 5 December: ordinary class230 mode69 uses
+Integrated into main by PR #39 at `50e6af0`, 5 December: runtime `c399276`
+and the exact main rebuild have byte-identical executables (receipt and SHA256
+in OWNED_NPCS.md). The main Windows build workflow completed successfully.
+Ordinary class230 mode69 uses
 the actual Session reference point, ordered actors and current partial-controller
 contact geometry/radius. A rendered The Wife encounter passes through missed
 grabs and three actual35-point melee hits to Mecc death and the sourced failure
@@ -15,15 +18,17 @@ both session returns releasing audio assets and the endpoint idle with zero
 entities. OWNED_NPCS.md pins the exact executable and supplied-input boundaries.
 The reciprocal NPC-death/menu re-entry regression also passes twice on this
 same binary, with zero remaining entities/audio assets and no pending audio.
-Integrate these validated bounded paths independently of positive hold/throw;
-no new preview has been published.
+These validated bounded paths are on main independently of positive hold/throw;
+no new preview has been published. The .12.04.1 download is a separate, older
+receipt; do not identify it as the main rebuild or require the new hold consumer
+before delivering the already accepted movement/attacks.
 
 Earlier candidate `90a57b5` failed the selected graphical controls (navigation
 bound for class73; unacquired mode69 for class230). Retain those receipts as
 history; they do not describe the later c399276 result. Portable checks and
 original-PC controls remain dependencies, not replacements for rendered evidence.
 
-**Next ordinary blocker after integrating this bounded delivery:** positive
+**Next ordinary blocker after this integrated bounded delivery:** positive
 class230 grab ownership, held-player pose/controller and mode70 throw continuation.
 The selector and wind-up are acquired; an actual positive hold still refuses
 its missing consumer before creating a parent relationship. Do not substitute
