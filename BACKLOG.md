@@ -71,6 +71,14 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Local death-FX acquisition now admits the exact head/arm/spray null-pass profiles.
+Twenty-four original-PC controls and the installed Rust comparison agree on final
+RNG states (not sampled float results). Active death-child constructors, emitters,
+canonical scheduling/drawing and cleanup remain required before any rendered FX
+claim. Continue from that actual consumer; keep the main playable receipt below
+and do not substitute cinematic presentation services for Session ownership.
+
+
 Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected
 on `codex/npc-ripper-held-melee`, with twenty exact-PC controls and the combined
 1,168-test workspace passing. The new held-melee branch remains rendered-

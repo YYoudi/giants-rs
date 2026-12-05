@@ -890,7 +890,8 @@ impl Execution {
                                 child_context,
                                 pool.get(child_context).unwrap(),
                                 random,
-                            )?;
+                            )
+                            .map_err(|error| format!("mixed immediate child {label}: {error}"))?;
                             self.actors.push(session.adopt_timed_positioned(child)?);
                             // The complete acquired child frame has no wait or
                             // trailing service. Retire its real context now.

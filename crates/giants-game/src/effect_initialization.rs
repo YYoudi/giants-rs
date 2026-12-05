@@ -225,6 +225,15 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
             | [3, 6, 4, 0x21, 0x10, 0x78, 7, 2]
             | [3, 6, 4, 0x17, 0x1c, 0x79, 7, 2]
     );
+    // Complete class73/230 death children. Original null-object traversal
+    // samples the three angular ranges and speed (or two spray ranges), while
+    // active body, trail/emitter and referenced-child services remain separate.
+    let ripper_death_child = matches!(
+        ops.as_slice(),
+        [3, 6, 0x33, 4, 0x12, 0x0e, 0x1d, 0x19, 0x67, 0x1b, 7, 2]
+            | [3, 6, 0x33, 4, 0x12, 0x0e, 0x1b, 0x1d, 0x19, 0x67, 7, 2]
+            | [3, 6, 0x11, 4, 0x37, 7, 2]
+    );
     let stone_child = matches!(
         ops.as_slice(),
         [3, 6, 4, 0x33, 0x1c, 0x13, 0x12, 0x0e, 0x19, 0x47, 7, 2]
@@ -270,6 +279,7 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
         && !death
         && !ripper_explosion(&ops)
         && !ripper_death_root(&ops)
+        && !ripper_death_child
         && !compound_blocks(&ops)
         && !stone_child
         && !barracks_child
@@ -397,6 +407,113 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn death_children_prepare_only_ranges_and_reject_late_unknown_atomically() {
+        let scalar = |out: &mut Vec<u8>, opcode, value: f32| {
+            out.push(opcode);
+            out.extend(value.to_le_bytes());
+        };
+        let mut frames = vec![];
+        for medium in [false, true] {
+            let mut bytes = vec![3];
+            bytes.extend(42u32.to_le_bytes());
+            bytes.extend([6, 0x33]);
+            for value in [-3f32, 3., 2., 4., 7., 8.] {
+                bytes.extend(value.to_le_bytes());
+            }
+            bytes.push(4);
+            bytes.extend([0; 12]);
+            bytes.push(0x12);
+            bytes.extend(9f32.to_le_bytes());
+            bytes.extend(10f32.to_le_bytes());
+            scalar(&mut bytes, 0x0e, 1.);
+            if medium {
+                scalar(&mut bytes, 0x1b, 1.);
+            }
+            bytes.push(0x1d);
+            bytes.extend(b"synthetic_unresolved_trail\0");
+            bytes.extend(0.1f32.to_le_bytes());
+            scalar(&mut bytes, 0x19, 0.5);
+            scalar(&mut bytes, 0x67, 1.);
+            if !medium {
+                scalar(&mut bytes, 0x1b, 1.);
+            }
+            bytes.extend([7, 2]);
+            frames.push((bytes, 4));
+        }
+        let mut spray = vec![3];
+        spray.extend(43u32.to_le_bytes());
+        spray.push(6);
+        scalar(&mut spray, 0x11, 200.);
+        spray.push(4);
+        spray.extend([0; 12]);
+        spray.push(0x37);
+        for value in [50f32, 100., 1., 2.] {
+            spray.extend(value.to_le_bytes());
+        }
+        spray.extend([7, 2]);
+        frames.push((spray, 2));
+        for (bytes, draws) in frames {
+            let mut program = giants_formats::effect_program::parse(&bytes).unwrap();
+            let mut random = Random(17);
+            let samples = skip(&program, &mut random).unwrap();
+            assert_eq!(samples.len(), draws);
+            let mut expected = Random(17);
+            for _ in 0..draws {
+                expected.next_15();
+            }
+            assert_eq!(random.0, expected.0);
+            // An unsupported late command cannot consume the earlier ranges.
+            let end = program.records.last_mut().unwrap();
+            end.opcode = 0x15;
+            end.bytes[0] = 0x15;
+            let before = random.0;
+            assert!(skip(&program, &mut random).is_err());
+            assert_eq!(random.0, before);
+        }
+    }
+
+    #[test]
+    #[ignore = "Requires GIANTS_NPC_ROOT and private GIANTS_RIPPER_DEATH_CHILD_SKIP_CONTROLS; original complete null-pass final RNG states only, no active child/emitter/graphics proof"]
+    fn installed_ripper_death_child_skip_matches_original_rng_states() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+        let image = giants_formats::effect_image::parse(
+            &std::fs::read(root.join("Bin/fx_world_dust.bin")).unwrap(),
+        )
+        .unwrap();
+        let controls = std::fs::read_to_string(
+            std::env::var_os("GIANTS_RIPPER_DEATH_CHILD_SKIP_CONTROLS").unwrap(),
+        )
+        .unwrap();
+        let mut cases = 0;
+        let mut draws = 0;
+        for line in controls.lines() {
+            let words = line.split_whitespace().collect::<Vec<_>>();
+            assert_eq!(words.len(), 3);
+            let (_, entry) = image.find(words[0]).unwrap();
+            let program = image.program(entry.offset).unwrap();
+            let mut random = Random(u32::from_str_radix(words[1], 16).unwrap());
+            let intervals = skip(&program, &mut random).unwrap();
+            assert_eq!(
+                random.0,
+                u32::from_str_radix(words[2], 16).unwrap(),
+                "{}",
+                words[0]
+            );
+            draws += intervals.len();
+            cases += 1;
+            // Refuse an unacquired late operation before committing any draws.
+            let mut unknown = program;
+            let end = unknown.records.last_mut().unwrap();
+            end.opcode = 0x15;
+            end.bytes[0] = 0x15;
+            let before = random.0;
+            assert!(skip(&unknown, &mut random).is_err());
+            assert_eq!(random.0, before);
+        }
+        assert_eq!((cases, draws), (24, 80));
+    }
+
     #[test]
     fn curved_dust_skip_samples_two_size_ranges_and_gravity_without_children() {
         let mut bytes = vec![3];

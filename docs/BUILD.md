@@ -444,6 +444,14 @@ or rendering is certified. `native_ripper_death_root_preparation_preserves_rng_a
 also requires private `GIANTS_RIPPER_DEATH_NULL_CONTROLS`; it compares eight
 original-PC named-mode8/null-interpreter outcomes. Active FX remain separate.
 
+`installed_ripper_death_child_skip_matches_original_rng_states` additionally
+requires `GIANTS_NPC_ROOT` and private `GIANTS_RIPPER_DEATH_CHILD_SKIP_CONTROLS`.
+Run it with `cargo test -p giants-game installed_ripper_death_child_skip_matches_original_rng_states -- --ignored`.
+It checks twenty-four real source-program preparations against original-PC final
+RNG states, plus atomic refusal of an unknown late command. It does not compare
+sampled float results, active constructors, emitters, callbacks or graphics.
+Keep the control corpus outside Git.
+
 The NPC branch additionally provides the ignored game control
 `source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
 `GIANTS_NPC_ROOT` set to the compatible user installation. It constructs the

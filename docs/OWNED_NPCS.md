@@ -9,6 +9,26 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Death-child preparation: local acquisition, active bodies still required
+
+The complete medium/large head, arm and spray programs now pass acquired
+null-object preparation. Twenty-four private original-PC controls execute the
+real named context wrapper, interpreter and cleanup, using supplied selection,
+position, free context storage and CRT TLS. Rust agrees on their final RNG states
+(eighty draws total); sampled floating-point values are not compared by this
+control. No active child, trail, spray, callback or rendered death is established.
+A synthetic control retains late-unknown-operation refusal without committing
+earlier draws. The mixed executor now identifies the actual child when active
+construction refuses, retaining its existing failure and pending context.
+
+Fresh prototype PS2 lookups remain unknown. Preserve the existing PC aliases
+and binary identities privately; this preparation imports no PS2 signatures or
+layouts. The next consumer is the actual death-child constructor and its emitter,
+followed by canonical body updates, drawing and retirement. Do not reuse the
+cinematic presentation ledger as a substitute Session world or claim full death
+FX from the preparation results. The playable main receipt below remains distinct.
+
+
 ### Held-player melee: local candidate, rendered case still unverified
 
 The NPC branch admits an actual current/retained owned Ripper grab parent in
