@@ -506,6 +506,26 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).updat
 # Reviewed minimal Delphi display navigation; exact blob/path only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("db32f55bc58b482c0b7f1eb0c10248120667becb0c09653e9f8b86ccfa43862b")
 
+# Reviewed concurrent mission/navigation summaries: existing bounded aliases,
+# explicit unknown/probable attributions; no new listing, corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    '3d2883f7ea1ca6d15f3600be677d317c2d7032a0a0732f74fbbe74cf90b0ba6e',
+    '7cc30150054c7b0aaf6099b285ca28f13129ccf000032191e722663a01283606',
+    '80e06a7a9c3314acc00a01abf06bc60b39afbbd5bff1058f95265d88b745b734',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'e4b487aeac80461f60389159b981b43c7b7e5777b30af6731d27154041ae3631',
+})
+
+# Reviewed concurrent display copies, visually inspected and pinned by main
+# gallery manifest. Exact VP8-only WebP bytes without embedded metadata.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp': '85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64',
+    'docs/gallery/media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp': 'a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942',
+    'docs/gallery/media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp': 'a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b',
+    'docs/gallery/media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp': 'd3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb',
+})
+
 
 def scan(root):
     approved = approved_images(root)
