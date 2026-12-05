@@ -152,6 +152,7 @@ impl Runtime {
                         backend: &mut self.audio,
                         audio_key: owner.serial,
                         constants: self.constants,
+                        notification_context: &crate::world_authority::Context::offline(),
                         notify: &mut |target, _, _| {
                             self.notifications.push(target);
                             Ok(())
@@ -259,7 +260,7 @@ fn source_delphi_owned_movement_connects_item_next_physical_target_reserve_and_p
             )
             .unwrap();
     }
-    assert_eq!(runtime.notifications, [Some(target)]);
+    assert!(runtime.notifications.is_empty());
     assert_eq!(
         runtime.audio.stops,
         [(0x34c, owner.serial), (0x33c, owner.serial)]

@@ -864,6 +864,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("458bdf8077d6f6eaee
 # Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("866efba509ee6aa4b3a9832e461bab9810e75d0dda9c68cade27436033a08e01")
 
+# Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("5b94a6362d4afcb231e777ba27eba8b1add1cd1a6e5ad3db3cd5bc9b94cfc8d9")
+
 
 def scan(root):
     approved = approved_images(root)

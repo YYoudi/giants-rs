@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Delphi shared world guards - 5 December 2026
+
+The common authority/notification context now serves both Kabuto and Delphi while
+preserving Kabuto's API. The solo landing adapter uses the acquired offline
+authority decision, and owned movement suppresses offline notification before
+transport. Damage/owner sound and the ordinary targeted App controller remain
+unfinished. Ten original-PC cases exercise the complete guards, including an
+unmapped offline actor and unchanged network actor headers. Attribution remains
+unknown after fresh prototype PS2 lookup. This is a source dependency; the prior
+rendered binary and public preview keep their own receipts.
+Portable Rust tests (1,178), seventeen installed Delphi controls, three Delphi
+App and two Kabuto navigation controls, strict Clippy and 45 Python checks pass.
+
 ## Delphi owned linked-target proxy - 5 December 2026
 
 The running local caller can now bind real position/reserve, lazy eligibility,

@@ -2545,6 +2545,22 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December shared world guards: the existing Kabuto notification context is now
+shared with Delphi, preserving the old API and decisions. The solo landing adapter
+uses the acquired offline authority branch; damage/owner sound remain unprepared.
+Owned movement checks the actual notification guard before transport, so its
+offline installed control no longer supplies a successful notification callback.
+Ten complete original-PC cases agree on offline authority/notification separation
+and network guard decisions, with offline actor/peer reads excluded and network
+headers unchanged. Prototype PS2 attribution remains unknown. Actual App target
+selection/viewport, proxy drawing, linked physics, override/sequence/post-world
+consumers still block ordinary dash; no new rendered build or public preview is
+claimed by this source dependency.
+The 1,178 portable Rust tests, seventeen installed Delphi controls, three Delphi
+App and two Kabuto navigation controls, strict Clippy and 45 Python checks pass;
+the actual movement control keeps its original-PC owner prefix and no-replay
+checks while requesting no offline transport.
+
 5 December owned linked helper: the actual running caller's position/reserve,
 lazy eligibility and shared current Ripper shape now feed real proxy construction,
 flags and retained manual matrices. Cost rejection needs no facing cache, health

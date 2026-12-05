@@ -342,7 +342,11 @@ impl giants_game::resident_states::DelphiLandingServices for Requests<'_> {
         _: &giants_game::resident_states::Session,
         _: ActorId,
     ) -> Result<bool, String> {
-        Err("Delphi fall-damage authority producer unprepared".into())
+        // This driver belongs to the single-player mission runtime. Camera
+        // ownership does not decide authority, and no network actor is invented.
+        giants_game::world_authority::Context::offline()
+            .authority()
+            .map_err(str::to_owned)
     }
     fn damage(
         &mut self,

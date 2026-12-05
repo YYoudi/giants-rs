@@ -23,7 +23,9 @@ pub struct Services<'a> {
     pub backend: &'a mut dyn crate::audio_sequence::Backend<Handle = u32>,
     pub audio_key: u64,
     pub constants: movement::Constants,
-    /// Required actual notification guard/transport, including offline return.
+    /// Actual world/peer/owner context. Offline guards never request transport.
+    pub notification_context: &'a crate::world_authority::Context<'a>,
+    /// Required transport after the acquired notification guard accepts.
     pub notify: &'a mut dyn FnMut(Option<Id>, [f32; 3], [f32; 3]) -> Result<(), String>,
 }
 pub struct Context<'a> {
@@ -109,7 +111,15 @@ impl activation::World<Id, crate::mecc_jet_owned::Id> for World<'_, '_, '_> {
         fallback: [f32; 3],
         point: [f32; 3],
     ) -> Result<(), String> {
-        (self.services.notify)(target, fallback, point)
+        if self
+            .services
+            .notification_context
+            .eligible()
+            .map_err(str::to_owned)?
+        {
+            (self.services.notify)(target, fallback, point)?;
+        }
+        Ok(())
     }
     fn reveal_held(&mut self) -> Result<(), String> {
         if let Some(held) = self

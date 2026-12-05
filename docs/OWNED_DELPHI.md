@@ -1,5 +1,31 @@
 # Owned Delphi construction, physical state and animation
 
+## Shared solo authority and notification guards - 5 December 2026
+
+`world_authority::Context` now owns the common authority/notification decisions;
+the established Kabuto `NotificationContext` API reexports that same owner.
+Offline authority is granted while notification is suppressed. Networked decisions
+still require the actual peer table and actor owner word, retaining the existing
+signed fallback and low-byte comparison. A Session serial is not a network identity.
+The single-player Delphi landing adapter uses this real offline authority branch;
+fall-damage execution and owner sound remain explicit refusals.
+
+Owned movement now checks that shared notification guard before calling transport.
+Its installed offline control requests no transport, replacing the former supplied
+notification acknowledgment. This does not connect the App's targeted controller.
+Ten original-PC guard cases (twenty complete calls) retain the expected decisions:
+offline cases execute with an unmapped actor and poisoned unused peer state;
+network cases retain unchanged actor headers. Fresh prototype PS2 lookups leave
+the guards and dependencies unattributed. Detailed inputs and native records stay
+private. This source follow-up does not replace the rendered build receipt below.
+
+Validation: 1,178 portable Rust tests, seventeen installed Delphi target/movement
+controls, three Delphi App entry/water/re-entry and two Kabuto actual-target /
+navigation controls pass, together with strict Clippy, formatting and 45 Python
+checks. The installed movement control retains the original-PC owner prefix,
+sequence lifetime and failure/no-replay checks while requesting no offline
+transport. This is not a new rendered dash or fall-damage acceptance.
+
 ## Owned linked readiness and proxy - 5 December 2026
 
 `complete_delphi_prephysical_linked_target` now reads the running caller's actual

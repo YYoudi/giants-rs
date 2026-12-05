@@ -38,6 +38,12 @@ and the shared current target header/radius owner used by Kabuto feedback.
 It constructs and retains actual proxy matrices without granting renderer or
 linked physical admission. The helper, state1 predicate, constructor and shape
 callee all retain **unknown** prototype PS2 attribution after fresh lookups.
+The shared authority and notification guards are in
+[`world_authority`](../crates/giants-game/src/world_authority.rs), with the former
+Kabuto context retained as a public reexport. Fresh prototype PS2 lookups retain
+**unknown** attribution for the guards and their dependencies. Offline authority
+and notification have distinct results; this grants no network transport,
+actor-identity conversion, damage execution or ordinary targeted App controller.
 
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the

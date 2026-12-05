@@ -917,6 +917,7 @@ pub mod ripper_grab_query;
 pub mod ripper_guard;
 pub mod slow_areas;
 pub mod vimp_active_response;
+pub mod world_authority;
 pub mod world_noise;
 
 pub mod building_death_fx;
