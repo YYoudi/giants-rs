@@ -24,7 +24,8 @@ pub enum Placement<K> {
         recipient: K,
         reference: u32,
         tag: u32,
-        opaque: u32,
+        /// Source24 has this operand; the source3 paired constructor does not.
+        opaque: Option<u32>,
     },
     Position([f32; 3]),
 }
@@ -1182,10 +1183,42 @@ impl Template {
         let placement = Placement::Attached {
             recipient: context.recipient().ok_or("effect parent absent")?,
             reference: word(9)?,
-            opaque: word(1)?,
+            opaque: Some(word(1)?),
             tag: context.tag().ok_or("effect tag absent")?,
         };
         self.initial(origin, placement, context.flags(), true)
+    }
+    /// Actual source3 persistent-reference constructor. Its zero birth pose and
+    /// unresolved affine remain distinct from the context's positional origin.
+    /// Prototype PS2 counterpart is unknown; no console layout is imported.
+    pub(crate) fn paired_positioned<K: Copy>(
+        &self,
+        origin: Id,
+        context: &Context<K>,
+    ) -> Result<Initial<K>, String> {
+        if context.flags() != 1 || context.immediate().is_some() {
+            return Err("paired source3 requires its ordinary persistent context".into());
+        }
+        self.validate(context, 3, 1)?;
+        let pair = context
+            .paired()
+            .ok_or("paired constructor parent absent or lost")?;
+        if pair.child_reference > 65535 || pair.parent_reference > 65535 {
+            return Err("paired constructor reference outside bounded profile".into());
+        }
+        let mut initial = self.initial(
+            origin,
+            Placement::Attached {
+                recipient: pair.parent,
+                reference: pair.child_reference,
+                tag: pair.parent_reference,
+                opaque: None,
+            },
+            context.flags(),
+            false,
+        )?;
+        initial.fields.object_flags |= 0x400000;
+        Ok(initial)
     }
     pub(crate) fn ghost_positioned<K: Copy>(
         &self,

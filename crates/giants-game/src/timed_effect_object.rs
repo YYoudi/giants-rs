@@ -460,7 +460,7 @@ impl Timed<crate::resident_states::CinematicSupport> {
     }
 }
 
-fn source_scope<K>(
+pub(crate) fn source_scope<K>(
     resources: &crate::scene_resources::SceneResources,
     context: &crate::attached_effect_context::Context<K>,
 ) -> Result<(), String> {

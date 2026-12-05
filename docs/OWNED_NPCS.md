@@ -80,6 +80,26 @@ refuse replay. This extends the earlier control that stopped before the lookup;
 it does not establish ordinary terrain/obstruction, audio playback or GPU pickup.
 Prototype PS2 `TextGetPtr` and `chat_insert` remain unknown PC attribution routes.
 
+The health FX constructor stages now retain the two actual mode4 guide
+variants, their three source56 registrations and persistent source3 glow
+bindings. Eight original-PC constructor comparisons match 94 header, 67 payload
+and 17 affine words each, with source/context/bank pointers represented as typed
+ownership. Six child cases supply already selected references and an actual
+constructed class785 parent boundary; they do not prove a complete lethal-world
+birth or live reference scheduling. The paired binding remains distinct from
+the temporary immediate-particle wrapper, including parent-context cleanup.
+
+The owned three-channel bank takes the caller's clock and shared RNG. Sixteen
+original request-kernel controls match selector draws, request order and complete
+or interrupted clock prefixes; the intercepted factory supplies returned packet
+storage but constructs no native child. The real consumer executes before the
+next channel selects references, and a failure retains its subtracted clock and
+consumed draws without replay. A separate interleaving control checks a supplied
+factory RNG draw between channels. The 1,171 portable workspace tests pass, with
+355 installed controls ignored; the scoped eight-constructor and sixteen-prefix
+comparisons and strict Clippy pass. These are source dependencies, not canonical
+Session callbacks, an active health population or rendered pickup availability.
+
 The ordinary health item is still not available: its required world and expiry
 consumers and its actual attached health/glow/emission population must be bound,
 then collection and cleanup verified on an identified rendered build. The hidden

@@ -104,6 +104,15 @@ health/glow/emission population, then verify visible collection, healing and
 retirement in the same menu-first build. Never display the hidden constructor's
 generic weapon model or supply a fake counter/provider to bypass those owners.
 
+Health FX now has typed mode4 guide / persistent paired-glow constructor stages
+and its three owned source56 channels. Eight exact-PC constructor snapshots and
+sixteen intercepted-request RNG/clock-prefix controls pass; the real context
+consumer precedes the next channel's selection and failures cannot replay.
+Next connect this bank to the canonical Session callback boundary and actual
+paired-context factory, then actual parent/reference preparation, geometry and
+retirement with the health item's world/collection owners. Staging and a passing
+CPU bank are not an ordinary health effect. Preserve the existing playable build.
+
 Keep health-item primary/rendering, held-melee evidence, other maps/recipients,
 medium-Ripper melee and full native fidelity open. No competing
 preview download is introduced; .12.05.1 remains a separately identified build.

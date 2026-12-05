@@ -505,9 +505,26 @@ Run the ignored game tests `native_health_primary_grounded_prefix`,
 `native_health_air_prefix` and `native_health_collection` with `GIANTS_NPC_ROOT`.
 They exercise actual source births, owned ANM/clock/affine, motion/timers,
 normal-controller contact production and canonical health response. Plane,
-selected-player native fields and cue/stat consumers have explicit supplied
-boundaries; native collection stops before the missing statistic lookup. These
+selected-player native fields and cue/controller consumers have explicit supplied
+boundaries. The extended eight-case controls run the real text getter/message
+writer and compare the complete Session queue; the historical statistic label
+was incorrect. These
 controls neither enable the feature nor establish an ordinary kill/rendered drop.
+
+Health guide/glow constructor and reference-bank controls use
+`GIANTS_NPC_ROOT`, private `GIANTS_RIPPER_HEALTH_FX_CONTROLS` and private
+`GIANTS_RIPPER_HEALTH_REFERENCE_CONTROLS`. Run only their scoped tests:
+
+```powershell
+cargo test --locked -p giants-game --lib --target x86_64-pc-windows-gnu ripper_health_fx::tests -- --include-ignored --test-threads=1
+```
+
+These compare eight original constructor snapshots and sixteen request-kernel
+RNG/clock prefixes, with supplied parent/reference boundaries and an intercepted
+factory. They neither activate NPCs nor establish active health FX, ordinary
+collection, rendering or live-world cadence. Keep the private controls outside
+Git and follow OWNED_NPCS.md before extending their runtime consumer.
+
 
 ```powershell
 $env:GIANTS_BUILDING_ROOT='path/to/your/compatible/installation'

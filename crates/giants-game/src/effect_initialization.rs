@@ -163,7 +163,7 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
     let ops = program.records.iter().map(|r| r.opcode).collect::<Vec<_>>();
     // Source fixed start/end size and fixed lifetime both skip active stores
     // without an RNG draw. Preserve this complete positional frame.
-    let fixed_sizes = ops.as_slice() == [3, 6, 8, 4, 7, 2];
+    let fixed_sizes = matches!(ops.as_slice(), [3, 6, 8, 4, 7, 2] | [3, 6, 0x1b, 7, 2]);
     let old = matches!(
         ops.as_slice(),
         [2] | [0x24, 6, 0x1b, 7, 2] | [0x24, 6, 0x1b, 0x27, 7, 2]

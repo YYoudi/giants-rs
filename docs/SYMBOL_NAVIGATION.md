@@ -690,3 +690,11 @@ and [`mission_messages`](../crates/giants-game/src/mission_messages.rs). Histori
 `Statistic` / `statistic` identifiers remain aliases only: this caller posts
 localized route1 text, not a counter increment. Complete supplied-world CPU
 controls do not establish ordinary item/glow/collection or native HUD fidelity.
+
+Health guide/glow constructor stages and source56 ownership are in
+[`ripper_health_fx`](../crates/giants-game/src/ripper_health_fx.rs), sharing
+[`effect_reference_emission`](../crates/giants-game/src/effect_reference_emission.rs).
+Prototype PS2 `fx_logic` / `fx_processOpCodes` remain **unknown** attribution
+routes. A persistent paired context is distinct from the temporary immediate
+wrapper; constructor/request-prefix comparisons do not provide Session callback,
+reference/world, rendered pickup or retirement availability.
