@@ -828,5 +828,15 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac',
 })
 
+# Exact NPC declared-impact receipts: retained minimal aliases and qualified
+# runtime/failed-control summaries only; no corpus or native listing.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
+    'df9a42a336c8308a356ae64461d030fa98fa2f7b1e513482fbac41c360536b07',
+    '1a87a688124edeb31bf9af7d36aa60fc23de9e8e1f848bfab636b8e1d17eef98',
+    '84970bf3cadb2be86344a0a40a412ce2a1d1ed0ef7d9db1b2b3119c30a577601',
+})
+# Visually inspected actual-build NPC display copy; VP8-only, exact bytes/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
+
 if __name__ == '__main__':
     main()

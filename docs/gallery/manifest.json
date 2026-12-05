@@ -4275,7 +4275,8 @@
     "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
     "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd",
     "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
-    "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b"
+    "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
+    "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08"
   },
   "screenshots": [
     {
@@ -4305,6 +4306,12 @@
       "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
       "preview_tag": "preview-2026.12.05.1",
       "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
+      "title": "Ripper encounter with ordinary house impact reactions",
+      "image": "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp",
+      "commit": "3698af37d08e75cbce3d4c88813e4a9fcf33f7d4",
+      "caption": "Actual Mecc flight and visible large/classic Rippers after a normal partial-pistol hit: 12 damage and 40 blood births. The same run exercises real enemy-shot house reactions. Separate same-executable Story1 control observes 41 completed house contacts, two large-Ripper deaths/core retirements and menu re-entry, while retaining five unsupported state0 contacts and no observed large-Ripper injury to the player. The Wife separately passes reciprocal large-Ripper damage/death/re-entry. Supplied ordinary commands, not Windows input; no NPC pose or health injection. Materials, model deformation, scenery and full death effects remain incomplete. Local/source build only; no new preview download. Exact executable SHA256: f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d."
     },
     {
       "title": "Authored large Ripper after a normal pistol hit",
