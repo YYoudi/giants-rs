@@ -217,13 +217,17 @@ pub(super) fn objective_defense(
         );
     }
     Ok(Some(Defense {
-        // Keep changing the firing angle rather than remaining at a blocked
-        // sight line forever. These are ordinary strafe/retreat inputs only.
-        axes: if distance < 180. {
-            Vec2::new(1., -1.)
-        } else {
-            Vec2::X
-        },
+        // Alternate short lateral bursts instead of kiting an enemy across
+        // the entire map. Retreat only inside the close-contact envelope.
+        // These remain ordinary keyboard/jet commands, not actor writes.
+        axes: Vec2::new(
+            if (step / 240).is_multiple_of(2) {
+                1.
+            } else {
+                -1.
+            },
+            if distance < 80. { -1. } else { 0. },
+        ),
         thrust,
     }))
 }
