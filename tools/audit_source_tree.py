@@ -548,6 +548,10 @@ REVIEWED_HISTORICAL_IMAGES.update({
 # Reviewed minimal owned-readiness navigation; exact Git blob/path only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("97a7dc98781fc79030a98bc64f719e0a22ec03ed535b45794e66ce5a4ca549e9")
 
+# Reviewed concurrent bounded Kabuto predicate navigation, unknown attribution;
+# no new corpus/ABI data. Exact document bytes and sole path only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("181a9aa2870aa85291d54a6e1d30beeb541a6176a42b52ae81027789d748efed")
+
 
 def scan(root):
     approved = approved_images(root)
