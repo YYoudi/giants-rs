@@ -275,12 +275,13 @@ impl giants_game::kabuto_reaction_admission::Services for Offline<'_> {
 impl giants_game::kabuto_action_charge::Services for Offline<'_> {
     fn target_status(
         &mut self,
-        _: &mut Session,
-        _: Id,
-        _: Option<Id>,
-        _: u32,
+        session: &mut Session,
+        owner: Id,
+        target: Option<Id>,
+        kind: u32,
     ) -> Result<bool, String> {
-        Err("Kabuto charge target status service not connected".into())
+        self.check(session, owner)?;
+        session.kabuto_target_status(owner, target, kind)
     }
     fn random_two(&mut self, _: &mut Session, _: Id) -> Result<u32, String> {
         Err("Kabuto charge random owner not connected".into())

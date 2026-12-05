@@ -1,5 +1,19 @@
 # Build on Windows with MinGW
 
+The private original-PC target-predicate comparison uses
+`GIANTS_KABUTO_TARGET_STATUS_CONTROL` (identity-bound external control text):
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_target_status_matches_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-app source_kabuto_unmatched_attack --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The App control uses the same installed Kabuto roots as the source driver. It
+runs 360 actual source frames with held/released/repeated unmatched attack
+requests; positive action selection, hits and ordinary attack input remain open.
+Keep native inputs and reports private. These are CPU integration controls,
+not graphical, Windows-device, native-initializer or combat acceptance.
+
 The installed source jump controls use the same installation and external
 metadata configuration as the source-driver controls:
 

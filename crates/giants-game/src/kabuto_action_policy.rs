@@ -46,6 +46,19 @@ pub enum Scalar {
     SignalB,
 }
 pub trait World {
+    /// None means the acquired flagged path continues to the common animation policy.
+    fn flagged_action(
+        &mut self,
+        bit: u32,
+        _: Input,
+        _: &mut Scratch,
+    ) -> Result<Option<Next>, String> {
+        Ok(Some(Next::Required(if bit == 8 {
+            Required::Flag8
+        } else {
+            Required::Flag2
+        })))
+    }
     fn position(&self) -> Result<[f32; 3], String> {
         Err("Kabuto recovery position provider absent".into())
     }
@@ -107,13 +120,17 @@ pub fn advance(caller: &mut Scratch, input: Input, w: &mut impl World) -> Result
         let flags = input.entry_flags;
         if flags & 8 != 0 {
             w.set_flags(flags & !0x200000)?;
-            if flags & 0x100000 == 0 {
-                return Ok(Next::Required(Required::Flag8));
+            if flags & 0x100000 == 0
+                && let Some(next) = w.flagged_action(8, input, caller)?
+            {
+                return Ok(next);
             }
         } else if flags & 2 != 0 {
             w.set_flags(flags & !0x100000)?;
-            if flags & 0x200000 == 0 {
-                return Ok(Next::Required(Required::Flag2));
+            if flags & 0x200000 == 0
+                && let Some(next) = w.flagged_action(2, input, caller)?
+            {
+                return Ok(next);
             }
         } else {
             w.set_flags(flags & !0x300000)?;

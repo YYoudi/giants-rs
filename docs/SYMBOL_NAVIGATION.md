@@ -1,5 +1,13 @@
 # Original symbol navigation
 
+The literal prototype PS2 `kabuto_attack_or_eat__FRC10CntrlInputif` is an
+**unknown** navigation route to the acquired PC predicate in
+[`kabuto_target_status`](../crates/giants-game/src/kabuto_target_status.rs).
+It checks current target flags, acquired parent links and owner usage masks.
+Its common Session adapter and unmatched flagged continuation are connected;
+positive target/action selection and impacts remain required. This assigns no
+prototype function identity, signature or ABI and enables no ordinary attack.
+
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
 navigation route to the acquired PC request and animation continuations in
 [`kabuto_jump_request`](../crates/giants-game/src/resident_states/kabuto_jump_request.rs)

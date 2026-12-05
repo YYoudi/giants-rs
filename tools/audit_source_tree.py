@@ -650,6 +650,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'fbb49d51abb611a3ecb587075dfa1a879e0c99bdcd535b276d278de63028d27c',
 })
 
+# Reviewed bounded target-predicate navigation; attribution remains unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('181a9aa2870aa85291d54a6e1d30beeb541a6176a42b52ae81027789d748efed')
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

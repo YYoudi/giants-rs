@@ -318,6 +318,23 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Current intermediate attack dependency: the Kabuto branch now consumes the
+actual read-only target-eligibility predicate and the unmatched flagged path.
+Twenty-six complete original-PC predicate calls agree with Rust; eight original
+caller paths reach the common animation policy through the actual null-target
+callee. These controls supply headers/relationships/metadata and establish no
+live targeting, hit or native initialization. Attribution remains unknown.
+
+The installed source driver now completes 360 held/released/repeated attack
+request frames without inventing a target. The former frame21 Flag8 refusal is
+superseded for this unmatched path. Eligible targets and nonzero special links
+still refuse their actual missing action/range/relationship consumers. Ordinary
+attack input stays disabled: this is not delivered combat or a new preview.
+Next connect positive target selection to its real animation/range producer,
+then impacts/damage in the common menu runtime; keep the existing main movement,
+camera and jump delivery usable independently. No selected target, action or hit
+may be supplied merely to claim ordinary availability.
+
 Current combined runtime `b21a505` connects configured movement (default WASD),
 mouse camera and `InpKbJump` (default Left Alt) through the normal partial-opening
 menu path. Two exact-build rendered sessions pass standing then running jump,

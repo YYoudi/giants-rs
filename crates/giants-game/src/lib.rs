@@ -91,6 +91,7 @@ pub mod kabuto_step_contact;
 pub mod kabuto_step_draw;
 pub mod kabuto_step_impact;
 pub mod kabuto_submission;
+pub mod kabuto_target_status;
 pub mod kabuto_texture;
 pub mod kabuto_widgets;
 pub mod mecc_collection;

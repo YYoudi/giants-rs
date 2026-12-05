@@ -79,6 +79,7 @@ pub use parent_binding::AttachmentWords;
 mod delphi_target_tests;
 mod kabuto;
 mod kabuto_step_impact;
+mod kabuto_target_status;
 mod mecc_collection;
 mod mecc_impact;
 mod mecc_smoke;

@@ -213,6 +213,61 @@ impl<W: policy::Services> Adapter<'_, W> {
     }
 }
 impl<W: policy::Services> policy::World for Adapter<'_, W> {
+    fn flagged_action(
+        &mut self,
+        bit: u32,
+        input: policy::Input,
+        _: &mut select::Scratch,
+    ) -> Result<Option<policy::Next>, String> {
+        self.check()?;
+        let required = policy::Next::Required(if bit == 8 {
+            policy::Required::Flag8
+        } else {
+            policy::Required::Flag2
+        });
+        self.session
+            .residents
+            .get_mut(&self.owner.serial)
+            .unwrap()
+            .seed
+            .storage
+            .data_mut()
+            .unwrap()[4..8]
+            .copy_from_slice(&10f32.to_le_bytes());
+        // Nonzero relationship words need their distinct acquired consumers.
+        // Do not reinterpret a native pointer word as an owned identity.
+        if self.word(0xc)? != 0 || (bit == 2 && self.word(8)? != 0) {
+            return Ok(Some(required));
+        }
+        let mask = if bit == 8 { 0x14f0 } else { 0x80f };
+        if input.previous_definition >= 0 {
+            let cache = self
+                .session
+                .kabuto_group(self.owner)
+                .unwrap()
+                .cold_animation_cache
+                .as_ref()
+                .ok_or("Kabuto flagged policy cold definitions absent")?;
+            if !Arc::ptr_eq(cache.specification(), &self.resources.specification) {
+                return Err("Kabuto flagged policy definition owner differs".into());
+            }
+            let definition = &cache
+                .entries()
+                .get(input.previous_definition as usize)
+                .ok_or("Kabuto flagged policy definition absent")?
+                .definition;
+            if definition.flags & mask != 0 {
+                return Ok(None);
+            }
+        }
+        let target = self.session.kabuto_query_target_state(self.owner)?.accepted;
+        let eligible =
+            self.session
+                .kabuto_target_status(self.owner, target, if bit == 8 { 2 } else { 1 })?;
+        self.check()?;
+        // An eligible target still requires the actual action/range selector.
+        Ok(eligible.then_some(required))
+    }
     fn position(&self) -> Result<[f32; 3], String> {
         self.check()?;
         Ok(self
