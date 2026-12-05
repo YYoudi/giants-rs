@@ -206,6 +206,7 @@ fn current_frames(marker_fixture: bool, retirement_fixture: bool, approach_fixtu
                 );
                 assert!(packet.active & 0x20 != 0, "actual affine writer ran");
                 let sample = viewer.normal_contact_sample().unwrap();
+                assert_eq!(packet.radius.to_bits(), sample.radius.to_bits());
                 let channels = active.resident_states.get(owner).unwrap().channels;
                 let resources = state.controlled_contact_resources.as_ref().unwrap();
                 assert!(

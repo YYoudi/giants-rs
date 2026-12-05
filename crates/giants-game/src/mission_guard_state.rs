@@ -18,6 +18,7 @@ pub struct Process {
     edit: u32,
     health_suppressed: u32,
     failure_elapsed: f32,
+    failure_menu: Option<Scope>,
     configured: bool,
     scope: Option<Scope>,
     uncertainty: Option<&'static str>,
@@ -34,6 +35,7 @@ impl Process {
             edit: 0,
             health_suppressed: 0,
             failure_elapsed: 0.,
+            failure_menu: None,
             configured: false,
             scope: None,
             uncertainty: None,
@@ -72,6 +74,7 @@ impl Process {
     pub fn leave_scenario(&mut self, ticket: u64) -> Result<(), String> {
         self.require_ticket(ticket)?;
         self.scope = None;
+        self.failure_menu = None; // Transport identity only; never clear native failure.
         Ok(())
     }
     fn require_ticket(&self, ticket: u64) -> Result<(), String> {
@@ -154,13 +157,58 @@ impl Process {
             .map_err(str::to_owned)?;
         self.failed = state.failed;
         self.failure_elapsed = state.elapsed;
+        if result == crate::mission_failure::Outcome::FailureMenuRequired {
+            self.failure_menu = self.scope;
+        }
         Ok(result)
+    }
+
+    /// Bounded acquired failure-menu initializer writes, only after the actual
+    /// matching frontend menu has been activated. Loading/cancelling a mission
+    /// is not this event. Prototype PS2 `mission_fail` remains an unknown route.
+    pub fn activate_failure_menu(&mut self, ticket: u64) -> Result<(), String> {
+        self.require_known(ticket)?;
+        if self.failure_menu != self.scope || self.failure_menu.is_none() {
+            return Err("failure menu has no matching reached producer".into());
+        }
+        self.failed = 0;
+        self.failure_elapsed = 0.;
+        self.failure_menu = None;
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_a_reached_current_failure_menu_resets_native_failure_fields() {
+        let mut p = Process::start_process();
+        p.begin_configuration().unwrap();
+        p.begin_scenario(scope(1)).unwrap();
+        assert!(p.activate_failure_menu(1).is_err());
+        assert_eq!(
+            p.request_failure(1, 0, 1, 5.).unwrap(),
+            crate::mission_failure::Outcome::Pending
+        );
+        assert!(p.activate_failure_menu(1).is_err());
+        assert!(p.world_suppressed(1).unwrap());
+        assert_eq!(
+            p.request_failure(1, 0, 1, 0.1).unwrap(),
+            crate::mission_failure::Outcome::FailureMenuRequired
+        );
+        assert!(p.activate_failure_menu(2).is_err());
+        assert!(p.world_suppressed(1).unwrap());
+        p.activate_failure_menu(1).unwrap();
+        assert!(!p.world_suppressed(1).unwrap());
+        assert_eq!(p.failure_elapsed, 0.);
+        assert!(p.activate_failure_menu(1).is_err());
+        p.request_failure(1, 0, 1, 6.).unwrap();
+        p.leave_scenario(1).unwrap();
+        p.begin_scenario(scope(2)).unwrap();
+        assert!(p.world_suppressed(2).unwrap());
+        assert!(p.activate_failure_menu(2).is_err());
+    }
     fn scope(ticket: u64) -> Scope {
         Scope {
             ticket,
@@ -232,6 +280,7 @@ mod tests {
                 edit: w[2],
                 health_suppressed: w[3],
                 failure_elapsed: f32::from_bits(w[4]),
+                failure_menu: None,
                 configured: false,
                 scope: None,
                 uncertainty: None,

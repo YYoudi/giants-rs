@@ -77,6 +77,7 @@ struct Callbacks<'a, 'f> {
     marker_factory: &'a mut giants_game::primary_surface_marker::Factory<'static>,
     projectile_factory: &'a mut giants_game::primary_enemy_fire::Factory<'static>,
     combat: &'a mut dyn super::combat::Services,
+    controlled_contact: Option<&'a giants_game::controlled_mecc_contacts::Snapshot>,
 }
 struct Services<'a> {
     owner: Id,
@@ -173,6 +174,13 @@ impl Services<'_> {
     }
 }
 impl primary::Services<Id, giants_game::attached_effect_context::Id> for Services<'_> {
+    fn grab_position_sound(&mut self, state: &PrimaryState, _: &mut Random) -> Result<(), String> {
+        self.sounds.push(crate::mission_audio::Event::NpcPosition {
+            sound: 1231,
+            position: state.entry.position,
+        });
+        Ok(())
+    }
     fn prepare_awakening_dirt(
         &mut self,
         state: &primary::State<Id, giants_game::attached_effect_context::Id>,
@@ -603,6 +611,13 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                     combat: self.combat,
                 },
             )?,
+            (230, 69) => session.update_ripper_variant_grab(
+                id,
+                input,
+                self.controlled_contact,
+                self.random,
+                &mut services,
+            )?,
             (230, 68) => session.update_ripper_variant_melee_with_mecc(
                 id,
                 input,
@@ -902,6 +917,7 @@ impl State {
                 marker_factory: &mut self.marker_factory,
                 projectile_factory: &mut self.projectile_factory,
                 combat: device,
+                controlled_contact: self.controlled_contact.as_ref(),
             };
             let outcome = match session.update_actor_world(owner.id, &mut callbacks) {
                 Ok(outcome) => outcome,

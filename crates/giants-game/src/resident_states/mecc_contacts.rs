@@ -34,6 +34,7 @@ impl Session {
             || tree.name != sample.tree
             || !sample.seconds.is_finite()
             || sample.seconds < 0.
+            || !sample.radius.is_finite()
         {
             return Err("Mecc contact sample differs from the normal selected descriptor".into());
         }
@@ -109,6 +110,7 @@ impl Session {
                 min: bounds[..3].try_into().unwrap(),
                 max: bounds[3..].try_into().unwrap(),
             },
+            radius: sample.radius,
             mesh,
         })
     }

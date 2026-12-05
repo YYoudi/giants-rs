@@ -630,6 +630,18 @@ Preserve build labels and previous identifiers with `--pc-profile` and repeated
 `--alias`; the central method defines the private continuation record and the
 separate, reviewed public attribution summary.
 
+The guarded ordinary Ripper player-death diagnostic also accepts
+`GIANTS_MISSION_RIPPER_FAILURE_PROBE=menu` or `retry-quit`, together with its
+existing `GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH=1` muted The Wife setup.
+The first endpoint captures the actual source-clock failure menu; the second
+supplies its retry choice, waits for another actual player death, then supplies
+quit and waits for common retirement. Neither supplies health, damage, NPC
+placement, failure state or readiness. The diagnostic's
+`ui_updates=30` field counts pipeline-ready App/UI updates, not native
+Present receipts; inspect the actual captured image separately. Normal gameplay
+does not depend on these selectors. See MISSION_PROGRESSION.md for source and
+scope boundaries, and OWNED_NPCS.md for exact graphical receipts.
+
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
 rustup target add x86_64-pc-windows-gnu --toolchain stable-x86_64-pc-windows-gnu

@@ -581,6 +581,7 @@ pub enum Phase {
     Cinematic,
     Objectives,
     Gameplay,
+    MissionFailure,
     Failed,
 }
 #[derive(Debug)]
@@ -647,6 +648,11 @@ impl Flow {
     pub fn begin_completion_film(&mut self, ticket: u64) -> bool {
         self.gameplay_ready && self.advance(ticket, Phase::Gameplay, Phase::Cinematic)
     }
+    /// Enter the actual sourced failure menu, retaining the current world until
+    /// its retry/quit action retires it. This grants no new player readiness.
+    pub fn begin_failure_menu(&mut self, ticket: u64) -> bool {
+        self.gameplay_ready && self.advance(ticket, Phase::Gameplay, Phase::MissionFailure)
+    }
     /// A user skip ends presentation, without granting gameplay readiness.
     pub fn cinematic_skipped(&mut self, ticket: u64) -> bool {
         self.advance(ticket, Phase::Cinematic, Phase::Objectives)
@@ -684,6 +690,29 @@ impl Flow {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn failure_menu_requires_current_admitted_gameplay_and_cannot_grant_readiness() {
+        let mut f = Flow::default();
+        let ticket = f.begin();
+        assert!(!f.begin_failure_menu(ticket));
+        for _ in 0..3 {
+            f.presented();
+        }
+        f.prepared(ticket);
+        f.runtime_ready(ticket, false, false);
+        assert!(!f.begin_failure_menu(ticket));
+        assert!(!f.dismiss_objectives(ticket));
+        f.gameplay_ready(ticket);
+        assert!(f.dismiss_objectives(ticket));
+        assert!(!f.begin_failure_menu(ticket + 1));
+        assert!(f.begin_failure_menu(ticket));
+        assert_eq!(f.phase, Phase::MissionFailure);
+        assert!(!f.begin_completion_film(ticket));
+        assert!(!f.begin_failure_menu(ticket));
+        f.cancel();
+        assert_eq!(f.phase, Phase::Menu);
+        assert!(!f.begin_failure_menu(ticket));
+    }
     #[test]
     fn completion_film_requires_current_gameplay_and_preserves_original_admission() {
         let mut flow = Flow::default();

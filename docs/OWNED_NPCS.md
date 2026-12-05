@@ -9,6 +9,115 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Rendered missed-grab combat and failure/retry, 5 December 2026
+
+Runtime `c399276e5641d090797b56ed00b5a8dd6ba4bdbe`, MinGW executable SHA256
+`d73080e524555450afe057993ead89379018e743ac0d3a02dd07016a7f014928`,
+connects ordinary mode69's wind-up and real missed-grab continuation. Its current
+Mecc packet carries the actual controller radius; the query consumes the owned
+primary reference point, real ordered Session list and current contact bounds.
+The alternate-attack RNG and positive-hold refusal remain unchanged in meaning.
+
+The rendered The Wife control exits0 in196.125 seconds: class230 owner160
+continues through mode69, inflicts three actual35-point melee hits and reaches
+Mecc health0, completed death and the sourced Retry Mission? screen. The inspected
+capture shows the dead Mecc, living Ripper and failure choices. No NPC pose,
+damage or successful service is supplied.
+
+A separate complete rendered death/retry/death/quit control exits0 in190.797
+seconds on the same executable. Both sessions receive three actual35-point
+hits. Yes releases the first Session and constructs the same mission with new
+health100 ownership; No after the second death returns to mission selection.
+Both sessions release all audio assets with no pending audio. The endpoint
+reports zero entities and idle runtime, and its mission-menu capture is inspected.
+A separate reciprocal pistol/Ripper-death/menu re-entry control exits0 in228.969
+seconds on this same executable. Both class73 deaths complete their real
+callbacks; each corpse releases one resident, 88 payload bytes and three
+registrations. Both returns leave zero entities/audio assets and no pending
+audio. The final mission-selection capture is inspected. No Ripper actor
+quarantine is observed in these three accepted controls.
+
+Normal path: Preview tools -> Browse all missions -> Mecc Story2 -> The Wife.
+Skip the running opening with Escape, use WASD, right mouse thrust, Space boost
+and left mouse pistol. Approach the authored Rippers. Actual bounded Mecc death
+opens the sourced failure screen after its source-clock delay; Yes retries and
+No returns. These features require no activation script or environment selector.
+The controls above supply player/menu commands over these same ordinary paths;
+they do not establish Windows-input or complete native fidelity.
+
+Positive grab/throw, active radial/peer-hit paths, excess/hot death variants and
+full fidelity remain incomplete. This source milestone is not an update
+to the published .12.04.1 download. No new prototype PS2 identity is confirmed.
+
+### Grab-selector dependency and main recheck, 5 December 2026
+
+The local mode69 caller now keeps its actual target/facing prefix, animation51
+clock gate and ordered Session contact query. The ordinary partial controller
+supplies its current collision radius alongside the existing current contact
+geometry. Six whole original-PC primary controls check the wait, missed query,
+lost-target and positive binding order with explicitly supplied service
+boundaries. A positive selection still refuses the unimplemented held-player
+consumer before creating a parent relationship. This is not a delivered grab or
+throw, and must not be presented as fixing the complete encounter.
+
+`ripper_grab_query` implements the independently acquired PC grab-candidate and
+held-target selection helpers. Twenty-six cases execute both original helper
+bodies and agree with Rust, with an explicitly supplied reference point and
+ordered cohort. The control also executes the original state classifiers and
+distance helper. Three portable regressions and strict workspace/all-target
+Clippy pass. This is a dependency: no ordinary hold, throw, player/controller
+binding or complete mode69/70 availability is established. Prototype PS2 `ripper_move`
+and `object_lock_logic` remain unknown attribution routes; old PC aliases are
+retained privately.
+
+A fresh rendered supplied-command run on the exact main executable identified
+below observes changing Ripper positions and completed ordinary motion frames,
+but reaches the 24000-step navigation assertion in 218.9 seconds while following
+retreat. It establishes neither a new melee/death acceptance nor a successful
+complete encounter. The separate Windows check observes the normal main menu;
+input and one fresh-window activation recovery both fail with
+`failed to activate captured window`. The owned test process is stopped. No new
+Windows gameplay-input result, main change or downloadable preview is claimed.
+
+### Earlier local failure-loop attempts, 5 December 2026
+
+The failure continuation and source-menu/retry wiring are implemented in the
+NPC worktree, independently of any diagnostic selector. The central contract
+and source-count/menu controls are in MISSION_PROGRESSION.md. This follow-up
+is not merged or included in a new downloadable preview.
+
+Earlier runtime `0d30f07331604987d11be156d24e2b23d898343d`, executable SHA256
+`adc48aa94896ff4550ef3990f29899417e99144698f5fa99982f5de7c8cce440`,
+renders the real Retry Mission?/Yes/No menu after an actual Mecc death, retaining
+the underlying world. The inspected capture and exit 0 control take 152.4 seconds.
+It supplies an Escape during the death delay; the same ticket reaches the
+actual menu. A separate control observes the real retry, old Session release
+and new health 100 construction; it is deliberately stopped before a complete
+second-death/quit result while final build validation is prepared. No complete
+loop or Windows-input acceptance follows from those bounded observations.
+
+Final candidate `90a57b57c7a84c28fc85fb09e57346019057444e`, executable SHA256
+`69471b56b2c6632185b53a1c3fba6dc76040a577239e7783a8fba1e901282b89`,
+includes the later Bevy-system Clippy annotation. Its exact graphical controls
+are unsuccessful: target 73 reaches the 24000-step navigation bound in 207.8 seconds
+after following retreat over water-height poses, with an actual class 90 hit;
+target 230 reaches unacquired mode 69 at step 7994 and quarantines owner 160, then
+the replay reaches its time bound in 306.6 seconds. Both exit 101 as explicit
+diagnostic assertions, not a passed encounter. Active radial/peer-hit refusals
+are retained. Do not transfer earlier executable acceptance to this candidate.
+The complete rendered death/retry/death/quit loop remains unverified.
+
+The pinned PC mode 69/70 continuation uses contact selection and held-target/
+throw services. Its eligibility, ownership, Mecc/controller response, impulse,
+damage and cleanup need their actual source-backed owners. Neither a forced
+ordinary melee choice nor a successful empty-contact provider is acceptable.
+Fresh prototype PS2 lookups preserve unknown attribution for this work.
+
+The source passes 1128 portable Rust tests (923 game, 108 formats, 97 App), 45 Python
+tests, strict workspace/all-target Clippy and formatting. These do not replace
+the missing graphical acceptance. Main's earlier `83624b4` Windows workflow
+now passes independently; the .12.04.1 download remains unchanged.
+
 ### Current-main combination, 4 December 2026
 
 PR #38 is merged at `1ea84a41494501bdcb38e34ae521daa6f97c348d`.

@@ -1,0 +1,185 @@
+//! Owned contact selection for the ordinary class230 grab. Prototype PS2
+//! `ripper_move` / `object_lock_logic` remain unknown attribution routes.
+//! The caller must commit the returned control prefix even on a later failure.
+//! This does not create a parent binding or acknowledge a held-player consumer.
+use super::*;
+use crate::ripper_grab_query::{Candidate, Owner};
+use crate::{audio_parameters::Random, ripper_primary_turn as primary};
+
+type State = primary::State<Id, crate::attached_effect_context::Id>;
+struct Bridge<'a, S> {
+    session: &'a mut Session,
+    source: Id,
+    contact: Option<&'a crate::controlled_mecc_contacts::Snapshot>,
+    services: &'a mut S,
+}
+impl<S: primary::Services<Id, crate::attached_effect_context::Id>>
+    primary::Services<Id, crate::attached_effect_context::Id> for Bridge<'_, S>
+{
+    fn grab_target(&mut self, state: &mut State) -> Result<Option<(Id, i32)>, String> {
+        let contact = self
+            .contact
+            .ok_or("actual grab controller packet unavailable")?;
+        let selection = self.session.select_ripper_grab(self.source, state, contact);
+        state.entry.control = selection.control;
+        selection
+            .target?
+            .map(|id| {
+                self.session
+                    .get(id)
+                    .map(|a| (id, a.class))
+                    .ok_or_else(|| "selected grab actor disappeared".into())
+            })
+            .transpose()
+    }
+    fn grab_position_sound(&mut self, state: &State, random: &mut Random) -> Result<(), String> {
+        self.services.grab_position_sound(state, random)
+    }
+    fn owner_sound(
+        &mut self,
+        state: &State,
+        cue: u32,
+        random: &mut Random,
+    ) -> Result<crate::enemy_projectile::SoundOutcome, String> {
+        self.services.owner_sound(state, cue, random)
+    }
+    fn remove_effect(
+        &mut self,
+        state: &State,
+        effect: crate::attached_effect_context::Id,
+        random: &mut Random,
+    ) -> Result<(), String> {
+        self.services.remove_effect(state, effect, random)
+    }
+}
+
+pub struct GrabSelection {
+    pub control: u32,
+    pub target: Result<Option<Id>, String>,
+}
+
+impl Session {
+    pub fn update_ripper_variant_grab(
+        &mut self,
+        id: Id,
+        input: primary::FrameInput<'_, Id>,
+        contact: Option<&crate::controlled_mecc_contacts::Snapshot>,
+        random: &mut Random,
+        services: &mut impl primary::Services<Id, crate::attached_effect_context::Id>,
+    ) -> Result<primary::Outcome, String> {
+        self.update_ripper_owned_primary(
+            id,
+            input,
+            random,
+            services,
+            |session, machine, input, random, services| {
+                machine.advance_variant_grab(
+                    input,
+                    random,
+                    &mut Bridge {
+                        session,
+                        source: id,
+                        contact,
+                        services,
+                    },
+                )
+            },
+        )
+    }
+    /// Resolve the required primary reference, then inspect the real list1 in
+    /// order (including duplicate registrations). Pure rejection fields permit
+    /// skipping an unrelated state without inventing its health or geometry.
+    /// Every reachable Mecc geometry read needs its current controller packet.
+    pub fn select_ripper_grab(
+        &self,
+        id: Id,
+        state: &crate::ripper_primary_turn::State<Id, crate::attached_effect_context::Id>,
+        contact: &crate::controlled_mecc_contacts::Snapshot,
+    ) -> GrabSelection {
+        let mut owner = Owner {
+            affinity: state.entry.context,
+            control: state.entry.control,
+            retained_timer: Some(state.entry.retained_timer),
+        };
+        let target = (|| {
+            let actor = self.ordinary_frame_actor(id)?;
+            let fields = actor.construction_fields.as_ref().unwrap();
+            if !actor.ripper_primary_running
+                || actor.class != 230
+                || state.entry.class != 230
+                || state.entry.mode != 69
+                || state.primary[0] != 51
+                || !f32::from_bits(state.primary[1]).is_finite()
+                || f32::from_bits(state.primary[1]) < 0.666_666_7
+                || actor.channels.is_none_or(|c| c[0] != state.primary)
+                || fields.position.map(f32::to_bits) != state.entry.position.map(f32::to_bits)
+                || fields.dispatch_context != state.entry.context
+            {
+                return Err("grab selection requires its actual running primary gate".into());
+            }
+            // Required even for an empty list; origin is not a missing-point fallback.
+            let point = self.current_primary_reference_point(id, 0)?;
+            for candidate in self.list(1) {
+                let a = self.get(candidate).ok_or("grab list actor absent")?;
+                let f = a
+                    .construction_fields
+                    .as_ref()
+                    .ok_or("grab list fields absent")?;
+                let native_state = u32::from(a.seed.storage.state());
+                if f.object_flags & 0x4000_c000 != 0
+                    || f.dispatch_context == owner.affinity
+                    || a.attachment.is_some()
+                    || a.presentation_parent.is_some()
+                    || f.configuration[14] & 0x20000 == 0
+                    || !matches!(native_state, 2 | 3)
+                    || a.class == 0
+                {
+                    continue;
+                }
+                if a.class != 2 || native_state != 2 {
+                    return Err(
+                        "grab candidate requires its actual state health/geometry consumer".into(),
+                    );
+                }
+                let health = self.mecc_health(candidate)?;
+                if health.damage >= health.limit {
+                    continue;
+                }
+                let motion = self.controlled_mecc_motion(candidate, contact.step)?;
+                if contact.owner != candidate
+                    || contact.active != f.object_flags
+                    || contact.personality != f.configuration[14]
+                    || !motion.current(f, contact.step)
+                {
+                    return Err("grab Mecc packet is stale or belongs to another actor".into());
+                }
+                if let Some(selected) = crate::ripper_grab_query::select_after_reference(
+                    &mut owner,
+                    point,
+                    8.,
+                    &[Candidate {
+                        id: candidate,
+                        class: a.class,
+                        state: native_state,
+                        active: f.object_flags,
+                        affinity: f.dispatch_context,
+                        parent: None,
+                        personality: f.configuration[14],
+                        control: f.control_flags,
+                        damage: health.damage,
+                        limit: health.limit,
+                        bounds: Some(contact.bounds),
+                        radius: Some(contact.radius),
+                    }],
+                )? {
+                    return Ok(Some(selected));
+                }
+            }
+            Ok(None)
+        })();
+        GrabSelection {
+            control: owner.control,
+            target,
+        }
+    }
+}

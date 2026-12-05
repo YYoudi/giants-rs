@@ -554,7 +554,11 @@ pub(super) fn update(
         let preview =
             controller.staging_replay && scene.camera_source == "mission_player_inspection";
         let replay_running = controller.replay
-            && frontend.flow.phase != giants_game::mission_loading::Phase::Cinematic
+            && !matches!(
+                frontend.flow.phase,
+                giants_game::mission_loading::Phase::Cinematic
+                    | giants_game::mission_loading::Phase::MissionFailure
+            )
             && (preview || controller.was_active || showcase.controls(frontend.flow.phase));
         let active = showcase.controls(frontend.flow.phase) || replay_running;
         if !active {

@@ -6,6 +6,32 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Current local candidate `c399276`, 5 December: ordinary class230 mode69 uses
+the actual Session reference point, ordered actors and current partial-controller
+contact geometry/radius. A rendered The Wife encounter passes through missed
+grabs and three actual35-point melee hits to Mecc death and the sourced failure
+menu. A separate complete rendered death/retry/death/quit cycle passes, with
+both session returns releasing audio assets and the endpoint idle with zero
+entities. OWNED_NPCS.md pins the exact executable and supplied-input boundaries.
+The reciprocal NPC-death/menu re-entry regression also passes twice on this
+same binary, with zero remaining entities/audio assets and no pending audio.
+Integrate these validated bounded paths independently of positive hold/throw;
+no new preview has been published.
+
+Earlier candidate `90a57b5` failed the selected graphical controls (navigation
+bound for class73; unacquired mode69 for class230). Retain those receipts as
+history; they do not describe the later c399276 result. Portable checks and
+original-PC controls remain dependencies, not replacements for rendered evidence.
+
+**Next ordinary blocker after integrating this bounded delivery:** positive
+class230 grab ownership, held-player pose/controller and mode70 throw continuation.
+The selector and wind-up are acquired; an actual positive hold still refuses
+its missing consumer before creating a parent relationship. Do not substitute
+empty contacts, force mode68, alter RNG or acknowledge a missing grab/throw
+consumer. Keep this ahead of failure-menu refinements and fragment work. Class73 close
+encounter/retreat reliability and active radial/peer-hit consumers also remain
+open. Finish that playable interaction before returning to fragment refinements.
+
 PR #38 merged the current-main combination at `1ea84a4`; its exact main rebuild
 has the same executable SHA256 as rendered runtime `8481363`. It retains the guard-barracks delivery and
 passes a new rendered actual Ripper melee/player-death encounter: four 25-point

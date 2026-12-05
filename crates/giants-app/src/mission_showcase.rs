@@ -485,7 +485,8 @@ fn overlay(world: &mut World) {
     let (camera, label) = state.overlay.unwrap();
     let mode = state.mode;
     let frontend = world.resource::<crate::frontend_scene::Scene>();
-    let showing = frontend.flow.phase != Phase::Menu && !state.hidden;
+    let showing =
+        !matches!(frontend.flow.phase, Phase::Menu | Phase::MissionFailure) && !state.hidden;
     let text = if !showing {
         String::new()
     } else {

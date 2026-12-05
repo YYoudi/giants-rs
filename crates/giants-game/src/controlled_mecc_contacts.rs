@@ -33,6 +33,9 @@ pub struct Sample<'a> {
     pub name: &'a str,
     pub tree: &'a str,
     pub seconds: f32,
+    /// Radius retained by the actual controller after its current contact step.
+    /// This is independent of the animated mesh's bounds.
+    pub radius: f32,
 }
 
 pub struct Snapshot {
@@ -43,6 +46,7 @@ pub struct Snapshot {
     pub active: u32,
     pub personality: u32,
     pub bounds: crate::volume_queries::Bounds,
+    pub radius: f32,
     /// Actual current ANM auxiliary-box center for radial impulse consumers,
     /// independently selected from the dedicated triangle mesh and its AABB.
     pub radial_center: [f32; 3],
