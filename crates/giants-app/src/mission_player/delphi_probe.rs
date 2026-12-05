@@ -59,6 +59,17 @@ fn landing_turn_steps() -> Result<u32, String> {
         Err(_) => Err("Delphi landing turn selection is not Unicode".into()),
     }
 }
+fn landing_hold_steps() -> Result<u32, String> {
+    match std::env::var("GIANTS_DELPHI_LANDING_HOLD_STEPS") {
+        Ok(raw) => raw
+            .parse::<u32>()
+            .ok()
+            .filter(|steps| *steps <= 60)
+            .ok_or_else(|| "Delphi landing hold requires 0..=60 supplied command steps".into()),
+        Err(std::env::VarError::NotPresent) => Ok(if slide_capture() { 4 } else { 45 }),
+        Err(_) => Err("Delphi landing hold selection is not Unicode".into()),
+    }
+}
 #[derive(bevy::prelude::Resource, Default)]
 pub(crate) struct State {
     ticket: Option<u64>,
@@ -123,7 +134,11 @@ impl State {
             }
             return Ok(Some(Commands {
                 axes: [0, 0, if self.ground_steps < 72 { 32 } else { 0 }, 0],
-                buttons: if self.ground_steps < 45 { 0x200 } else { 0 },
+                buttons: if self.ground_steps < landing_hold_steps()? {
+                    0x200
+                } else {
+                    0
+                },
             }));
         }
         if boost_capture() && self.wet_frames >= 32 {
