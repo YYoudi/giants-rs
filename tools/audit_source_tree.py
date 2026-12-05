@@ -299,6 +299,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('715eeba5c09c251e28
 REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add(
     'd8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).update({
+    # Explicit entry/current-pub follow-up; prior minimal death alias unchanged.
+    'c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db',
     'afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c',
     '28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db',
 })
