@@ -878,6 +878,16 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/56d961f06468bf73598eca139da140b2b
 # Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("ac560be04f91c164c623b00e475322a5c1887e822fa321934853d2129cafbbdd")
 
+# Reviewed bounded concurrent NPC/shop summaries and the exact Kabuto display
+# copy pinned by gallery manifest db189341. No corpus/pattern exemption.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add(
+    '1ae79722adaa2c1a15ae7571519ab86366730ed56a0f3b8bb0328aa402223802')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '984d1a7cdca9c3fffc789366c97ba85096d1b1df81f814dcef0a2e3d23700290',
+    '4e2fa8826e29a708924d686fe422b2e0c4ce18a1cf1bdb43a196ed8752254f1e',
+})
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp'] = '36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262'
+
 
 def scan(root):
     approved = approved_images(root)
