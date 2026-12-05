@@ -255,6 +255,33 @@ impl Runtime {
             u32::from_le_bytes(payload[0x5c..0x60].try_into().unwrap()) as i32,
         ))
     }
+    /// Completed owned held visibility, independent of GPU pose/fidelity.
+    pub(crate) fn delphi_shore_held_visible(&self) -> Result<bool, String> {
+        self.delphi_swim_boost_state()?;
+        let active = self.active.as_ref().ok_or("Delphi mission absent")?;
+        let owner = active.player_owner()?;
+        let held = active
+            .resident_states
+            .delphi_special(owner)
+            .ok_or("Delphi shore group absent")?
+            .held;
+        let binding = active
+            .resident_states
+            .wield_binding(held)
+            .ok_or("Delphi shore held binding absent")?;
+        if binding.parent != owner
+            || binding.reference != 1
+            || !active.resident_states.list(6).contains(&held)
+        {
+            return Err("Delphi shore held ownership changed".into());
+        }
+        let fields = active
+            .resident_states
+            .get(held)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Delphi shore held fields absent")?;
+        Ok(fields.object_flags & 0x40000000 == 0)
+    }
     pub(crate) fn delphi_in_water(&self) -> Result<bool, String> {
         let active = self.active.as_ref().ok_or("Delphi mission absent")?;
         let actor = active

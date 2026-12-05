@@ -75,11 +75,12 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
                     | "splash-shore"
                     | "water-jump"
                     | "swim-boost"
-                    | "swim-boost-release")
+                    | "swim-boost-release"
+                    | "swim-boost-shore")
             ))
     {
         return Err(
-            "Delphi water probe requires showcase-delphi-body and water/shore/splash/splash-shore/water-jump/swim-boost/swim-boost-release capture selection"
+            "Delphi water probe requires showcase-delphi-body and water/shore/splash/splash-shore/water-jump/swim-boost/swim-boost-release/swim-boost-shore capture selection"
                 .into(),
         );
     }

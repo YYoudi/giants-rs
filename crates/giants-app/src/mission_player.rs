@@ -327,7 +327,15 @@ fn delphi_motion(
                 false
             };
             let (boost, mode) = runtime.delphi_swim_boost_state()?;
-            probe.observe(runtime.delphi_in_water()?, splash, boost, mode);
+            let held_visible =
+                delphi_probe::shore_capture() && runtime.delphi_shore_held_visible()?;
+            probe.observe(
+                runtime.delphi_in_water()?,
+                splash,
+                boost,
+                mode,
+                held_visible,
+            );
         }
         Ok(())
     })();

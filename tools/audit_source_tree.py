@@ -424,6 +424,9 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("d09f529b98909cc014
 # attribution scope retained, without corpus or ABI additions.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("b7d4012cc2d7d0223de1652ab291f206a37633f8de447cb2b1d9ee7a3e764a77")
 
+# Reviewed minimal swim-reset source link; existing unknown attribution scope.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("8df60652cf9bb472d9053e4dceb1898575818848bf273ab172fc4eae8c8cacd2")
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

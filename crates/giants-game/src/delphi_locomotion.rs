@@ -89,7 +89,7 @@ pub fn select(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    select_profile(s, p, clips, random, false)
+    select_profile(s, p, clips, random, false, false)
 }
 /// The owned caller must establish the retained swimming boost marker. This
 /// preserves its concealed held state through the dry jump until actual reset;
@@ -100,7 +100,19 @@ pub fn select_after_swim_boost(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    select_profile(s, p, clips, random, true)
+    select_profile(s, p, clips, random, true, false)
+}
+/// Enter only after the owned physical reset cleared the wet boost marker and
+/// force flags. The request-bookkeeping bit remains set through ordinary dry
+/// selection. Prototype PS2 `reaper_swim_turbo` remains an unknown navigation
+/// route, without a confirmed identity for this containing PC secondary.
+pub fn select_after_swim_reset(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, false, true)
 }
 fn select_profile(
     s: State,
@@ -108,6 +120,7 @@ fn select_profile(
     clips: Clips,
     random: &mut Random,
     retained_boost: bool,
+    reset_boost: bool,
 ) -> Result<Selection, String> {
     // On the first ordinary jump out of swimming, the held child remains
     // concealed until the following physical dry reset. Preserve that bit
@@ -118,7 +131,7 @@ fn select_profile(
     // contact with a shore. It must select a supported dry clip below; a mode
     // that remains aquatic still refuses at the final resource lookup.
     if !(matches!(s.mode, 37 | 38 | 41..=43)
-        || retained_boost && matches!(s.mode, 39 | 40 | 44..=46))
+        || (retained_boost || reset_boost) && matches!(s.mode, 39 | 40 | 44..=46))
     {
         clips.slot(s.mode)?;
     }
@@ -145,7 +158,10 @@ fn select_profile(
         || s.damage < 0.
         || s.damage >= s.maximum_damage
         || s.physics & 0x40 != 0
-        || (s.internal != 0 && !leaving_water && !(retained_boost && s.internal == 10))
+        || (s.internal != 0
+            && !leaving_water
+            && !(retained_boost && s.internal == 10)
+            && !(reset_boost && s.internal == 8))
         || s.active & 0x800 != 0
         || s.controls & !(0x4 | 0x800 | 0x4000000 | if retained_boost { 0x8000 } else { 0 }) != 0
         || clips.slots().any(|slot| slot >= 254)
@@ -319,6 +335,29 @@ mod tests {
                 fall: [21, 22],
             },
         )
+    }
+    #[test]
+    fn completed_swim_reset_preserves_request_bookkeeping_without_admitting_other_flags() {
+        let (mut state, parameters, clips) = fixture();
+        state.mode = 39;
+        state.internal = 8;
+        state.model[1] = 30.;
+        state.clip = 102;
+        let mut random = Random(1);
+        assert!(select(state, parameters, clips, &mut random).is_err());
+        let selected = select_after_swim_reset(state, parameters, clips, &mut random).unwrap();
+        assert_eq!(
+            (selected.mode, selected.internal, selected.controls),
+            (5, 8, 0)
+        );
+        assert_eq!(selected.request.unwrap().slot, clips.forward[0]);
+        assert_eq!(random.0, 1);
+        state.internal = 10;
+        assert!(select_after_swim_reset(state, parameters, clips, &mut random).is_err());
+        state.internal = 8;
+        state.controls = 0x8000;
+        assert!(select_after_swim_reset(state, parameters, clips, &mut random).is_err());
+        assert_eq!(random.0, 1);
     }
     #[test]
     fn swimming_jump_preserves_concealed_held_until_the_next_physical_reset() {

@@ -1122,6 +1122,17 @@ impl Session {
                                 clips,
                                 &mut pipeline.random,
                             )?
+                        } else if cycle.resources.swim_boost.is_some()
+                            && word(&out.payload, 0xf24) == 0
+                            && state.internal == 8
+                            && state.controls & 0xc000 == 0
+                        {
+                            crate::delphi_locomotion::select_after_swim_reset(
+                                state,
+                                crate::delphi_locomotion::Parameters::from_globals(globals)?,
+                                clips,
+                                &mut pipeline.random,
+                            )?
                         } else {
                             crate::delphi_locomotion::select(
                                 state,

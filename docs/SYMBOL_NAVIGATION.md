@@ -49,6 +49,9 @@ search route to [`delphi_swim_turbo`](../crates/giants-game/src/delphi_swim_turb
 the wet branch of `delphi_post_physical`, and the boost selection in
 `delphi_swimming`. The acquired PC common callback is larger than this wet
 branch; no exact prototype counterpart or encoded signature is assigned.
+The dry continuation after the owned held reset is in
+[`delphi_locomotion::select_after_swim_reset`](../crates/giants-game/src/delphi_locomotion.rs).
+It preserves request bookkeeping without assigning an additional routine identity.
 Terrestrial reserve consumption remains separate from the wet timer cycle.
 
 The separately confirmed `SetupCameraDataNormal` route also leads to

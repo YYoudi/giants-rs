@@ -8,14 +8,22 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn fast_water() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-        Ok("splash" | "splash-shore" | "water-jump" | "swim-boost" | "swim-boost-release")
+        Ok("splash"
+            | "splash-shore"
+            | "water-jump"
+            | "swim-boost"
+            | "swim-boost-release"
+            | "swim-boost-shore")
     )
 }
 fn boost_capture() -> bool {
     matches!(
         std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref(),
-        Ok("swim-boost" | "swim-boost-release")
+        Ok("swim-boost" | "swim-boost-release" | "swim-boost-shore")
     )
+}
+pub(crate) fn shore_capture() -> bool {
+    std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("swim-boost-shore")
 }
 #[derive(bevy::prelude::Resource, Default)]
 pub(crate) struct State {
@@ -26,6 +34,7 @@ pub(crate) struct State {
     boost_started: bool,
     boost_steps: u32,
     boost_frames: u32,
+    shore_dry_frames: u32,
     jump_requested: bool,
     jump_dry_frames: u32,
     reentry_frames: u32,
@@ -49,7 +58,11 @@ impl State {
             self.boost_started = true;
             return Ok(Some(Commands {
                 axes: [0, 0, 32, 0],
-                buttons: if self.boost_steps < 48 { 0x2000000 } else { 0 },
+                buttons: if shore_capture() || self.boost_steps < 48 {
+                    0x2000000
+                } else {
+                    0
+                },
             }));
         }
         if std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("water-jump")
@@ -86,7 +99,7 @@ impl State {
             },
         }))
     }
-    pub fn observe(&mut self, wet: bool, splash: bool, boost: bool, mode: i32) {
+    pub fn observe(&mut self, wet: bool, splash: bool, boost: bool, mode: i32, held_visible: bool) {
         self.steps += 1;
         if wet {
             self.wet_frames += 1;
@@ -98,6 +111,25 @@ impl State {
             self.boost_steps += 1;
             if boost {
                 self.boost_frames += 1;
+            }
+            if shore_capture() {
+                self.shore_dry_frames = if wet { 0 } else { self.shore_dry_frames + 1 };
+                if self.shore_dry_frames >= 32
+                    && !boost
+                    && held_visible
+                    && matches!(mode, 0..=5 | 8 | 35)
+                    && self.boost_frames > 0
+                {
+                    self.done = true;
+                    println!(
+                        "delphi_boost_shore_finished ticket={} steps={} actual_boost_frames={} consecutive_dry_frames={} active={boost} mode={mode} held_visible={held_visible} supplied_boost_held=true os_input=false",
+                        self.ticket.unwrap(),
+                        self.steps,
+                        self.boost_frames,
+                        self.shore_dry_frames
+                    );
+                }
+                return;
             }
             let release =
                 std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("swim-boost-release");
