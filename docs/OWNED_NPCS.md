@@ -9,7 +9,7 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
-### Death graph runtime: local integration awaiting rendered acceptance
+### Ordinary large-Ripper death effects, 5 December 2026
 
 The ordinary lethal callback now retains each death graph in the common mixed
 population. Actual piece and spray construction, position-only trail requests,
@@ -32,8 +32,27 @@ health-item updates/rendering and the broader NPC goal remain open.
 The piece constructor section below is the preceding source acquisition. Its
 historical missing-head barrier is now replaced by the actual typed owner and
 required emission service; no earlier child is skipped to display the spray.
-Rebuild this local runtime and verify the ordinary encounter before claiming
-visible death FX delivered. Prototype PS2 attribution remains unknown.
+Runtime `9b6f020184f739f208b8ae55d2dd1dafb6c23fd3`, GNU executable SHA256
+`9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`,
+passes a 128.610-second The Wife death-frame control. The real class230 pistol
+callback completes at step8444; the capture request follows six actual player
+steps later. Six canonical bodies enter their ordinary callbacks. Blood trails
+are visibly drawn in the inspected frame. The pieces overlap the retained
+corpse; shading/deformation, timing/alignment and native pixel fidelity remain
+unverified. This is a bounded visible-FX result, not a fully faithful death model.
+
+The same executable passes a separate 266.750-second two-entry The Wife control:
+two large-Ripper pistol deaths, two core corpse retirements, four enemy launches,
+no actor or death-effect quarantine, and 125 finite FX-body retirements per entry.
+One source untimed carrier per graph remains until cancellation. Both menu
+returns have zero entities/audio assets and pending=false. An actual class232
+impact on the second entry copies twenty damage and recoil to the Mecc controller;
+this is not a class230 melee witness. The final captured mission menu was inspected.
+These controls supply normal commands, not Windows input. The source .12.05.1
+download remains older and separately identified; no competing preview ZIP is
+created. The full NPC goal remains open for held-melee evidence, item updates,
+other maps/recipients, medium-Ripper rendered coverage and native fidelity.
+Prototype PS2 attribution remains unknown; no new counterpart is confirmed.
 
 
 ### Death-child preparation: local acquisition, active bodies still required
@@ -90,8 +109,7 @@ is deliberately not Session admission or a callback-availability receipt. The
 ordinary mixed executor still stops at the preceding head constructor; it must
 not skip mandatory pieces to show the later spray alone. Connect the real fixed
 emitter and angular-update owners before admitting those pieces to the common
-schedule. No new executable, main integration or preview is certified by these
-constructor controls. Fresh prototype PS2 VM, factory, emission and callback
+schedule. The constructor controls alone certify no executable, main integration or preview. Fresh prototype PS2 VM, factory, emission and callback
 lookups remain unknown; earlier PC aliases and exact identities stay private.
 The GNU workspace has 1,169 passing portable tests (350 installed controls
 ignored); both installed constructor controls and strict all-target Clippy pass.

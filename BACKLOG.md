@@ -75,10 +75,16 @@ Local death runtime now connects the canonical piece/emission/geometry/retiremen
 owners. The installed 400-sample source-world composition passes for both death
 graphs, retaining only their source untimed carrier. Twelve original kernel
 request/clock-prefix controls pass; those native collectors do not construct
-children. Rendered ordinary-encounter acceptance on an identified new executable
-is still required before updating the delivered main/build receipt. Keep the
-source-world composition distinct from native whole-world/GPU fidelity and keep
-health-item primary/rendering, held-melee evidence, other maps and the full goal open.
+children. Runtime `9b6f0201` / GNU executable `9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`
+now passes an inspected large-Ripper death frame and two The Wife death/effect-
+retirement/menu/reentry cycles. Blood trails are visible; pieces still overlap
+the corpse and shading/deformation remain incomplete. Each entry retires 125
+finite FX bodies and both menu returns have zero entities/audio assets with no
+pending audio. The untimed carrier is released by cancellation. OWNED_NPCS.md
+retains exact receipts and the supplied-command/Windows-input distinction.
+Keep health-item primary/rendering, held-melee evidence, other maps/recipients,
+medium-Ripper rendered coverage and full native fidelity open. No competing
+preview download is introduced; .12.05.1 remains a separately identified build.
 
 
 Earlier constructor acquisition `d90ccf64` compared twenty-eight selected
