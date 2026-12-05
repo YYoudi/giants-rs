@@ -632,6 +632,13 @@ not a hit. For two menu/re-entry cycles, also select its explicit
 the lifecycle admission guard requires that existing death selector. Neither
 selector activates NPCs in ordinary play or supplies health/availability.
 
+The guarded ordinary Ripper diagnostic also admits authored Story2 scenario
+indices 0 through 4 with the existing normal Mecc controller. This changes only
+test selection; ordinary NPC admission still follows the selected source plan.
+Starving! scenario0 has separate rendered encounter and two-session death/
+retirement/menu-re-entry acceptance in OWNED_NPCS.md. Admission of another index
+is not its encounter acceptance; RoadHome still has a player-navigation frontier.
+
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
 rustup target add x86_64-pc-windows-gnu --toolchain stable-x86_64-pc-windows-gnu

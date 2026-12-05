@@ -27,13 +27,13 @@ fn check(
 ) -> Result<(), String> {
     if replay != "showcase-mecc"
         || world != "Story2"
-        || mission != Some(1)
+        || !mission.is_some_and(|index| index < 5)
         || !muted
         || owned
         || vimp
         || !(1..=120).contains(&flights)
     {
-        return Err("Ripper input probe requires muted showcase-mecc / Story2 mission1, the normal controller, no competing NPC/objective probe and capture revision1..120".into());
+        return Err("Ripper input probe requires muted showcase-mecc / an authored Story2 mission0..4, the normal controller, no competing NPC/objective probe and capture revision1..120".into());
     }
     Ok(())
 }
@@ -558,8 +558,24 @@ mod tests {
     #[test]
     fn probe_refuses_other_transports_missions_and_controller_backends() {
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 80).is_ok());
+        for mission in [0, 2, 3, 4] {
+            assert!(
+                check(
+                    "showcase-mecc",
+                    "Story2",
+                    Some(mission),
+                    true,
+                    false,
+                    false,
+                    80
+                )
+                .is_ok()
+            );
+        }
         assert!(check("showcase-mecc", "Story2", Some(1), false, false, false, 80).is_err());
-        assert!(check("showcase-mecc", "Story2", Some(0), true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story2", Some(5), true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story2", None, true, false, false, 80).is_err());
+        assert!(check("showcase-mecc", "Story1", Some(1), true, false, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, true, false, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, true, 80).is_err());
         assert!(check("showcase-mecc", "Story2", Some(1), true, false, false, 121).is_err());
