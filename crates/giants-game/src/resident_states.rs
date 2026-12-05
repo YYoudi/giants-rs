@@ -83,6 +83,7 @@ pub use parent_binding::AttachmentWords;
 mod delphi_target_tests;
 mod kabuto;
 mod kabuto_step_impact;
+mod kabuto_target_status;
 mod mecc_collection;
 mod mecc_impact;
 mod mecc_smoke;
@@ -627,6 +628,9 @@ pub struct Session {
     mecc_shot_record: Option<crate::mecc_shot::Record>,
     mecc_reticle_owner: Option<Id>,
     mecc_target_range: Option<(Id, bool)>,
+    /// Actual last Kabuto selection-indication write and its source owner.
+    /// None means no producer in this scope, not an initialized native zero.
+    kabuto_selection_indication: Option<Id>,
     partial_pistol_contacts: std::collections::BTreeSet<(Id, u32)>,
 }
 impl Session {
@@ -669,6 +673,7 @@ impl Session {
             mecc_shot_record: None,
             mecc_reticle_owner: None,
             mecc_target_range: None,
+            kabuto_selection_indication: None,
             partial_pistol_contacts: Default::default(),
         }
     }
@@ -11915,6 +11920,7 @@ impl Session {
         self.ripper_events.clear();
         self.mecc_reticle_owner = None;
         self.mecc_target_range = None;
+        self.kabuto_selection_indication = None;
         self.partial_pistol_contacts.clear();
         // A visitor or target provider can cancel while its phase is on the
         // stack. Running leases are released by their outer calls, never by

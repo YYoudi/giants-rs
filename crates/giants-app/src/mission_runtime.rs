@@ -4325,7 +4325,25 @@ mod tests {
         check_source_kabuto_menu_entry(false, false, true);
     }
 
+    #[test]
+    #[ignore = "Requires installed Kabuto roots; actual menu-owned roster eligibility, no target/pose injection or combat claim"]
+    fn source_kabuto_menu_targets_use_actual_state_and_category() {
+        check_source_kabuto_menu_entry_with_targets(false, false, false, true);
+    }
+    #[test]
+    #[ignore = "Requires installed Kabuto roots; actual menu-owned source navigation, genuine query targets, body/camera and fresh re-entry; no hardware input/GPU claim"]
+    fn source_kabuto_menu_target_navigation_retains_body_camera_and_reenters() {
+        check_source_kabuto_menu_entry_with_targets(false, false, true, true);
+    }
     fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
+        check_source_kabuto_menu_entry_with_targets(camera, missing_definitions, drive, false);
+    }
+    fn check_source_kabuto_menu_entry_with_targets(
+        camera: bool,
+        missing_definitions: bool,
+        drive: bool,
+        targets: bool,
+    ) {
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -4396,7 +4414,19 @@ mod tests {
         let mut previous_cache: Option<
             std::sync::Weak<giants_game::kabuto_animation_cache::ColdCache>,
         > = None;
+        let mut previous_target_inventory = None;
         for ticket in [996, 997] {
+            if targets {
+                payload.npcs = npc::State::prepare(&root, &payload.plan);
+                payload.rippers = rippers::State::prepare(&root, &payload.plan);
+                payload.smarties = smarties::State::prepare(&root, &payload.plan);
+                eprintln!(
+                    "Fresh target preparation ticket={ticket}: NPC={:?} Rippers={:?} Smarties={:?}",
+                    payload.npcs.as_ref().err(),
+                    payload.rippers.as_ref().err(),
+                    payload.smarties.as_ref().err()
+                );
+            }
             // Normal entry loads a fresh payload. Do not model re-entry as reuse
             // of an old process-global cache or acknowledge its native reset hook.
             payload.kabuto = Ok(Some(prepare(&payload.plan, &payload.packet)));
@@ -4407,6 +4437,11 @@ mod tests {
             let (scene_root, actors, blocked, mut residents, bindings) =
                 spawn(&mut Commands::new(&mut queue, &world), ticket, &mut payload);
             queue.apply(&mut world);
+            if targets {
+                for error in &blocked {
+                    eprintln!("Actual target entry dependency: {error}");
+                }
+            }
             let owner = bindings
                 .player
                 .expect("Kabuto constructor must publish its identity");
@@ -4551,6 +4586,95 @@ mod tests {
                     retained_random
                 );
                 assert!(runtime.startup().is_err());
+                if targets {
+                    use giants_game::kabuto_reference_query as query;
+                    let session = &runtime.active.as_ref().unwrap().resident_states;
+                    let actor = session.get(owner).unwrap();
+                    let p = actor.seed.storage.data().unwrap();
+                    let masks = std::array::from_fn(|i| {
+                        u32::from_le_bytes(p[0x334 + i * 4..0x338 + i * 4].try_into().unwrap())
+                    });
+                    let source = query::Source {
+                        identity: owner,
+                        parent: actor.attachment.map(|a| a.parent),
+                        masks,
+                    };
+                    let mut comparisons = 0;
+                    let mut legacy_disagreements = 0;
+                    let mut eligible = 0;
+                    let mut roster = Vec::new();
+                    for id in session.list(0).into_iter().filter(|&id| id != owner) {
+                        let actor = session.get(id).unwrap();
+                        let f = actor
+                            .construction_fields
+                            .as_ref()
+                            .expect("actual roster target header missing");
+                        let parent = actor.attachment.map(|a| {
+                            (
+                                a.parent,
+                                u32::from(session.get(a.parent).unwrap().seed.storage.state()),
+                            )
+                        });
+                        let mut candidate = query::Candidate {
+                            identity: id,
+                            state: u32::from(actor.seed.storage.state()),
+                            flags: f.object_flags,
+                            category_mask: f.configuration[16],
+                            parent,
+                            lower: [0.; 3],
+                            upper: [0.; 3],
+                        };
+                        let actual = query::eligible(&source, Some(&candidate), 7);
+                        eligible += usize::from(actual);
+                        roster.push((
+                            actor.class,
+                            candidate.state,
+                            f.configuration[0],
+                            candidate.category_mask,
+                            f.position,
+                            actual,
+                        ));
+                        for kind in [1, 2, 4, 7] {
+                            let expected = query::eligible(&source, Some(&candidate), kind);
+                            assert_eq!(
+                                session
+                                    .kabuto_target_status(owner, Some(id), u32::from(kind))
+                                    .unwrap(),
+                                expected,
+                                "actual source header mismatch for class{} state{} kind{kind}",
+                                actor.class,
+                                candidate.state
+                            );
+                            comparisons += 1;
+                        }
+                        candidate.state = actor.class as u32;
+                        candidate.category_mask = f.configuration[0];
+                        candidate.parent = actor
+                            .attachment
+                            .map(|a| (a.parent, session.get(a.parent).unwrap().class as u32));
+                        legacy_disagreements +=
+                            usize::from(query::eligible(&source, Some(&candidate), 7) != actual);
+                    }
+                    eprintln!(
+                        "Actual menu target inventory ticket={ticket} masks={masks:?} comparisons={comparisons} eligible={eligible} prior_mapping_disagreements={legacy_disagreements} roster={roster:?}; no pose/target/action/Ready supplied"
+                    );
+                    let inventory = (comparisons, eligible, legacy_disagreements);
+                    if let Some(previous) = previous_target_inventory {
+                        assert_eq!(
+                            inventory, previous,
+                            "fresh entry must repeat source eligibility preparation"
+                        );
+                    }
+                    previous_target_inventory = Some(inventory);
+                    assert!(
+                        comparisons > 0,
+                        "actual menu has no constructed target candidates"
+                    );
+                    assert!(
+                        legacy_disagreements > 0,
+                        "installed roster must exercise the formerly wrong state/category mapping"
+                    );
+                }
                 if drive {
                     let (_, terrain, _) = runtime.kabuto_step_resources(ticket, owner).unwrap();
                     let active = runtime.active.as_ref().unwrap();
@@ -4623,6 +4747,46 @@ mod tests {
                             owner, primary:&mut primary, profile:&profile, draw:&mut draw,contact:&mut contact,
                         };
                         let initial=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
+                        if targets {
+                            let session=&runtime.active.as_ref().unwrap().resident_states;
+                            let target=session.list(0).into_iter().filter(|&id|id!=owner)
+                                .filter(|&id|session.kabuto_target_status(owner,Some(id),2).unwrap())
+                                .min_by(|&a,&b| {
+                                    let distance=|id| {let p=session.get(id).unwrap().construction_fields.as_ref().unwrap().position;
+                                        (p[0]-initial.position[0]).powi(2)+(p[1]-initial.position[1]).powi(2)};
+                                    distance(a).total_cmp(&distance(b))
+                                }).expect("ordinary mission must supply an eligible attack-intention target");
+                            let mut raw_frames=0;
+                            let mut accepted_frames=0;
+                            for step in 0..3600 {
+                                let session=&runtime.active.as_ref().unwrap().resident_states;
+                                let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
+                                let destination=session.get(target).unwrap().construction_fields.as_ref().unwrap().position;
+                                let dx=destination[0]-fields.position[0];let dy=destination[1]-fields.position[1];
+                                let desired=dx.atan2(-dy).to_degrees();
+                                let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
+                                let turn=error.clamp(-32.,32.) as i8;
+                                let forward=if error.abs()<25. && dx*dx+dy*dy>3600. {32} else {0};
+                                projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
+                                let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
+                                    axes:[turn,0,forward,0],buttons:0,
+                                },1./120.,1.,false,&mut sound,&mut events);
+                                result.unwrap_or_else(|error| panic!("actual target navigation ticket={ticket} frame={} raw_frames={raw_frames} accepted_frames={accepted_frames}: {error}",step+1));
+                                let active=runtime.active.as_ref().unwrap();
+                                let state=active.resident_states.kabuto_query_target_state(owner)?;
+                                raw_frames+=usize::from(state.raw.is_some());
+                                accepted_frames+=usize::from(state.accepted.is_some());
+                                let (_,body)=runtime.kabuto_body().ok_or("menu-owned source body absent while approaching target")?;
+                                assert!(body.current(&active.resident_states));
+                                let camera=runtime.environment_candidate()?.ok_or("menu-owned source camera absent while approaching target")?;
+                                assert_eq!(camera.camera_source,"kabuto_entry_world");
+                                assert!(camera.eye.into_iter().all(f32::is_finite));
+                            }
+                            assert!(raw_frames>0 && accepted_frames>0,"actual target query must be exercised");
+                            assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),Some(owner));
+                            eprintln!("Actual menu target navigation ticket={ticket}:3600 completed source frames, raw={raw_frames}, accepted={accepted_frames}, current body/camera; commands only, no target/pose/action/Ready supplied");
+                            return Ok(());
+                        }
                         for step in 0..1200 {
                             projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                             let axes=if (400..404).contains(&step) {[8,4,32,0]} else if (404..800).contains(&step) {[0,0,32,0]} else {[0;4]};
@@ -4682,7 +4846,7 @@ mod tests {
                         0
                     );
                     eprintln!(
-                        "Menu-owned Kabuto ticket={ticket}:400idle/400walk/400released source cycles completed; no ordinary input or GPU claim"
+                        "Menu-owned Kabuto ticket={ticket}: source control completed (target_navigation={targets}); no hardware input or GPU claim"
                     );
                     crate::mission_audio::release_actor_bank_for_test(&mut world, ticket);
                 }
