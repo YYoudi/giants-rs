@@ -34,6 +34,17 @@ The unsupported wrapped-caller continuation remains required; no damage is
 fabricated, and this work establishes no prototype ABI or new attribution.
 This unknown route enables no ordinary attack or native-fidelity claim.
 
+The same unknown route leads to the flag-based PC caller selection in
+[`kabuto_attack_pending::strength`](../crates/giants-game/src/kabuto_attack_pending.rs).
+The actual retained definition selects the base or alternate owned strength;
+the pending sampler and Ripper receiver no longer assume one animation number.
+Paired definitions still require their separate consumer. Original-PC caller
+slices use real definition rows with supplied sampler/hit boundaries; they
+establish neither a full parent nor an additional prototype identity. The
+installed command-only late-approach pilot independently selects another normal
+animation and reaches real contact/child geometry. Ordinary input and wrapped
+target continuations remain separate acceptance, as do capture and fidelity.
+
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
 navigation route to the acquired PC request and animation continuations in
 [`kabuto_jump_request`](../crates/giants-game/src/resident_states/kabuto_jump_request.rs)

@@ -465,6 +465,14 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+The newer source-only pending contact uses the retained animation definition and
+its acquired base/alternate strength selection, preserving the paired-capture
+refusal. A command-only late-approach control naturally selects animation205 and
+earns the real Ripper contact/death-child geometry in two entries. Wrapped-target
+and further combo/recipient services, actual rendered attack feedback and ordinary
+input remain required. This does not change the separately receipted launcher or
+preview download.
+
 Owner-reported ordinary input/rendering defects take priority: the Kabuto host
 now resolves left/right to their actual screen directions and publishes the
 camera to terrain clip/UV, sky, underside and water materials, alongside the

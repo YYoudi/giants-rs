@@ -4397,12 +4397,24 @@ mod tests {
             KabutoTargetProbe::CloseAttack,
         );
     }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; actual late approach and selected base-strength attack, CPU geometry only"]
+    fn source_kabuto_menu_late_attack_uses_actual_base_strength_definition() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::LateCloseAttack,
+        );
+    }
     #[derive(Clone, Copy, PartialEq, Eq)]
     enum KabutoTargetProbe {
         Navigation,
         RawAttack,
         AcceptedAttack,
         CloseAttack,
+        LateCloseAttack,
     }
     fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         check_source_kabuto_menu_entry_with_targets(camera, missing_definitions, drive, false);
@@ -4429,6 +4441,10 @@ mod tests {
         probe: KabutoTargetProbe,
     ) {
         let attack = probe != KabutoTargetProbe::Navigation;
+        let close = matches!(
+            probe,
+            KabutoTargetProbe::CloseAttack | KabutoTargetProbe::LateCloseAttack
+        );
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -4913,27 +4929,32 @@ mod tests {
                                 let desired=dx.atan2(-dy).to_degrees();
                                 let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
                                 let turn=if hit_frame.is_some() {0} else {error.clamp(-32.,32.) as i8};
-                                let distance_limit=if probe==KabutoTargetProbe::CloseAttack {1.} else {3600.};
+                                let distance_limit=if probe==KabutoTargetProbe::LateCloseAttack {400.} else if close {1.} else {3600.};
                                 let forward=if hit_frame.is_none() && error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
-                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
-                                let buttons=if hit_frame.is_none() && due && (probe==KabutoTargetProbe::CloseAttack || !attack_requested) {
+                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::LateCloseAttack=>accepted_frames>0 && dx*dx+dy*dy<900.,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
+                                let buttons=if hit_frame.is_none() && due && (close || !attack_requested) {
                                     attack_requested=true;
                                     4
                                 } else {0};
-                                let prior_impacts=if probe==KabutoTargetProbe::CloseAttack {
+                                let prior_impacts=if close {
                                     session.list(0).into_iter().filter(|&id|session.kabuto_step_impact(id).is_some()).collect::<Vec<_>>()
                                 } else {vec![]};
                                 projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                                 let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
                                     axes:[turn,0,forward,0],buttons,
                                 },1./120.,1.,false,&mut sound,&mut events);
-                                if probe==KabutoTargetProbe::CloseAttack {
+                                if close {
                                     let active=runtime.active.as_ref().unwrap();
                                     result.as_ref().unwrap_or_else(|error| panic!("real close contact failed at frame {}: {error}",step+1));
                                     if hit_frame.is_none() && active.resident_states.state23_combat(target).is_some_and(|s|s.damage>=s.limit) {
                                         let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
                                         assert!(step+1>selected_frame.unwrap()+1,"animation-window samples must precede actual hit admission");
                                         let pending=active.resident_states.kabuto_pending_observation(owner).expect("hit must follow its real current sample");
+                                        if probe==KabutoTargetProbe::LateCloseAttack {
+                                            let entry=&active.resident_states.kabuto_group(owner).unwrap().cold_animation_cache.as_ref().unwrap().entries()[pending.definition_index];
+                                            assert_eq!(entry.definition.flags&0xc0,0,"late approach must actually witness a base-strength animation, not clip114 again");
+                                            eprintln!("Actual base-strength contact ticket={ticket} animation={} definition={}",entry.definition.animation,pending.definition_index);
+                                        }
                                         assert!(pending.trigger);
                                         assert_eq!(pending.definition_index,selected.selection.unwrap().index);
                                         assert_eq!(selected.target,target);

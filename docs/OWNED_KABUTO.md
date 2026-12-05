@@ -1,5 +1,28 @@
 # Owned cold Kabuto construction
 
+## Definition-driven normal contact strength - source dependency, 6 December 2026
+
+The pending sampler now checks its actual retained animation definition instead
+of requiring clip114. The normal hit consumer and canonical Ripper validator
+share the acquired flag-based base/alternate strength selection. Paired capture
+definitions still refuse at their separate required consumer.
+
+A command-only late-approach pilot independently selects animation205 from its
+real range query, then earns the actual first Ripper hit, death children, common
+geometry and clean release/re-entry. Both entries retain the real strength50,
+limit40, one-shot world score40 and unchanged objective counter0. No definition,
+target, pose, health, RNG or readiness is supplied to make that selection.
+
+Separate original-PC controls execute 180 caller slices over real definition
+rows with supplied sampler/hit boundaries. Forty-two positive-contact requests
+distinguish the two strength fields and the paired-action boundary. They are one
+control family, not independent attribution sources. The existing complete
+sampler controls remain separate evidence. This does not establish a complete
+native parent, device input, playback or GPU combat. Ordinary attack input stays
+disabled pending remaining wrapped-target/combo and recipient services plus
+rendered/input acceptance. The exact launcher/capture below retains its own
+earlier build receipt; no new downloadable preview is created by this dependency.
+
 ## Common main death-effect integration - source dependency, 5 December 2026
 
 The Kabuto branch now includes main `3c8d51ec` and reuses its medium/large

@@ -268,11 +268,12 @@ impl Session {
             .entries()
             .get(index)
             .ok_or("Kabuto pending definition absent")?;
-        if captured.slot != 114
-            || entry.definition.animation != 114
+        if captured.slot != u32::from(entry.definition.animation)
             || entry.definition.flags & 0x10f0 == 0
         {
-            return Err("Kabuto pending caller outside acquired clip114 dispatch".into());
+            return Err(
+                "Kabuto pending caller differs from its retained definition/dispatch".into(),
+            );
         }
         let p = a.seed.storage.data().unwrap();
         let f = |at| f32::from_bits(u32::from_le_bytes(p[at..at + 4].try_into().unwrap()));

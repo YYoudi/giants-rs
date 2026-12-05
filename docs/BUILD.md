@@ -1,5 +1,20 @@
 # Build on Windows with MinGW
 
+The definition-driven Kabuto caller comparison uses the private
+`GIANTS_KABUTO_CALLER_CONTROL` request file:
+
+```powershell
+cargo test --locked -p giants-game installed_pending_strength_matches_original_caller_requests --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_late_attack_uses_actual_base_strength_definition --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The original caller control supplies sampler/hit boundaries; it compares
+definition flags and strength requests, not a complete native parent. The App
+control requires `GIANTS_KABUTO_ROOT` / `GIANTS_KABUTO_EXECUTABLE` and supplies
+only movement/look/button timing. Actual range selection chooses another normal
+animation and earns contact, death children and CPU geometry before release and
+re-entry. Neither control enables ordinary attack input or establishes GPU combat.
+
 Parsed-counter ownership has a separate installed control:
 
 ```powershell

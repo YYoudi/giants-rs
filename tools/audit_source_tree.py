@@ -929,5 +929,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('722fd1271aa1b64400
 # Inspected combined Kabuto/main camera display copy; exact source-build receipt.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp'] = 'afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0'
 
+# Exact reviewed normal Kabuto strength navigation: qualified unknown route,
+# bounded caller controls and command-only CPU contact, no new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7207344ecc818e148b84468fbfbc79c6a26eb229e8ee68e70ec1bf8666377f33')
+
 if __name__ == '__main__':
     main()
