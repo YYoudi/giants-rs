@@ -7,6 +7,24 @@ use giants_game::{
 };
 use std::sync::atomic::{AtomicU64, Ordering};
 static NEXT_SOURCE: AtomicU64 = AtomicU64::new(1);
+fn next_source() -> u64 {
+    // Keep the declared Rust baseline as well as newer toolchains: this is the
+    // same checked relaxed update without the renamed convenience method.
+    let mut previous = NEXT_SOURCE.load(Ordering::Relaxed);
+    loop {
+        let next = previous.checked_add(1).expect("clock identity exhausted");
+        match NEXT_SOURCE.compare_exchange_weak(
+            previous,
+            next,
+            Ordering::Relaxed,
+            Ordering::Relaxed,
+        ) {
+            Ok(value) => return value,
+            Err(value) => previous = value,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Stamp {
     pub source: u64,
@@ -55,9 +73,7 @@ impl Clock {
         Self {
             process,
             platform,
-            source: NEXT_SOURCE
-                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| v.checked_add(1))
-                .expect("clock identity exhausted"),
+            source: next_source(),
             frame: 0,
             revision: 0,
             failure: None,
