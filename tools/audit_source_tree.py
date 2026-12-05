@@ -1194,5 +1194,23 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('388881a7e000c6f239b552249
 # remain unknown, with no corpus, signature or prototype ABI export.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('89ce91801742514524130f12512f8c45e5eecfaa9ee6a00f7ac51fe3c2948d14')
 
+
+# Reviewed concurrent minimal NPC receipts and unknown navigation routes only.
+# Exact parent diffs contain no corpus, native listing or new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
+    'e1dd0f673b4a6441bee916e9e85602a3aa81391f5e9945645e68631d7f597419',
+    'd8f38d1139846cb5907a022085b388eeee435013a6f0c0af61e6360001630026',
+    'f5a9646b1e413a307ed002fb5131660cb88d7ad4d75b65dc18762448241d3c1c',
+    '7469a396298939758403846d9886e9f10679dd00bd50f7774a57030960177c0d',
+    'bb2e10f0c4776bd44c0383e244d85a874b8c6bc2ecddee3e7c3854bd0cbb6784',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '75aa551ed9758f2f2cce6b41a586d81a211b7da99b5eeee72b1548e028d31fb6',
+    '668b1eb9338f03aeebfc3e00feee3f9eae3cb3af047f39d1259074106a81c50c',
+    'c9782a27cb570ea67681fd14d31e0a0107a30b9459103ddde9e41809ab9d7c34',
+})
+# Visually inspected game-only NPC display copy; VP8-only, no metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp'] = '953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2'
+
 if __name__ == '__main__':
     main()
