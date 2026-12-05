@@ -1244,6 +1244,22 @@ pub(super) fn update(
                         .mission_look(Vec2::new(0., camera.angles[1].to_radians()), false);
                 }
             }
+            let defense_ticket = controller.ticket;
+            if replay_running
+                && crate::frontend_scene::building_objectives_probe()
+                && let Some(defense_axes) = ripper_probe::building_defense(
+                    &mut controller.state,
+                    &mut runtime,
+                    defense_ticket,
+                    tick,
+                )
+                .expect("ordinary building defense input failed")
+            {
+                axes = defense_axes;
+                thrust = false;
+                boost = false;
+                building_fire = true;
+            }
             if controller.owned_backend {
                 let seconds = controller.remainder.min(0.1) as f32;
                 let delta = if controller.owned_replay && controller.owned_jet_probe {

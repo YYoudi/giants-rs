@@ -108,6 +108,43 @@ pub(super) struct Input {
     pub flight_revision: u64,
     pub impact_step: Option<u64>,
 }
+/// Supplied look/fire/retreat only; ordinary gameplay has no automatic defense.
+pub(super) fn building_defense(
+    state: &mut crate::mecc_dev_scene::State,
+    runtime: &mut Runtime,
+    ticket: u64,
+    step: u32,
+) -> Result<Option<Vec2>, String> {
+    let position = state.mission_snapshot().0;
+    let Some((owner, mut aim)) = runtime.building_probe_threat(ticket, position)? else {
+        return Ok(None);
+    };
+    aim[2] += 8.;
+    let camera = state.subjective_inputs().0;
+    let desired = (aim[0] - camera.position[0]).atan2(-(aim[1] - camera.position[1]));
+    let horizontal = (aim[0] - camera.position[0]).hypot(aim[1] - camera.position[1]);
+    let pitch = (camera.position[2] - aim[2]).atan2(horizontal.max(1.));
+    state.mission_look(
+        Vec2::new(
+            (camera.angles[0].to_radians() - desired + std::f32::consts::PI)
+                .rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI,
+            pitch + camera.angles[1].to_radians(),
+        ),
+        false,
+    );
+    if step.is_multiple_of(240) {
+        println!(
+            "mission_building_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
+        );
+    }
+    let distance = (aim[0] - position[0]).hypot(aim[1] - position[1]);
+    Ok(Some(if distance < 100. {
+        Vec2::NEG_Y
+    } else {
+        Vec2::ZERO
+    }))
+}
 /// Pilot input memory only. The ordinary controller still owns fuel, altitude,
 /// physics and sound. Separate release/hold thresholds prevent a supplied RMB
 /// command oscillating every frame at one numeric boundary.

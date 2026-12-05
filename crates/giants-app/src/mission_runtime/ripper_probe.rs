@@ -34,6 +34,50 @@ pub(crate) struct RipperInputSnapshot {
     pub death: Option<(giants_game::resident_states::Id, u64, bool, bool, bool)>,
 }
 impl Runtime {
+    /// Read-only threat selection for the exclusive supplied building pilot.
+    /// Corpse/retired/quarantined owners never become successful combat inputs.
+    pub(crate) fn building_probe_threat(
+        &mut self,
+        ticket: u64,
+        position: [f32; 3],
+    ) -> Result<Option<(giants_game::resident_states::Id, [f32; 3])>, String> {
+        let draws = self.npc_draws(ticket)?;
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("building defense ticket absent")?;
+        let component = active
+            .payload
+            .rippers
+            .as_ref()
+            .map_err(Clone::clone)?
+            .as_ref();
+        Ok(draws
+            .into_iter()
+            .filter_map(|draw| {
+                let NpcDrawOwner::Actor(id) = draw.id else {
+                    return None;
+                };
+                if !matches!(draw.class, 73 | 230)
+                    || component.is_none_or(|c| c.actor_quarantined(id))
+                    || !active
+                        .resident_states
+                        .state23_combat(id)
+                        .is_some_and(|s| s.limit > 0. && s.damage < s.limit)
+                    || !active
+                        .resident_states
+                        .actor_world_flags(id)
+                        .is_ok_and(|f| f & 0x8000 == 0)
+                {
+                    return None;
+                }
+                let distance = (draw.center[0] - position[0]).hypot(draw.center[1] - position[1]);
+                (distance < 250.).then_some((id, draw.center, distance))
+            })
+            .min_by(|a, b| a.2.total_cmp(&b.2))
+            .map(|(id, center, _)| (id, center)))
+    }
     pub(crate) fn ripper_input_snapshot(
         &mut self,
         ticket: u64,
