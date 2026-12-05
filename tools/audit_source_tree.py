@@ -912,5 +912,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('4ca5f71cf88112eac457afa44
 # Inspected metadata-free Bevy display copy from the identified ordinary runtime.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp'] = 'db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0'
 
+# Reviewed concurrent navigation revision: unchanged aliases and explicitly unknown
+# camera route; no matrix production, startup or complete dispatch claim.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('220b96ca26e2b226f9d92966f4ffc1623efc35c75253a573d3058acf52eaa19e')
+
 if __name__ == '__main__':
     main()
