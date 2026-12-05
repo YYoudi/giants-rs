@@ -4856,6 +4856,9 @@ mod tests {
                                     attack_requested=true;
                                     4
                                 } else {0};
+                                let prior_impacts=if probe==KabutoTargetProbe::CloseAttack {
+                                    session.list(0).into_iter().filter(|&id|session.kabuto_step_impact(id).is_some()).collect::<Vec<_>>()
+                                } else {vec![]};
                                 projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                                 let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
                                     axes:[turn,0,forward,0],buttons,
@@ -4863,12 +4866,25 @@ mod tests {
                                 if probe==KabutoTargetProbe::CloseAttack {
                                     let active=runtime.active.as_ref().unwrap();
                                     if let Err(error)=&result {
-                                        assert_eq!(error,"Kabuto pending target hit consumer not connected");
+                                        assert_eq!(error,"Kabuto pending target common hit wrapper not connected");
                                         let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
                                         assert!(step+1>selected_frame.unwrap()+1,"animation-window samples must precede actual hit admission");
                                         let pending=active.resident_states.kabuto_pending_observation(owner).expect("hit must follow its real current sample");
                                         assert!(pending.trigger);
+                                        assert_eq!(pending.definition_index,selected.selection.unwrap().index);
                                         assert_eq!(active.resident_states.kabuto_action_target(owner)?,Some(selected.target));
+                                        let births=active.resident_states.list(0).into_iter()
+                                            .filter(|&id|active.resident_states.kabuto_step_impact(id).is_some() && !prior_impacts.contains(&id))
+                                            .collect::<Vec<_>>();
+                                        assert_eq!(births.len(),21,"actual contact must construct three complete source impact families");
+                                        let centers=births.iter().copied().filter(|&id|active.resident_states.get(id).unwrap().class==672).collect::<Vec<_>>();
+                                        assert_eq!(centers.len(),3);
+                                        for center in centers {
+                                            let actor=active.resident_states.get(center).unwrap();
+                                            let position=actor.construction_fields.as_ref().unwrap().position;
+                                            assert!(position.into_iter().zip(pending.state.point).all(|(a,b)|(a-b).abs()<=10.));
+                                            assert_eq!(active.resident_states.incoming_actor_references(center).unwrap().len(),6);
+                                        }
                                         let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
                                         let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed target continuation must quarantine replay");
                                         assert!(replay.starts_with("Kabuto source driver quarantined:"));

@@ -419,6 +419,18 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+The next basic-action delivery is an actual attack on the ordinary mission's
+real Ripper target. New source-only CPU wiring advances the retained contact
+through the hit helper and three actual shared impact families, then refuses
+the missing common wrapper/recipient. Two fresh entries preserve the real target,
+all completed effects and replay quarantine with clean whole-scope retirement.
+The helper has a 140-case original offline comparison. Its material dependency
+is a descriptor lookup without playback in this acquired PC profile, not a
+missing positional-audio acknowledgment. Bind the real wrapper context, Ripper
+health/blood/audio/death and accounting before enabling ordinary attacks; reuse
+the common services rather than the Mecc pistol owner. See OWNED_KABUTO.md for
+the CPU boundaries. The graphical movement receipt/download below is unchanged.
+
 Latest combined source `697fd8bc` also retains main `7784017c` state0 projectile
 contacts. Its exact build repeats both graphical Kabuto movement/camera/jump/
 recovery/release entries with clean intervening retirement. Seven normal-menu

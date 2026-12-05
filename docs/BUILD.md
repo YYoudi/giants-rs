@@ -1,5 +1,19 @@
 # Build on Windows with MinGW
 
+The private first-hit helper comparison uses `GIANTS_KABUTO_HIT_CONTROL`:
+
+```powershell
+cargo test --locked -p giants-game kabuto_hit --target x86_64-pc-windows-gnu -- --include-ignored --test-threads=1
+```
+
+It compares the ordered helper against complete original offline controls with
+supplied downstream entries; portable checks retain partial-birth failure and
+current-point reload order. The installed close-attack App control below now
+constructs three real source impact families after its earned pending sample,
+then refuses the still-required common hit wrapper. It checks retained targets,
+rejected replay and whole-scope retirement across two fresh entries. These are
+CPU dependencies, not applied damage, graphical combat or Windows input.
+
 Private positive-attack arithmetic controls use
 `GIANTS_KABUTO_ATTACK_SAMPLE_CONTROL` and `GIANTS_KABUTO_ATTACK_RANGE_CONTROL`:
 
@@ -18,7 +32,8 @@ consumes the shared ANM epoch/cache, real fields and bounds, and gameplay-stream
 side-mask draw. Raw-only and accepted targets outside melee reach now complete
 normally with ten released frames and clean retirement/re-entry. The closer
 held-input control commits its declared attack animation and actual typed target,
-then runs retained animation-window samples until the missing hit consumer. Rejected
+then runs retained animation-window samples and real contact impacts until the
+missing common hit wrapper. Rejected
 replay and whole-scope retirement must preserve that boundary. These are CPU/ECS
 controls, not hits, GPU or Windows input. The installed reference control checks raw-node cache reuse across
 changed ticks and epochs without publishing another current reference pose.

@@ -1,6 +1,7 @@
 //! Offline source world clock and ordered query bindings. Unsupported world
 //! effects refuse at their actual boundary; no successful empty marker/audio.
 use super::world::World;
+mod hit;
 use giants_game::{
     kabuto_reference_frame as query, kabuto_resource_phase as resource,
     resident_states::{Id, Session},
@@ -27,6 +28,15 @@ pub(super) struct Policy<'a, 'b> {
     pub resources: &'a giants_game::scene_resources::SceneResources,
     pub epoch: &'a mut giants_game::animation_epoch::Stamp,
     pub random: &'a mut giants_game::audio_parameters::Random,
+}
+impl Policy<'_, '_> {
+    pub(super) fn pending_hit(
+        &mut self,
+        session: &mut Session,
+        view: giants_game::kabuto_attack_pending::View,
+    ) -> Result<(), String> {
+        hit::pending(self, session, view)
+    }
 }
 impl giants_game::kabuto_action_policy::Services for Policy<'_, '_> {
     fn attack_local_bounds(&mut self, session: &Session, target: Id) -> Result<[f32; 6], String> {

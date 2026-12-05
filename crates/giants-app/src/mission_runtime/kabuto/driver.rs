@@ -276,13 +276,26 @@ impl Driver {
         };
         let continuation = if continuation == kabuto_action_select::Continuation::HeldReferences {
             factory.advance_captured_held_references(session, owner, number, &mut services)?;
-            factory.continue_held_actions_with_idle(
+            let policy = std::cell::RefCell::new(services::Policy {
+                services: &mut services,
+                effects: &mut self.landing_impacts,
+                parameters: factory.contact_impact_parameters()?,
+                resources: plan.resources(),
+                epoch: stamp,
+                random,
+            });
+            factory.continue_held_actions_with_hit(
                 session,
                 owner,
                 number,
                 &mut |session, owner, request| {
-                    services::idle(&mut services, random, terrain, session, owner, request)
+                    let mut policy = policy.borrow_mut();
+                    let services::Policy {
+                        services, random, ..
+                    } = &mut *policy;
+                    services::idle(services, random, terrain, session, owner, request)
                 },
+                &mut |session, view| policy.borrow_mut().pending_hit(session, view),
             )?
         } else {
             continuation

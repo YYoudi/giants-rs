@@ -23,6 +23,9 @@ pub struct View {
     pub owner: crate::resident_states::Id,
     pub target: crate::resident_states::Id,
     pub number: u64,
+    /// Definition retained by this frame's resource-phase caller, not an earlier
+    /// range-selection observation that may already have expired.
+    pub definition_index: usize,
     pub previous_tick: i32,
     pub current_tick: i32,
     pub state: State,

@@ -308,6 +308,18 @@ impl Factory {
     ) -> Result<crate::kabuto_action_select::Continuation, String> {
         session.continue_kabuto_held_actions_with_idle(owner, &self.resources, number, services)
     }
+    /// Ordered pending contact, with an explicit mutable hit consumer. The
+    /// canonical target is cleared only after all required services succeed.
+    pub fn continue_held_actions_with_hit(
+        &self,
+        session: &mut Session,
+        owner: Id,
+        number: u64,
+        idle: &mut crate::kabuto_idle_continuation::Services<'_>,
+        hit: &mut crate::kabuto_hit::PendingServices<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        session.continue_kabuto_held_actions_with_hit(owner, &self.resources, number, idle, hit)
+    }
 
     /// Publish an already selected reference and its acquired scale. Selection,
     /// capture policy and scale production remain caller prerequisites; this

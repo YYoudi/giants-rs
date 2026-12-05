@@ -322,6 +322,7 @@ impl Session {
                 owner,
                 target,
                 number,
+                definition_index: index,
                 previous_tick: captured.previous_frame,
                 current_tick: captured.current_frame,
                 state,

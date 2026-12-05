@@ -1,5 +1,39 @@
 # Owned cold Kabuto construction
 
+## Pending-contact effects - source work in progress, 5 December 2026
+
+The menu-owned supplied-command contact now reaches the acquired hit helper
+after its real retained animation-window trigger. Three complete impact families
+use the existing Session factory, source resources and shared ANM epoch. The
+current definition index travels with the earned pending sample; an expired
+earlier range observation is not substituted for that caller record.
+
+Two fresh source entries construct three centers and eighteen linked children
+at the actual sampled contact, retain the canonical target on the following
+common-hit-wrapper refusal, reject replay without extra draws/actors/epochs,
+and retire the whole scope. This is a CPU integration control, not a rendered
+attack, applied damage or ordinary combat availability. Ordinary attack remains
+disabled. The next consumer is the common wrapper and its real target receiver,
+including health, blood/audio, death and wrapper accounting when reached.
+
+The helper matches 140 complete original offline controls with supplied field,
+random and downstream-entry inputs. Separate controls execute 128 original
+material-helper/descriptor-lookup compositions and 36 nonlethal Ripper callbacks
+with the relevant action kinds and a Kabuto-shaped source. Their supplied banks,
+TLS state and absent/zero-count services do not establish live initialization,
+particles, playback, lethal services or complete hit delivery. In this acquired
+PC profile the material helper consumes selection draws and discards pure
+descriptor-lookup returns; it does not play positional sounds. No synthetic
+audio acknowledgment is introduced. Prototype PS2 attribution remains unknown.
+
+This source work does not replace the exact graphical movement build below or
+the separately pinned Windows download. Combat, capture, feeding, growth,
+native initialization, complete campaign and fidelity remain open.
+Validation passes 1,169 portable workspace tests (348 external controls ignored),
+the 140-case private helper comparison, strict workspace/all-target GNU Clippy,
+seven installed normal-menu Kabuto controls and 45 Python checks. These checks
+add no rendered, Windows-device or published-download acceptance.
+
 ## Latest combined-main receipt - 5 December 2026
 
 Source `697fd8bc5c71b053bc0f765e70c807b153061295` also retains main `7784017c`'s

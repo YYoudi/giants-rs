@@ -873,5 +873,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('ac560be04f91c164c6
 # runtime/failed-control summaries only; no native listing or corpus.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182c9105514c438d3cc494eb3c2196b2d87e70b6bd')
 
+# Exact reviewed Kabuto pending-hit navigation: qualified unknown attribution,
+# shared source-effect consumer link and explicit missing recipient only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('74b658c2db5a9f28f7a0f57fb1c90e1b9813ea9bf238394d0284e8eafc1ceeea')
+
 if __name__ == '__main__':
     main()

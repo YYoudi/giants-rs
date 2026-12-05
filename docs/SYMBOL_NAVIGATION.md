@@ -22,8 +22,13 @@ selector and caller inputs; the ordinary-source pilot supplies movement/buttons
 only. The retained animation-window sampler in
 [`kabuto_attack_pending`](../crates/giants-game/src/kabuto_attack_pending.rs)
 now consumes the real ANM clocks and target owners. Complete PC controls supply
-retained cache-hit nodes and current fields. The following hit and unsupported
-wrapped-caller consumers remain required; no damage is fabricated.
+retained cache-hit nodes and current fields. The same unknown route now leads to
+[`kabuto_hit`](../crates/giants-game/src/kabuto_hit.rs), whose ordered helper has
+separate original offline controls. The source consumer constructs real shared
+impact families, then refuses the required common hit wrapper/recipient.
+Material descriptor selection in the acquired PC profile is not playback.
+The unsupported wrapped-caller continuation remains required; no damage is
+fabricated, and this work establishes no prototype ABI or new attribution.
 This unknown route enables no ordinary attack or native-fidelity claim.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
