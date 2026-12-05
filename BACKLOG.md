@@ -13,8 +13,14 @@ An exact-build rendered The Wife hold/throw passes with actual25-point damage;
 a separate two-session hold/throw/menu cancellation/re-entry control also passes,
 both returns leaving zero entities/audio assets and no pending audio.
 OWNED_NPCS.md pins the receipt, controls and observed boundaries. The common
-marked-parent release is connected and CPU-checked; its graphical kill-while-held
-control remains required. Keep this bounded delivery independent of rare FX.
+marked-parent release is connected. Observation revision `d4761ce` now passes a
+rendered pistol kill while held: four actually emitted held shots hit the same
+source actor, followed by its death, controller release and corpse retirement.
+The same build also passes two actual held kills, releases, corpse retirements
+and menu/re-entry cycles. Both returns release all entities/audio assets; the
+first retains pending audio. Existing hierarchy/group/protected-target lethal
+refusals remain explicit, with no affected actor quarantine. OWNED_NPCS.md pins
+the exact build and boundaries. Keep this delivery independent of rare FX.
 No new preview is published and the existing download remains a separate receipt.
 
 The same executable also passes two actual pistol/NPC-death/core-retirement/
@@ -25,10 +31,11 @@ PR #41 integrates this delivery into main `fe77645`. Its exact main rebuild is
 byte-identical to the rendered runtime above; the main Windows workflow and
 Pages deployment both pass. A further two-session rendered control cancels
 while actually held, before either throw, and re-enters successfully. Both
-returns release all entities/assets; the second audio snapshot retains a pending
+returns release all entities/assets; both audio snapshots retain a pending
 request. This does not claim Windows-input gameplay or a new preview download.
 
-**Next ordinary acceptance:** exercise a player shot and source death while held.
+**Next ordinary acceptance:** extend rendered encounters to other authored maps
+rather than rare fragments.
 Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.

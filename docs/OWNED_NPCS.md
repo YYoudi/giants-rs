@@ -9,6 +9,47 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Rendered pistol kill while held, 5 December 2026
+
+Observation/probe revision `d4761ce9f613a472d2cf37eacceab8a2cad165ea` uses the
+already integrated ordinary pistol, Ripper hurt/death and marked-parent release
+consumers. Its GNU executable SHA256 is
+`ff8bf6c4872cffbc403b04970d60711c26dc2a8cf7f005168a9c3f7426d5e673`.
+It adds explicit parent identity to actual emitted-shot/contact logs, separately
+from the older `held` field that means fire-button state. It changes no ordinary
+weapon, NPC, damage or parent behavior.
+
+A rendered The Wife encounter exits 0 in 147.734 seconds. The actual class230
+actor 160 holds Mecc at step 11113. Shots 11 through 14 are emitted while its
+parent identity is active and hit that same actor. Actual injuries advance from
+48 to 60, 72 and 84; shot 14 completes the death callback at step 11294. The
+normal marked-parent consumer releases the controller at step 12396 and the
+corpse core retires one resident, 88 payload bytes and three registrations.
+The inspected image shows a free Mecc with health 100. This is a supplied-player
+command GPU control, not a Windows-input encounter or complete death-FX proof.
+Its pilot first inflicts ordinary pistol injuries, then approaches for the real
+RNG-selected grab and fires again; it supplies no actor pose/state/health or
+service availability.
+
+A separate two-session rendered held-combat/menu/re-entry control exits 0 in
+295.797 seconds on the same executable. Ticket 1 kills actor 160 with held shot
+17 at step 12500 and releases at 13783. Ticket 3 kills its fresh actor 160 with
+held shot 12 at step 8423 and releases at 9545. Both corpses retire and both menu
+returns leave zero entities/audio assets. The first audio snapshot retains a
+pending request; the second does not. The final mission-selection image is
+inspected. No Ripper actor quarantine occurs. Ticket 1 also observes four lethal
+contacts refused by the existing hierarchy/group/protected-target guard, a real
+throw and subsequent melee injury, before another natural grab permits the
+bounded death path. This preserves that unsupported lethal variant; it does not
+claim every lethal contact succeeds. Both players survive their session endpoint.
+An earlier repeat launch rejected its incomplete diagnostic selectors before
+gameplay; its failed setup receipt remains separate from this accepted control.
+
+Fresh prototype PS2 `mecc_fire` and `ripper_shot` lookups remain **unknown**
+attributions. No new identity, signature or layout is imported. A separate normal
+main Windows launch displays the menu but twice refuses tool window activation
+after recovery; it establishes no new keyboard/mouse interaction acceptance.
+
 ### Rendered positive grab and throw, 5 December 2026
 
 Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) into main
@@ -43,7 +84,7 @@ A further rendered active-hold cancellation/re-entry control exits 0 in 237.235
 seconds on the identical main executable. Ticket 1 binds at step 14310 and fresh
 ticket 3 at step 10021. Each actual hold is cancelled through the common menu
 request before a throw; neither session emits a throw release. Both returns leave
-zero entities/audio assets. The second audio snapshot retains a pending request.
+zero entities/audio assets. Both audio snapshots retain a pending request.
 The final mission-selection image is inspected. This checks cancellation during
 the parent relationship, separately from cancellation after a completed throw;
 it supplies player/menu commands and does not establish Windows-input gameplay.
@@ -61,8 +102,8 @@ RNG, clocks, health or service success, and are not Windows-input encounters.
 Earlier approaches that ended in actual Mecc death before a hold remain failed
 controls, not rendered acceptance. One earlier hold-only image reaches the real
 binding but shows substantial camera occlusion inside the Ripper. Camera behavior,
-native parented Mecc physics/blending, a rendered source-killed-while-holding
-encounter, hot/linked-kill variants, active peer/radial hits, broader death FX and
+native parented Mecc physics/blending, hot/linked-kill variants,
+active peer/radial hits, broader death FX and
 health-item presentation remain incomplete. The full Ripper goal remains open.
 
 The prototype PS2 keys `ripper_move`, `object_lock_logic` and `mecc_animselect`

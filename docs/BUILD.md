@@ -621,6 +621,17 @@ Present receipts; inspect the actual captured image separately. Normal gameplay
 does not depend on these selectors. See MISSION_PROGRESSION.md for source and
 scope boundaries, and OWNED_NPCS.md for exact graphical receipts.
 
+The same muted The Wife Ripper diagnostic accepts
+`GIANTS_MISSION_RIPPER_CAPTURE_GRAB=held-combat` with target class230. It supplies
+ordinary pistol/movement/look commands, first to injure and then to shoot during
+a real grab. Its capture endpoint requires death/retirement of the actual held
+source and release of the living controller. Verify emitted-shot serials and
+parent identities against the actual hit/death logs; an input command alone is
+not a hit. For two menu/re-entry cycles, also select its explicit
+`GIANTS_MISSION_RIPPER_CAPTURE_DEATH=1` and `GIANTS_MISSION_RIPPER_CYCLES=2`;
+the lifecycle admission guard requires that existing death selector. Neither
+selector activates NPCs in ordinary play or supplies health/availability.
+
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
 rustup target add x86_64-pc-windows-gnu --toolchain stable-x86_64-pc-windows-gnu

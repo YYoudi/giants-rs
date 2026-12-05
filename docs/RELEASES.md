@@ -1,5 +1,20 @@
 # Preview releases and milestone integration
 
+## Ripper held-combat observation follow-up - 5 December 2026
+
+Revision `d4761ce` observes the already integrated ordinary consumers, with no
+weapon/AI/damage behavior change. The exact GNU executable
+`ff8bf6c4872cffbc403b04970d60711c26dc2a8cf7f005168a9c3f7426d5e673`
+passes a rendered The Wife encounter through four actual shots while held,
+the holding Ripper's death, marked-parent controller release and corpse-core
+retirement. The final image shows the free living Mecc. OWNED_NPCS.md retains
+the receipt, supplied-command scope and separate failed Windows activation
+attempt. A separate complete two-session held-kill/release/corpse-retirement/
+menu-re-entry control passes on the same executable. Both returns leave zero
+entities/audio assets; only the first retains pending audio. Existing protected
+lethal variants remain refused, without quarantining the actor. This publishes
+no preview.
+
 ## Ripper positive hold/throw source milestone - 5 December 2026
 
 Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) at main
@@ -7,7 +22,7 @@ Merged through [PR #41](https://github.com/YYoudi/giants-rs/pull/41) at main
 to the runtime below. The main Windows workflow and Pages deployment both pass.
 A further rendered two-session cancellation while actually held, before a throw,
 also passes on this executable. Both returns leave zero entities/audio assets;
-the second retains a pending audio request. See OWNED_NPCS.md for evidence scope.
+both retain a pending audio request. See OWNED_NPCS.md for evidence scope.
 
 Runtime `33d6c83` connects the ordinary held Mecc pose/controller and source
 detach/impulse/kind3 continuation. Its exact MinGW executable
