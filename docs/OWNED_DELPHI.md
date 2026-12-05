@@ -1,5 +1,35 @@
 # Owned Delphi construction, physical state and animation
 
+## Composed swimming and targeted controller - 5 December 2026
+
+`advance_delphi_targeted_swimming` removes a component-profile incompatibility:
+targeted movement and the existing water/turbo phases can now belong to the same
+owner frame. It reuses the actual post world and stop sink, runs the swimming-aware
+post callback once, then reserve and item work. Existing dry and water entries keep
+their resource/consumer guards; splash, sequence, display and transport consumers
+remain required. This is a prerequisite for the App controller, not its admission.
+
+A two-case installed control checks a supplied timing sentinel for a single post
+subtraction, real physical water contact over controlled terrain, swimming boost,
+return to the dry branch and following typed-target activation/sequence playback.
+Two subsequent physical frames consume the produced movement and change the
+owner's position without an injected pose or velocity.
+It also retains a refused splash sound's actual context/RNG prefix and rejects
+replay. Shared sequence clocks advance every component frame, including empty
+passes; all pending ANM/splash contexts and sequence voices use their actual
+cleanup APIs. Terrain changes, inventory/perception and audio request sinks remain
+controlled. No natural shore trajectory, active effect world, device/GPU or new
+ordinary-input acceptance follows from this control. Earlier failed harness runs
+are retained privately as failures. Fresh prototype PS2 lookups leave attribution
+unknown; no prototype ABI or layout is imported. The older rendered build below
+retains its own receipt.
+
+Validation: 1,178 portable Rust tests, eighteen installed Delphi target/movement
+controls, three Delphi App entry/water/re-entry and two Kabuto actual-target /
+navigation controls pass. Strict Clippy, formatting and 45 Python checks pass;
+dashboard export and JavaScript checks pass. The extended following-physical
+control passes separately after adding its two-frame position assertion.
+
 ## Shared solo authority and notification guards - 5 December 2026
 
 `world_authority::Context` now owns the common authority/notification decisions;

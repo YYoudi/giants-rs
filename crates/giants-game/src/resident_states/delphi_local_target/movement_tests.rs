@@ -1,6 +1,42 @@
 use super::*;
 
 #[derive(Default)]
+struct Splash {
+    contexts: Vec<crate::attached_effect_context::Id>,
+    sounds: Vec<u32>,
+    fail_sound: bool,
+}
+impl crate::delphi_water::SplashWorld for Splash {
+    fn register(
+        &mut self,
+        _: &mut Session,
+        contexts: &mut crate::attached_effect_context::Pool<Id>,
+        random: &mut crate::audio_parameters::Random,
+        request: crate::delphi_water::Splash,
+    ) -> Result<(), String> {
+        let (crate::attached_effect_context::Creation::Prepared(id), _) = contexts
+            .prepare_positional_invariant(
+                crate::delphi_water::Splash::EFFECT,
+                request.position,
+                random,
+            )?
+        else {
+            return Err("combined splash source context absent".into());
+        };
+        self.contexts.push(id);
+        Ok(())
+    }
+    fn sound(&mut self, _: Id, cue: u32) -> Result<(), String> {
+        self.sounds.push(cue);
+        if self.fail_sound {
+            Err("combined splash sound refusal".into())
+        } else {
+            Ok(())
+        }
+    }
+}
+
+#[derive(Default)]
 struct Audio {
     plays: Vec<u32>,
     stops: Vec<(u32, u64)>,
@@ -43,6 +79,11 @@ struct Runtime {
     notifications: Vec<Option<Id>>,
     displayed: Vec<Id>,
     display: crate::delphi_display::State,
+    swimming: bool,
+    height: f32,
+    axes: [u8; 4],
+    splash: Splash,
+    dry_stops: Vec<u32>,
 }
 impl Runtime {
     fn new(ticket: u64, source: &crate::scene_resources::SceneResources) -> Self {
@@ -64,6 +105,11 @@ impl Runtime {
             displayed: vec![],
             // Supplied display-lifecycle channels, not a native startup claim.
             display: crate::delphi_display::State::new([[0; 9]; 4]),
+            swimming: false,
+            height: 0.,
+            axes: [0; 4],
+            splash: Splash::default(),
+            dry_stops: vec![],
         }
     }
     fn step(
@@ -75,6 +121,7 @@ impl Runtime {
         globals: &giants_formats::global_data::GlobalData,
     ) -> Result<crate::delphi_physical::View, String> {
         let mut commands = [0; 8];
+        commands[..4].copy_from_slice(&self.axes);
         commands[4..8].copy_from_slice(&buttons.to_le_bytes());
         let terrain = giants_formats::gti::Terrain {
             source_flags: 0,
@@ -82,9 +129,9 @@ impl Runtime {
             height: 5,
             origin: [-2000.; 2],
             spacing: 1000.,
-            height_bounds: [0.; 2],
+            height_bounds: [self.height; 2],
             fallback_texture: String::new(),
-            heights: vec![0.; 25],
+            heights: vec![self.height; 25],
             colors: vec![0; 25],
             tags: vec![5; 25],
             consumed_bytes: 0,
@@ -112,67 +159,90 @@ impl Runtime {
                 },
             )?;
         }
-        session.advance_delphi_targeted_controlled(
-            owner,
-            crate::delphi_physical::Environment {
-                number,
-                actor_key: 1,
-                globals,
-                global_seconds: 1. / 60.,
-                areas: &[],
-                commands,
-                launch_blocked: false,
-                objects: &[],
-            },
-            crate::delphi_physical::ManualRotation {
-                sensitivity: 1.,
-                local_owner: true,
-                paused: false,
-            },
-            DelphiTargetedContext {
-                landing: None,
-                items: crate::delphi_items::Context {
-                    reserve: crate::delphi_reserve::Context {
-                        post: crate::delphi_post_physical::Context {
-                            world: &mut self.post,
-                            view_mode: 0,
-                            stop_sound: &mut |_| Ok(()),
-                        },
-                        recharge_inhibited: false,
-                        services: &mut crate::delphi_reserve::EmptyContext,
-                    },
-                    session_mode: 0,
-                    peer_ids: &[],
-                    local_peer: 0,
-                    owner_word: None,
-                },
-                movement: DelphiMovementContext {
-                    services: DelphiMovementServices {
-                        sequences: &mut self.pool,
-                        backend: &mut self.audio,
-                        audio_key: owner.serial,
-                        constants: self.constants,
-                        notification_context: &crate::world_authority::Context::offline(),
-                        notify: &mut |target, _, _| {
-                            self.notifications.push(target);
+        let env = crate::delphi_physical::Environment {
+            number,
+            actor_key: 1,
+            globals,
+            global_seconds: 1. / 60.,
+            areas: &[],
+            commands,
+            launch_blocked: false,
+            objects: &[],
+        };
+        let manual = crate::delphi_physical::ManualRotation {
+            sensitivity: 1.,
+            local_owner: true,
+            paused: false,
+        };
+        let context = DelphiTargetedContext {
+            landing: None,
+            items: crate::delphi_items::Context {
+                reserve: crate::delphi_reserve::Context {
+                    post: crate::delphi_post_physical::Context {
+                        world: &mut self.post,
+                        view_mode: 0,
+                        stop_sound: &mut |cue| {
+                            self.dry_stops.push(cue);
                             Ok(())
                         },
                     },
-                    display: &mut |session, id| {
-                        assert!(session.get(id).is_some());
-                        self.displayed.push(id);
-                        self.display.gate(number, Some(owner), id)
+                    recharge_inhibited: false,
+                    services: &mut crate::delphi_reserve::EmptyContext,
+                },
+                session_mode: 0,
+                peer_ids: &[],
+                local_peer: 0,
+                owner_word: None,
+            },
+            movement: DelphiMovementContext {
+                services: DelphiMovementServices {
+                    sequences: &mut self.pool,
+                    backend: &mut self.audio,
+                    audio_key: owner.serial,
+                    constants: self.constants,
+                    notification_context: &crate::world_authority::Context::offline(),
+                    notify: &mut |target, _, _| {
+                        self.notifications.push(target);
+                        Ok(())
                     },
                 },
+                display: &mut |session, id| {
+                    assert!(session.get(id).is_some());
+                    self.displayed.push(id);
+                    self.display.gate(number, Some(owner), id)
+                },
             },
-            |xy| crate::physical_ground::Ground::from_sample(query.sample(xy)?, terrain.width),
-            &mut crate::actor_animation_phase::Services {
-                contexts: &mut self.contexts,
-                random: &mut self.random,
-                stamp: &mut self.stamp,
-                blending: crate::animation_channels::Blending::Disabled,
-            },
-        )
+        };
+        let ground =
+            |xy| crate::physical_ground::Ground::from_sample(query.sample(xy)?, terrain.width);
+        let mut pipeline = crate::actor_animation_phase::Services {
+            contexts: &mut self.contexts,
+            random: &mut self.random,
+            stamp: &mut self.stamp,
+            blending: crate::animation_channels::Blending::Disabled,
+        };
+        if self.swimming {
+            session.advance_delphi_targeted_swimming(
+                owner,
+                env,
+                manual,
+                DelphiTargetedSwimmingContext {
+                    targeted: context,
+                    splash: &mut self.splash,
+                },
+                ground,
+                &mut pipeline,
+            )
+        } else {
+            session.advance_delphi_targeted_controlled(
+                owner,
+                env,
+                manual,
+                context,
+                ground,
+                &mut pipeline,
+            )
+        }
     }
 }
 
@@ -324,6 +394,214 @@ fn source_delphi_owned_movement_connects_item_next_physical_target_reserve_and_p
     assert_eq!(runtime.audio.retired, [2]);
     session.clear();
     assert!(session.get(owner).is_none());
+}
+
+#[test]
+#[ignore = "requires compatible installation/metadata; controlled terrain changes, inventory/perception and request sinks, no App or natural world-transition claim"]
+fn source_delphi_owned_movement_composes_swimming_turbo_and_targeted_frames() {
+    let (_, _, source, g, factory) = setup_profile(1510, true);
+    let tick_audio = |runtime: &mut Runtime, number| {
+        runtime
+            .pool
+            .update(
+                number,
+                1. / 60.,
+                false,
+                crate::arithmetic::Precision::Double53,
+                &mut runtime.audio,
+            )
+            .unwrap();
+    };
+    for (ticket, fail_sound) in [(1511, false), (1512, true)] {
+        let mut session = Session::new(ticket);
+        let owner = make(&mut session, &factory);
+        prepare_complete_profile(&mut session, owner, &source, &g, true, true);
+        let mut runtime = Runtime::new(ticket, &source);
+        runtime.swimming = true;
+        runtime.splash.fail_sound = fail_sound;
+        let mut plan = Plan {
+            reject_pending: true,
+            ..Default::default()
+        };
+        // A timing sentinel checks that the two formerly separate entries do
+        // not subtract the common post clock twice. This supplied sentinel is
+        // component evidence, not ordinary-input or world-fidelity proof.
+        session
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .seed
+            .storage
+            .data_mut()
+            .unwrap()[0xf1c..0xf20]
+            .copy_from_slice(&4_f32.to_le_bytes());
+        let mut number = 0;
+        let mut timer = 4_f32;
+        for _ in 0..4 {
+            number += 1;
+            session
+                .advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+                .unwrap();
+            runtime.step(&mut session, owner, number, 0, &g).unwrap();
+            tick_audio(&mut runtime, number);
+            timer = (f64::from(timer) - f64::from(1_f32 / 60.)) as f32;
+            assert_eq!(word(&session, owner, 0xf1c), timer.to_bits());
+        }
+        // The supplied ground recedes; the real physical owner falls and
+        // enters water. No immersion flag, actor pose or velocity is injected.
+        runtime.height = -80.;
+        runtime.axes = [0, 0, 127, 0];
+        let mut wet = false;
+        let mut boosted = false;
+        let mut refused = false;
+        for _ in 0..256 {
+            number += 1;
+            session
+                .advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+                .unwrap();
+            match runtime.step(&mut session, owner, number, 0x2000000, &g) {
+                Ok(frame) => {
+                    tick_audio(&mut runtime, number);
+                    wet |= word(&session, owner, 0xd00) & 0x40 != 0;
+                    boosted |= session
+                        .get(owner)
+                        .unwrap()
+                        .construction_fields
+                        .as_ref()
+                        .unwrap()
+                        .control_flags
+                        & 0x8000
+                        != 0;
+                    assert_eq!(frame.number, number);
+                    assert!(session.delphi_movement(owner).unwrap().sequence.is_none());
+                }
+                Err(error) => {
+                    assert!(
+                        fail_sound && error.contains("combined splash sound refusal"),
+                        "{error}"
+                    );
+                    refused = true;
+                    let rng = runtime.random.0;
+                    let sounds = runtime.splash.sounds.clone();
+                    let contexts = runtime.splash.contexts.clone();
+                    assert!(
+                        runtime
+                            .step(&mut session, owner, number, 0x2000000, &g)
+                            .is_err()
+                    );
+                    assert_eq!(runtime.random.0, rng);
+                    assert_eq!(runtime.splash.sounds, sounds);
+                    assert_eq!(runtime.splash.contexts, contexts);
+                    break;
+                }
+            }
+            if boosted {
+                break;
+            }
+        }
+        assert_eq!(refused, fail_sound);
+        assert!(!runtime.splash.contexts.is_empty());
+        if !fail_sound {
+            assert!(wet && boosted);
+            assert!(runtime.splash.sounds.contains(&0x34c));
+            // Supplied terrain boundary for return to the dry branch. This is
+            // a component transition control, not a natural shore trajectory.
+            runtime.height = 0.;
+            runtime.axes = [0; 4];
+            let mut dry = false;
+            for _ in 0..64 {
+                number += 1;
+                session
+                    .advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+                    .unwrap();
+                runtime.step(&mut session, owner, number, 0, &g).unwrap();
+                tick_audio(&mut runtime, number);
+                dry = word(&session, owner, 0xd00) & 0x40 == 0;
+                if dry {
+                    break;
+                }
+            }
+            assert!(dry);
+            assert!(runtime.dry_stops.contains(&0x34c));
+            let target = make(&mut session, &factory);
+            plan.pending = Some(target);
+            let body = session
+                .residents
+                .get_mut(&owner.serial)
+                .unwrap()
+                .seed
+                .storage
+                .data_mut()
+                .unwrap();
+            let selected = crate::delphi_physical::word(body, 0xdb4) as usize;
+            body[0xd70 + selected * 8..0xd74 + selected * 8]
+                .copy_from_slice(&0x2fu32.to_le_bytes());
+            body[0xf98..0xf9c].copy_from_slice(&1f32.to_le_bytes());
+            number += 1;
+            session
+                .advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+                .unwrap();
+            runtime.step(&mut session, owner, number, 0x10, &g).unwrap();
+            assert_eq!(
+                session.delphi_movement(owner).unwrap().active_target,
+                Some(target)
+            );
+            assert!(session.delphi_movement(owner).unwrap().sequence.is_some());
+            runtime
+                .pool
+                .update(
+                    number,
+                    1. / 60.,
+                    false,
+                    crate::arithmetic::Precision::Double53,
+                    &mut runtime.audio,
+                )
+                .unwrap();
+            assert!(runtime.audio.plays.contains(&0x33e));
+            let before = session
+                .get(owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .position;
+            for _ in 0..2 {
+                number += 1;
+                session
+                    .advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+                    .unwrap();
+                runtime.step(&mut session, owner, number, 0, &g).unwrap();
+                tick_audio(&mut runtime, number);
+                assert_eq!(
+                    session.delphi_movement(owner).unwrap().active_target,
+                    Some(target)
+                );
+            }
+            assert_ne!(
+                session
+                    .get(owner)
+                    .unwrap()
+                    .construction_fields
+                    .as_ref()
+                    .unwrap()
+                    .position,
+                before
+            );
+        }
+        runtime.pool.clear(&mut runtime.audio).unwrap();
+        for id in &runtime.splash.contexts {
+            runtime.contexts.release_prepared(*id).unwrap();
+        }
+        // ANM can also emit prepared contexts. No effect world was activated
+        // by this component control; use the real preparation-only cleanup.
+        for id in runtime.contexts.active().to_vec() {
+            runtime.contexts.release_prepared(id).unwrap();
+        }
+        session.clear();
+        assert!(runtime.pool.views().is_empty());
+        assert!(session.get(owner).is_none());
+        assert!(runtime.contexts.active().is_empty());
+    }
 }
 
 #[test]

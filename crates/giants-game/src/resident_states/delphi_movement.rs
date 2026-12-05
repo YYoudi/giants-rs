@@ -37,6 +37,10 @@ pub struct Controlled<'a> {
     pub movement: Context<'a>,
     pub landing: Option<&'a mut dyn DelphiLandingServices>,
 }
+pub struct Swimming<'a> {
+    pub targeted: Controlled<'a>,
+    pub splash: &'a mut dyn crate::delphi_water::SplashWorld,
+}
 pub(super) struct Reserve<'a> {
     pub global_seconds: f32,
     pub areas: &'a [crate::object_time::SlowArea],

@@ -2545,6 +2545,21 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December composed targeted/water entry: the owner can now retain both prepared
+resource profiles in one component frame. The actual shared post world/stop sink
+is used once before reserve/items; the ordinary dry and water entries keep their
+guards. The new installed control covers single post timing, real immersion and
+boost, supplied terrain return, following typed-target activation/sequence and
+failed splash sound/no replay. Its sequence clock advances even on empty passes;
+pending source ANM/splash contexts and voices have explicit cleanup. Terrain,
+inventory/perception and request sinks are controlled. This removes an App wiring
+prerequisite, but the normal driver still lacks actual local-target providers,
+proxy drawing and linked consumers. Do not mark the dash or full Delphi goal
+complete from this component control; no new rendered build is claimed.
+Two following physical frames consume the produced movement. Portable Rust
+tests (1,178), eighteen installed Delphi controls, three Delphi App and two Kabuto
+navigation controls pass, together with strict Clippy and 45 Python checks.
+
 5 December shared world guards: the existing Kabuto notification context is now
 shared with Delphi, preserving the old API and decisions. The solo landing adapter
 uses the acquired offline authority branch; damage/owner sound remain unprepared.

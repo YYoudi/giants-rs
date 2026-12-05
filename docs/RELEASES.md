@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## Delphi composed targeted/water entry - 5 December 2026
+
+The component controller now combines swimming/turbo with targeted movement in a
+single owner frame, reusing the actual post world and stop sink without a second
+post-clock subtraction. An installed control checks dry/wet/boost/dry/targeted
+ordering over supplied terrain, sequence clocks and preparation-only cleanup,
+plus retained splash-sound failure and no replay. Inventory/perception and request
+sinks remain controlled. Prototype PS2 attribution remains unknown after fresh
+lookup. Actual App target providers and linked/render consumers remain required;
+this source prerequisite creates no new rendered or download receipt.
+Portable Rust tests (1,178), eighteen installed Delphi controls, three Delphi
+App and two Kabuto navigation controls pass, with strict Clippy and 45 Python
+checks. The extended control also advances two following physical movement frames.
+
 ## Delphi shared world guards - 5 December 2026
 
 The common authority/notification context now serves both Kabuto and Delphi while

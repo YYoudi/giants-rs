@@ -142,6 +142,16 @@ fn prepare_profile(
     g: &giants_formats::global_data::GlobalData,
     movement: bool,
 ) {
+    prepare_complete_profile(session, owner, source, g, movement, false);
+}
+fn prepare_complete_profile(
+    session: &mut Session,
+    owner: Id,
+    source: &crate::scene_resources::SceneResources,
+    g: &giants_formats::global_data::GlobalData,
+    movement: bool,
+    swimming: bool,
+) {
     session.initialize_delphi_physics(owner, g).unwrap();
     let root = std::path::PathBuf::from(std::env::var("GIANTS_DELPHI_ROOT").unwrap());
     let exe = std::env::var_os("GIANTS_DELPHI_EXECUTABLE")
@@ -178,6 +188,18 @@ fn prepare_profile(
                     .sword_target_recovery()
                     .unwrap(),
             )
+            .unwrap()
+    } else {
+        resources
+    };
+    let resources = if swimming {
+        let definitions = crate::delphi_animation_definitions::Definitions::read(&exe).unwrap();
+        resources
+            .with_swimming(definitions.sword_swimming().unwrap())
+            .unwrap()
+            .with_water_requests()
+            .unwrap()
+            .with_swim_boost(definitions.sword_swim_boost().unwrap())
             .unwrap()
     } else {
         resources

@@ -44,6 +44,11 @@ Kabuto context retained as a public reexport. Fresh prototype PS2 lookups retain
 **unknown** attribution for the guards and their dependencies. Offline authority
 and notification have distinct results; this grants no network transport,
 actor-identity conversion, damage execution or ordinary targeted App controller.
+The composed `advance_delphi_targeted_swimming` entry in
+[`resident_states::delphi`](../crates/giants-game/src/resident_states/delphi.rs)
+shares the acquired water/post/reserve/item phases with one post owner. Their
+fresh prototype PS2 lookups retain **unknown** attribution; composing the phases
+assigns no additional native identity, scheduling equivalence or App admission.
 
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the

@@ -22,6 +22,7 @@ enum Entry<'a> {
         primary_tail: Option<TailEntry<'a>>,
         movement: Option<DelphiMovementContext<'a>>,
         landing: Option<&'a mut dyn DelphiLandingServices>,
+        swimming: Option<&'a mut dyn crate::delphi_water::SplashWorld>,
     },
 }
 struct TailEntry<'a> {
@@ -35,6 +36,7 @@ enum TailProfile<'a> {
     Items(crate::delphi_items::Context<'a>),
     Proximity(crate::delphi_proximity::Context<'a>),
     Targeted(DelphiTargetedContext<'a>),
+    TargetedSwimming(DelphiTargetedSwimmingContext<'a>),
 }
 impl TailEntry<'_> {
     fn eligible(&self) -> Result<bool, String> {
@@ -420,6 +422,7 @@ impl Session {
                 primary_tail: None,
                 movement: None,
                 landing: None,
+                swimming: None,
             },
         )
     }
@@ -447,6 +450,7 @@ impl Session {
                 primary_tail: None,
                 movement: None,
                 landing: None,
+                swimming: None,
             },
         )
     }
@@ -475,6 +479,7 @@ impl Session {
                 primary_tail: None,
                 movement: None,
                 landing: None,
+                swimming: None,
             },
         )
     }
@@ -506,6 +511,7 @@ impl Session {
                 primary_tail: None,
                 movement: None,
                 landing: None,
+                swimming: None,
             },
         )
     }
@@ -570,6 +576,29 @@ impl Session {
             services,
         )
     }
+    /// Compose swimming/turbo and targeted movement in one owner frame. The
+    /// actual post world/stop sink is shared once, before reserve and item work.
+    /// Splash requests remain required; this does not supply target perception,
+    /// world transport or ordinary App admission. Prototype PS2 attribution for
+    /// the composed entry remains unknown; existing phase aliases are retained.
+    pub fn advance_delphi_targeted_swimming<'a>(
+        &mut self,
+        id: Id,
+        e: crate::delphi_physical::Environment<'_>,
+        manual: crate::delphi_physical::ManualRotation,
+        context: DelphiTargetedSwimmingContext<'a>,
+        ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+    ) -> Result<crate::delphi_physical::View, String> {
+        self.advance_delphi_tail_profile(
+            id,
+            e,
+            manual,
+            TailProfile::TargetedSwimming(context),
+            ground,
+            services,
+        )
+    }
     fn advance_delphi_tail_profile<'a>(
         &mut self,
         id: Id,
@@ -579,17 +608,29 @@ impl Session {
         ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
         services: &mut crate::actor_animation_phase::Services<'_>,
     ) -> Result<crate::delphi_physical::View, String> {
-        let (context, proximity, movement, landing) = match profile {
-            TailProfile::Items(items) => (items, None, None, None),
+        let (context, proximity, movement, landing, swimming) = match profile {
+            TailProfile::Items(items) => (items, None, None, None, None),
             TailProfile::Proximity(context) => (
                 context.items,
                 Some(context.squared_distance_limit),
                 None,
                 None,
+                None,
             ),
-            TailProfile::Targeted(context) => {
-                (context.items, None, Some(context.movement), context.landing)
-            }
+            TailProfile::Targeted(context) => (
+                context.items,
+                None,
+                Some(context.movement),
+                context.landing,
+                None,
+            ),
+            TailProfile::TargetedSwimming(context) => (
+                context.targeted.items,
+                None,
+                Some(context.targeted.movement),
+                context.targeted.landing,
+                Some(context.splash),
+            ),
         };
         self.advance_delphi_phases(
             id,
@@ -613,6 +654,7 @@ impl Session {
                 }),
                 movement,
                 landing,
+                swimming,
             },
         )
     }
@@ -628,6 +670,7 @@ impl Session {
             return Err("Delphi physical entry during local targeting is unprepared".into());
         }
         let mut swim_controls = None;
+        let mut targeted_swimming = false;
         let mut movement = None;
         let mut landing = None;
         let mut display = None;
@@ -674,7 +717,9 @@ impl Session {
                 primary_tail,
                 movement: owned_movement,
                 landing: owned_landing,
+                swimming,
             } => {
+                targeted_swimming = swimming.is_some();
                 movement = owned_movement;
                 landing = owned_landing;
                 (
@@ -685,7 +730,7 @@ impl Session {
                     reserve,
                     primary_tail,
                     None,
-                    None,
+                    swimming,
                 )
             }
         };
@@ -713,8 +758,9 @@ impl Session {
             || cycle.resources.manual_rotation != manual.is_some()
             || cycle.resources.authored_camera != camera.is_some()
             || cycle.resources.post_physical != post.is_some()
-            || cycle.resources.swim_boost.is_some() != swim_controls.is_some()
-            || cycle.resources.swimming.is_some() != reset.is_some()
+            || cycle.resources.swim_boost.is_some()
+                != (swim_controls.is_some() || targeted_swimming)
+            || cycle.resources.swimming.is_some() != (reset.is_some() || targeted_swimming)
             || cycle.resources.water_requests != splash.is_some()
             || cycle.resources.reserve != reserve.is_some()
             || cycle.resources.primary_tail != primary_tail.is_some()
@@ -933,7 +979,23 @@ impl Session {
                             )?,
                         },
                     }
-                    if let Some(world) = swim_controls.as_deref_mut() {
+                    // The targeted-water entry reuses the actual post world and
+                    // stop sink. Never run both post kernels on the same frame.
+                    let swimming_post = if targeted_swimming {
+                        let context = post
+                            .as_mut()
+                            .ok_or("Delphi targeted swimming post owner absent")?;
+                        Some((&mut *context.world, &mut *context.stop_sound))
+                    } else if let Some(world) = swim_controls.as_deref_mut() {
+                        let stop = &mut *reset
+                            .as_mut()
+                            .ok_or("Delphi swim boost stop consumer absent")?
+                            .stop_sound;
+                        Some((world, stop))
+                    } else {
+                        None
+                    };
+                    if let Some((world, stop)) = swimming_post {
                         let word = crate::delphi_physical::word;
                         let mut state = crate::delphi_post_physical::State {
                             timed_word: f32::from_bits(word(&out.payload, 0xf1c)),
@@ -975,12 +1037,7 @@ impl Session {
                                     .as_mut()
                                     .ok_or("Delphi swim boost sound consumer absent")?
                                     .sound(id, cue),
-                                crate::delphi_swim_turbo::Sound::Stop(cue) => {
-                                    (reset
-                                        .as_mut()
-                                        .ok_or("Delphi swim boost stop consumer absent")?
-                                        .stop_sound)(cue)
-                                }
+                                crate::delphi_swim_turbo::Sound::Stop(cue) => stop(cue),
                             },
                         );
                         out.fields.control_flags = state.controls;
@@ -997,7 +1054,7 @@ impl Session {
                         }
                         result?;
                     }
-                    if let Some(context) = post.as_mut() {
+                    if !targeted_swimming && let Some(context) = post.as_mut() {
                         let word = crate::delphi_physical::word;
                         let mut state = crate::delphi_post_physical::State {
                             timed_word: f32::from_bits(word(&out.payload, 0xf1c)),

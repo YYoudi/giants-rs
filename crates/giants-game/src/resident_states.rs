@@ -33,7 +33,8 @@ mod delphi_local_target;
 mod delphi_movement;
 pub use delphi_movement::{
     Context as DelphiMovementContext, Controlled as DelphiTargetedContext,
-    Services as DelphiMovementServices, View as DelphiMovementView,
+    Services as DelphiMovementServices, Swimming as DelphiTargetedSwimmingContext,
+    View as DelphiMovementView,
 };
 use delphi_movement::{Frame as DelphiMovementFrame, Reserve as DelphiMovementReserve};
 mod ordinary_building;
