@@ -401,6 +401,7 @@ fn delphi_motion(
                         } else {
                             runtime.delphi_landing_contains(ticket, draw.id)
                         }) && draw.frame.colors.iter().any(|c| c[3] > 0.)
+                            && draw.frame.profiles.iter().any(|p| p.alpha > 0.)
                     })
                 });
                 probe.observe_landing(visible, runtime.delphi_landing_has_work(ticket));

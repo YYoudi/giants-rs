@@ -153,7 +153,7 @@ impl State {
                 }
                 self.ground_look_steps += 1;
                 return Ok(Some(Commands {
-                    axes: [if self.ground_look_steps <= 10 { 127 } else { 0 }, 0, 0, 0],
+                    axes: [if self.ground_look_steps <= 5 { 127 } else { 0 }, 0, 0, 0],
                     buttons: 0,
                 }));
             }
@@ -371,12 +371,21 @@ impl State {
             && self.ground_visible >= 12
         {
             self.done = true;
-            println!(
-                "delphi_ground_{phase}_visible ticket={} steps={} visible_frames={} supplied_commands=true os_input=false",
-                self.ticket.unwrap(),
-                self.steps,
-                self.ground_visible
-            );
+            if slide_capture() {
+                println!(
+                    "delphi_ground_slide_capture_ready ticket={} steps={} submitted_frames={} pixels_verified=false supplied_commands=true os_input=false",
+                    self.ticket.unwrap(),
+                    self.steps,
+                    self.ground_visible
+                );
+            } else {
+                println!(
+                    "delphi_ground_{phase}_visible ticket={} steps={} visible_frames={} supplied_commands=true os_input=false",
+                    self.ticket.unwrap(),
+                    self.steps,
+                    self.ground_visible
+                );
+            }
             return;
         }
         if self.ground_air > 0
