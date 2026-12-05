@@ -437,6 +437,18 @@ for _reviewed_kabuto_image in (
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_kabuto_image}.webp'] = _reviewed_kabuto_image
 
 
+# Exact concurrent minimal navigation/mission-scope revisions, reviewed against
+# their already pinned parents. Unknown routes stay unknown; no corpus/ABI data.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18',
+    '3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    'b094f6965b7f60396b62cabdea493af297c88a043dc9abaa97207bd0ad24762a',
+    'b26fc444c044f18cad825828245f6dd9b70834f2893ecda6bedb3e055de7e7d6',
+})
+
+
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
     manifest = Path(root)/'docs/gallery/manifest.json'

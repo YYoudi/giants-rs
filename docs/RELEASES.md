@@ -12,6 +12,13 @@ cycles with live descendants/render owners, and water-jump/re-entry. All old
 mission/draw/audio owners release without missing assets. Earlier sink-start
 logs alone did not establish sustained voice ownership.
 
+The same executable passes both silent development lifecycle endpoints. A
+private ten-file asset-free draft passes receipt, notice and package verification
+with no technical blockers. ZIP SHA256:
+`3cbfa6f9c4eb156c6d3bd7979905f04ea9c8f30d76c6409c15b0d57c7e728323`.
+It remains a private draft; these checks do not certify Delphi interaction or
+native fidelity.
+
 The earlier side capture shows a small rubble fragment; clear dust feedback
 remains visually unverified. Its older build is not continuous-audio evidence.
 See OWNED_DELPHI.md for comparison/test scope and remaining consumers. Geometry
