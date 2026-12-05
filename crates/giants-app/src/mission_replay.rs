@@ -81,6 +81,8 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         app.world_mut().spawn((
             Window {
                 focused: true,
+                resolution: bevy::window::WindowResolution::new(1920, 1080)
+                    .with_scale_factor_override(1.),
                 ..Default::default()
             },
             bevy::window::CursorOptions::default(),
