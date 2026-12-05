@@ -1385,11 +1385,23 @@ fn update(world: &mut World) {
         .resource::<crate::mission_runtime::Runtime>()
         .active_ticket();
     let frontend = world.resource::<crate::frontend_scene::Scene>();
+    // The isolated source-motion control advances real actor callbacks while
+    // intentionally retaining AwaitingRuntime. Its already installed muted
+    // transport uses real sinks at global volume zero; do not strand requests
+    // behind the ordinary admission gate or substitute playback acknowledgments.
+    let kabuto_motion = crate::frontend_scene::kabuto_motion_probe()
+        && world.contains_resource::<crate::cinematic_audio::MutedTransport>()
+        && frontend.flow.phase == giants_game::mission_loading::Phase::AwaitingRuntime
+        && world
+            .resource::<crate::mission_runtime::Runtime>()
+            .kabuto_input_source()
+            .is_some_and(|(ticket, _, _)| ticket == frontend.flow.ticket);
     let paused = !(world
         .resource::<crate::mission_showcase::State>()
         .controls(frontend.flow.phase)
         || owned::requested()
-            && std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("owned-player-inspection"));
+            && std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("owned-player-inspection")
+        || kabuto_motion);
     let effects = frontend.feedback_volume();
     let dt = world.resource::<Time>().delta_secs().min(0.1);
     world.resource_scope(|world, mut engine: Mut<Engine>| {
