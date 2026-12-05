@@ -1137,5 +1137,9 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/delphi_target_cam
 # Reviewed minimal item-access navigation: unknown consumer/command identities.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c525dca67999c8fd5bd08e4ea8461d8292866f23de2f01695bbe81ef213506c5')
 
+# Reviewed concurrent Kabuto contact/shop navigation diffs: qualified unknown
+# source routes only, no corpus/ABI/attribution expansion; exact path and blobs.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({'2a50f87937909339320be261eb47c03215d73a8cee9fd141ccb441fa5fe264da', '74b658c2db5a9f28f7a0f57fb1c90e1b9813ea9bf238394d0284e8eafc1ceeea'})
+
 if __name__ == '__main__':
     main()
