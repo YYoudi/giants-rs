@@ -879,6 +879,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('74b658c2db5a9f28f7
 # Exact parsed-counter/guard binding navigation; the same unknown search route,
 # independent source owners and explicit missing damage/campaign acceptance.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('75aa551ed9758f2f2cce6b41a586d81a211b7da99b5eeee72b1548e028d31fb6')
+# Exact concurrent item-access navigation: qualified unknown names/aliases and
+# scope limitations only, reviewed against its previously pinned parent.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('c525dca67999c8fd5bd08e4ea8461d8292866f23de2f01695bbe81ef213506c5')
 
 # Exact concurrent Delphi camera navigation and independent Rust point reader;
 # only qualified unknown aliases, external scalar metadata and adapter links.
