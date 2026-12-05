@@ -390,6 +390,7 @@ for _reviewed_swim_image in (
     'd991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53',
     '4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147',
     'cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702',
+    'd3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c',
 ):
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_swim_image}.webp'] = _reviewed_swim_image
 
