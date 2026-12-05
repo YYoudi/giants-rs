@@ -564,5 +564,8 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('6564be74147e84c1
 # no new native listing, signature, corpus or attribution status. Exact path/blob.
 REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add('44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553')
 
+# Reviewed local milestone summary: existing probable alias, no new corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a')
+
 if __name__ == '__main__':
     main()

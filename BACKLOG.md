@@ -14,31 +14,36 @@ Do not count mesh removal, an arbitrary actor death or an initial placement as
 the missing producer. The local candidate connects the separate common death
 predicate to live selector4/5 owners and retains command8 marks on constructed
 actors. The real-owner CPU control checks five credits, suppression, one-shot
-consumption, foreign tickets and fresh entry. Rendered candidate03de2cc reaches
-all five real credits and requests Grandpa Borjoyzee, releasing the old Session
-and audio assets. It is not accepted for delivery: the next record's command11
-does not request marker relocation, which the cold player preparation currently
-requires. Acquire and connect explicit fresh-world versus ongoing-player entry;
-do not fabricate a marker or replace a missing continuation with a default pose.
-Also bind current platform projections after building changes: an active Ripper
-effect reaches the stale static-footprint barrier and suspends its actor.
-The recorded failed runs remain evidence; main and the preview are unchanged.
+consumption, foreign tickets and fresh entry. The harmonized local rendered
+candidate reaches five unique credits, drawn source notice, the next ordinary
+Grandpa Borjoyzee record and a real profile write. Its actual outgoing Mecc pose
+is bound to the exact next request; no marker is fabricated. Ordinary player
+queries and Ripper effects now share the canonical Session current-pub platform
+producer from main. The combined installed platform control passes.
 
-Local follow-up connects distinct marker/world/continuation origins and a
-ticket/request-bound no-film pose handoff. Installed Borjoyzee resource entry
-and marker-override controls pass; post-film no-marker continuation and full
-native player/world state remain unbound. The Ripper-effect failure is isolated
-to the pub's real body publication, not barracks health geometry: a current
-Raster3 provider now consumes that actual body and preserves other platform
-barriers. Its installed High Village composition and real-height regression
-pass. Rebuild and rerun the full rendered path, cleanup/re-entry and same-build
-regressions before accepting or publishing this follow-up.
+Delivery remains pending the same-executable regression suite and publication.
+New ordinary NPC combat exposed deficiencies in the supplied test pilot: previous
+runs died while ignoring enemies, oscillated jet input until the audio queue
+refused admission, or stalled on terrain during a Vimp pursuit. Those runs remain
+failed evidence. The pilot now supplies aimed defensive fire, hysteretic thrust
+and the existing terrain escape controls without changing health, poses, damage,
+mission counts or ordinary gameplay. Recheck Starving, The Wife, RoadHome,
+High Village, incomplete objectives, cancellation/re-entry and fresh Borjoyzee
+entry on the executable including the latest reviewed main NPC changes before
+publishing. Main and the downloadable preview do not yet contain this delivery.
+Full native world/player continuity, post-film no-marker starts and persistent
+inventory/health/checkpoints remain open.
 
 Use the central method in docs/MISSION_PROGRESSION.md. Separate authored rules,
 live producers, one-shot credit/notices and completion transport. Acquire each
 missing producer from prototype PS2 navigation and the exact PC reference, then
 connect it to normal controls. Reuse shared services across missions rather than
 mission-name branches or a speculative general script VM.
+
+Remaining continuity owners include post-film no-marker placement, cross-world
+entry, actual checkpoint/retry restoration, health/inventory and persistent
+world state. An owned outgoing pose is not a native save-game implementation.
+Do not silently expand the admitted same-world no-film transport to these cases.
 
 Acceptance: complete the selected source objective, source notice and actual
 following record; play only films actually declared by those records. Check

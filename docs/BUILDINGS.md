@@ -1,5 +1,22 @@
 # Ordinary building collision and damage integration
 
+## Shared authored mission-death producer
+
+The mission runtime retains command8 marks on real constructed owners and can
+evaluate the separate common death predicate on the canonical health/retirement
+state of admitted class1226 selector4/5 barracks. This is separate from the stock
+counter excluded by their normal hit callback. It consumes each mission mark
+once and shares the objective counter/notice/completion transport with other
+acquired producers. It does not infer a target from a model name or count a
+Ripper NPC death as a barracks objective.
+
+See [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md) for the current rendered
+High Village proof, prototype PS2 attribution limits and explicit player-entry
+providers. Other building families, stock/spawn callbacks, death producers and
+full native world persistence retain their own prerequisites in BACKLOG.md.
+The constructor, health geometry, hit, audio and effect services below remain
+separate owners.
+
 ## Guard barracks in preview .12.04.1
 
 The declared Story4 mission2 class686 shares the canonical constructor, first

@@ -29,17 +29,31 @@ or completion. Mission credit is wired in normal gameplay without these flags;
 this option only drives and observes the acceptance run. Keep OS input and full
 native fidelity separate.
 
+Campaign-changing pilots require a real frontend profile. For an isolated user
+directory, first launch the ordinary menu without replay flags, then run the
+pilot with that same `--user-data-root`. This uses the normal profile creation
+and persistence services. A catalog-only replay into an empty directory can
+reach the next scene but fail to save progression; retain that failed report,
+and do not treat scene entry alone as persistence acceptance.
+
 Player-start checks use `cargo test --locked -p giants-game player_start
 --target x86_64-pc-windows-gnu`. With `GIANTS_BUILDING_ROOT` set, the ignored
 `installed_mecc_entry_respects_no_marker_and_requested_marker_sources` control
 uses actual Borjoyzee resources and a supplied continuation pose; it does not
 prove gameplay or complete native continuity. The synthetic
-`current_pub_query_uses_real_height_and_preserves_static_platform_guards` checks
-actual Raster3 sampling and late-body/current-receipt barriers. With
+`a_pub_shaped_collider_cannot_supply_an_absent_body_owner` rejects a collider
+without its canonical pub. With `GIANTS_BUILDING_ROOT` set, the ignored
+`installed_pub_platform_requires_current_geometry_and_same_canonical_owner`
+checks actual current geometry and stale-session rejection. With
 `GIANTS_NPC_ROOT` set, the ignored App control
 `installed_high_village_effect_platforms_match_current_scene` constructs and
 advances the actual ordinary pub before binding its current platform geometry.
 That control supplies clock samples and has no GPU/OS acceptance.
+
+The exclusive supplied objective pilots share normal look/fire/retreat commands
+against actual nearby live Rippers. A carried player first leaves an actual
+support through the existing return pilot. This changes acceptance inputs only;
+ordinary gameplay gains no automatic aiming, damage, health or mission credit.
 
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:

@@ -221,7 +221,7 @@ producers to acquire and connect before publication.
 
 ### Explicit player entry and current platform providers
 
-The next local candidate distinguishes player start origins in
+Player preparation distinguishes start origins in
 `player_start::Origin`: a real mission marker, an ordered world command39/index0
 declaration, or the actual outgoing Mecc pose. Command11 still owns the character,
 team and relocation request. A nonzero relocation word retains the existing
@@ -245,15 +245,40 @@ attribution routes. Detailed PC aliases/controls stay private.
 The effect failure is reproduced by actual ordinary pub initialization, without
 destroying a barracks: platform candidates and ordinary solids are different
 cohorts. Publishing class53/state7's body adds its real current geometry, flags
-and slightly different height. The candidate now binds its existing Raster3
-query profile to actual current triangles and re-rasterizes them, preserving XY
-shape/topology, identity, parent, model and collision profile. The binding receipt
-borrows that exact body cohort. Other platform mutations, absent/duplicate bodies,
+and slightly different height. The harmonized implementation uses the canonical
+`Session::ordinary_building_platform` producer introduced on main, shared by
+ordinary player queries and Ripper effects. `refresh_current_pubs` binds its
+actual current triangles, acquired footprint policy and identity to the matching
+canonical body and session. The earlier independent collider-only projection is
+removed. Other static platform mutations, absent/duplicate or stale owners,
 unresolved footprints and unknown profiles retain their barriers. Existing
-unresolved candidates and source query order remain intact. This is a current
+source query order and unresolved candidates remain intact. This is a current
 typed query projection, not full native footprint allocation, neighbor mutation
-or world scheduling. Installed source-owner controls and a real-height query
-regression pass; full rendered progression on the combined executable is pending.
+or world scheduling. Installed source-owner controls pass after the merge.
+
+Harmonized local runtime `7d7d82e5dd62f19c1c2458f65483b13841e70753`, GNU executable
+`c8445b4efc5eb368b290d20b0edb7eb8dfc53091bc13b368eb243c483483561f`,
+passes the rendered five-target path and the actual next ordinary Borjoyzee
+entry. Credits are unique and ordered one through five; the outgoing position
+is consumed exactly, the actual profile write succeeds, and the old Session,
+audio and message labels are released. The source notice reaches a drawn label;
+native font raster and timing remain separate. High Village declares no completion
+film, so this path invents none. Same-build regressions and publication remain
+the delivery prerequisites recorded in BACKLOG.md.
+
+Retain the failed intermediate runs. One lost the Mecc because the supplied
+building pilot ignored live enemies; its replacement supplies normal look,
+pistol and retreat commands against actual live nearby Rippers, with no damage,
+pose or mission-state writes. Another reached the next player but lacked a real
+profile and failed the progression write. The accepted reprise first launched
+the ordinary menu on the same executable and user directory to create the real
+profile; it did not fabricate a saved profile or waive the failure. No manual
+Windows input or complete native campaign continuity is established.
+
+This harmonized run retains one unsupported enemy radial-blast consumer with
+no success acknowledgement. Its presence does not invalidate the independently
+completed five building objectives or implement that missing combat producer. Active radial/peer-hit/Vimp-alert services,
+complete NPC effects and full native world/player persistence remain open.
 
 The PC proximity service consumes a destination once. Mark4 first compares the
 actual carried resource with the selected slot's signed quota. Accumulated
