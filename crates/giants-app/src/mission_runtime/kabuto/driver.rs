@@ -126,7 +126,7 @@ impl Driver {
             .ok_or("Kabuto driver owner absent")?
             .attachment
             .is_some();
-        if !session.begin_kabuto_motion_history(owner, number, frame.commands)? {
+        if !session.begin_kabuto_world_frame(owner, number, frame.commands)? {
             return Err("Kabuto source driver did not acquire fresh history".into());
         }
         factory.advance_motion_prefix(
@@ -363,7 +363,7 @@ mod tests {
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real foot texture/mesh assets and current scalar, no GPU/pixel or ordinary input acceptance"]
-    fn source_kabuto_driver_walks_and_constructs_owned_contact_impacts() {
+    fn source_kabuto_driver_walks_with_current_position_history() {
         check_source_driver(true, true, false);
     }
     #[test]
@@ -517,13 +517,15 @@ mod tests {
             }
             let mut monitored=Capture {inner:&mut events,seen:vec![]};
             let initial = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
-            let steps=if long_idle {1200} else if rendered_assets {900} else if forward {21} else {20};
+            let steps=if long_idle {1200} else if rendered_assets || forward {900} else {20};
             let started=std::time::Instant::now();
             let mut first_model=None;
+            let mut first_foot_frame=None;
             for step in 1..=steps {
                 if let Some(projection)=projection.borrow_mut().as_mut() {projection.begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();}
                 let commands = if forward { [0,0,32,0,0,0,0,0] } else { [0;8] };
                 let expected_gain=giants_game::kabuto_size::camera_gain(session.get(owner).unwrap().seed.storage.data().unwrap()).unwrap();
+                let history=session.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
                 let result = driver
                     .advance(
                         &factory,
@@ -546,8 +548,8 @@ mod tests {
                         &mut sound,
                         &mut monitored,
                     );
-                let expected_failure = if forward && !rendered_assets && step==21 {
-                    Some(("Kabuto foot projection renderer not connected",20))
+                let expected_failure = if forward && !rendered_assets && result.is_err() {
+                    Some(("Kabuto foot projection renderer not connected",step-1))
                 } else {None};
                 if let Some((expected,last)) = expected_failure {
                     let error = result.err().expect("required event must refuse");
@@ -590,6 +592,15 @@ mod tests {
                     let error=player_body::Prepared::from_kabuto_frame_cached(plan.resources(),&mut replaced,replacement,step,&mut driver.body_model).err().unwrap();
                     assert!(error.contains("body model cache belongs to another"),"{error}");
                     replaced.clear();
+                }
+                let current=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
+                assert_eq!(current.current.map(f32::to_bits),history.position.map(f32::to_bits),"model speed must use the actual preceding frame pose");
+                assert_eq!(current.previous.map(f32::to_bits),history.current.map(f32::to_bits));
+                if [1,237,steps].contains(&step) {
+                    let before=(current.current.map(f32::to_bits),current.previous.map(f32::to_bits));
+                    assert!(session.begin_kabuto_world_frame(owner,step,commands).is_err());
+                    let current=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
+                    assert_eq!((current.current.map(f32::to_bits),current.previous.map(f32::to_bits)),before,"rejected history replay cannot copy positions again");
                 }
                 assert!(body.current(&session));
                 assert!(camera.current(&session));
@@ -634,9 +645,10 @@ mod tests {
                         assert!(facing_changed,"real center facing consumes the supplied current camera");
                     }
                 }
-                if rendered_assets && forward && step==21 {
+                if rendered_assets && forward && !monitored.seen.is_empty() && first_foot_frame.is_none() {
+                    first_foot_frame=Some(step);
                     assert_eq!(monitored.seen.last().copied(),Some((Some(session.kabuto_group(owner).unwrap().motion_prefix().model),expected_gain)));
-                    eprintln!("First actual source foot packet completed with gain={expected_gain} and no required impact creation");
+                    eprintln!("First actual source foot packet at frame={step} completed with gain={expected_gain}");
                 }
                 if !forward {
                     assert!(factory.continue_held_actions(&mut session,owner,step).is_err(),"completed caller continuation must reject replay");
@@ -651,14 +663,15 @@ mod tests {
             if rendered_assets {
                 if forward {
                     assert!(draw_calls.get()>2,"continuous source walk must submit both feet across animation cycles");
-                    assert!(driver.impact_retired >= 7,"continuous walking must outlive a real impact family");
+                    assert!(first_foot_frame.is_some(),"actual walk must reach its source foot callback");
                 }
                 assert_eq!(driver.number,if long_idle {1200} else {900});
                 assert_eq!(driver.impact_retired % 7,0);
                 assert_eq!(driver.impact_report.as_ref().unwrap().number,driver.number);
                 let projection=projection.borrow();
                 let families=projection.as_ref().unwrap().impact_families();
-                if forward {assert!(!families.is_empty(),"walk must reach real impact births");}
+                // Positive impacts depend on actual speed/slope. A flat walk
+                // must not fabricate a family merely to exercise retirement.
                 for family in families {
                     if session.get(family.center).is_none() {
                         assert!(family.children.iter().all(|id| session.get(*id).is_none()));

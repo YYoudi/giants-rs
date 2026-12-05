@@ -4545,6 +4545,15 @@ mod tests {
                             assert!(runtime.kabuto_audio_view(ticket+1).is_none());
                             assert!(candidate.eye.into_iter().all(f32::is_finite));
                         }
+                        // Independent positive-birth renderer fixture. The
+                        // preceding ordinary flat walk must not manufacture
+                        // impacts from accumulated displacement/false speed.
+                        let active=runtime.active.as_mut().unwrap();
+                        let position=active.resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
+                        projection.borrow_mut().construct_impact_for_installed_control(
+                            &mut active.resident_states,position,1.,&mut active.cinematic_epoch).unwrap();
+                        runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {axes:[0;4],buttons:0},
+                            1./120.,1.,false,&mut sound,&mut events)?;
                         let asset=runtime.active.as_ref().unwrap().payload.world.as_ref().unwrap().clone();
                         runtime=crate::mission_npc_scene::check_render_assets(
                             std::mem::take(&mut runtime),asset,

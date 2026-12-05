@@ -287,6 +287,22 @@ impl State {
         })
     }
     #[cfg(test)]
+    pub(crate) fn construct_impact_for_installed_control(
+        &mut self,
+        session: &mut giants_game::resident_states::Session,
+        position: [f32; 3],
+        amount: f32,
+        epoch: &mut giants_game::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        let mounted = self.mounted.as_mut().ok_or("impact control not mounted")?;
+        let family = mounted
+            .impact_factory
+            .construct(session, position, amount, epoch)
+            .map_err(|error| error.error)?;
+        mounted.impact_families.push(family);
+        Ok(())
+    }
+    #[cfg(test)]
     pub(crate) fn vertex_count(&self) -> usize {
         self.mounted.as_ref().map_or(0, |m| m.vertices.len())
     }
