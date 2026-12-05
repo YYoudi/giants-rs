@@ -263,6 +263,18 @@ impl Runtime {
             .and_then(|entry| entry.motion.as_ref())
             .is_some_and(|driver| driver.slide_contains(id))
     }
+    pub(crate) fn delphi_slide_particles(&self, ticket: u64) -> Option<&[ActorId]> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        Some(
+            active
+                .payload
+                .delphi_entry
+                .as_ref()?
+                .motion
+                .as_ref()?
+                .slide_particles(),
+        )
+    }
     pub(crate) fn delphi_slide_emitter(&self, ticket: u64) -> Option<ActorId> {
         let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
         let driver = active.payload.delphi_entry.as_ref()?.motion.as_ref()?;

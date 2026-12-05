@@ -42,6 +42,9 @@ pub(crate) struct State {
     missing_release_assets: usize,
 }
 impl State {
+    pub(crate) fn contains(&self, ticket: u64, id: Id) -> bool {
+        self.ticket == Some(ticket) && self.objects.contains_key(&id)
+    }
     pub(crate) fn lifecycle(&self) -> (Option<u64>, usize, usize, usize) {
         (
             self.ticket,

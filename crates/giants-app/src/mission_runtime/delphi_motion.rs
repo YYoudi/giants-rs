@@ -152,6 +152,9 @@ impl Driver {
     pub fn slide_contains(&self, id: ActorId) -> bool {
         self.landing.contains_slide(id)
     }
+    pub fn slide_particles(&self) -> &[ActorId] {
+        self.landing.slide_particles()
+    }
     pub fn slide_emitter(&self) -> Option<ActorId> {
         self.landing.slide_emitter()
     }

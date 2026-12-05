@@ -23,6 +23,10 @@ fn delphi_boost_cycles() -> bool {
 fn delphi_slide_cycles() -> bool {
     std::env::var("GIANTS_DELPHI_SLIDE_CYCLES").as_deref() == Ok("2")
 }
+fn delphi_slide_particle_cycles() -> bool {
+    delphi_slide_cycles()
+        && std::env::var("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").as_deref() == Ok("particles")
+}
 pub(crate) fn kabuto_body_inspection_replay() -> bool {
     matches!(
         std::env::var("GIANTS_MISSION_REPLAY").as_deref(),
@@ -317,6 +321,14 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
                 .contains_resource::<crate::cinematic_audio::MutedTransport>()
         {
             return Err("Delphi slide cycles require exclusive ground-slide commands, value2 and real muted transport".into());
+        }
+        if std::env::var_os("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").is_some()
+            && !matches!(
+                std::env::var("GIANTS_DELPHI_SLIDE_CANCEL_PHASE").as_deref(),
+                Ok("emitter" | "particles")
+            )
+        {
+            return Err("Delphi slide cancellation phase must be emitter or particles".into());
         }
         cycles = 2;
     }
@@ -615,7 +627,7 @@ fn drive(
                             return;
                         }
                         assert!(
-                            (if delphi_slide_cycles() {
+                            (if delphi_slide_cycles() && !delphi_slide_particle_cycles() {
                                 // Early cancellation can precede both births.
                                 removed >= replay.last_particle_release
                             } else {
@@ -626,7 +638,9 @@ fn drive(
                         replay.last_particle_release = removed;
                         replay.completed += 1;
                         replay.since = 0.;
-                        let kind = if delphi_slide_cycles() {
+                        let kind = if delphi_slide_particle_cycles() {
+                            "slide_particle"
+                        } else if delphi_slide_cycles() {
                             "slide"
                         } else if delphi_boost_cycles() {
                             "boost"
@@ -721,7 +735,29 @@ fn drive(
                     let (ticket, objects, _, _) = particles.lifecycle();
                     let boost = delphi_boost_cycles();
                     let slide = delphi_slide_cycles();
-                    if slide {
+                    let slide_particles = delphi_slide_particle_cycles();
+                    if slide_particles {
+                        let Some(owners) = runtime.delphi_slide_particles(frontend.flow.ticket)
+                        else {
+                            return;
+                        };
+                        let drawn = owners
+                            .iter()
+                            .filter(|&&id| particles.contains(frontend.flow.ticket, id))
+                            .count();
+                        if drawn == 0
+                            || runtime.delphi_slide_emitter(frontend.flow.ticket).is_some()
+                            || audio.ticket != Some(frontend.flow.ticket)
+                            || audio.actor_active != 0
+                        {
+                            return;
+                        }
+                        println!(
+                            "delphi_slide_particle_cycle_owners_observed ticket={} source_particles={} draw_owners={drawn} no_live_emitter=true supplied_commands=true os_input=false",
+                            frontend.flow.ticket,
+                            owners.len()
+                        );
+                    } else if slide {
                         let Some(emitter) = runtime.delphi_slide_emitter(frontend.flow.ticket)
                         else {
                             return;
@@ -738,12 +774,14 @@ fn drive(
                     }
                     if (!slide && !boost && (ticket != Some(frontend.flow.ticket) || objects == 0))
                         || boost && runtime.delphi_swim_boost_state().ok() != Some((true, 40))
-                        || audio.actor_started == 0
-                        || audio.actor_active == 0
+                        || (!slide_particles
+                            && (audio.actor_started == 0 || audio.actor_active == 0))
                     {
                         return;
                     }
-                    let kind = if slide {
+                    let kind = if slide_particles {
+                        "slide_particle"
+                    } else if slide {
                         "slide"
                     } else if boost {
                         "boost"

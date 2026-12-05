@@ -32,6 +32,9 @@ impl Effects {
     pub fn contains_slide(&self, id: ActorId) -> bool {
         self.particles.contains(&id)
     }
+    pub fn slide_particles(&self) -> &[ActorId] {
+        &self.particles
+    }
     pub fn slide_emitter(&self) -> Option<ActorId> {
         (self.failure.is_none() && self.slide.is_some() && self.sliders.len() == 1)
             .then(|| self.sliders[0].0)
