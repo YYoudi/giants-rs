@@ -98,11 +98,10 @@ impl State {
         }
         for key in &self.program.death_targets {
             if let Some(previous) = self.consumed_deaths.get(key) {
-                if session
-                    .declaration(*key)
-                    .or_else(|| session.retired_declaration(*key))
-                    != Some(*previous)
-                {
+                let live = session.declaration(*key) == Some(*previous)
+                    && session.get(*previous).is_some();
+                let retired = session.retired_declaration(*key) == Some(*previous);
+                if !live && !retired {
                     return Err(
                         "consumed objective owner lost without matching retirement history".into(),
                     );
