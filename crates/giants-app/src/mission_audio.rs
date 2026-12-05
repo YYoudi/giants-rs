@@ -84,6 +84,7 @@ pub(crate) struct ProbeStatus {
     pub active_loop: bool,
     pub actor_started: u32,
     pub actor_active: usize,
+    pub actor_owners: Vec<giants_game::resident_states::Id>,
 }
 
 pub struct Plugin;
@@ -1369,6 +1370,17 @@ fn update(world: &mut World) {
                 ticket: Some(mounted.ticket),
                 active_loop,
                 actor_started: mounted.actor_started,
+                actor_owners: mounted
+                    .voices
+                    .values()
+                    .filter(|v| {
+                        v.started
+                            && world
+                                .get::<AudioSink>(v.entity)
+                                .is_some_and(|s| !s.empty() && !s.is_paused())
+                    })
+                    .filter_map(|v| v.actor_owner)
+                    .collect(),
                 actor_active: mounted
                     .voices
                     .values()

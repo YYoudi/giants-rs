@@ -32,6 +32,10 @@ impl Effects {
     pub fn contains_slide(&self, id: ActorId) -> bool {
         self.particles.contains(&id)
     }
+    pub fn slide_emitter(&self) -> Option<ActorId> {
+        (self.failure.is_none() && self.slide.is_some() && self.sliders.len() == 1)
+            .then(|| self.sliders[0].0)
+    }
     pub fn requests(&mut self, owner: ActorId) -> Requests<'_> {
         Requests {
             pending: &mut self.pending,

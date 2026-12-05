@@ -20,6 +20,9 @@ fn delphi_splash_cycles() -> bool {
 fn delphi_boost_cycles() -> bool {
     std::env::var("GIANTS_DELPHI_BOOST_CYCLES").as_deref() == Ok("2")
 }
+fn delphi_slide_cycles() -> bool {
+    std::env::var("GIANTS_DELPHI_SLIDE_CYCLES").as_deref() == Ok("2")
+}
 pub(crate) fn kabuto_body_inspection_replay() -> bool {
     matches!(
         std::env::var("GIANTS_MISSION_REPLAY").as_deref(),
@@ -298,6 +301,22 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
                 .contains_resource::<crate::cinematic_audio::MutedTransport>()
         {
             return Err("Delphi boost cycles require exclusive active-boost command probe, value2 and real muted transport".into());
+        }
+        cycles = 2;
+    }
+    if let Ok(value) = std::env::var("GIANTS_DELPHI_SLIDE_CYCLES") {
+        if value != "2"
+            || !crate::mission_player::delphi_probe::enabled()
+            || std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() != Ok("ground-slide")
+            || std::env::var_os("GIANTS_DELPHI_SPLASH_CYCLES").is_some()
+            || std::env::var_os("GIANTS_DELPHI_BOOST_CYCLES").is_some()
+            || building_interaction_probe()
+            || ripper_cancellation_cycles()
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>()
+        {
+            return Err("Delphi slide cycles require exclusive ground-slide commands, value2 and real muted transport".into());
         }
         cycles = 2;
     }
@@ -582,7 +601,7 @@ fn drive(
                     && players.is_empty()
                     && cinematic.is_none()
                 {
-                    if delphi_splash_cycles() || delphi_boost_cycles() {
+                    if delphi_splash_cycles() || delphi_boost_cycles() || delphi_slide_cycles() {
                         let particles = particles
                             .as_deref()
                             .expect("Delphi cycles require the common particle consumer");
@@ -591,17 +610,25 @@ fn drive(
                             || objects != 0
                             || audio.ticket.is_some()
                             || audio.actor_active != 0
+                            || !audio.actor_owners.is_empty()
                         {
                             return;
                         }
                         assert!(
-                            removed > replay.last_particle_release && missing == 0,
+                            (if delphi_slide_cycles() {
+                                // Early cancellation can precede both births.
+                                removed >= replay.last_particle_release
+                            } else {
+                                removed > replay.last_particle_release
+                            }) && missing == 0,
                             "Delphi particle owned assets did not release cleanly"
                         );
                         replay.last_particle_release = removed;
                         replay.completed += 1;
                         replay.since = 0.;
-                        let kind = if delphi_boost_cycles() {
+                        let kind = if delphi_slide_cycles() {
+                            "slide"
+                        } else if delphi_boost_cycles() {
                             "boost"
                         } else {
                             "splash"
@@ -665,23 +692,48 @@ fn drive(
                 && environment.presentation_ready()
                 && pipelines.0
             {
-                if crate::mission_player::delphi_probe::enabled() && !delphi_probe.done {
+                if crate::mission_player::delphi_probe::enabled()
+                    && !delphi_probe.done
+                    && !delphi_slide_cycles()
+                {
                     return;
                 }
-                if delphi_splash_cycles() || delphi_boost_cycles() {
+                if delphi_splash_cycles() || delphi_boost_cycles() || delphi_slide_cycles() {
                     let particles = particles
                         .as_deref()
                         .expect("Delphi cycles require the common particle consumer");
                     let (ticket, objects, _, _) = particles.lifecycle();
                     let boost = delphi_boost_cycles();
-                    if (!boost && (ticket != Some(frontend.flow.ticket) || objects == 0))
+                    let slide = delphi_slide_cycles();
+                    if slide {
+                        let Some(emitter) = runtime.delphi_slide_emitter(frontend.flow.ticket)
+                        else {
+                            return;
+                        };
+                        if audio.ticket != Some(frontend.flow.ticket)
+                            || !audio.actor_owners.contains(&emitter)
+                        {
+                            return;
+                        }
+                        println!(
+                            "delphi_slide_cycle_emitter_observed ticket={} actor={emitter:?} actual_sink_owner=true supplied_commands=true os_input=false",
+                            frontend.flow.ticket
+                        );
+                    }
+                    if (!slide && !boost && (ticket != Some(frontend.flow.ticket) || objects == 0))
                         || boost && runtime.delphi_swim_boost_state().ok() != Some((true, 40))
                         || audio.actor_started == 0
                         || audio.actor_active == 0
                     {
                         return;
                     }
-                    let kind = if boost { "boost" } else { "splash" };
+                    let kind = if slide {
+                        "slide"
+                    } else if boost {
+                        "boost"
+                    } else {
+                        "splash"
+                    };
                     println!(
                         "delphi_{kind}_cycle_cancel_requested ticket={} particle_objects={objects} actor_voices={} actual_boost={boost} supplied_menu_request=true os_input=false",
                         frontend.flow.ticket, audio.actor_active

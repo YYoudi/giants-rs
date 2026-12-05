@@ -263,6 +263,14 @@ impl Runtime {
             .and_then(|entry| entry.motion.as_ref())
             .is_some_and(|driver| driver.slide_contains(id))
     }
+    pub(crate) fn delphi_slide_emitter(&self, ticket: u64) -> Option<ActorId> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        let driver = active.payload.delphi_entry.as_ref()?.motion.as_ref()?;
+        let id = driver.slide_emitter()?;
+        (active.resident_states.smoke_effect_stopped(id) == Some(false)
+            && active.resident_states.retained_emitter_sound(id).is_some())
+        .then_some(id)
+    }
     pub(crate) fn advance_delphi_landing_world(
         &mut self,
         ticket: u64,
