@@ -396,6 +396,23 @@ for _reviewed_swim_image in (
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_swim_image}.webp'] = _reviewed_swim_image
 
 
+# Exact concurrent navigation prose and the handwritten mode70 continuation.
+# No listing export or broader decompiler-label exemption.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('cde5afc3277c7b48e0295f540b5e1690a4cf81c7e9e54e107d33f478bea25699')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('b7d4012cc2d7d0223de1652ab291f206a37633f8de447cb2b1d9ee7a3e764a77')
+REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/ripper_primary_turn.rs'].add('f5686c820cffe2a42ab833bb9de5e45db8dbc0fe3fc4c220fa0b39deaa3d8347')
+# Concurrent Bevy Delphi display copies pinned by manifest31c48c5; visually
+# reviewed, VP8-only and without embedded metadata. Other checks remain active.
+REVIEWED_HISTORICAL_IMAGES.update({
+    'docs/gallery/media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp':
+        '1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f',
+    'docs/gallery/media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp':
+        'ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97',
+    'docs/gallery/media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp':
+        'e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a',
+})
+
+
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
     manifest = Path(root)/'docs/gallery/manifest.json'
