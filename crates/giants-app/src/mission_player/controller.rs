@@ -2321,9 +2321,26 @@ pub(super) fn update(
                             let view = controller.state.camera().0.view;
                             let ticket = controller.ticket;
                             let step = u64::from(controller.steps);
-                            let frame = controller.state.enemy_hit_frame()?;
-                            let sounds = runtime
-                                .advance_normal_rippers_with_player(ticket, step, frame, device)?;
+                            let mut building_hits = Vec::new();
+                            let result = runtime.advance_normal_rippers_with_player(
+                                ticket,
+                                step,
+                                controller.state.enemy_hit_frame()?,
+                                &mut building_hits,
+                                device,
+                            );
+                            // Deliver reached house damage/geometry/audio even
+                            // if a later independent NPC continuation refuses.
+                            for hit in building_hits {
+                                controller.state.apply_building_hit(&hit)?;
+                                audio.building.write(hit.update);
+                                for event in hit.sounds {
+                                    audio
+                                        .local
+                                        .write(crate::mission_audio::Request { ticket, event });
+                                }
+                            }
+                            let sounds = result?;
                             runtime.retain_normal_ripper_sounds(ticket, sounds)?;
                             runtime.prepare_ripper_impact_geometry(view)?;
                             Ok(())

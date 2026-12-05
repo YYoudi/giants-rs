@@ -1468,6 +1468,7 @@ impl Runtime {
         ticket: u64,
         step: u64,
         frame: crate::mecc_dev_scene::EnemyFrame<'_>,
+        building_hits: &mut Vec<crate::mission_buildings::HitResult>,
         device: &mut (
                  impl giants_game::actor_retirement::Services
                  + giants_game::resident_states::MeccImpactVoice
@@ -1523,6 +1524,9 @@ impl Runtime {
             &mut rippers::combat::Normal {
                 owner,
                 receiver: frame.receiver,
+                houses: frame.houses,
+                building_hits,
+                camera: frame.camera,
                 device,
                 globals: globals.as_mut(),
                 guard_binding,

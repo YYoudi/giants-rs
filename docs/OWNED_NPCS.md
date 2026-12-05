@@ -9,6 +9,145 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Held-player parent in ordinary enemy projectile scenes, 5 December 2026
+
+Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256
+`3afaeffb65dddf2d10d363e1a8c2a37e60379d98f54f919ccb7d52c2cc2c07f9`,
+projects the actual held Mecc parent into the ordinary query registry. It
+requires the acquired current world-lock affine and canonical controlled step;
+a presentation link alone, stale pose, missing parent, foreign owner or ambiguous
+attachment never supplies a collision binding. Parent query keys remain distinct
+from Session serials. The original owner/parent exclusion is unchanged.
+
+Eight original-PC candidate-branch controls use supplied owner/parent identities,
+without replacing a callee or asserting live list/hold/pose admission. The fresh
+prototype PS2 lookup remains **unknown**, with no new confirmed name. A synthetic
+control checks the current lock, marked parent retention until actual release,
+stale-step rejection, missing-parent rejection and foreign tickets. All 1,163
+workspace tests pass (338 installed controls ignored), with strict all-target
+Clippy and formatting.
+
+The 214.718-second rendered Story1 control observes actual source path movement,
+Mecc held by the large Ripper, and shots227/228 entering current-scene flight at
+steps10197/10212 during the real hold. No scene-parent mismatch occurs. The same
+large Ripper inflicts a real 25-point kind3 throw injury, then dies from ordinary
+pistol hits while holding Mecc; core corpse retirement and one zero-entity menu
+return follow. The full verdict remains **false**: a classic Ripper reaches the
+unsupported held-Mecc kind3 adapter at step14043, and one shot refuses its actual
+NPC target ownership profile. The second mission request is not a second accepted
+encounter. The run has 41 launches and 35 completed declared contacts; no mission
+credit is inferred. Death FX skip, health-item primary/rendering and other maps
+still need their actual consumers and rendered validation.
+
+The same executable passes a 230.078-second The Wife regression: two large-Ripper
+pistol deaths, two core corpse retirements, three launches, no actor quarantine
+and two zero-entity menu returns. Both audio releases have zero assets but report
+pending=true; this does not establish complete audio retirement. No Mecc injury
+is observed in this particular regression. Its inspected final image is the
+mission selection menu. These controls supply ordinary commands, not Windows
+input. The older reciprocal injury and active-image receipts below stay distinct.
+No competing preview download is published; the full Ripper goal remains active.
+
+### State0 no-shot contact connection, 5 December 2026
+
+Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256
+`02ea5dc20b8cb6e1151f953dab86e179060674e6c29b04e927d3317c14027ff9`,
+connects the existing state0 surface owner to ordinary positive enemy-shot
+contacts. Actual collision keys and placed headers stay separate from drawing
+byte offsets. The actual descriptor has no shot callback; this connection adds
+no health, Resident, FX, geometry mutation or pistol serial. Configured health
+alone grants no damage policy. State7 pubs and missing owners remain excluded.
+
+Eight private exact-PC controls execute the positive callback, generic dispatcher,
+actual state0 descriptor and terminal without callback/terminal substitutions.
+Independent descriptor inspection establishes the absent callback. Supplied
+headers and world guards remain external. Fresh prototype PS2 lookups remain
+**unknown**, with no new confirmed name. Synthetic controls check guards, unchanged
+health/RNG and common projectile retirement. The installed actual-surface/shot-
+constructor control passes; its incoming request is supplied, not a collision.
+The workspace passes 1,162 synthetic tests, with 338 installed controls ignored,
+strict workspace/all-target Clippy and formatting. Python/site checks also pass.
+
+The 131.265-second Story1 rendered combat control reaches four actual state0
+contacts and twenty-two completed declared contacts, with zero projectile
+quarantines. The large Ripper moves and its actual class232 shot injures Mecc
+for 20 with controller recoil. The full verdict is **false**: a classic Ripper
+then reaches the unsupported fragmented Mecc death consumer, before any NPC
+death, capture or menu acceptance. This failure is retained, not converted to
+readiness. The exact binary's separate 296.797-second held-combat control
+observes source path movement on both entries, a class232 injury, one large-
+Ripper pistol death/core retirement and one clean menu cycle. The second entry
+ends in actual player death after class230 attacks; its verdict is also false.
+Five shots there fail their actual actor/parent guard. Neither failed control
+establishes complete two-entry Story1 combat or full native fidelity.
+
+The same executable passes a 267.766-second The Wife regression: two actual
+large-Ripper pistol deaths, two core corpse retirements, four launches, no actor
+quarantine and two zero-entity menu returns. Both audio releases have pending=false
+and zero assets. Actual class232 injuries/recoil reach Mecc on both entries
+(41.914066 radial damage first, 20 direct damage second), joined to the killed
+large Ripper's actual launch owner. The inspected final capture is the mission
+selection menu, not an active combat image. Commands are supplied through the
+normal player/menu paths; Windows events remain unverified. No new preview ZIP.
+
+### Ordinary house projectile contacts, 5 December 2026
+
+Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4` includes main `e555c1dc`.
+GNU executable SHA256:
+`f654e67a34ad764ec0d1cfbad59236e0407e971652b0a5f2ff4c5649a9f9c78d`.
+Its 267.328-second Story1 control exits0 with two post-alignment large-Ripper
+movement sequences, fifty launches, forty-one completed declared-house contacts,
+two actual large-Ripper pistol deaths/core retirements and two menu releases.
+Both returns have zero entities/audio assets and pending=false. Two 10-point
+class90 player injuries/recoil occur on the first entry. The strict verdict
+remains **false**: no class230/232 player injury is observed in this run. Five
+shots remain failed on an actual class509/state0 declaration, outside the house
+owner; no successful no-shot or missing provider is fabricated. This is bounded
+progress, not complete action1 or native fidelity. No mission credit is inferred.
+
+The same binary passes a 194.172-second The Wife regression with two free-large
+pistol deaths/core retirements and clean menu/re-entry. Four shots launch; on
+each entry a real 20-point class232 injury/recoil is traced to the killed large
+Ripper's actual launch owner. Both audio returns report pending=false/zero assets.
+The inspected final images are menus. A separate 112.469-second Story1 pistol
+control passes actual class230 injury (12 damage/40 blood births); its inspected
+active image shows the large/classic Rippers and is pinned in the dashboard.
+These controls supply ordinary commands, not Windows events. Full death FX/items,
+other recipients/maps and full world/fidelity acceptance remain open. No new
+preview download is published; use the ordinary menu/controls described below.
+
+The ordinary projectile driver now consumes declared contacts through the
+existing `mission_buildings::World` static house owner. A typed declaration
+receipt stays distinct from a Session actor receipt; no Resident constructor,
+second house health, fake pistol source or default availability is introduced.
+The acquired positive class90/232 dispatcher uses the real shot amount and
+world/target guards, marks only after the actual callback, then requires its
+terminal consumer and common object-reaction retirement. World house damage,
+FX, audio and health geometry use the same kernel as ordinary player hits.
+Reached geometry/audio updates are delivered even if a later NPC step fails.
+Other declaration families and objective terminals remain explicit refusals.
+
+Two synthetic controls cover both projectile classes, guards, payload/retirement,
+consumed failure prefixes and no replay. Eight exact-PC controls execute the
+positive callback and generic dispatcher with supplied state61 target/source
+headers; the house callback and terminal are explicit external boundaries,
+not native house/frame acceptance. Fresh prototype PS2 lookups remain unknown.
+The workspace passes 1,161 synthetic tests with 337 installed controls ignored,
+strict workspace/all-target Clippy and the installed house/collider identity
+control. Whole-world ordering and same-frame static geometry/target publication
+remain unverified. Earlier distinct receipts follow below.
+
+The first declared-contact candidate `7a806cc`, executable SHA256
+`e9b6099acec44aa43218c59e6af4d24d7213a612a7e8d92c23fb01303acbbdcb`,
+fails its 136.891-second rendered Story1 control on actual player death, without
+NPC death or menu acceptance. Twenty-two shots refuse the owner lookup; the 30
+building-hit events are player pistol hits, not enemy-house acceptance. Collision
+records identify declaration indices, while building draw updates identify source
+byte offsets. The owner now retains these separately; the installed real-house
+control checks the complete admitted house/collider census and distinct identity
+namespaces. Dynamic replacements stay outside this static receipt. The corrected build above establishes the bounded runtime result, retaining
+the failed predecessor as failed evidence.
+
 ### Ordinary authored Ripper path delivery, 5 December 2026
 
 Runtime `9fbc24becf68019105a7842cd58eccdc42a9d081` includes main `04292648`.

@@ -48,6 +48,9 @@ struct Owner {
     environment: bool,
     contacts: u64,
     key: (bool, usize),
+    // Collision records use declaration indices. Draw updates use source byte
+    // offsets in `key`; neither may stand in for the other's identity.
+    collision_key: Option<(bool, usize)>,
     declaration: giants_game::declared_residents::Key,
     fields: Fields,
     // Authority for house/scenery kernels. For barracks this is only the last
@@ -82,7 +85,88 @@ pub(crate) struct HitResult {
     pub sounds: Vec<crate::mission_audio::Event>,
     pub replacement: Option<usize>,
 }
+struct DamageInput {
+    object: u32,
+    point: [f32; 3],
+    damage: f32,
+}
 impl World {
+    fn enemy_house(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<(u32, &Owner), String> {
+        if let Some(error) = &self.failure {
+            return Err(error.clone());
+        }
+        let mut owners = self
+            .owners
+            .iter()
+            .filter(|(_, o)| o.collision_key == Some(key));
+        let (&id, owner) = owners
+            .next()
+            .ok_or("enemy contact has no actual building owner")?;
+        if owners.next().is_some() || !matches!(owner.class.policy, Policy::House) {
+            return Err("enemy contact requires a unique source-owned house callback".into());
+        }
+        Ok((id, owner))
+    }
+    pub(crate) fn enemy_declared_target(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        if let Some(target) = self.no_shot.enemy_target(key)? {
+            return Ok(target);
+        }
+        self.enemy_house_target(key)
+    }
+    pub(crate) fn enemy_house_target(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        let (_, owner) = self.enemy_house(key)?;
+        Ok(giants_game::enemy_projectile::DeclaredTarget {
+            fields: owner.fields.clone(),
+            health: Some(owner.damage),
+        })
+    }
+    pub(crate) fn hit_enemy_declaration(
+        &mut self,
+        ticket: u64,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+        camera: [f32; 3],
+        residents: usize,
+        random: &mut giants_game::audio_parameters::Random,
+    ) -> Result<Option<HitResult>, String> {
+        if self.no_shot.note_enemy_hit(ticket, request)? {
+            return Ok(None);
+        }
+        self.hit_enemy_house(ticket, request, camera, residents, random)
+    }
+    pub(crate) fn hit_enemy_house(
+        &mut self,
+        ticket: u64,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+        camera: [f32; 3],
+        residents: usize,
+        random: &mut giants_game::audio_parameters::Random,
+    ) -> Result<Option<HitResult>, String> {
+        let (object, _) = self.enemy_house(request.target)?;
+        let result = self.hit_inner(
+            ticket,
+            DamageInput {
+                object,
+                point: request.point,
+                damage: request.amount,
+            },
+            camera,
+            residents,
+            random,
+        );
+        if let Err(error) = &result {
+            self.failure = Some(error.clone());
+        }
+        result
+    }
     /// Read the existing authoritative house owners. These are target receipts,
     /// not new actors, damage kernels or native world-update acknowledgements.
     pub(crate) fn ripper_house_targets(
@@ -501,6 +585,7 @@ impl World {
                         .any(|o| o.fields.id == object.fields.id),
                     contacts: 0,
                     key: (record.key.0, source_offset),
+                    collision_key: Some(record.key),
                     declaration,
                     fields,
                     damage,
@@ -550,7 +635,17 @@ impl World {
         if let Some(e) = &self.failure {
             return Err(e.clone());
         }
-        let result = self.hit_inner(ticket, hit, camera, residents, random);
+        let result = self.hit_inner(
+            ticket,
+            DamageInput {
+                object: hit.object,
+                point: hit.point,
+                damage: hit.damage,
+            },
+            camera,
+            residents,
+            random,
+        );
         if let Err(e) = &result {
             self.failure = Some(e.clone());
         }
@@ -559,7 +654,7 @@ impl World {
     fn hit_inner(
         &mut self,
         ticket: u64,
-        hit: giants_game::mecc_pistol::WorldHit,
+        hit: DamageInput,
         camera: [f32; 3],
         residents: usize,
         random: &mut giants_game::audio_parameters::Random,
@@ -845,6 +940,124 @@ impl World {
 #[cfg(test)]
 mod tests {
     #[test]
+    #[ignore = "Requires GIANTS_BUILDING_ROOT; actual state0 surface and supplied backend request, no gameplay or native readiness proof"]
+    fn installed_state0_enemy_contact_preserves_source_fields_without_health_or_rng() {
+        use giants_game::{enemy_projectile::DeclaredImpact, resident_states::Session};
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story1.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story1", 0).unwrap())
+                .unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut state =
+            crate::mecc_dev_scene::State::load_prepared(&root, &world, &packet).unwrap();
+        let mut session = Session::new(1281);
+        // Actual constructor; launch/collision remain supplied service boundaries.
+        let resources = plan.resources();
+        let program = resources
+            .classes
+            .models
+            .first_program(232)
+            .unwrap()
+            .program
+            .as_ref()
+            .unwrap();
+        let specification = std::sync::Arc::new(
+            giants_game::specification::Prepared::load_registered(resources, 232).unwrap(),
+        );
+        let seed = giants_game::state_storage::Seed::from_program_for(
+            program,
+            giants_game::state_storage::Profile::Debug,
+            giants_game::arithmetic::Precision::Double53,
+        )
+        .unwrap();
+        let bindings = resources
+            .class_state_bindings_for(232, giants_game::state_storage::Profile::Debug)
+            .unwrap();
+        let shot = session
+            .construct_enemy_projectile(giants_game::resident_states::Construction {
+                class: 232,
+                seed: &seed,
+                bindings: &bindings,
+                flags: giants_game::object_lists::DirectFlags::project(232, program),
+                state_resources: std::sync::Arc::new(
+                    giants_game::state_resources::Prepared::load(
+                        resources,
+                        232,
+                        giants_game::state_storage::Profile::Debug,
+                    )
+                    .unwrap(),
+                ),
+                fields: giants_game::actor_fields::Fields::load(resources, 232, &specification)
+                    .unwrap(),
+                specification,
+            })
+            .unwrap();
+        let key = (false, 133);
+        let before = state.buildings.enemy_declared_target(key).unwrap();
+        assert_eq!(before.fields.class, 509);
+        assert_eq!(before.fields.configuration[20], 0);
+        assert!(before.health.is_none());
+        assert!(before.terminal_no_effect().unwrap());
+        assert!(state.buildings.enemy_house_target(key).is_err());
+        let count = session.counts().residents;
+        let mut rng = giants_game::audio_parameters::Random(17);
+        let births = state.buildings.effects.births;
+        let request = DeclaredImpact {
+            source: shot,
+            target: key,
+            point: before.fields.position,
+            tag: 0,
+            amount: 20.,
+        };
+        assert!(
+            state
+                .buildings
+                .hit_enemy_declaration(1281, request, before.fields.position, count, &mut rng)
+                .unwrap()
+                .is_none()
+        );
+        let after = state.buildings.enemy_declared_target(key).unwrap();
+        assert!(after.health.is_none());
+        assert_eq!(rng.0, 17);
+        assert_eq!(state.buildings.effects.births, births);
+        assert_eq!(session.counts().residents, count);
+        assert_eq!(before.fields.configuration, after.fields.configuration);
+        assert_eq!(
+            before.fields.position.map(f32::to_bits),
+            after.fields.position.map(f32::to_bits)
+        );
+        assert_eq!(before.fields.object_flags, after.fields.object_flags);
+        assert_eq!(before.fields.response_flags, after.fields.response_flags);
+        assert!(
+            state
+                .buildings
+                .enemy_declared_target((false, usize::MAX))
+                .is_err()
+        );
+        assert!(
+            state
+                .buildings
+                .hit_enemy_declaration(
+                    1281,
+                    DeclaredImpact {
+                        target: (false, usize::MAX),
+                        ..request
+                    },
+                    before.fields.position,
+                    count,
+                    &mut rng
+                )
+                .is_err()
+        );
+    }
+    #[test]
     #[ignore = "Requires GIANTS_BUILDING_ROOT; real ordinary house hit and current NPC target receipts; no GPU, playback or native actor/frame admission"]
     fn installed_house_npc_targets_follow_real_health_without_actor_readiness() {
         use giants_game::resident_states::Session;
@@ -862,6 +1075,33 @@ mod tests {
         let plan = packet.instance_plan(&root, "English").unwrap();
         let mut state =
             crate::mecc_dev_scene::State::load_prepared(&root, &world, &packet).unwrap();
+        let colliders =
+            giants_game::declared_mesh_scene::prepare_projectiles(&plan, &world.terrain);
+        let mut distinct_namespaces = false;
+        for (&object, owner) in &state.buildings.owners {
+            if !matches!(owner.class.policy, super::Policy::House) {
+                continue;
+            }
+            let record = colliders
+                .records
+                .iter()
+                .zip(&colliders.objects)
+                .find(|(_, o)| o.fields.id == object)
+                .unwrap();
+            let record = record.0;
+            assert_eq!(owner.collision_key, Some(record.key));
+            let current = state.buildings.enemy_house_target(record.key).unwrap();
+            assert_eq!(current.fields.class, record.class);
+            assert_eq!(
+                current.fields.position.map(f32::to_bits),
+                owner.fields.position.map(f32::to_bits)
+            );
+            distinct_namespaces |= owner.key != record.key;
+        }
+        assert!(
+            distinct_namespaces,
+            "installed control must distinguish indices from byte offsets"
+        );
         let mut session = Session::new(1221);
         giants_game::declared_residents::construct_acquired(&plan, &mut session);
         let counts = session.counts();

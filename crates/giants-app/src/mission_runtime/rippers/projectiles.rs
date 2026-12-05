@@ -74,10 +74,14 @@ impl State {
             if self.driver.projectiles.insert(id) {
                 session.prepare_enemy_projectile_environment(id, frame.resources, &terrain)?;
                 println!(
-                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_actor_callback owned_muzzle=true prepared_fx_only=true flight_complete=false",
+                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_actor_callback owned_muzzle=true prepared_fx_only=true flight_complete=false ripper_source={:?}",
                     frame.ticket,
                     session.get(id).unwrap().class,
-                    frame.step
+                    frame.step,
+                    session
+                        .enemy_projectile(id)
+                        .and_then(|m| m.launch.as_ref())
+                        .map(|l| l.source)
                 );
             }
         }
@@ -99,11 +103,22 @@ impl State {
             let mut entries = registry.declarations.clone();
             // Key1 is the partial controller's query-local player slot, not a
             // Session serial. Prepared declaration keys start at2.
+            let player_parent = session
+                .enemy_projectile_scene_parent(contact.owner)?
+                .map(|parent| {
+                    registry
+                        .actors
+                        .get(&parent)
+                        .copied()
+                        .ok_or("held Mecc projectile parent absent from ordinary registry")
+                })
+                .transpose()?
+                .unwrap_or(0);
             entries.push(Entry {
                 target: Target::Actor(contact.owner),
                 object: giants_game::projectile_world::Object {
                     id: 1,
-                    parent: 0,
+                    parent: player_parent,
                     active: contact.active,
                     personality: contact.personality,
                     bounds: contact.bounds,
@@ -185,19 +200,28 @@ impl State {
                     }
                     continue;
                 }
-                if let giants_game::enemy_projectile::FlightOutcome::ObjectContact {
-                    target, ..
-                } = outcome
-                {
-                    let result = session.complete_enemy_projectile_object_contact(
-                        id,
-                        random,
-                        &mut super::combat::Object {
-                            device,
-                            step: frame.step,
-                            source: id,
-                        },
-                    );
+                let contact = match outcome {
+                    giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. } => {
+                        Some(session.complete_enemy_projectile_object_contact(
+                            id,
+                            random,
+                            &mut super::combat::Object {
+                                device,
+                                step: frame.step,
+                                source: id,
+                            },
+                        ))
+                    }
+                    giants_game::enemy_projectile::FlightOutcome::DeclaredContact { .. } => {
+                        Some(session.complete_enemy_projectile_declared_contact(
+                            id,
+                            random,
+                            &mut super::combat::Declared { device, source: id },
+                        ))
+                    }
+                    _ => None,
+                };
+                if let Some(result) = contact {
                     let result = match result {
                         Ok(result) => result,
                         Err(error) => {
@@ -205,11 +229,21 @@ impl State {
                                 session,
                                 frame,
                                 id,
-                                format!("object contact target={target:?}: {error}"),
+                                format!("object contact {outcome:?}: {error}"),
                             );
                             continue;
                         }
                     };
+                    if let giants_game::enemy_projectile::FlightOutcome::DeclaredContact {
+                        target,
+                        ..
+                    } = outcome
+                    {
+                        println!(
+                            "mission_ripper_declared_contact ticket={} step={} shot={id:?} target={target:?} outcome={result:?} canonical_callback_completed=true retirement_completed=false",
+                            frame.ticket, frame.step
+                        );
+                    }
                     if result == giants_game::enemy_projectile::ObjectContactOutcome::Marked {
                         session.cleanup_enemy_projectile_object_contact(
                             id,
@@ -230,6 +264,7 @@ impl State {
                     outcome,
                     giants_game::enemy_projectile::FlightOutcome::Flying
                         | giants_game::enemy_projectile::FlightOutcome::ObjectContact { .. }
+                        | giants_game::enemy_projectile::FlightOutcome::DeclaredContact { .. }
                 ) {
                     self.quarantine_projectile(
                         session,

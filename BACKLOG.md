@@ -71,6 +71,54 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
+world-lock pose in ordinary enemy projectile scenes. Eight supplied native
+candidate-branch controls and 1,163 synthetic checks pass; exact GNU and rendered
+receipts are in OWNED_NPCS.md. Story1 observes projectiles advancing during a real
+hold, same-large-Ripper throw injury25, pistol death, core retirement and one clean
+entity menu return. Its full verdict is false: another classic Ripper's held-Mecc
+kind3 adapter and one actual NPC target ownership profile remain refused. Acquire
+the actual parent/field/receiver contracts before relaxing either guard. The Wife
+passes two deaths/core retirements/menu cycles without actor quarantine on the
+same executable; no Mecc injury is observed in this particular regression. Its
+audio assets reach zero, but both releases report pending=true. Preserve these
+limits and the older reciprocal-injury receipts separately. Full death FX skip,
+health-item primary/rendering, other maps/recipients, Windows input and native
+fidelity remain open. No mission flow or competing preview download is introduced.
+
+Earlier candidate `50fe19e` connects the actual state0 no-shot surface owner
+to the same positive enemy-shot contact path, with no invented health/FX. Exact
+GNU receipt and failed rendered controls are in OWNED_NPCS.md. Story1 observes
+four previously refused state0 contacts, zero projectile quarantines and actual
+20-point large-Ripper projectile injury. The complete combat verdict remains
+false at the real fragmented Mecc death consumer, not at a missing static owner.
+A separate held-combat run has one reciprocal large-Ripper death/core retirement
+and clean menu cycle, then actual player death during the second entry. Preserve
+both failures; do not broaden NPC work into unrelated dependencies to claim a
+pass. The same executable passes two reciprocal The Wife death/core-retirement/menu
+cycles with clean entity/audio retirement. Full death
+FX/items, other maps/recipients, Windows input and native fidelity remain open.
+Keep collision declaration indices distinct from drawing byte offsets, retain
+the existing main mission flow and publish no competing preview download.
+
+Earlier delivered NPC build `3698af3` connects enemy declared-house impacts to the
+existing house damage/FX/audio and common projectile retirement. The exact
+GNU receipt is in OWNED_NPCS.md. Story1 now observes 41 completed house contacts,
+source health geometry/effect retirement, two moving large-Ripper deaths/core
+retirements and clean menu/re-entry. Its strict full verdict remains false:
+player injuries observed there come from class90, with no class230/232 injury.
+Five shots remain refused on the actual class509/state0 declaration outside the
+house owner. Reuse its existing source no-shot owner/descriptor after a fresh
+prototype PS2 lookup; do not invent house health or a successful callback.
+The same binary passes two The Wife free-large reciprocal damage/death/menu
+encounters, and a separate inspected Story1 pistol/blood capture. Full death
+FX/items, other maps/recipients, Windows input and native fidelity remain open.
+The collision declaration indices remain distinct from drawing byte offsets;
+the installed real-owner/collider census checks this. Preserve the failed first
+candidate. No mission flow is replaced and no competing preview is published.
+
+The following earlier receipts remain historical, separately identified evidence.
+
 Current concrete delivery: runtime `9fbc24b` includes current main `04292648` and
 connects authored large-Ripper path movement and attack selection in ordinary
 A Boy Called Timmy. The exact GNU build and menu/controls are pinned in

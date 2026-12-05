@@ -17,6 +17,17 @@ full native world persistence retain their own prerequisites in BACKLOG.md.
 The constructor, health geometry, hit, audio and effect services below remain
 separate owners.
 
+Positive enemy projectiles now call the existing static house owner through a
+separate typed declaration-impact receipt. Their real source amount, world guards,
+FX/audio, health geometry and common projectile retirement stay authoritative;
+no partial-pistol source or additional house health is synthesized. Collision
+record indices and draw source offsets are retained separately. OWNED_NPCS.md
+pins the rendered receipt and remaining objective/ordering limitations.
+The existing state0 surface owner also supplies its actual collision key and
+placed header for the acquired callbackless positive-shot dispatch. This path
+creates no health, FX or geometry change; configured health alone is not a damage
+policy. State7 and other missing owners remain outside that state0 proof.
+
 Ordinary state61 houses also publish current read-only NPC target receipts from
 their existing `mission_buildings::World` owner. Health authority stays there;
 these target identities add no Resident construction, native list registration,

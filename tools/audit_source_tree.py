@@ -1080,6 +1080,7 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     'c3dfa11a9604495c4efd5f569a40e92f3d9501b1882caef4335aa32036324cac',
 })
 
+<<<<<<< HEAD
 
 # Reviewed concurrent bounded NPC house-contact receipts and qualified Kabuto
 # navigation only; unchanged minimal aliases/unknown mappings, exact prose blobs.
@@ -1095,5 +1096,48 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
 # VP8-only WebP, no metadata; no other corpus, executable or image allowance.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
 
+=======
+# Exact NPC declared-impact receipts: retained minimal aliases and qualified
+# runtime/failed-control summaries only; no corpus or native listing.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].update({
+    'df9a42a336c8308a356ae64461d030fa98fa2f7b1e513482fbac41c360536b07',
+    '1a87a688124edeb31bf9af7d36aa60fc23de9e8e1f848bfab636b8e1d17eef98',
+    '84970bf3cadb2be86344a0a40a412ce2a1d1ed0ef7d9db1b2b3119c30a577601',
+})
+# Visually inspected actual-build NPC display copy; VP8-only, exact bytes/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp'] = '6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08'
+
+# Exact concurrent public navigation revisions, reviewed against reviewed parents:
+# source adapter/range links and qualified unknown routes, no new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '451e9e9118b6498b207f8eeeca450e3068d5a69807523b898de3662cc131f1cf',
+    '458bdf8077d6f6eaee1c1d33ec23bc6f717eba50090479b6f4442bcda92f19d9',
+    '68298901d6517495024846f7db7531d8b4108370c701e5204f6e4f498f089252',
+})
+
+# Exact reviewed state0 receipt: existing aliases, no raw native evidence.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5689eb275e3a231a483bae324a4378011d6e3b253e27f1f3d523798146384628')
+
+# Exact concurrent navigation diffs: qualified unknown routes/adapter links only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '5b94a6362d4afcb231e777ba27eba8b1add1cd1a6e5ad3db3cd5bc9b94cfc8d9',
+    'f83c1d0cf737bd57643ad5c8f9395354fa055c149c587222bd260f451a735b23',
+    '866efba509ee6aa4b3a9832e461bab9810e75d0dda9c68cade27436033a08e01',
+})
+# Visually inspected concurrent Kabuto display copy, VP8-only; exact bytes/path.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp'] = '56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728'
+
+# Exact final state0/runtime receipt, retained minimal aliases only.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('1ae79722adaa2c1a15ae7571519ab86366730ed56a0f3b8bb0328aa402223802')
+
+# Exact concurrent swimming-composition navigation diff: unknown attribution
+# and adapter links only; reviewed against the previously pinned parent.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('ac560be04f91c164c623b00e475322a5c1887e822fa321934853d2129cafbbdd')
+
+# Exact held-player scene-parent receipt: retained minimal aliases and qualified
+# runtime/failed-control summaries only; no native listing or corpus.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182c9105514c438d3cc494eb3c2196b2d87e70b6bd')
+
+>>>>>>> origin/main
 if __name__ == '__main__':
     main()
