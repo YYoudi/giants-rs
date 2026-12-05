@@ -448,16 +448,19 @@ impl giants_game::kabuto_primary_tail::Services for Tail<'_, '_> {
 /// Current source event effects. The first owner sound uses the same mounted
 /// common audio service as the rest of the driver, without a playback receipt.
 /// Prototype PS2 FootDust remains an unknown route, not a graphics attribution.
+type Contact<'a> = dyn FnMut(
+        &mut Session,
+        giants_game::animation_event_dispatch::Actor<'_>,
+        u32,
+        f32,
+    ) -> Result<(), String>
+    + 'a;
 pub(crate) struct AnimationEvents<'a> {
     pub owner: Id,
     pub primary: &'a mut dyn FnMut(Id, u32) -> Result<(), String>,
     pub profile: &'a giants_game::kabuto_step_draw::Profile,
     pub draw: &'a mut dyn FnMut(giants_game::kabuto_step_draw::Packet) -> Result<(), String>,
-    pub contact: &'a mut dyn FnMut(
-        giants_game::animation_event_dispatch::Actor<'_>,
-        u32,
-        f32,
-    ) -> Result<(), String>,
+    pub contact: &'a mut Contact<'a>,
 }
 impl giants_game::animation_event_dispatch::Services for AnimationEvents<'_> {
     fn execute(
@@ -486,12 +489,29 @@ impl giants_game::animation_event_dispatch::Services for AnimationEvents<'_> {
                     .prepare(world, *reference, actor.fields.scale)?;
                 (self.draw)(packet)
             }
-            giants_game::animation_event_dispatch::Request::ContactFinish { kind, scalar } => {
-                (self.contact)(actor, kind, scalar)
-            }
             request => Err(format!(
                 "Kabuto animation event world service not connected: {request:?}"
             )),
+        }
+    }
+    fn execute_in_session(
+        &mut self,
+        session: &mut Session,
+        actor: giants_game::animation_event_dispatch::Actor<'_>,
+        request: giants_game::animation_event_dispatch::Request,
+    ) -> Result<(), String> {
+        if actor.owner != self.owner
+            || actor.fields.class != 1
+            || actor.fields.object_flags & 0x8000 != 0
+            || session.get(actor.owner).is_none_or(|a| a.class != 1)
+        {
+            return Err("Kabuto event requires actual current owner/session".into());
+        }
+        match request {
+            giants_game::animation_event_dispatch::Request::ContactFinish { kind, scalar } => {
+                (self.contact)(session, actor, kind, scalar)
+            }
+            request => self.execute(actor, request),
         }
     }
     fn contact_scalar(&mut self, _: Id) -> Result<f32, String> {

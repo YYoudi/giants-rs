@@ -1,6 +1,20 @@
 # Owned cold Kabuto construction
 
-Current intermediate dependency: the menu-owned source driver now reaches its
+Current intermediate dependency: foot-contact events now create their actual
+center and six child actors synchronously in the owning Session. Source placement,
+angles, scale, transparency, coefficients and typed relationships agree with a
+bounded complete original resource-backed birth. Sixty-four original growth-fit
+and 96 callback controls additionally pass; clock and marking are external
+providers in those callback controls.
+
+The installed driver now completes 600 supplied forward-input cycles with current
+body/camera and actual births. World callback/animation/draw/retirement consumers
+for those impacts are still missing. Projection assets and actors are CPU proof;
+the native retained footprint queue, graphical/input acceptance and all four
+native initializer consumers remain open. No ordinary controls or preview are
+enabled by this checkpoint.
+
+Earlier intermediate dependency: the menu-owned source driver reaches its
 first foot contacts using the installed texture and real Bevy mesh/material assets.
 The positive-mode contact continuation consumes current references, model rates,
 terrain and owner size gain; 256 original-PC controls agree with its bounded kernel.

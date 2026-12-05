@@ -339,6 +339,7 @@ impl Runtime {
         (
             std::sync::Arc<giants_game::scene_resources::SceneResources>,
             &giants_formats::gti::Terrain,
+            giants_game::kabuto_step_impact::Parameters,
         ),
         String,
     > {
@@ -363,6 +364,15 @@ impl Runtime {
                 .terrain
                 .as_ref()
                 .ok_or("Kabuto foot terrain absent")?,
+            active
+                .payload
+                .kabuto
+                .as_ref()
+                .map_err(Clone::clone)?
+                .as_ref()
+                .ok_or("Kabuto preparation absent")?
+                .factory
+                .contact_impact_parameters()?,
         ))
     }
     pub(crate) fn kabuto_input_source(&self) -> Option<(u64, super::ActorId, std::path::PathBuf)> {

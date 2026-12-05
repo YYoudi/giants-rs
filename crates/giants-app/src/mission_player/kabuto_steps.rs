@@ -2,7 +2,7 @@
 //! actual common unlit mesh; it is not a GPU/pixel or startup acknowledgement.
 //! The current-frame batch is a diagnostic adapter: the native retained queue,
 //! fading and submission schedule are not acquired. Ordinary admission remains
-//! refused until those consumers and required contact impacts are connected.
+//! refused until those consumers and the impact world lifecycle are connected.
 //! Prototype PS2 FootDust remains an unknown navigation route.
 use bevy::{
     asset::RenderAssetUsages,
@@ -29,6 +29,8 @@ struct Mounted {
     image: Handle<Image>,
     world: Handle<ShaderBuffer>,
     vertices: Vec<giants_game::cinematic_shadow_terrain::Vertex>,
+    impact_factory: giants_game::kabuto_step_impact::Factory,
+    impact_families: Vec<giants_game::kabuto_step_impact::Family>,
 }
 #[derive(Resource, Default)]
 pub(crate) struct State {
@@ -76,7 +78,10 @@ impl Mounted {
         owner: Id,
         source: &giants_game::scene_resources::SceneResources,
         profile: &Profile,
+        impact: giants_game::kabuto_step_impact::Parameters,
     ) -> Result<Self, String> {
+        let impact_factory =
+            giants_game::kabuto_step_impact::Factory::with_parameters(source, impact)?;
         let scene = world.resource::<crate::world_scene::Scene>();
         let camera = scene
             .validation_camera
@@ -178,10 +183,18 @@ impl Mounted {
             image,
             world: matrix,
             vertices: vec![],
+            impact_factory,
+            impact_families: vec![],
         })
     }
 }
 impl State {
+    #[cfg(test)]
+    pub(crate) fn impact_families(&self) -> &[giants_game::kabuto_step_impact::Family] {
+        self.mounted
+            .as_ref()
+            .map_or(&[], |m| m.impact_families.as_slice())
+    }
     #[cfg(test)]
     pub(crate) fn begin_installed_control_frame(
         &mut self,
@@ -193,14 +206,15 @@ impl State {
             .clear_frame(meshes)
     }
     pub(crate) fn contact(
-        &self,
+        &mut self,
+        session: &mut giants_game::resident_states::Session,
         actor: giants_game::animation_event_dispatch::Actor<'_>,
         kind: u32,
         gain: f32,
     ) -> Result<(), String> {
         let draw = self
             .mounted
-            .as_ref()
+            .as_mut()
             .filter(|m| m.owner == actor.owner)
             .ok_or("Kabuto foot contact has no matching owner")?;
         if self.failure.is_some()
@@ -237,10 +251,16 @@ impl State {
             },
         )?;
         if let Some(impact) = impact {
-            return Err(format!(
-                "Kabuto required contact impact creation not connected: position={:?} amount={}",
-                impact.position, impact.amount
-            ));
+            let family = draw
+                .impact_factory
+                .construct(session, impact.position, impact.amount)
+                .map_err(|e| {
+                    format!(
+                        "Kabuto impact birth failed after {:?}: {}",
+                        e.created, e.error
+                    )
+                })?;
+            draw.impact_families.push(family);
         }
         Ok(())
     }
@@ -251,9 +271,12 @@ impl State {
         owner: Id,
         source: &giants_game::scene_resources::SceneResources,
         profile: &Profile,
+        impact: giants_game::kabuto_step_impact::Parameters,
     ) -> Result<Self, String> {
         Ok(Self {
-            mounted: Some(Mounted::prepare(world, ticket, owner, source, profile)?),
+            mounted: Some(Mounted::prepare(
+                world, ticket, owner, source, profile, impact,
+            )?),
             attempted: Some((ticket, owner)),
             failure: None,
         })
@@ -327,7 +350,7 @@ pub(super) fn update(world: &mut World) {
         if state.attempted.is_none() {
             state.attempted = Some((ticket, owner));
             let result = (|| {
-                let (resources, terrain) = world
+                let (resources, terrain, impact) = world
                     .resource::<crate::mission_runtime::Runtime>()
                     .kabuto_step_resources(ticket, owner)?;
                 let scene = world.resource::<crate::world_scene::Scene>();
@@ -342,7 +365,7 @@ pub(super) fn update(world: &mut World) {
                     return Err("Kabuto foot renderer and mission terrain differ".into());
                 }
                 let profile = Profile::read(&executable)?;
-                Mounted::prepare(world, ticket, owner, &resources, &profile)
+                Mounted::prepare(world, ticket, owner, &resources, &profile, impact)
             })();
             match result {
                 Ok(draw) => state.mounted = Some(draw),

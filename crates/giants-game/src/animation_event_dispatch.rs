@@ -85,6 +85,16 @@ pub struct Actor<'a> {
 /// at their exact boundary and previously completed effects remain retained.
 pub trait Services {
     fn execute(&mut self, actor: Actor<'_>, request: Request) -> Result<(), String>;
+    /// An owning phase can expose its actual session for synchronous births.
+    /// The default preserves existing backends; it supplies no new effect.
+    fn execute_in_session(
+        &mut self,
+        _session: &mut crate::resident_states::Session,
+        actor: Actor<'_>,
+        request: Request,
+    ) -> Result<(), String> {
+        self.execute(actor, request)
+    }
     /// Sample lazily after ContactBegin, as in the acquired PC caller. The
     /// pure request kernel's supplied scalar is not a live actor producer.
     fn contact_scalar(&mut self, owner: crate::resident_states::Id) -> Result<f32, String>;

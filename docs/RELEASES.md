@@ -18,6 +18,20 @@ change the .12.04.1 download or create a competing preview.
 
 ## Kabuto source continuation - 5 December 2026
 
+Current source follow-up resolves the former cycle275 impact-creation refusal.
+ANM now exposes its actual owning Session for synchronous births, preserving the
+other event backends. The registered center/six-child family agrees with a full
+original resource-backed birth; 64 growth-fit and 96 supplied-clock/mark controls
+also agree. The installed source driver completes 600 forward cycles with current
+body/camera, projection assets and real impact actors. The impacts still lack
+common world callback/animation/draw/retirement consumers; retained footprint
+drawing and initializer consumers remain required. This is source/CPU progress,
+not ordinary Kabuto input, rendered gameplay or a new downloadable preview.
+
+This follow-up passes 1,133 portable Rust tests (313 ignored), strict workspace
+Clippy, 45 Python tests, eight installed Kabuto App controls, both private impact
+controls, four component-frame controls and the Mecc pub/Delphi entry regressions.
+
 Further source-only work connects installed footprint images, projected terrain
 geometry and owned Bevy mesh/material assets. The contact gain comes from the
 current owner; its positive-mode kernel agrees with 256 original-PC supplied

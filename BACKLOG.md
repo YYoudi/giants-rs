@@ -114,7 +114,7 @@ Ripper/building work and the pinned .12.04.1 preview. The bounded Kabuto control
 and Mecc pub/Delphi entry regressions pass again on that combined source; this is
 not a merge back to main, a new preview or ordinary input/GPU acceptance.
 
-Combined validation passes 1,133 portable Rust tests (311 ignored), strict
+Combined validation passes 1,133 portable Rust tests (313 ignored), strict
 workspace Clippy, 45 Python tests, eight installed Kabuto App controls and the
 ordinary Mecc pub/Delphi entry regressions. Retain the main failure/retry work;
 this Kabuto checkpoint does not replace its graphical acceptance or build.
@@ -143,7 +143,21 @@ cycles and twenty released-input cycles, then retires and enters a fresh owner;
 this bounded 44-cycle sequence passes on both tickets. The replay guard preserves
 the earned idle-frame receipt. These are source controls, not OS input or GPU proof.
 
-The next source checkpoint connects actual installed footprint texture, Bevy
+The current source checkpoint resolves actual contact-impact creation through
+the owning Session during ANM, without a deferred-success queue. One center and
+six children use their registered state63 resources and typed parent links;
+their bounded source birth agrees with the complete original resource-backed
+caller. The growth-fit kernel matches 64 original controls and the callback's
+scalar/mark decisions match 96 controls with supplied clock/mark endpoints.
+
+The installed driver now completes 600 supplied forward-input cycles (five
+seconds at 120 Hz), retaining current body/camera, 295 projection submissions
+and 129 real seven-actor impact families. These are source actors and CPU assets,
+not an ordinary input/rendered session. Impact callbacks, animation, drawing and
+retirement still need their actual common world consumers. The former frame275
+creation refusal below is resolved; its original failed receipt stays retained.
+
+The earlier source checkpoint connects actual installed footprint texture, Bevy
 mesh/material assets and static terrain projection to the existing owner. The
 contact continuation reads current animation model rates, reference matrices and
 the owner's size gain instead of a supplied constant. Its positive-mode kernel
@@ -157,8 +171,9 @@ evidence only: the current-frame diagnostic batch does not establish the native
 retained queue, fading, device output or ordinary controls. The failed initial
 600-cycle attempt remains private evidence of this boundary.
 
-**Next ordinary blocker:** connect required contact impact creation and the actual
-retained footprint queue/submission consumer, then verify dynamic rendering.
+**Next ordinary blocker:** connect the new impact actors to actual common world
+callbacks, animation, drawing and retirement, and connect the native retained
+footprint queue/submission consumer before dynamic rendering acceptance.
 Longer idle variations
 and nonempty target continuations still refuse at their actual boundaries.
 Camera/controls, continuous play, pause, return and re-entry need ordinary

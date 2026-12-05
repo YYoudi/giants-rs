@@ -1,11 +1,10 @@
 use super::*;
 
-/// Safe world event backends cannot mutate Session payloads during this ANM
-/// pass. Retain its real current state, then evaluate the size helper lazily
-/// after ContactBegin, instead of asking the device/audio backend for a size.
+/// World events can synchronously create actual session actors. Read the owner
+/// size lazily after ContactBegin; an old payload snapshot is not a producer.
 struct EventBackend<'a> {
     owner: Id,
-    payload: &'a [u8],
+    session: &'a mut Session,
     world: &'a mut dyn crate::animation_event_dispatch::Services,
 }
 impl crate::animation_event_dispatch::Services for EventBackend<'_> {
@@ -17,13 +16,18 @@ impl crate::animation_event_dispatch::Services for EventBackend<'_> {
         if actor.owner != self.owner {
             return Err("Kabuto event owner changed during ANM".into());
         }
-        self.world.execute(actor, request)
+        self.world.execute_in_session(self.session, actor, request)
     }
     fn contact_scalar(&mut self, owner: Id) -> Result<f32, String> {
         if owner != self.owner {
             return Err("Kabuto event gain owner changed during ANM".into());
         }
-        crate::kabuto_size::camera_gain(self.payload)
+        crate::kabuto_size::camera_gain(
+            self.session
+                .get(owner)
+                .and_then(|a| a.seed.storage.data())
+                .ok_or("Kabuto event gain owner payload absent")?,
+        )
     }
 }
 
@@ -89,15 +93,6 @@ impl Session {
         {
             return Err("Kabuto ANM physical cache differs from payload".into());
         }
-        let event_payload = events.as_ref().map(|_| payload.to_vec());
-        let mut event_backend = events.map(|world| EventBackend {
-            owner,
-            payload: event_payload.as_deref().unwrap(),
-            world,
-        });
-        let events = event_backend
-            .as_mut()
-            .map(|b| b as &mut dyn crate::animation_event_dispatch::Services);
         let mut fields = actor
             .construction_fields
             .as_ref()
@@ -166,45 +161,55 @@ impl Session {
             .as_mut()
             .unwrap()
             .animation_gravity_entered = Some(number);
-        let result = (|| {
-            let pass = pipeline.advance_sample_with_events(
-                &fields,
-                crate::actor_animation_phase::Sample {
-                    model: state.model,
-                    affine,
-                    support: contact.support,
-                    support_part: contact.support_part,
-                },
-                seconds,
-                events,
-            )?;
-            fields.channels = pass.channels;
-            let gravity = crate::mecc_gravity::apply(
-                crate::mecc_gravity::Input {
-                    force: [pf(6), pf(7), pf(8)],
-                    velocity: state.velocity,
-                    normal: contact.plane[..3].try_into().unwrap(),
-                    gravity_mass: pf(1),
-                    mass: pf(2),
-                    friction_limit: pf(12),
-                    damping_xy: pf(13),
-                    damping_z: pf(14),
-                    force_time_limit: pf(11),
-                    object_flags: fields.object_flags,
-                    physics_flags: p[0],
-                    project_contact: state.commands[2..4] == [0, 0],
-                },
-                crate::arithmetic::Precision::Double53,
-            )?;
-            Ok::<_, String>((
-                crate::kabuto_animation_gravity::View {
-                    animation_processed: pass.processed,
-                    event_visits: pass.visits,
-                    stamp: pass.stamp,
-                },
-                gravity,
-            ))
-        })();
+        let result = {
+            let mut event_backend = events.map(|world| EventBackend {
+                owner,
+                session: self,
+                world,
+            });
+            let events = event_backend
+                .as_mut()
+                .map(|b| b as &mut dyn crate::animation_event_dispatch::Services);
+            (|| {
+                let pass = pipeline.advance_sample_with_events(
+                    &fields,
+                    crate::actor_animation_phase::Sample {
+                        model: state.model,
+                        affine,
+                        support: contact.support,
+                        support_part: contact.support_part,
+                    },
+                    seconds,
+                    events,
+                )?;
+                fields.channels = pass.channels;
+                let gravity = crate::mecc_gravity::apply(
+                    crate::mecc_gravity::Input {
+                        force: [pf(6), pf(7), pf(8)],
+                        velocity: state.velocity,
+                        normal: contact.plane[..3].try_into().unwrap(),
+                        gravity_mass: pf(1),
+                        mass: pf(2),
+                        friction_limit: pf(12),
+                        damping_xy: pf(13),
+                        damping_z: pf(14),
+                        force_time_limit: pf(11),
+                        object_flags: fields.object_flags,
+                        physics_flags: p[0],
+                        project_contact: state.commands[2..4] == [0, 0],
+                    },
+                    crate::arithmetic::Precision::Double53,
+                )?;
+                Ok::<_, String>((
+                    crate::kabuto_animation_gravity::View {
+                        animation_processed: pass.processed,
+                        event_visits: pass.visits,
+                        stamp: pass.stamp,
+                    },
+                    gravity,
+                ))
+            })()
+        };
         // Keep the real completed ANM/channel/epoch/reference/event/context/RNG
         // effects even if a required event service or later gravity refuses.
         fields.channels = pipeline.channels;

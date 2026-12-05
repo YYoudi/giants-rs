@@ -454,6 +454,11 @@ for _reviewed_delphi_boost_image in (
     REVIEWED_HISTORICAL_IMAGES[f'docs/gallery/media/{_reviewed_delphi_boost_image}.webp'] = _reviewed_delphi_boost_image
 
 
+# Reviewed bounded Kabuto impact-birth source link and explicit world limits.
+# Existing aliases/statuses retained; no new symbols, attribution, corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('82f09231496d1471e46b03eb2530eb456b1fbae6e1ae60868b294726ab2771c2')
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

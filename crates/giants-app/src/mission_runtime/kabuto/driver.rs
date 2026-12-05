@@ -289,7 +289,7 @@ mod tests {
     }
     #[test]
     #[ignore = "Requires supplied installation/metadata; real foot texture/mesh assets and current scalar, no GPU/pixel or ordinary input acceptance"]
-    fn source_kabuto_driver_walks_until_required_contact_impact() {
+    fn source_kabuto_driver_walks_and_constructs_owned_contact_impacts() {
         check_source_driver(true, true);
     }
     fn check_source_driver(forward: bool, rendered_assets: bool) {
@@ -368,6 +368,7 @@ mod tests {
                     owner,
                     plan.resources(),
                     &giants_game::kabuto_step_draw::Profile::read(&executable).unwrap(),
+                    factory.contact_impact_parameters().unwrap(),
                 )
                 .unwrap(),
             )
@@ -400,8 +401,8 @@ mod tests {
             assert!(image.dimensions().into_iter().all(|n| n>0));
             let projection=std::cell::RefCell::new(&mut projection);
             let meshes=std::cell::RefCell::new(&mut *meshes);
-            let mut contact=|actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar| {
-                projection.borrow().as_ref().ok_or("source contact receiver not mounted")?.contact(actor,kind,scalar)
+            let mut contact=|session:&mut Session,actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar| {
+                projection.borrow_mut().as_mut().ok_or("source contact receiver not mounted")?.contact(session,actor,kind,scalar)
             };
             let draw_calls = std::cell::Cell::new(0);
             let mut draw = |packet: giants_game::kabuto_step_draw::Packet| {
@@ -425,6 +426,10 @@ mod tests {
                 seen:Vec<(Option<[f32;4]>,f32)>,
             }
             impl giants_game::animation_event_dispatch::Services for Capture<'_> {
+                fn execute_in_session(&mut self,session:&mut Session,actor:giants_game::animation_event_dispatch::Actor<'_>,request:giants_game::animation_event_dispatch::Request)->Result<(),String> {
+                    if let giants_game::animation_event_dispatch::Request::ContactFinish {scalar,..}=&request {self.seen.push((actor.model,*scalar));}
+                    self.inner.execute_in_session(session,actor,request)
+                }
                 fn execute(&mut self,actor:giants_game::animation_event_dispatch::Actor<'_>,request:giants_game::animation_event_dispatch::Request)->Result<(),String> {
                     if let giants_game::animation_event_dispatch::Request::ContactFinish {scalar,..}=&request {self.seen.push((actor.model,*scalar));}
                     self.inner.execute(actor,request)
@@ -460,17 +465,9 @@ mod tests {
                         &mut sound,
                         &mut monitored,
                     );
-                if forward && ((!rendered_assets && step == 21) || (rendered_assets && result.is_err())) {
+                if forward && !rendered_assets && step == 21 {
                     let error = result.err().expect("required event must refuse");
-                    let completed = if rendered_assets {
-                        assert_eq!(step,275,"the installed ordinary walk reached a different boundary: {error}");
-                        assert!(error.contains("Kabuto required contact impact creation not connected"),"{error}");
-                        eprintln!("Required source impact at frame {step}: {error}");
-                        274
-                    } else {
-                        assert!(error.contains("Kabuto foot projection renderer not connected"), "{error}");
-                        20
-                    };
+                    assert!(error.contains("Kabuto foot projection renderer not connected"), "{error}");
                     assert!(factory.captured_completed_frame(&session,owner,step).is_err());
                     let before_retry = (random.0, stamp.0, camera.output.view, driver.number);
                     let replay = driver.advance(&factory,&mut session,owner,&plan,&asset.terrain,&mut world,&mut camera,
@@ -478,8 +475,8 @@ mod tests {
                         &mut random,&mut stamp,&mut sound,&mut monitored).err().expect("quarantined frame must refuse");
                     assert!(replay.starts_with("Kabuto source driver quarantined:"));
                     assert_eq!((random.0,stamp.0,camera.output.view,driver.number),before_retry);
-                    assert_eq!(driver.number,completed);
-                    if !rendered_assets {assert_eq!(audio.borrow().queued_owner_requests(owner,1056),1);}
+                    assert_eq!(driver.number,20);
+                    assert_eq!(audio.borrow().queued_owner_requests(owner,1056),1);
                     break;
                 }
                 let body = result.unwrap_or_else(|e|panic!("Source frame {step}: {e}"));
@@ -501,8 +498,16 @@ mod tests {
             }
             if rendered_assets {
                 assert!(draw_calls.get()>2,"continuous source walk must submit both feet across animation cycles");
-                assert_eq!(driver.number,274,"required impact must quarantine the following frame");
-                eprintln!("Bounded source walk before impact refusal: frames={} projected_steps={} contact_receipts={}; CPU assets only, native queue lifetime and GPU unverified",driver.number,draw_calls.get(),monitored.seen.len());
+                assert_eq!(driver.number,600);
+                let projection=projection.borrow();
+                let families=projection.as_ref().unwrap().impact_families();
+                assert!(!families.is_empty(),"walk must reach real impact births");
+                for family in families {
+                    assert_eq!(session.get(family.center).unwrap().class,672);
+                    assert_eq!(session.incoming_actor_references(family.center).unwrap(),family.children);
+                    for child in family.children {assert_eq!(session.get(child).unwrap().class,671);}
+                }
+                eprintln!("Source walk: frames={} projection_submissions={} impact_families={}; CPU assets/actors only, impact world callbacks/rendering/retirement and native retained queue unverified",driver.number,draw_calls.get(),families.len());
             } else {assert_eq!(draw_calls.get(),usize::from(forward));}
             let position = session.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
             if forward { assert_ne!(initial.map(f32::to_bits),position.map(f32::to_bits)); }
@@ -537,6 +542,12 @@ mod tests {
                     .len(),
                 3
             );
+            // Shared source allocation release, not native callback/retirement
+            // or ordinary mission cancellation acceptance.
+            session.clear();
+            assert_eq!(session.counts(), Session::new(1997).counts());
+            assert_eq!(session.actor_field_counts(), (0, 0, 0));
+            assert_eq!(session.state_resource_counts(), (0, 0));
         }
     }
 }

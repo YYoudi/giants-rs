@@ -74,6 +74,7 @@ pub use parent_binding::AttachmentWords;
 #[cfg(test)]
 mod delphi_target_tests;
 mod kabuto;
+mod kabuto_step_impact;
 mod mecc_collection;
 mod mecc_impact;
 mod mecc_smoke;
@@ -494,6 +495,7 @@ pub struct Resident {
     acquired_construction: bool,
     kabuto_player_fields: bool,
     kabuto_group: Option<crate::kabuto_initial::Group>,
+    kabuto_step_impact: Option<crate::kabuto_step_impact::Metadata>,
     basic_projectile: Option<crate::basic_projectile::Metadata>,
     enemy_projectile: Option<crate::enemy_projectile::Metadata>,
     attached_effect: Option<crate::attached_effect_object::Metadata>,
@@ -769,6 +771,7 @@ impl Session {
                 acquired_construction: false,
                 kabuto_player_fields: false,
                 kabuto_group: None,
+                kabuto_step_impact: None,
                 basic_projectile: None,
                 enemy_projectile: None,
                 attached_effect: None,
@@ -8938,6 +8941,11 @@ impl Session {
             }
             let mut refers = actor.attachment.as_ref().is_some_and(|a| a.parent == id)
                 || actor.presentation_parent == Some(id);
+            if let Some(crate::kabuto_step_impact::Metadata::Child { parent, .. }) =
+                &actor.kabuto_step_impact
+            {
+                refers |= *parent == id;
+            }
             if actor.seed.storage.state() != 23 || actor.state23_combat.is_none() {
                 refers |= actor.cold_alert_target == Some(id);
             }

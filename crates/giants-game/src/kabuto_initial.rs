@@ -128,6 +128,12 @@ pub struct Factory {
     procedural_texture: Option<Arc<crate::kabuto_texture::Texture>>,
 }
 impl Factory {
+    /// The actual mission owner's configuration; no synthetic effect defaults.
+    pub fn contact_impact_parameters(
+        &self,
+    ) -> Result<crate::kabuto_step_impact::Parameters, String> {
+        crate::kabuto_step_impact::Parameters::from_globals(&self.globals)
+    }
     pub fn declared_start(&self) -> &crate::player_start::Declared {
         &self.resources.start
     }

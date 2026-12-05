@@ -4,8 +4,9 @@ The installed `source_kabuto_` App controls below now include bounded initial
 idle frames and the common menu owner's idle -> turn/look/walk -> release ->
 cleanup -> fresh-entry sequence. They retain source frame receipts and refuse
 the first unsupported step renderer when absent. The installed projection-asset
-control additionally earns 274 forward cycles before the required impact refuses
-cycle 275, retaining that failure and retiring its assets. This current-frame
+control now earns 600 forward cycles with actual Session-owned impact births,
+resolving the previous cycle275 creation refusal. Impact world callbacks, ANM,
+drawing and retirement remain required. This current-frame
 diagnostic does not validate native retained-queue/fading behavior. Ordinary
 gameplay admission, real hardware input, dynamic GPU output and longer
 idle/target continuations remain unverified.
@@ -20,6 +21,20 @@ cargo test --locked -p giants-game installed_kabuto_step_contact_matches_origina
 It compares 256 original-PC calls with supplied ground planes and recording impact
 endpoints. It excludes the zero-mode path, impact actor creation, native terrain
 query and device rendering. Keep its inputs and reports private.
+
+The impact kernels and resource-backed birth additionally have private controls:
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_impact_fit_and_primary_match_original --target x86_64-pc-windows-gnu -- --ignored
+cargo test --locked -p giants-game source_kabuto_impact_birth_uses_actual_resources_and_matches_original --target x86_64-pc-windows-gnu -- --ignored
+```
+
+Configure `GIANTS_KABUTO_IMPACT_FIT` and `GIANTS_KABUTO_IMPACT_TICK` to their private
+identity-bound fixtures (64 fit/96 callback cases). Callback clock, list and mark
+endpoints are supplied. Birth also needs `GIANTS_KABUTO_ROOT` and
+`GIANTS_KABUTO_IMPACT_BIRTH`: its bounded seven-actor receipt uses original
+resource/class/specification/reference construction. Source allocation release
+does not prove native expiry, rendering or ordinary mission cancellation.
 
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
