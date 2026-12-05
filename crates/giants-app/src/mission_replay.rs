@@ -14,6 +14,9 @@ pub(crate) fn objective_interaction_probe() -> bool {
 fn ripper_cancellation_cycles() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_CYCLES").as_deref() == Ok("2")
 }
+fn delphi_splash_cycles() -> bool {
+    std::env::var("GIANTS_DELPHI_SPLASH_CYCLES").as_deref() == Ok("2")
+}
 pub(crate) fn kabuto_body_inspection_replay() -> bool {
     matches!(
         std::env::var("GIANTS_MISSION_REPLAY").as_deref(),
@@ -56,6 +59,7 @@ pub(crate) struct Replay {
     done: bool,
     showcase: bool,
     film_finished: bool,
+    last_particle_release: usize,
 }
 pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     if crate::mission_player::delphi_probe::enabled()
@@ -254,6 +258,20 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         cycles = 2;
     }
     install_skip_probe(app);
+    if let Ok(value) = std::env::var("GIANTS_DELPHI_SPLASH_CYCLES") {
+        if value != "2"
+            || !crate::mission_player::delphi_probe::enabled()
+            || std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() != Ok("splash")
+            || building_interaction_probe()
+            || ripper_cancellation_cycles()
+            || !app
+                .world()
+                .contains_resource::<crate::cinematic_audio::MutedTransport>()
+        {
+            return Err("Delphi splash cycles require the exclusive splash command probe, value2 and real muted transport".into());
+        }
+        cycles = 2;
+    }
     if let Ok(value) = std::env::var("GIANTS_MISSION_RIPPER_CYCLES") {
         if value != "2"
             || !crate::mission_player::ripper_probe::enabled()
@@ -319,6 +337,7 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         done: false,
         showcase,
         film_finished: false,
+        last_particle_release: 0,
     })
     .add_systems(
         Update,
@@ -383,6 +402,7 @@ fn inject_skip_probe(
 #[derive(bevy::ecs::system::SystemParam)]
 struct Presentation<'w> {
     delphi_probe: Res<'w, crate::mission_player::delphi_probe::State>,
+    particles: Option<Res<'w, crate::mission_smoke_scene::State>>,
     effects: Option<Res<'w, crate::mission_effects::State>>,
     time: Res<'w, Time>,
     pipelines: Res<'w, crate::PipelinesReady>,
@@ -412,6 +432,7 @@ fn drive(
 ) {
     let Presentation {
         delphi_probe,
+        particles,
         effects,
         time,
         pipelines,
@@ -532,6 +553,34 @@ fn drive(
                     && players.is_empty()
                     && cinematic.is_none()
                 {
+                    if delphi_splash_cycles() {
+                        let particles = particles
+                            .as_deref()
+                            .expect("Delphi cycles require the common particle consumer");
+                        let (ticket, objects, removed, missing) = particles.lifecycle();
+                        if ticket.is_some()
+                            || objects != 0
+                            || audio.ticket.is_some()
+                            || audio.actor_active != 0
+                        {
+                            return;
+                        }
+                        assert!(
+                            removed > replay.last_particle_release && missing == 0,
+                            "Delphi particle owned assets did not release cleanly"
+                        );
+                        replay.last_particle_release = removed;
+                        replay.completed += 1;
+                        replay.since = 0.;
+                        println!(
+                            "delphi_splash_cycle_released cycles={} remaining_entities=0 particle_objects=0 removed_particle_assets={removed} missing_release_assets={missing} audio_owner_active=0 supplied_menu_requests=true os_input=false",
+                            replay.completed
+                        );
+                        if replay.completed < replay.cycles {
+                            replay.stage = 0;
+                            return;
+                        }
+                    }
                     if matches!(
                         mode.as_str(),
                         "showcase-opening-cycles" | "showcase-film-cycles"
@@ -583,6 +632,26 @@ fn drive(
                 && pipelines.0
             {
                 if crate::mission_player::delphi_probe::enabled() && !delphi_probe.done {
+                    return;
+                }
+                if delphi_splash_cycles() {
+                    let particles = particles
+                        .as_deref()
+                        .expect("Delphi cycles require the common particle consumer");
+                    let (ticket, objects, _, _) = particles.lifecycle();
+                    if ticket != Some(frontend.flow.ticket)
+                        || objects == 0
+                        || audio.actor_started == 0
+                        || audio.actor_active == 0
+                    {
+                        return;
+                    }
+                    println!(
+                        "delphi_splash_cycle_cancel_requested ticket={} particle_objects={objects} actor_voices={} actual_live_effect=true supplied_menu_request=true os_input=false",
+                        frontend.flow.ticket, audio.actor_active
+                    );
+                    cancel_mission(&mut frontend, &mut cancelled);
+                    replay.stage = 2;
                     return;
                 }
                 if mode == "showcase-kabuto-camera" {
