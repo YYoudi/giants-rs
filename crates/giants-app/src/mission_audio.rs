@@ -702,6 +702,21 @@ fn stage_position_batch(
     }
     Ok(())
 }
+fn check_backlog(mounted: &Mounted, requests: &VecDeque<Request>) -> Result<(), String> {
+    // Independent host failure budget, not a native voice/timing rule. Give
+    // ready sinks and ordered cancellations a chance to drain before checking.
+    if requests.len() > 256 {
+        return Err(format!(
+            "audio command backlog exceeds 256 after sink-backed drain: queued={} pending_frames={} voices={} ready={} started={}",
+            requests.len(),
+            mounted.pending.as_ref().map_or(0, |p| p.frames),
+            mounted.voices.len(),
+            mounted.ready,
+            mounted.started,
+        ));
+    }
+    Ok(())
+}
 fn process(
     world: &mut World,
     mounted: &mut Mounted,
@@ -710,13 +725,6 @@ fn process(
     effects: f32,
     dt: f32,
 ) -> Result<(), String> {
-    // A missing device must not accumulate an unbounded history of shots.
-    // This is an explicit new-runtime failure budget, not a native timing rule.
-    if requests.len() > 256 {
-        return Err(
-            "audio command backlog exceeds 256 before sink-backed commands can drain".into(),
-        );
-    }
     let view = world
         .query::<&crate::mission_player::Controller>()
         .iter(world)
@@ -889,7 +897,7 @@ fn process(
         }
     }
     if paused {
-        return Ok(());
+        return check_backlog(mounted, requests);
     }
     for _ in 0..64 {
         drain_actor_stops(world, mounted, requests)?;
@@ -1252,7 +1260,7 @@ fn process(
     }
     releasing.retain(|s| s.phase() != audio_sequence::Phase::Finished);
     mounted.releasing = releasing;
-    Ok(())
+    check_backlog(mounted, requests)
 }
 
 fn update(world: &mut World) {
@@ -1961,6 +1969,36 @@ mod tests {
         }
     }
 
+    #[test]
+    fn ordered_stop_burst_drains_before_backlog_budget_without_playback_ack() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>();
+        let mut mounted = fixture(app.world_mut(), 91);
+        let owner = audio_test_owners(91)[0];
+        let mut requests = (0..257)
+            .map(|_| Request {
+                ticket: 91,
+                event: Event::StopActorSound {
+                    owner,
+                    sound: 0x5b0,
+                },
+            })
+            .collect();
+        process(
+            app.world_mut(),
+            &mut mounted,
+            &mut requests,
+            false,
+            0.75,
+            0.01,
+        )
+        .unwrap();
+        assert!(requests.is_empty());
+        assert!(mounted.pending.is_none() && mounted.voices.is_empty());
+        assert_eq!((mounted.ready, mounted.started), (0, 0));
+        release(app.world_mut(), mounted);
+    }
     #[test]
     fn no_audio_backend_never_acknowledges_and_backlog_is_bounded() {
         let mut app = App::new();
