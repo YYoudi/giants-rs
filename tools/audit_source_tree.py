@@ -834,6 +834,7 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/24ab78579b295bce8096e81fc07bca688
 # Reviewed Kabuto decision navigation: same unknown route/aliases, actual local
 # range and first animation selection, with target-action/hit consumers open.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('451e9e9118b6498b207f8eeeca450e3068d5a69807523b898de3662cc131f1cf')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f83c1d0cf737bd57643ad5c8f9395354fa055c149c587222bd260f451a735b23')
 
 if __name__ == '__main__':
     main()

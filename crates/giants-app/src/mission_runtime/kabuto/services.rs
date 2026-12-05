@@ -130,6 +130,17 @@ pub(super) fn idle(
             )?;
             Ok(Response::Height(query.sample([point[0], point[1]])?.height))
         }
+        Request::TargetBounds(target) => {
+            let bounds = services.world.bounds(session, target)?;
+            Ok(Response::Bounds([
+                bounds.lower[0],
+                bounds.lower[1],
+                bounds.lower[2],
+                bounds.upper[0],
+                bounds.upper[1],
+                bounds.upper[2],
+            ]))
+        }
         _ => Err("Kabuto idle request outside acquired service profile".into()),
     }
 }

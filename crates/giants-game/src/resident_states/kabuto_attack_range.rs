@@ -140,6 +140,19 @@ impl<B: FnMut(&Session, Id) -> Result<crate::kabuto_reference_target::Bounds, St
         Ok([timeline[2], timeline[3]])
     }
     fn sample(&mut self, index: usize, tick: f32, lower_tick: f32) -> Result<f64, String> {
+        self.sample_point(index, tick, lower_tick)
+            .map(|sample| sample.squared_distance)
+    }
+}
+impl<B: FnMut(&Session, Id) -> Result<crate::kabuto_reference_target::Bounds, String>>
+    Current<'_, B>
+{
+    fn sample_point(
+        &mut self,
+        index: usize,
+        tick: f32,
+        lower_tick: f32,
+    ) -> Result<sample::Sample, String> {
         if !tick.is_finite() {
             return Err("Kabuto range node tick is nonfinite".into());
         }
@@ -199,6 +212,132 @@ impl<B: FnMut(&Session, Id) -> Result<crate::kabuto_reference_target::Bounds, St
                 lower_tick,
             },
         )
-        .map(|sample| sample.squared_distance)
+    }
+}
+struct Pending<'a, B> {
+    source: Current<'a, B>,
+    index: usize,
+}
+impl<B: FnMut(&Session, Id) -> Result<crate::kabuto_reference_target::Bounds, String>>
+    crate::kabuto_attack_pending::World for Pending<'_, B>
+{
+    fn rate(&mut self) -> Result<[i32; 2], String> {
+        range::World::rate(&mut self.source, self.index)
+    }
+    fn sample(&mut self, tick: f32) -> Result<sample::Sample, String> {
+        self.source.sample_point(self.index, tick, 0.)
+    }
+}
+impl Session {
+    pub(crate) fn sample_kabuto_pending_target(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        mut bounds: impl FnMut(&Session, Id) -> Result<crate::kabuto_reference_target::Bounds, String>,
+    ) -> Result<bool, String> {
+        use crate::kabuto_attack_pending as pending;
+        self.check_kabuto_reference_owner(owner, resources, number)?;
+        let target = self
+            .kabuto_action_target(owner)?
+            .ok_or("Kabuto pending target absent")?;
+        let a = self.get(owner).unwrap();
+        let g = a.kabuto_group.as_ref().unwrap();
+        if g.idle_continuation_entered != Some(number)
+            || g.held_reference_completed != Some(number)
+            || g.animation_commit_entered == Some(number)
+            || a.mecc_animation_stamp == 0
+        {
+            return Err(
+                "Kabuto pending sample requires its ordered current held handoff/epoch".into(),
+            );
+        }
+        let captured = g
+            .resource_phase_view
+            .and_then(|v| v.resources)
+            .ok_or("Kabuto pending source clocks absent")?;
+        let index = usize::try_from(captured.previous_selection)
+            .map_err(|_| "Kabuto pending definition index invalid")?;
+        let cache = g
+            .cold_animation_cache
+            .as_ref()
+            .filter(|c| Arc::ptr_eq(c.specification(), &resources.specification))
+            .ok_or("Kabuto pending definition owner absent or foreign")?
+            .clone();
+        let entry = cache
+            .entries()
+            .get(index)
+            .ok_or("Kabuto pending definition absent")?;
+        if captured.slot != 114
+            || entry.definition.animation != 114
+            || entry.definition.flags & 0x10f0 == 0
+        {
+            return Err("Kabuto pending caller outside acquired clip114 dispatch".into());
+        }
+        let p = a.seed.storage.data().unwrap();
+        let f = |at| f32::from_bits(u32::from_le_bytes(p[at..at + 4].try_into().unwrap()));
+        let mut state = pending::State {
+            distance: f(0x78),
+            point: [f(0x60), f(0x64), f(0x68)],
+            previous_point: [f(0x6c), f(0x70), f(0x74)],
+        };
+        let input = pending::Input {
+            target_present: true,
+            previous_tick: captured.previous_frame,
+            current_tick: captured.current_frame,
+            lower: entry.definition.lower,
+            upper: entry.definition.upper,
+            maximum_squared: f(0x7c),
+        };
+        let epoch = a.mecc_animation_stamp;
+        let result = pending::advance(
+            &mut state,
+            input,
+            &mut Pending {
+                source: Current {
+                    session: self,
+                    owner,
+                    target,
+                    cache: &cache,
+                    epoch,
+                    bounds: &mut bounds,
+                },
+                index,
+            },
+        );
+        // Preserve completed samples even if a later real provider refuses.
+        let a = self.residents.get_mut(&owner.serial).unwrap();
+        let p = a.seed.storage.data_mut().unwrap();
+        for (i, v) in state
+            .point
+            .into_iter()
+            .chain(state.previous_point)
+            .enumerate()
+        {
+            p[0x60 + i * 4..0x64 + i * 4].copy_from_slice(&v.to_le_bytes());
+        }
+        p[0x78..0x7c].copy_from_slice(&state.distance.to_le_bytes());
+        if let Ok(trigger) = result {
+            a.kabuto_group.as_mut().unwrap().action_policy.pending = Some(pending::View {
+                owner,
+                target,
+                number,
+                previous_tick: captured.previous_frame,
+                current_tick: captured.current_frame,
+                state,
+                trigger,
+            });
+        }
+        result
+    }
+    /// Completed sample observation, including before a following hit refusal.
+    pub fn kabuto_pending_observation(
+        &self,
+        owner: Id,
+    ) -> Option<crate::kabuto_attack_pending::View> {
+        self.kabuto_group(owner)
+            .filter(|g| !g.cleaned_up())?
+            .action_policy
+            .pending
     }
 }

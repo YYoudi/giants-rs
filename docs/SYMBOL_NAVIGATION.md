@@ -19,7 +19,11 @@ actual flagged prefix. Its side-mask prefix has a separate original-PC control.
 The acquired local-resource decision now connects the canonical typed target and
 first declared animation selection. Its parent comparison supplies resource,
 selector and caller inputs; the ordinary-source pilot supplies movement/buttons
-only. The following pending-target action and live impacts remain required.
+only. The retained animation-window sampler in
+[`kabuto_attack_pending`](../crates/giants-game/src/kabuto_attack_pending.rs)
+now consumes the real ANM clocks and target owners. Complete PC controls supply
+retained cache-hit nodes and current fields. The following hit and unsupported
+wrapped-caller consumers remain required; no damage is fabricated.
 This unknown route enables no ordinary attack or native-fidelity claim.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**

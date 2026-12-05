@@ -18,10 +18,17 @@ consumes the shared ANM epoch/cache, real fields and bounds, and gameplay-stream
 side-mask draw. Raw-only and accepted targets outside melee reach now complete
 normally with ten released frames and clean retirement/re-entry. The closer
 held-input control commits its declared attack animation and actual typed target,
-then explicitly refuses the following nonempty-target continuation. Rejected
+then runs retained animation-window samples until the missing hit consumer. Rejected
 replay and whole-scope retirement must preserve that boundary. These are CPU/ECS
 controls, not hits, GPU or Windows input. The installed reference control checks raw-node cache reuse across
 changed ticks and epochs without publishing another current reference pose.
+
+The private complete pending-sampler comparison uses `GIANTS_KABUTO_PENDING_CONTROL`
+and `cargo test --locked -p giants-game installed_pending_sampler_matches_original --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies retained cache-hit nodes, affine/motion/bounds fields and animation
+intervals; trigger/state/sample-order agreement does not establish a hit.
+The portable `brief_configured_jump` App regression covers a released configured
+press across zero-step updates, one-time consumption and focus/menu cancellation.
 
 The separate original-PC mask-prefix control uses private
 `GIANTS_KABUTO_FLAG8_MASK_CONTROL` text and

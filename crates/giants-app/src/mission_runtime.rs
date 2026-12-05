@@ -4831,16 +4831,18 @@ mod tests {
                                 if probe==KabutoTargetProbe::CloseAttack {
                                     let active=runtime.active.as_ref().unwrap();
                                     if let Err(error)=&result {
-                                        assert_eq!(error,"Kabuto following caller with target relationships not acquired");
+                                        assert_eq!(error,"Kabuto pending target hit consumer not connected");
                                         let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
-                                        assert_eq!(step+1,selected_frame.unwrap()+1);
+                                        assert!(step+1>selected_frame.unwrap()+1,"animation-window samples must precede actual hit admission");
+                                        let pending=active.resident_states.kabuto_pending_observation(owner).expect("hit must follow its real current sample");
+                                        assert!(pending.trigger);
                                         assert_eq!(active.resident_states.kabuto_action_target(owner)?,Some(selected.target));
                                         let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
                                         let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed target continuation must quarantine replay");
                                         assert!(replay.starts_with("Kabuto source driver quarantined:"));
                                         let active=runtime.active.as_ref().unwrap();
                                         assert_eq!((active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts()),before);
-                                        eprintln!("Actual typed-target continuation frontier ticket={ticket} frame={} target={:?} replay_quarantined=true",step+1,active.resident_states.kabuto_action_target(owner)?);
+                                        eprintln!("Actual typed-target hit frontier ticket={ticket} frame={} target={:?} pending={pending:?} replay_quarantined=true",step+1,active.resident_states.kabuto_action_target(owner)?);
                                         attack_failed=true;
                                         attack_checked=true;
                                         break;

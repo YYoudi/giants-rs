@@ -68,6 +68,7 @@ impl Session {
         p.entered = Some(number);
         p.running = true;
         p.range = None;
+        p.pending = None;
         p.caller = Some(caller);
         let result = match input {
             Some(input) => policy::advance(

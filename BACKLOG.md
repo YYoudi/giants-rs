@@ -318,6 +318,16 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+Current owner-facing delivery remains Kabuto movement/camera/jump through the
+common menu with the supplied installation. The source adapter now retains a
+brief configured jump press across zero-step updates, without repeating it on
+substeps; focus/menu loss cancels it. A rebound-key regression covers this host
+input gap. Fresh real Windows menu selection, opening skip, visible Kabuto,
+mouse-camera interaction and menu return succeed on movement build `866f4ccd`.
+Short key taps do not establish sustained Windows walking or jump/landing.
+Retain the separate supplied-input graphical evidence and slow-opening/scenery/
+body-framing limitations. Do not divert this delivery into unrelated native work.
+
 The receipt-checked `tools/play_kabuto.ps1` source launcher takes a build folder,
 user-supplied installation and separate profile. It opens the common menu with
 muted audio and no inherited diagnostic input/replay flags. BUILD.md documents
@@ -361,11 +371,17 @@ The installed ANM control checks 61 nodes, unchanged epochs and 55 changed-epoch
 matrices; 1,024 varied-seed original-PC mask-prefix contexts match. TLS state is
 supplied in that native control; complete CRT startup is not established.
 
-Next acquire the reached following caller's actual pending-target sampler and
-action/impact consumers for the selected animation. The existing typed charge
+The reached following caller's pending-target sampler is now connected to the
+actual retained target, ANM clocks, shared cache/epoch, fields and world bounds.
+Both fresh close-attack controls reach the explicit missing hit-consumer boundary
+at frame2123, after the real frame2052 selection. One hundred complete original-PC
+calls agree with 881 ordered samples and 33 triggers on supplied retained cache-
+hit nodes/fields. This is a CPU/ECS dependency, not ordinary attack availability.
+
+Next acquire the selected animation's actual hit consumer. The existing typed charge
 target is authoritative, including its reaction-class reader; normalized pointer
-storage must not make it appear absent. Keep the nonempty-target guard until
-the required consumer is acquired. Local resource dimensions stay separate from
+storage must not make it appear absent. Keep explicit hit and unsupported wrapped-
+caller refusals until their required consumers are acquired. Local resource dimensions stay separate from
 world sample bounds. Preserve same-epoch cache reuse; never
 substitute missing nodes, fresh poses or default actor velocities. Other target
 families without owned finalization/motion remain explicit boundaries. Ordinary

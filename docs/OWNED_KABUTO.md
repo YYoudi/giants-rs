@@ -1,5 +1,39 @@
 # Owned cold Kabuto construction
 
+## Normal-menu input follow-up - 5 December 2026
+
+The common source input adapter now retains a configured jump press until its
+next simulation step, using the existing shared press latch. A released brief
+press survives a zero-step update; multiple substeps do not repeat it, and focus
+loss or menu cancellation clears it. The regression uses a rebound Kabuto key,
+separate from Mecc bindings. This changes host input retention, not native jump
+physics or initialization.
+
+A fresh Windows interaction on the earlier movement build `866f4ccd` successfully
+uses the real common menu, selects the first Kabuto mission, skips its partial
+opening, displays Kabuto, changes the camera with mouse input and returns to the
+mission menu. Short key taps alone do not establish sustained Windows movement,
+an airborne/landing cycle or collision acceptance. Keep the existing supplied-
+input graphical results separate. Loading the partial opening is visibly slow;
+distant scenery omissions and body framing remain unresolved.
+
+## Retained melee animation sampling - 5 December 2026
+
+Intermediate CPU/ECS integration: the retained canonical action target now feeds
+the animation-window sampler through real previous/current ANM clocks, source
+fields, shared epoch/cache, target motion and common world bounds. Both fresh
+menu-owned close-attack controls progress beyond the first declared animation
+at frame2052 to the explicit missing hit-consumer boundary at frame2123. The
+retained distance and successive points survive; replay remains quarantined.
+Ordinary attack input remains disabled and no injury is fabricated.
+
+One hundred complete original-PC sampler calls agree, including 881 ordered
+samples and 33 positive triggers. Those comparisons supply already-retained
+cache-hit nodes and field inputs; they do not prove cache construction, hits or
+graphical combat. Prototype PS2 attribution remains unknown. The following hit,
+wrapped-caller variants, capture, feeding and growth remain open. No new preview
+download or native-fidelity claim follows from this dependency.
+
 ## First real melee selection and typed target - 5 December 2026
 
 Intermediate CPU/ECS integration: three actual menu-owned pilots now distinguish
