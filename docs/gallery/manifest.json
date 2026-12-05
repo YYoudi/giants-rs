@@ -4261,9 +4261,30 @@
     "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53",
     "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp": "4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147",
     "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp": "cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702",
-    "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp": "d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c"
+    "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp": "d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c",
+    "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp": "ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97",
+    "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp": "e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a",
+    "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp": "1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f"
   },
   "screenshots": [
+    {
+      "title": "Delphi swimming boost",
+      "image": "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp",
+      "caption": "The source-controlled player reaches the sustained boost animation after 48 actual boost frames. The normal camera and body follow, and the actual owner-bound boost sound starts and follows through the real audio plugin at zero volume. Commands/time are supplied after the real mission start and opening skip; no Windows input or native-fidelity claim. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+    },
+    {
+      "title": "Delphi swimming boost released",
+      "image": "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp",
+      "caption": "The first released command selects ordinary forward swimming and stops the actual looping owner voice. The body is still blending from its boost animation in this image. Same executable, actual terrain, supplied commands/time and real muted sinks. Holding boost into shore, terrestrial dash/energy, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+    },
+    {
+      "title": "Delphi menu after two active-boost cancellations",
+      "image": "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp",
+      "caption": "The ordinary mission selector after two actual source-start, swimming-boost, cancellation and fresh-entry cycles. Both cancellations occur with the boost and owner voices active. Each return has zero owned mission entities, particle objects, active voices and remaining audio assets. Supplied commands/menu requests; the first splash had already expired before cancellation. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+    },
     {
       "title": "Delphi swimming jump and water re-entry",
       "image": "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp",

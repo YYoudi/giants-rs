@@ -1,5 +1,16 @@
 # Build on Windows with MinGW
 
+The Delphi swimming command probe also accepts
+`GIANTS_DELPHI_WATER_CAPTURE=swim-boost` (48 actual boost frames and sustained
+mode) or `swim-boost-release` (first released command and ordinary swim selection).
+Use the same explicit Rstory1/mission0, opening-skip, water-probe and muted
+transport setup below. `GIANTS_DELPHI_BOOST_CYCLES=2` additionally requires the
+exclusive `swim-boost` capture and real muted transport. It cancels with the
+actual boost and actor voices live, waits for the real mission/particle/audio
+owners to disappear, then enters a new ticket and repeats. It does not force
+cleanup or establish OS input/native fidelity. The splash has already expired
+before these boost cancellations. OWNED_DELPHI.md pins the exact checked build.
+
 For the explicit Delphi rendered swimming-jump control, launch the common build
 with a compatible supplied installation and external metadata executable:
 

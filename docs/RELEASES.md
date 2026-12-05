@@ -1,5 +1,23 @@
 # Preview releases and milestone integration
 
+## Delphi swimming-boost source follow-up — 5 December 2026
+
+Source `5f2f40878e61229747ca4dd6fbb9d5d8147ac87d`, MinGW executable SHA256
+`6a0a76d2306c258e4ea32bb3d98af4e5e84b6f5c230cf93e6aa4ee809c8b09a9`, connects ordinary swimming
+boost to the common player/body/camera and actual looping owner sound. Rendered
+supplied-command controls show 48 boost frames, first release/stop, ordinary
+swimming-jump regression and two active-boost/voice menu cancellation and fresh
+entries with zero remaining mission/audio owners. Dashboard captures pin this
+build; the release image retains the first animation blend. Three independent
+256-frame native/source owned controls agree on compared cohorts, RNG and
+sound/stop order, including a boost jump and supplied positive timer parameters.
+Portable Rust tests (1,134), Python tests (45), strict Clippy and formatting pass.
+OWNED_DELPHI.md records the launch path, controls and evidence boundaries.
+Boost-to-shore while still held, terrestrial dash/reserve/HUD, Windows input,
+broader variants, materials, combat, full scheduling/campaign and native fidelity
+remain open. The wet timer is not an energy gauge. This source/local build
+milestone leaves the .12.04.1 download unchanged.
+
 ## Delphi ordinary swimming-jump source follow-up — 5 December 2026
 
 Source `781014cf2b06abb61b997aea3202261881e7a2d8`, MinGW executable SHA256

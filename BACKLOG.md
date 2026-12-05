@@ -2062,6 +2062,20 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December swimming-boost source follow-up: exact `5f2f408` common build now
+passes active boost and actual looping owner sound, first release/stop, ordinary
+water-jump regression and two active-boost/voice cancellation/fresh-entry cycles.
+The normal player/body/camera remain; every menu return releases mission/audio
+owners. OWNED_DELPHI.md pins the build and three dashboard captures. Three
+independent 256-frame native/source owned sequences agree on compared cohorts,
+RNG and sound/stop order, including a boost jump and supplied positive timer cycle.
+This wet timer is distinct from terrestrial energy; no energy gauge is delivered.
+Next acquire the ordinary boost-to-shore transition while still held, preserving
+its real bookkeeping/held reset, before terrestrial dash/reserve/HUD work. Keep
+Windows input, broader variants, materials, combat, complete target/post/held/world
+schedule and campaign acceptance open. Source candidate only; .12.04.1 unchanged.
+
+
 5 December ordinary swimming-jump follow-up: source `781014c` now passes
 one supplied jump after 32 actual wet frames in the common rendered application,
 60 dry frames, return to swimming and a second real splash/actual muted owner

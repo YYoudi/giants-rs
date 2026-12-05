@@ -1,5 +1,57 @@
 # Owned Delphi construction, physical state and animation
 
+## Swimming boost in the common application — 5 December 2026
+
+Launch source `5f2f40878e61229747ca4dd6fbb9d5d8147ac87d` with
+`giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER`.
+The receipt-bound MinGW executable SHA256 is
+`6a0a76d2306c258e4ea32bb3d98af4e5e84b6f5c230cf93e6aa4ee809c8b09a9`.
+Use Preview tools -> Browse all missions -> Delphi first world -> Yan, the
+Samurai Smartie; Escape skips the opening. Physical WASD maps to ZQSD on AZERTY,
+Alt jumps and the mouse looks. Right mouse, configurable as the Reaper Turbo
+binding, requests boost while swimming. F6 toggles free inspection and Escape
+returns to the menu. The terrestrial dash and its reserve/HUD remain unfinished.
+
+The same owned player now connects the wet post-physical timer, acquired start
+and sustained/directional animations, alternate water forces and owner-bound
+sound start/stop. The wet timer cycle is distinct from terrestrial reserve
+consumption. This does not activate the terrestrial turbo service or fabricate
+an energy gauge. Completed stores and required sound effects survive late
+refusal; the owner quarantines replay.
+
+Receipt-bound common-application GPU probes supply commands/time after actual
+entry/opening skip. The active sample reaches 367 driver steps and 48 actual
+boost frames, mode 40, with the normal camera/body and a real looping muted owner
+sink. The release sample reaches the first actual ordinary-swim selection and
+stops that voice; its captured body blend is still in progress. Two further
+cycles cancel while boost and both actor voices are active, then enter a fresh
+ticket and repeat. Each return leaves zero mission entities, particle objects,
+active voices and remaining audio assets. The first splash already expired
+before cancellation; its six asset removals per cycle do not represent a live
+boost particle effect. The final image is the ordinary mission selector.
+An ordinary swimming-jump/re-entry regression also passes on this exact build.
+These are supplied commands/menu requests, not Windows input or fidelity proof.
+
+Three independent original-PC/source sequences compare 256 complete-cohort
+frames each: direction/idle/release with installed parameters, a cycle with
+explicitly supplied positive timer parameters, and jumping during boost through
+water re-entry. All 6,121,728 compared normalized words, composing RNG,
+splash/sound requests and independently captured stop frames agree. Native
+snapshots are expected outputs, never inputs to the owned Rust trajectory.
+Initial pose/grid/time/commands and TLS/request boundaries remain explicit;
+active native world effects/render/audio and the complete primary are outside
+those component controls. Isolated post/selection controls and a required-sound
+refusal regression provide additional bounded evidence. Fresh prototype PS2
+lookup confirms no new PC identity or layout.
+
+Validation: 1,134 portable Rust tests, 45 Python tests, strict all-target Clippy,
+formatting and the rendered controls pass. Next acquire and validate the ordinary
+boost-to-shore transition while the request remains held, then terrestrial dash,
+reserve consumption and HUD. Windows input, broader variants, washed-out
+materials, combat, full target/post/held/world scheduling and campaign fidelity
+remain unverified. Earlier gallery entries retain their own receipts. This
+source candidate leaves the published .12.04.1 download unchanged.
+
 ## Ordinary jump out of swimming — 5 December 2026
 
 Launch source `781014cf2b06abb61b997aea3202261881e7a2d8` with
