@@ -450,6 +450,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('c2b89f177329f79b
 # Reviewed exact concurrent Kabuto navigation merge; aliases remain minimal.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47')
 
+# Reviewed exact mission-method merge of the existing provider and NPC prose.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('5dc94851cc034fc9c4865af25ccbc15cfb8e7b86d306729d0e36231476425853')
+
 
 def approved_images(root):
     """Exact display copies authorized by the owner; no general binary exception."""
