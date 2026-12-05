@@ -3285,6 +3285,106 @@ mod physical_tests {
         };
         let retained = view_words(&camera);
         let retained_fov = camera.vertical_fov;
+        // Actual dialog operators feed the selected-owner callback. Clock and
+        // context consumers are explicit recording boundaries in this control.
+        struct DialogWorld {
+            events: Vec<(u32, u32)>,
+            fail_clock: bool,
+        }
+        impl crate::dialog_stack::World for DialogWorld {
+            fn warning(&mut self, _: crate::dialog_stack::Warning) -> Result<(), String> {
+                Err("this entered dialog control must not warn".into())
+            }
+            fn reset_clock(&mut self) -> Result<(), String> {
+                self.events.push((0, 0));
+                if self.fail_clock {
+                    Err("unprepared dialog clock".into())
+                } else {
+                    Ok(())
+                }
+            }
+            fn publish_context(&mut self, context: u32) -> Result<(), String> {
+                self.events.push((1, context));
+                Ok(())
+            }
+        }
+        let mut dialogs = crate::dialog_stack::State::start_process();
+        let mut dialog_world = DialogWorld {
+            events: vec![],
+            fail_clock: false,
+        };
+        dialogs.push(7u32, 99, &mut dialog_world).unwrap();
+        session
+            .advance_delphi_camera_with_dialogs(
+                camera_owner,
+                crate::delphi_camera::DialogEnvironment {
+                    current_player: Some(camera_owner),
+                    dialogs: &dialogs,
+                    buttons: 0,
+                    aspect: f32::NAN,
+                    target: Some(foreign),
+                },
+                &mut camera,
+                &mut stamp,
+            )
+            .unwrap();
+        assert!(camera.enabled);
+        assert_eq!(view_words(&camera), retained);
+        dialogs.pop(7, &mut dialog_world).unwrap();
+        assert_eq!(dialog_world.events, [(0, 0), (1, 0)]);
+        session
+            .advance_delphi_camera_with_dialogs(
+                camera_owner,
+                crate::delphi_camera::DialogEnvironment {
+                    current_player: Some(camera_owner),
+                    dialogs: &dialogs,
+                    buttons: 0,
+                    aspect: f32::NAN,
+                    target: Some(foreign),
+                },
+                &mut camera,
+                &mut stamp,
+            )
+            .unwrap();
+        assert!(!camera.enabled);
+        assert_eq!(view_words(&camera), retained);
+        session
+            .advance_delphi_camera_with_dialogs(
+                camera_owner,
+                crate::delphi_camera::DialogEnvironment {
+                    current_player: Some(camera_owner),
+                    dialogs: &dialogs,
+                    buttons: 0x8000,
+                    aspect: 16. / 9.,
+                    target: None,
+                },
+                &mut camera,
+                &mut stamp,
+            )
+            .unwrap();
+        assert_eq!(view_words(&camera), retained);
+        assert_eq!(camera.vertical_fov, retained_fov);
+        dialogs.push(8, 0, &mut dialog_world).unwrap();
+        dialog_world.fail_clock = true;
+        assert!(dialogs.pop(8, &mut dialog_world).is_err());
+        for current_player in [None, Some(camera_owner)] {
+            let result = session.advance_delphi_camera_with_dialogs(
+                camera_owner,
+                crate::delphi_camera::DialogEnvironment {
+                    current_player,
+                    dialogs: &dialogs,
+                    buttons: 0,
+                    aspect: f32::NAN,
+                    target: Some(foreign),
+                },
+                &mut camera,
+                &mut stamp,
+            );
+            assert_eq!(result.is_err(), current_player.is_some());
+            assert!(camera.enabled);
+            assert_eq!(view_words(&camera), retained);
+            assert_eq!(stamp.0, before_stamp);
+        }
         for (local, mode) in [(false, -1), (true, 0)] {
             session
                 .advance_delphi_camera(

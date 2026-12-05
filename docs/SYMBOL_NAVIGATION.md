@@ -846,3 +846,21 @@ string/session guard and eligibility controls establish only the acquired PC
 field/command profile; they confirm neither these names nor a console UI,
 native startup, complete targeting or fidelity. The central reconstruction
 method pins both binary identities; no prototype ABI/layout is imported.
+
+## Dialog-backed camera search routes
+
+| Literal prototype PS2 symbol | PC debug alias / related Rust | Attribution |
+| --- | --- | --- |
+| `dialog_level_is_base` (`0x00123938`) | `FUN_0042bb90`; `dialog_stack::State::is_base` | Unknown |
+| `dialog_level_push` (`0x00123a58`) | `FUN_0042bbf0`; `dialog_stack::State::push` | Unknown |
+| `dialog_level_pop` (`0x00123b38`) | `FUN_0042bc80`; `dialog_stack::State::pop` | Unknown |
+
+[`dialog_stack`](../crates/giants-game/src/dialog_stack.rs) also retains the
+separate PC reset contract (`FUN_0042bda0`), with no assigned prototype identity.
+The acquired Delphi camera caller `FUN_004c43a0` reads this dialog predicate after
+selected-player equality; its Rust consumer is
+[`advance_delphi_camera_with_dialogs`](../crates/giants-game/src/resident_states/delphi_camera.rs).
+These literal names and bounded PC operator controls do not confirm a prototype
+signature/layout, caller identity, complete UI or ordinary dash fidelity. The
+central reconstruction method pins both binary identities; detailed records stay
+private and no prototype ABI is imported.

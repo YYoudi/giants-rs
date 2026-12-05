@@ -1164,6 +1164,16 @@ cargo clippy --locked --workspace --all-targets --target x86_64-pc-windows-gnu -
 ./tools/build_preview.ps1 -OutputDirectory .local/build
 ```
 
+The ignored `source_dialog_stack_matches_original_operator_effects` control
+requires private `GIANTS_DIALOG_STACK_CONTROL` rows containing operation, initial
+level and eleven five-word retained records, two arguments, resulting level/base
+predicate and records, then the count and pairs of recorded consumer events.
+Run `cargo test --locked -p giants-game source_dialog_stack_matches_original_operator_effects --target x86_64-pc-windows-gnu -- --ignored`.
+Warnings, clock reset and context publication are recording boundaries. The owned
+`source_delphi_physical_owns_motion_shares_events_and_quarantines_failure` control
+additionally checks the dialog-backed selected-owner camera callback on actual
+external resources. These controls do not admit an App UI/clock/input backend.
+
 The history audit visits unique directory-prefix/tree pairs through Git batch
 reads while preserving every reachable commit and historical pathname. Its
 regressions compare the inventory with recursive Git listings in SHA1/SHA256

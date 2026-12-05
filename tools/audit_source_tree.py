@@ -1190,5 +1190,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('5db69db9f69b7872c7a6526f7
 # Reviewed exact concurrent Ripper runtime receipt and unverified held-hit limits.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('388881a7e000c6f239b5522497982c7b08ae8f05b2683d84c87ed15aff16cf78')
 
+# Reviewed dialog-level navigation and retained PC aliases; all correspondences
+# remain unknown, with no corpus, signature or prototype ABI export.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('89ce91801742514524130f12512f8c45e5eecfaa9ee6a00f7ac51fe3c2948d14')
+
 if __name__ == '__main__':
     main()

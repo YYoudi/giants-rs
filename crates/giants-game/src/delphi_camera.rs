@@ -6,7 +6,8 @@ pub type State = crate::camera_override::State<crate::resident_states::Id>;
 
 pub struct Environment {
     pub local_owner: bool,
-    /// Supplied source mode; only -1 permits this callback's view changes.
+    /// Legacy name for the dialog-stack level: only -1 permits this callback.
+    /// This is neither camera mode/view nor camera-reference selection.
     pub mode: i32,
     pub buttons: u32,
     pub aspect: f32,
@@ -18,7 +19,16 @@ pub struct Environment {
 /// Local ownership and buttons come from that same movement invocation.
 pub struct Context<'a> {
     pub state: &'a mut State,
+    /// Legacy dialog-level snapshot; see Environment::mode.
     pub mode: i32,
+    pub aspect: f32,
+    pub target: Option<crate::resident_states::Id>,
+}
+
+pub struct DialogEnvironment<'a, K> {
+    pub current_player: Option<crate::resident_states::Id>,
+    pub dialogs: &'a crate::dialog_stack::State<K>,
+    pub buttons: u32,
     pub aspect: f32,
     pub target: Option<crate::resident_states::Id>,
 }

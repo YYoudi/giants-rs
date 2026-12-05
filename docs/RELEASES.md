@@ -39,6 +39,40 @@ passes The Wife reciprocal injury/death/re-entry. Exact scopes, failed predecess
 menu/controls and inspected active capture are in OWNED_NPCS.md. This source/local
 milestone leaves the public preview download unchanged and the full goal open.
 
+## Delphi dialog-backed camera gate - 5 December 2026
+
+The legacy authored-camera `mode` input is the dialog-stack level, read by the
+original base-level predicate; it is neither camera mode/view nor camera-reference
+selection. The source now provides the acquired push/pop/reset/predicate owner
+and a Session camera entry that reads it after checking the actual selected
+identity. Active dialogs preserve the retained camera; the base-level no-button
+branch clears the existing shared override, while its ANM branch keeps its real
+reference producer. A failed stack cannot become an empty-dialog result.
+
+The stack preserves retained records, callback-mismatch/overflow/underflow effects
+and the ordered clock-reset/context-publication requests. Their consumers are
+required interfaces; no successful default backend or native UI readiness is
+provided. The observed logical slot span is not a native array declaration or a
+prototype memory layout. A private original control covers 256 supplied operator
+cases, recording warning/clock/context boundaries. It does not execute those
+consumer bodies or establish the complete UI/world schedule.
+
+The installed owned-actor camera control joins these producers and the real
+reference/matrix consumer: a pushed dialog blocks a clear before invalid target/
+aspect reads; pop requires clock/context requests; the empty gate then clears or
+samples the actual ANM camera. Failed pop keeps its written prefix, refuses replay
+and blocks local camera work, while a nonselected callback does not read that
+failed dialog state. The App still needs its actual dialog/UI lifecycle,
+clock/context adapters and shared camera-force/reference owner before ordinary
+targeted admission. The existing rendered build/download keep their own receipts.
+
+
+Validation: 1,189 portable Rust tests, the separate original dialog-operator
+comparison, the extended installed owned-actor composition and three Delphi App
+entry/water/re-entry controls pass. Strict workspace/all-target Clippy and
+formatting pass. The App regressions retain the existing partial controller;
+they do not exercise an App dialog backend or enable terrestrial dash.
+
 ## Delphi persistent item-access provider - 5 December 2026
 
 The spell-quantity bypass now has one process owner, moved from actual launch

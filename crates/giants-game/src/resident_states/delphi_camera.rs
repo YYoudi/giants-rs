@@ -110,6 +110,41 @@ impl Session {
         state: &mut crate::delphi_camera::State,
         stamp: &mut crate::animation_epoch::Stamp,
     ) -> Result<(), String> {
+        self.check_delphi_camera_owner(id, state)?;
+        self.run_delphi_camera(id, environment, state, stamp)
+    }
+    /// Read the actual dialog producer only after selected-owner admission.
+    /// Neither a camera-mode word nor a failed stack is an empty-dialog result.
+    pub fn advance_delphi_camera_with_dialogs<K: Copy + Eq>(
+        &self,
+        id: Id,
+        environment: crate::delphi_camera::DialogEnvironment<'_, K>,
+        state: &mut crate::delphi_camera::State,
+        stamp: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.check_delphi_camera_owner(id, state)?;
+        if environment.current_player != Some(id) {
+            return Ok(());
+        }
+        let mode = environment.dialogs.level()?;
+        self.run_delphi_camera(
+            id,
+            crate::delphi_camera::Environment {
+                local_owner: true,
+                mode,
+                buttons: environment.buttons,
+                aspect: environment.aspect,
+                target: environment.target,
+            },
+            state,
+            stamp,
+        )
+    }
+    fn check_delphi_camera_owner(
+        &self,
+        id: Id,
+        state: &crate::delphi_camera::State,
+    ) -> Result<(), String> {
         let actor = self
             .get(id)
             .ok_or("Delphi camera owner absent or foreign")?;
@@ -119,6 +154,15 @@ impl Session {
         if state.failure.is_some() {
             return Err("Delphi camera producer is quarantined".into());
         }
+        Ok(())
+    }
+    fn run_delphi_camera(
+        &self,
+        id: Id,
+        environment: crate::delphi_camera::Environment,
+        state: &mut crate::delphi_camera::State,
+        stamp: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
         if !environment.local_owner || environment.mode != -1 {
             return Ok(());
         }

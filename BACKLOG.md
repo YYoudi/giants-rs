@@ -2593,6 +2593,18 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December dialog-backed camera gate: the authored camera's legacy `mode` is the
+actual dialog level, distinct from camera mode/view/reference. Acquired stack
+push/pop/reset/base-level operators now feed a selected-owner Session callback.
+Retained records and warning/clock/context ordering remain explicit. The original
+256-case control supplies recording consumers; the entered owned-actor control
+checks active/empty dialog gating, actual ANM camera/clear, failed-pop prefix and
+selection-before-gate ordering. This is a source prerequisite: the common App
+dialog/UI lifecycle, real clock/context adapters and shared force/reference owner
+remain needed before targeted admission. Do not initialize a missing dialog owner
+from a camera mode, a menu caption or a successful recording sink. Pending target/
+geometry scheduling, proxy drawing and linked consumers remain open.
+
 5 December persistent item-access provider: actual application launch owns the
 spell-quantity bypass independently of camera force/owner override, moves it once
 into Runtime and retains its word/uncertainty across menu/mission retirement.
