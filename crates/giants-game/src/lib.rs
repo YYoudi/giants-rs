@@ -738,6 +738,7 @@ pub mod delphi_camera;
 pub mod delphi_camera_distance;
 pub mod delphi_declared;
 pub mod delphi_dry_reset;
+pub mod delphi_item_query;
 pub mod delphi_items;
 pub mod delphi_movement_activation;
 pub mod delphi_ordinary_view;

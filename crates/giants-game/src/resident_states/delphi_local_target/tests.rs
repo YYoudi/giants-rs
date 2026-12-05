@@ -205,6 +205,9 @@ struct Plan {
     terrain: Option<Arc<giants_formats::gti::Terrain>>,
     terrain_points: Vec<[f32; 3]>,
     terrain_distances: Vec<f32>,
+    view: Option<crate::delphi_target_scan::View>,
+    viewport_sources: Vec<crate::delphi_target_ray::Source>,
+    item_override: Option<u32>,
 }
 struct Bound<'a> {
     session: &'a mut Session,
@@ -261,7 +264,10 @@ impl target::World<Id, Id> for Bound<'_> {
     }
     fn viewport_route(&mut self) -> Result<bool, String> {
         self.event("view")?;
-        Ok(self.plan.terrain.is_none())
+        Ok(self
+            .plan
+            .view
+            .map_or(self.plan.terrain.is_none(), |view| view.uses_viewport()))
     }
     fn terrain(
         &mut self,
@@ -281,16 +287,20 @@ impl target::World<Id, Id> for Bound<'_> {
                 crate::arithmetic::Precision::Double53,
             )?;
             let number = self.session.delphi_local_target(self.owner).unwrap().number;
-            let (_, result) = self.session.trace_delphi_prephysical_held_terrain(
-                crate::delphi_target_scan::HeldTerrainInput {
-                    owner: self.owner,
-                    number,
-                    normalization_threshold: 1e-4,
-                    range,
-                },
-                &query,
-                point,
-            )?;
+            let input = crate::delphi_target_scan::PrephysicalTerrainInput {
+                owner: self.owner,
+                number,
+                normalization_threshold: 1e-4,
+                range,
+            };
+            let result = if let Some(view) = self.plan.view {
+                self.session
+                    .trace_delphi_prephysical_terrain(input, view, &query, point)?
+            } else {
+                self.session
+                    .trace_delphi_prephysical_held_terrain(input, &query, point)?
+                    .1
+            };
             self.plan.terrain_points.push(*point);
             self.plan.terrain_distances.push(result.distance);
             return Ok(result);
@@ -315,9 +325,33 @@ impl target::World<Id, Id> for Bound<'_> {
         if let Some(source) = self.plan.geometry.clone() {
             self.event("query")?;
             let number = self.session.delphi_local_target(self.owner).unwrap().number;
+            if let Some(view) = self.plan.view.filter(|view| view.uses_viewport()) {
+                let (provenance, output) = self.session.query_delphi_prephysical_viewport_target(
+                    &source,
+                    crate::delphi_target_owned::Input {
+                        owner: self.owner,
+                        number,
+                        normalization_threshold: 1e-4,
+                        range: distance,
+                        vertex_epoch: number as u32,
+                        force_vertices: false,
+                    },
+                    view,
+                )?;
+                self.plan.viewport_sources.push(provenance);
+                *point = output.point;
+                let target = output.target;
+                self.plan.geometry_outputs.push(output);
+                return Ok(target);
+            }
             let sample = self
                 .session
                 .delphi_prephysical_target_ray(self.owner, number, 1e-4)?;
+            assert_eq!(
+                self.session
+                    .delphi_prephysical_target_basis(self.owner, number)?,
+                (sample.source, sample.second_column)
+            );
             self.plan.ray_samples.push(sample);
             let (provenance, output) = self.session.query_delphi_prephysical_held_target(
                 &source,
@@ -363,11 +397,32 @@ impl target::World<Id, Id> for Bound<'_> {
         self.event("pending")?;
         Ok(self.plan.pending)
     }
-    fn item_eligible(&mut self, _: i32) -> Result<bool, String> {
+    fn item_eligible(&mut self, selected: i32) -> Result<bool, String> {
         self.event("item-eligible")?;
+        if let Some(value) = self.plan.item_override {
+            let number = self.session.delphi_local_target(self.owner).unwrap().number;
+            return self.session.delphi_prephysical_item_eligible(
+                self.owner,
+                number,
+                selected,
+                || Ok(value),
+            );
+        }
         Ok(false)
     }
-    fn item_available(&mut self, _: i32, _: [f32; 3], _: &mut Option<Id>) -> Result<u32, String> {
+    fn item_available(
+        &mut self,
+        selected: i32,
+        _: [f32; 3],
+        _: &mut Option<Id>,
+    ) -> Result<u32, String> {
+        if self.plan.item_override.is_some() {
+            self.event("item-available")?;
+            let number = self.session.delphi_local_target(self.owner).unwrap().number;
+            return self
+                .session
+                .delphi_prephysical_item_availability(self.owner, number, selected);
+        }
         Err("unused scripted item body".into())
     }
     fn linked(
@@ -1022,6 +1077,118 @@ fn source_delphi_local_phase_traces_installed_terrain_from_cold_and_previous_cac
         s.clear();
         assert!(s.delphi_prephysical_target_ray(owner, 4, 1e-4).is_err());
     }
+}
+
+#[test]
+#[ignore = "Requires GIANTS_DELPHI_ROOT and executable; owned viewport geometry/terrain, supplied camera/items/time and physical floor, not App admission"]
+fn source_delphi_local_phase_viewport_keeps_camera_ray_and_owner_basis_distinct() {
+    use crate::delphi_target_ray::Source;
+    let (mut s, owner, source, g, _) = setup(1450);
+    let root = std::path::PathBuf::from(std::env::var("GIANTS_DELPHI_ROOT").unwrap());
+    let bytes = std::fs::read(root.join("Bin/w_Rstory1.bin")).unwrap();
+    let prefix = giants_formats::world::terrain_prefix(&bytes).unwrap();
+    let bytes = source
+        .archives
+        .read_bin(&prefix.terrain, "English")
+        .unwrap();
+    let terrain = Arc::new(giants_formats::gti::parse(&bytes).unwrap());
+    let query = crate::terrain_queries::StaticTerrainQuery::new(
+        &terrain,
+        1. / terrain.spacing,
+        crate::arithmetic::Precision::Double53,
+    )
+    .unwrap();
+    let center = (terrain.width - 1) as f32 * terrain.spacing * 0.5;
+    let height = query.sample([center, center]).unwrap().height;
+    let view = crate::delphi_target_scan::View {
+        selectors: [0, 0, 0],
+        camera: crate::first_person::Camera {
+            position: [center, center, height + 20.],
+            angles: [90., -45., 0.],
+        },
+        viewport_origin: [0., 5., 10.],
+        viewport_forward: [0., -1., 0.],
+    };
+    let candidates =
+        [2., 22.].map(|distance| place_candidate(&mut s, &source, [0., -distance, 10.]));
+    let source = Arc::new(source);
+    let mut plan = Plan {
+        geometry: Some(source.clone()),
+        terrain: Some(terrain.clone()),
+        view: Some(view),
+        reject_pending: true,
+        item_override: Some(0),
+        ..Default::default()
+    };
+    assert!(s.delphi_prephysical_target_basis(owner, 1).is_err());
+    let mut contexts = crate::attached_effect_context::Pool::from_active_resources(1450, &source);
+    let mut random = crate::audio_parameters::Random(1);
+    let mut stamp = crate::animation_epoch::Stamp::default();
+    let mut post = crate::delphi_post_physical::World::default();
+    for number in 1..=3 {
+        let result = s
+            .advance_delphi_local_target(owner, context(owner, number, &g), &mut plan)
+            .unwrap();
+        let output = plan.geometry_outputs.last().unwrap();
+        assert_eq!(output.target, Some(candidates[0]));
+        assert_eq!(output.geometry_visits, candidates);
+        // Both bounds are visited; the farther mesh is excluded after the hit.
+        assert_eq!(output.mesh_visits, [candidates[0]]);
+        assert_eq!(result.state.aim_point, output.point);
+        assert_ne!(result.state.terrain_point, output.point);
+        assert_eq!(
+            plan.terrain_points.last().unwrap(),
+            &result.state.terrain_point
+        );
+        assert_eq!(
+            plan.viewport_sources.last(),
+            Some(&if number == 1 {
+                Source::ColdConstructor
+            } else {
+                Source::PreviousFrame(number - 1)
+            })
+        );
+        assert_eq!(s.actor_current_affine(owner).is_ok(), number != 1);
+        physical(
+            &mut s,
+            owner,
+            number,
+            0,
+            &g,
+            (&mut contexts, &mut random, &mut stamp, &mut post),
+        )
+        .unwrap();
+        let held = s.delphi_special(owner).unwrap().held;
+        s.update_current_references_at(held, stamp.0 + 1).unwrap();
+        s.advance_delphi_held_pose(owner, number).unwrap();
+    }
+    assert!(plan.ray_samples.is_empty());
+    assert!(plan.events.contains(&"item-available"));
+    assert_eq!(
+        plan.events.iter().filter(|&&event| event == "view").count(),
+        6
+    );
+    assert!(s.delphi_prephysical_target_basis(owner, 4).is_err());
+    s.clear();
+    assert!(s.delphi_prephysical_target_basis(owner, 4).is_err());
+
+    // Deliberately inadmissible held-cache metadata must not become an owner
+    // facing dependency on the viewport route. It admits no held world affine.
+    let (mut s, owner, source, g, _) = setup(1451);
+    let held = s.delphi_special(owner).unwrap().held;
+    let other = place_candidate(&mut s, &source, [1000.; 3]);
+    let foreign_cache = s.get(other).unwrap().affine_cache.clone();
+    s.residents.get_mut(&held.serial).unwrap().affine_cache = foreign_cache;
+    let mut plan = Plan {
+        geometry: Some(Arc::new(source)),
+        view: Some(view),
+        item_override: Some(0),
+        ..Default::default()
+    };
+    s.advance_delphi_local_target(owner, context(owner, 1, &g), &mut plan)
+        .unwrap();
+    assert_eq!(plan.viewport_sources, [Source::ColdConstructor]);
+    assert!(s.actor_current_affine(owner).is_err());
 }
 
 #[test]

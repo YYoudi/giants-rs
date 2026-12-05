@@ -52,12 +52,14 @@ pub struct ScanInput {
     pub force_vertices: bool,
     pub view: View,
 }
-pub struct HeldTerrainInput {
+pub struct PrephysicalTerrainInput {
     pub owner: Id,
     pub number: u64,
     pub normalization_threshold: f32,
     pub range: f32,
 }
+/// Historical held-only entry name; the common input does not imply a route.
+pub type HeldTerrainInput = PrephysicalTerrainInput;
 pub struct ScanOutput {
     pub range: f32,
     pub terrain: crate::mecc_aim::Ray,
@@ -68,6 +70,36 @@ pub struct ScanOutput {
     pub viewport: bool,
 }
 impl Session {
+    /// Separate pre-physical terrain call. The viewport route uses the published
+    /// camera angles; candidate geometry independently uses its viewport basis.
+    /// The existing held route keeps its actual constructor/previous caches.
+    pub fn trace_delphi_prephysical_terrain(
+        &self,
+        input: PrephysicalTerrainInput,
+        view: View,
+        terrain: &crate::terrain_queries::StaticTerrainQuery<'_>,
+        point: &mut [f32; 3],
+    ) -> Result<crate::delphi_local_target::Terrain, String> {
+        if !view.uses_viewport() {
+            return self
+                .trace_delphi_prephysical_held_terrain(input, terrain, point)
+                .map(|(_, result)| result);
+        }
+        self.check_delphi_prephysical_owner(input.owner, input.number)?;
+        let trace = crate::mecc_aim::terrain_trace(
+            terrain,
+            view.camera.position,
+            crate::mecc_aim::direction(view.camera.angles)?,
+            input.range,
+        )?;
+        *point = trace
+            .written_point
+            .ok_or("Delphi viewport terrain without a native sample is unacquired")?;
+        Ok(crate::delphi_local_target::Terrain {
+            hit: trace.ray.point.is_some(),
+            distance: trace.ray.distance,
+        })
+    }
     /// Actual static terrain provider for the running caller's held route.
     /// Point writes on a miss and the separate sampled distance are retained.
     /// Viewport selection, ripple and the no-sample native locals stay unbound.

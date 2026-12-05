@@ -2062,6 +2062,19 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December target providers: the running local caller now has separate normal
+camera terrain and viewport candidate routes, using the preceding owner facing
+cache without reading held-child caches. An installed three-step terrain/mesh
+control retains cold/previous ownership, nearest selection, separate points,
+independent selector reads and cleanup. Actual item eligibility/default/context
+availability replace that control's scripted rejection; original-PC/source
+agreement covers 858 cases / 1,716 selected values. Special item world bodies
+remain refused. Camera/override, pending/linked readiness and physical floor are
+still supplied there. Wire actual mission camera/geometry, pending/eligibility,
+override, remaining item and authority services, notification and sequence
+transport, plus post-world display consumers before enabling ordinary dash.
+No new App targeting admission, native world proof or Windows download is claimed.
+
 5 December common-runtime display: the mission driver now prepares the acquired
 display state before physical/copy work from the actual preceding camera owner
 and mode, and supplies it to the water/landing copy-history entry. Three installed

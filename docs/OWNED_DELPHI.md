@@ -1,5 +1,43 @@
 # Owned Delphi construction, physical state and animation
 
+## Pre-physical normal-view geometry and item readiness - 5 December 2026
+
+Ordinary terrestrial dash remains refused in the App. Its next source providers
+now include the normal camera route during the running pre-physical caller.
+Terrain uses camera angles; candidate collision independently uses the published
+viewport origin/basis and the owner's preceding facing column. It reads no held
+cache on that route. Constructor/start-copy columns do not grant current affine
+readiness. The completed-frame APIs retain their existing guards.
+
+An installed component control runs actual terrain and owned mesh queries over
+three local/physical steps, checks separate terrain/aim points, nearest mesh
+selection, both independent selector reads, cold/previous cache ownership and
+clear. An inadmissible held cache does not block the camera route. Camera inputs,
+override, pending/candidate readiness and physical floor remain supplied; this
+does not establish the native world caller or App targeting admission.
+
+`delphi_item_query` implements eligibility and the effect-free availability
+branches over actual inventory/physics fields. It preserves signed indexing
+(including selection -1), lazy shared-override reads, the quantity comparison,
+default rejection and the context guard. Special item queries still refuse at
+their required world service. Returning availability does not execute an item.
+The installed viewport control consumes these actual owned item services with
+an explicitly supplied override, replacing its scripted item rejection.
+
+Independent original-PC/Rust execution agrees on 576 eligibility and 282 admitted
+availability cases: 1,716 selected return/read-count values. These execute the
+complete original bodies for admitted paths without replacing callees. Source
+and PC storage invariance are checked separately. Headers, payload, physics and
+override words are supplied; full primary/world, initialization, x87 exception
+state, input and fidelity remain unproved. Prototype PS2 attribution is unknown;
+no raw name or demangling was selected, and no ABI/layout was transferred.
+
+Next connect actual mission camera/geometry, pending/linked eligibility, shared
+override and remaining item/authority services, then notification, sequence
+transport and post-world display consumers. These source changes produce no new
+rendered receipt, public download or live Pages deployment. The existing common
+runtime's separately pinned launch and regression evidence follows below.
+
 ## Common-runtime pre-world display - 5 December 2026
 
 The mission-owned driver now prepares `delphi_display` before physical/copy work,

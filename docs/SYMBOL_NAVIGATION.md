@@ -1,5 +1,15 @@
 # Original symbol navigation
 
+The normal-view pre-physical routes in
+[`delphi_target_scan`](../crates/giants-game/src/delphi_target_scan.rs) and
+[`delphi_target_owned`](../crates/giants-game/src/delphi_target_owned.rs), and
+item eligibility/effect-free availability in
+[`delphi_item_query`](../crates/giants-game/src/delphi_item_query.rs), retain
+**unknown** prototype PS2 attribution. The required lookup selected no raw symbol
+or demangled name. Private records retain earlier PC aliases and both binary
+identities. These bounded services do not establish App targeting, item execution,
+native world scheduling or ordinary dash availability.
+
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the
 camera-owner/activity predicate in

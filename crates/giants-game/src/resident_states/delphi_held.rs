@@ -28,17 +28,11 @@ fn reference_words(m: Matrix) -> [u32; 17] {
     words
 }
 impl Session {
-    /// Read the acquired held-origin route while the owned local caller runs.
-    /// Its first turn reads raw constructor or marker-copied owner storage and
-    /// unchanged constructor-zero child caches. Later turns read the preceding
-    /// completed placement. Current-frame guards stay intact.
-    pub fn delphi_prephysical_target_ray(
+    pub(crate) fn check_delphi_prephysical_owner(
         &self,
         owner: Id,
         number: u64,
-        threshold: f32,
-    ) -> Result<crate::delphi_target_ray::Sample, String> {
-        use crate::delphi_target_ray::{Sample, Source};
+    ) -> Result<&Resident, String> {
         let actor = self
             .get(owner)
             .ok_or("Delphi pre-physical ray owner absent or foreign")?;
@@ -65,6 +59,56 @@ impl Session {
         {
             return Err("Delphi pre-physical ray requires its running local caller".into());
         }
+        Ok(actor)
+    }
+    /// Actual owner cache for the viewport predicate; no held-child cache is
+    /// read on this route. Constructor storage is never admitted as an affine.
+    pub(crate) fn delphi_prephysical_target_basis(
+        &self,
+        owner: Id,
+        number: u64,
+    ) -> Result<(crate::delphi_target_ray::Source, [f32; 3]), String> {
+        use crate::delphi_target_ray::Source;
+        let actor = self.check_delphi_prephysical_owner(owner, number)?;
+        let previous = actor.delphi_physical.as_ref().unwrap().view.number;
+        if previous != 0 {
+            let matrix = self.actor_current_affine(owner)?.matrix;
+            return Ok((
+                Source::PreviousFrame(previous),
+                [matrix[1], matrix[5], matrix[9]],
+            ));
+        }
+        if !actor.acquired_construction || actor.affine_cache.is_some() {
+            return Err("Delphi viewport basis requires acquired cold owner storage".into());
+        }
+        if let Some(cache) = actor.cold_player_start_cache {
+            if actor
+                .construction_fields
+                .as_ref()
+                .is_none_or(|f| f.dispatch_context != 1)
+            {
+                return Err("Delphi viewport start cache lacks its local player context".into());
+            }
+            return Ok((
+                Source::ColdStartCopy,
+                [cache.matrix[1], cache.matrix[5], cache.matrix[9]],
+            ));
+        }
+        Ok((Source::ColdConstructor, [0.; 3]))
+    }
+    /// Read the acquired held-origin route while the owned local caller runs.
+    /// Its first turn reads raw constructor or marker-copied owner storage and
+    /// unchanged constructor-zero child caches. Later turns read the preceding
+    /// completed placement. Current-frame guards stay intact.
+    pub fn delphi_prephysical_target_ray(
+        &self,
+        owner: Id,
+        number: u64,
+        threshold: f32,
+    ) -> Result<crate::delphi_target_ray::Sample, String> {
+        use crate::delphi_target_ray::{Sample, Source};
+        let actor = self.check_delphi_prephysical_owner(owner, number)?;
+        let cycle = actor.delphi_physical.as_ref().unwrap();
         let child = self.delphi_held_child(owner)?;
         if cycle.view.number != 0 {
             let ray = self.delphi_target_ray(owner, cycle.view.number, threshold)?;

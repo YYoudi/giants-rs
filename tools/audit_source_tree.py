@@ -529,6 +529,9 @@ REVIEWED_HISTORICAL_IMAGES.update({
 # Reviewed minimal Delphi runtime-producer link; exact navigation blob only.
 REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("fbb49d51abb611a3ecb587075dfa1a879e0c99bdcd535b276d278de63028d27c")
 
+# Reviewed minimal normal-view/item navigation; exact blob/path only.
+REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].add("bdbd4921faa0a8b550b2e9dde4549a5fa241dd08619aac4a2e1ae6f2517907db")
+
 
 def scan(root):
     approved = approved_images(root)

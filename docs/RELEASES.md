@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Delphi normal-view target dependencies - 5 December 2026
+
+Pre-physical camera terrain and viewport collision now retain their distinct
+rays and preceding owner cache without requiring a held-child cache. An installed
+three-step owned control consumes real terrain, actor meshes and effect-free
+item eligibility/availability, with explicit camera/override and other supplied
+boundaries. Original-PC/Rust item controls agree on 858 cases / 1,716 selected
+return/read-count values for the admitted complete bodies. Special item world
+queries remain refused. These dependencies still need the actual App targeting,
+notification/audio and post-world display consumers before ordinary dash. No new
+rendered receipt or public download is established here. See OWNED_DELPHI.md.
+
 ## Delphi common-runtime pre-world display - 5 December 2026
 
 The common mission driver now prepares the acquired display state from its actual

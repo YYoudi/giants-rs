@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+The pre-physical normal-camera target component uses the compatible
+`GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` setup below:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_local_phase_viewport_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It queries actual terrain/owned actor meshes and item eligibility/default/context
+availability across cold and preceding-frame caches. Camera, override, wider
+readiness and physical floor remain supplied. This is separate from App targeting,
+native world scheduling, item execution, ordinary dash or GPU/OS-input acceptance.
+
 The common Delphi pre-world binding is covered by the installed App controls:
 
 ```powershell
