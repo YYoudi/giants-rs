@@ -2062,6 +2062,19 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned copy-tail integration: source `9f4aa31` now applies the actual
+Session copy/held sampler before common post and secondary processing. It replaces
+the final constructor-array hide, retains ordered prefix effects and skips a held
+object rejected by the acquired lookup. A constructed two-owner control validates
+inactive short-circuiting, supplied active sampling, late failure and cleanup.
+The exact Windows build passes shore, water-jump and two boost cancellation/
+fresh-entry rendered regressions; four independent owned trajectories retain
+native cohort/RNG/request/stop agreement. OWNED_DELPHI.md pins the receipt.
+Ordinary active dash still refuses: next bind actual readiness/typed targets and
+sequence ownership, active force/secondary/reserve and copy callback scheduling,
+including the real landing branch, then HUD/combat. No active copies or energy
+gauge is delivered by this source follow-up; the public download is unchanged.
+
 5 December copy-history dependency: `delphi_copy_history` now implements the
 required terrestrial physical tail's pose/channel sampling and copy/held
 visibility stores. Two isolated native/Rust controls agree on 1,280 and 1,920

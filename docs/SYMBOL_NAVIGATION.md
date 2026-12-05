@@ -50,6 +50,10 @@ and the acquired wet decision in `delphi_physical`, plus
 The containing physical callback's bounded copy-history tail is implemented in
 [`delphi_copy_history`](../crates/giants-game/src/delphi_copy_history.rs); its
 isolated CPU controls do not establish active dash scheduling or copy rendering.
+The common physical followup binds its owned actors through
+[`resident_states::delphi_copies`](../crates/giants-game/src/resident_states/delphi_copies.rs).
+Its acquired inactive consumer and supplied active binding controls assign no
+additional routine identity or display-global producer.
 The interpretation of the
 encoded signature and its exact PC counterpart remain unassigned. Original PC
 request/argument and bounded owned swimming/shore controls establish their PC

@@ -1,5 +1,22 @@
 # Preview releases and milestone integration
 
+## Delphi owned copy-tail integration — 5 December 2026
+
+Source `9f4aa317cfaee4400222e007327c4e7f09beec5d`, MinGW executable SHA256
+`c45ab707c0f279fa0bbdab17de5b49cb0c04f2d363b5ec1ad4a423893399731e`, connects the
+owned copy sampler to the physical followup before post/secondary phases. The
+actual list/held lookup replaces the final blanket hide and preserves completed
+prefixes. A two-owner constructed CPU control covers supplied active sampling,
+inactive display short-circuiting, skipped retiring held objects, late refusal
+and cleanup. The same executable passes rendered shore, swimming-jump/re-entry
+and two active-boost cancellation/fresh-entry regressions with actual muted audio
+owners cleaned. Four independent owned trajectories retain native agreement.
+Portable Rust tests (1,137; 314 ignored), two installed owned controls, strict
+all-target Clippy and formatting pass. The ordinary physical entry still rejects
+active terrestrial dash: target/sequence, active physical/secondary/reserve/copy
+and landing/HUD consumers remain open. No new public preview or active-copy/input/
+fidelity claim is made; prior gallery images retain their own receipts.
+
 ## Delphi terrestrial copy-history dependency — 5 December 2026
 
 The Rust physical-tail sampler now implements delayed copy pose/heading/channel

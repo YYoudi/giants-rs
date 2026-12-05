@@ -1,5 +1,45 @@
 # Owned Delphi construction, physical state and animation
 
+## Owned copy tail in the common frame — 5 December 2026
+
+The checked MinGW source is `9f4aa317cfaee4400222e007327c4e7f09beec5d`, executable
+SHA256 `c45ab707c0f279fa0bbdab17de5b49cb0c04f2d363b5ec1ad4a423893399731e`.
+Launch `giants-rs.exe --mecc-menu --data-root YOUR_GAME_FOLDER`; Preview tools ->
+Browse all missions -> Delphi first world -> Yan, the Samurai Smartie, then
+Escape skips the opening. Physical WASD maps to ZQSD on AZERTY; Alt jumps,
+mouse look and configurable right-mouse Turbo while swimming remain available.
+Use `GIANTS_DELPHI_EXECUTABLE` for compatible external metadata when the
+installation's executable layout is unsupported; see BUILD.md.
+
+The common physical followup now applies `delphi_copy_history` through the actual
+Session copy list before common post/secondary processing. It checks typed owner,
+copy and held relationships, resolves the acquired first non-retiring held match,
+and publishes canonical channels and completed prefixes. The previous final
+constructor-array hide is removed. The ordinary inactive path hides the copy and
+the actually resolved held object; it does not change a held object skipped by
+that lookup. Display queries are short-circuited while inactive. A constructed
+two-owner CPU control checks that behavior, active sampling with supplied history/
+display, late-query refusal, preserved earlier writes and complete Session cleanup.
+
+The same executable passes the supplied-command rendered shore route (54 boost
+frames, 32 consecutive physical dry frames, restored held visibility flag and
+actual muted owner-voice stop), the water-jump/re-entry regression (60 dry and
+12 re-entry frames, two actual splash activations/voices), and two active-boost
+menu cancellation/fresh-entry cycles with no remaining mission/audio owners.
+The shore image was inspected; washed-out materials and held attachment pose
+remain unresolved. Existing public images retain their own older build receipts.
+Three 256-frame swimming/parameter/jump trajectories and the 128-frame sloping
+shore trajectory still agree with native controls on compared owned cohorts,
+RNG, requests and stops. Native outcomes remain expected outputs only.
+
+This connects the existing inactive copy tail, not ordinary terrestrial dash or
+rendered active copies. The physical entry still rejects active terrestrial
+movement, and its display producer remains unprepared. Target readiness, typed
+pending/active targets and sequence lifetime, active physical/secondary/reserve/
+copy callbacks, landing behavior and HUD remain required. Supplied commands and
+CPU boundaries do not certify OS input, full initialization or native fidelity.
+No new public Windows download accompanies this dependency integration.
+
 ## Terrestrial dash copy-history dependency — 5 December 2026
 
 `delphi_copy_history` implements the physical tail's bounded history search,
