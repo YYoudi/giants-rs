@@ -122,6 +122,7 @@ pub struct HoldRelease {
     pose: HitPose,
     before: HitState,
     after: HitState,
+    marked_source: bool,
 }
 impl HoldRelease {
     pub fn owner(self) -> Id {
@@ -153,8 +154,18 @@ impl HoldRelease {
             || held.source != self.source
             || held.active
             || a.presentation_parent.is_some()
-            || !source.ripper_primary_running
             || source.ripper_primary_epoch != self.epoch
+            || if self.marked_source {
+                source.ripper_primary_running
+                    || source.world_tick_running
+                    || source
+                        .construction_fields
+                        .as_ref()
+                        .is_none_or(|f| f.object_flags & 0x8000 == 0)
+                    || !self.before.same_bits(self.after)
+            } else {
+                !source.ripper_primary_running
+            }
             || !same_pose(current, self.pose)
             || !before.same_bits(self.before)
             || !self.after.same_bits(HitState {
@@ -276,6 +287,69 @@ impl HoldPose {
     }
 }
 impl Session {
+    /// Bounded common reference prefix: a marked parent clears this cold Mecc's
+    /// parent, retaining refs4/0 and velocity. Linked-kill children need their
+    /// actual death consumer and are deliberately outside this operation.
+    pub fn release_marked_ripper_parent(
+        &mut self,
+        target: Id,
+        step: u64,
+    ) -> Result<Option<HoldRelease>, String> {
+        let child = self.get(target).ok_or("marked held target absent")?;
+        let Some(held) = child.ripper_held.filter(|h| h.active) else {
+            return Ok(None);
+        };
+        let source = self.get(held.source).ok_or("marked held source absent")?;
+        let sf = source
+            .construction_fields
+            .as_ref()
+            .ok_or("marked held source fields absent")?;
+        if sf.object_flags & 0x8000 == 0 {
+            return Ok(None);
+        }
+        let f = child
+            .construction_fields
+            .as_ref()
+            .ok_or("marked held target fields absent")?;
+        let motion = child
+            .controlled_motion
+            .as_ref()
+            .ok_or("marked held actual motion absent")?;
+        if source.class != 230
+            || !source.acquired_construction
+            || source.seed.storage.state() != 23
+            || source.ripper_primary_running
+            || source.world_tick_running
+            || child.class != 2
+            || child.attachment.is_some()
+            || child.presentation_parent != Some(held.source)
+            || f.object_flags & 0x400000 != 0
+            || !motion.current(f, step)
+        {
+            return Err(
+                "marked held reference requires its actual completed cold, non-linked-kill owners"
+                    .into(),
+            );
+        }
+        let state = HitState {
+            health: self.mecc_health(target)?,
+            velocity: motion.frame.velocity,
+        };
+        let release = HoldRelease {
+            owner: target,
+            source: held.source,
+            epoch: source.ripper_primary_epoch,
+            step,
+            pose: pose(f),
+            before: state,
+            after: state,
+            marked_source: true,
+        };
+        let child = self.residents.get_mut(&target.serial).unwrap();
+        child.presentation_parent = None;
+        child.ripper_held.as_mut().unwrap().active = false;
+        Ok(Some(release))
+    }
     /// Read-only current successful throw receipt, before the next primary
     /// replaces the source operation. An inactive binding alone proves none.
     pub fn ripper_player_throw(&self, target: Id) -> Option<(Id, u64)> {
@@ -359,6 +433,7 @@ impl Session {
             pose: pose(cf),
             before,
             after: HitState { velocity, ..before },
+            marked_source: false,
         };
         let epoch = parent.ripper_primary_epoch;
         let child = self.residents.get_mut(&target.serial).unwrap();
@@ -483,9 +558,10 @@ impl Session {
                             && p.seed.storage.state() == 23
                             && p.acquired_construction
                             && p.ripper_primary_epoch >= h.epoch
-                            && p.construction_fields
-                                .as_ref()
-                                .is_some_and(|f| f.object_flags & 0x8000 == 0)
+                            // A marked parent still owns this reference until
+                            // the explicit common-prefix/controller release.
+                            // This authorizes no further parent pose callback.
+                            && p.construction_fields.is_some()
                     })
             }),
         }

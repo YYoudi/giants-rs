@@ -942,6 +942,7 @@ impl State {
         sounds: &mut Vec<crate::mission_audio::Event>,
         device: &mut impl super::combat::Services,
     ) -> Result<(), String> {
+        let controlled_started_held = session.ripper_held_player(frame.controlled).is_some();
         let owners = session
             .list(0)
             .into_iter()
@@ -1050,13 +1051,26 @@ impl State {
                 );
             }
         }
-        if session.ripper_held_player(frame.controlled).is_some() {
+        let controlled_still_held = session.ripper_held_player(frame.controlled).is_some();
+        if controlled_still_held {
+            if let Some(release) =
+                session.release_marked_ripper_parent(frame.controlled, frame.step)?
+            {
+                device.release_held_player(session, release)?;
+            } else {
+                let packet = self
+                    .controlled_contact
+                    .as_ref()
+                    .ok_or("held player contact packet absent")?;
+                let pose = session.advance_ripper_held_player_pose(frame.controlled, packet)?;
+                device.apply_held_pose(session, pose)?;
+            }
+        }
+        if controlled_started_held || controlled_still_held {
             let packet = self
                 .controlled_contact
                 .as_ref()
                 .ok_or("held player contact packet absent")?;
-            let pose = session.advance_ripper_held_player_pose(frame.controlled, packet)?;
-            device.apply_held_pose(session, pose)?;
             let updated = session.controlled_mecc_contact_snapshot(
                 frame.controlled,
                 frame.step,
