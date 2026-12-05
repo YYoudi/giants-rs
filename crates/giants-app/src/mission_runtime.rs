@@ -733,6 +733,21 @@ impl Runtime {
         id: giants_game::resident_states::Id,
     ) -> Option<[f32; 3]> {
         let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        if active.bindings.player == Some(id) && active.resident_states.kabuto_group(id).is_some() {
+            // This source controller owns canonical fields, not the partial
+            // Mecc's presentation-position mirror. Require its current body
+            // receipt rather than cancelling a live Kabuto as an absent owner.
+            let body = active.payload.kabuto_body.as_deref()?;
+            if body.owner != id || !body.current(&active.resident_states) {
+                return None;
+            }
+            let fields = active
+                .resident_states
+                .get(id)?
+                .construction_fields
+                .as_ref()?;
+            return (fields.object_flags & 0xc000 == 0).then_some(fields.position);
+        }
         if active.resident_states.vimp(id).is_some() {
             // Canonical completed NPC ownership supplies its current position;
             // a living Vimp has no independent presentation-position mirror.
@@ -4520,6 +4535,10 @@ mod tests {
                             let (_, body) = runtime.kabuto_body().ok_or("menu-owned source body absent")?;
                             assert_eq!(body.owner,owner);
                             assert!(body.current(&runtime.active.as_ref().unwrap().resident_states));
+                            let actual=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().position;
+                            assert_eq!(runtime.actor_audio_position(ticket,owner),Some(actual),
+                                "real actor audio must follow the current canonical Kabuto pose");
+                            assert!(runtime.actor_audio_position(ticket+1,owner).is_none());
                             let candidate = runtime.environment_candidate()?.ok_or("menu-owned camera absent")?;
                             assert_eq!(candidate.camera_source,"kabuto_entry_world");
                             assert!(candidate.eye.into_iter().all(f32::is_finite));
