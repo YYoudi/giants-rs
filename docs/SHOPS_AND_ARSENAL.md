@@ -296,3 +296,20 @@ Next acceptance remains actual barracks damage, the remaining ordinary arsenal
 including RPG, selection commands, persistent nozzle/audio and cleanup, negative
 and lifecycle shop controls, actual eligible/in-range/visible red targeting and
 the final same-executable main/preview/dashboard release. The full goal stays open.
+
+
+The same captured executable also completes three ordinary new-campaign pistol
+entries through natural introductions, four shots per distinct player ticket,
+one world contact per entry and three menu returns with zero remaining mission
+entities. The inspected final capture is the returned menu, not a firing image.
+The first private wrapper used nonexistent cleanup log labels and therefore
+reported false despite application exit zero. A separate retained, hash-bound
+review checks the actual session-release/menu-cancellation records, distinct
+tickets, exact shot counts and the unchanged executable; that reviewed regression
+passes. The original wrapper result is preserved rather than rewritten.
+
+For this source checkpoint, the GNU workspace passes 1,163 synthetic tests with
+342 ignored; both installed request/constructor controls pass, as do strict
+workspace/all-target Clippy, formatting and 45 Python checks. The staged-source
+publication-pattern audit has zero findings. This is selected-source review, not
+a clearance of all reachable history or of binary redistribution.
