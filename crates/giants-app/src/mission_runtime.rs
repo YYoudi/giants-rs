@@ -44,6 +44,7 @@ mod ripper_probe;
 mod rippers;
 mod shops;
 mod signals;
+mod weapons;
 pub(crate) use shops::ShopEntry;
 mod smarties;
 pub(crate) use npc::{Draw as NpcDraw, DrawOwner as NpcDrawOwner, RigidProfile as NpcRigidProfile};
@@ -675,7 +676,7 @@ impl Runtime {
             .position;
         let seconds = active.payload.signals.publish_noise(owner, position)?;
         println!(
-            "mission_player_noise ticket={ticket} seconds_bits={} position_bits={:?} source=ordinary_pistol native_primary_complete=false",
+            "mission_player_noise ticket={ticket} seconds_bits={} position_bits={:?} source=ordinary_selected_weapon native_primary_complete=false",
             seconds.to_bits(),
             position.map(f32::to_bits)
         );

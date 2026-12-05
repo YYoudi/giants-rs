@@ -52,11 +52,16 @@ The same purchase now also has a later window-rendered development control with
 the actual selected Machine Gun geometry/materials attached to the current body
 pose. Seven additional weapon resource/initial-attachment profiles prepare from
 the installation. Native wield timing, additional FPS presentation, selection
-commands, projectile/nozzle/audio execution and canonical consumption remain
-open; the ordinary firing guard still refuses the old pistol under a new item.
-The acquired numeric spread component is independently controlled but not yet
-runtime firing. Prioritize that live connection next, then the remaining arsenal,
-negative/lifecycle controls, targeting and final release acceptance.
+commands, complete projectile/nozzle/audio execution and native wield timing remain
+open. The selected Machine Gun now emits actual partial class38 projectiles with
+its acquired spread and canonical inventory consumption in a window-rendered
+purchase/fire/release control; the HUD changes from 800 to 795. Older shots retain
+their own contact profile and one serial namespace across selection changes.
+This does not establish a barracks hit or canonical projectile world scheduling.
+Prioritize real barracks damage and persistent nozzle/audio, then RPG/the remaining
+arsenal, selection, negative/lifecycle controls, targeting and final release
+acceptance. SHOPS_AND_ARSENAL.md records the exact executable, failed predecessor,
+constructor controls and remaining scope.
 
 Scope order: a complete usable weapons shop and a useful acquired weapon against
 barracks first; inventory HUD and source range-sensitive reticle are part of that

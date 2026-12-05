@@ -34,6 +34,62 @@ pub struct Shot {
     pub cue: u32,
     pub sound: crate::enemy_projectile::SoundOutcome,
 }
+/// Machinegun wrapper result. Its request helper has no per-shot sound cue;
+/// the enclosing fire owner still owns the persistent nozzle and its audio.
+pub struct MachinegunShot {
+    pub actor: Id,
+    pub cooldown: Option<f32>,
+    pub effect: crate::attached_effect_context::Creation,
+}
+struct Emission {
+    actor: Id,
+    cooldown: Option<f32>,
+    effect: crate::attached_effect_context::Creation,
+    feedback: Option<(u32, crate::enemy_projectile::SoundOutcome)>,
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RequestProfile {
+    Pistol,
+    Machinegun,
+}
+/// Acquired ordinary selector16 request, distinct from the enclosing nozzle,
+/// input, depletion and primary callback. Prototype mecc_fire_logic attribution
+/// remains unknown. Only this wrapper's declared class38 profile is admitted.
+pub struct MachinegunFactory(Factory);
+impl MachinegunFactory {
+    pub fn load(
+        source: &SceneResources,
+        declarations: &crate::projectile_definition::DebugDefinitions,
+    ) -> Result<Self, String> {
+        Factory::load_profile(source, declarations, 5, 16, RequestProfile::Machinegun).map(Self)
+    }
+    pub fn definition(&self) -> &crate::projectile_definition::Definition {
+        self.0.definition()
+    }
+    pub fn attempt(
+        &self,
+        session: &mut Session,
+        input: Input,
+        random: &mut Random,
+        services: &mut impl Services,
+    ) -> Result<Option<MachinegunShot>, String> {
+        if session.mecc_selected_weapon(input.source)? != 5 {
+            return Err("machinegun request requires its actual selected inventory weapon".into());
+        }
+        self.0
+            .attempt_core(session, input, random, services)
+            .map(|shot| {
+                shot.map(|s| {
+                    debug_assert!(s.feedback.is_none());
+                    MachinegunShot {
+                        actor: s.actor,
+                        cooldown: s.cooldown,
+                        effect: s.effect,
+                    }
+                })
+            })
+    }
+}
 pub trait Services {
     /// Actual normal targeting branch, including view/ray acquisition and its
     /// fallback. A missing targeting producer must fail, not choose the camera.
@@ -98,11 +154,11 @@ impl<S: Services> Services for ContextServices<'_, S> {
         let metadata = session
             .basic_projectile(recipient)
             .ok_or("constructor effect recipient absent")?;
-        if metadata.definition.id != 17
+        if !matches!(metadata.definition.id, 16 | 17)
             || metadata.launch.is_some()
             || metadata.constructor_effect.as_deref() != Some(name)
         {
-            return Err("constructor effect outside fresh normal-pistol service".into());
+            return Err("constructor effect outside fresh acquired straight-weapon service".into());
         }
         let fields = session
             .get(recipient)
@@ -121,6 +177,7 @@ impl<S: Services> Services for ContextServices<'_, S> {
     }
 }
 pub struct Factory {
+    profile: RequestProfile,
     seed: Seed,
     fields: Fields,
     bindings: Vec<crate::model_registry::StateBinding>,
@@ -135,18 +192,27 @@ impl Factory {
         source: &SceneResources,
         declarations: &crate::projectile_definition::DebugDefinitions,
     ) -> Result<Self, String> {
+        Self::load_profile(source, declarations, 1, 17, RequestProfile::Pistol)
+    }
+    fn load_profile(
+        source: &SceneResources,
+        declarations: &crate::projectile_definition::DebugDefinitions,
+        icon: i32,
+        selector: i32,
+        profile: RequestProfile,
+    ) -> Result<Self, String> {
         if declarations
             .catalog
             .icons
-            .get(&1)
-            .is_none_or(|icon| icon.projectile != 17)
+            .get(&icon)
+            .is_none_or(|icon| icon.projectile != selector)
         {
             return Err("base-pistol icon must resolve the acquired projectile declaration".into());
         }
         let definition = Arc::new(
             declarations
                 .entries
-                .get(&17)
+                .get(&selector)
                 .ok_or("normal pistol declaration absent")?
                 .clone(),
         );
@@ -155,6 +221,11 @@ impl Factory {
             || definition.effect(3).is_some()
         {
             return Err("normal shot requires the acquired straight nonhoming definition".into());
+        }
+        if definition.class() != 38
+            || profile == RequestProfile::Machinegun && definition.flags() != 0x20330
+        {
+            return Err("weapon request outside acquired class38 declaration profile".into());
         }
         let program = source
             .classes
@@ -174,6 +245,7 @@ impl Factory {
         crate::basic_projectile::prepare(&seed, &fields, definition.clone(), 0, [0.; 3])?;
         let bounds = crate::projectile_launch::Bounds::load(source, specification.clone())?;
         Ok(Self {
+            profile,
             seed,
             fields,
             specification,
@@ -200,6 +272,33 @@ impl Factory {
         random: &mut Random,
         services: &mut impl Services,
     ) -> Result<Option<Shot>, String> {
+        if self.profile != RequestProfile::Pistol {
+            return Err("pistol entry requires its acquired pistol request profile".into());
+        }
+        self.attempt_core(session, input, random, services)
+            .and_then(|shot| {
+                shot.map(|s| {
+                    let (cue, sound) = s
+                        .feedback
+                        .ok_or("pistol request lost its actual feedback")?;
+                    Ok(Shot {
+                        actor: s.actor,
+                        cooldown: s.cooldown,
+                        effect: s.effect,
+                        cue,
+                        sound,
+                    })
+                })
+                .transpose()
+            })
+    }
+    fn attempt_core(
+        &self,
+        session: &mut Session,
+        input: Input,
+        random: &mut Random,
+        services: &mut impl Services,
+    ) -> Result<Option<Emission>, String> {
         session.check_wield_owner(input.source)?;
         if session.mecc_shot_failure(input.source).is_some()
             || session.mecc_physical_cycle_failure(input.source).is_some()
@@ -218,19 +317,37 @@ impl Factory {
         if input.cooldown.is_some_and(|clock| clock > 0.) {
             return Ok(None);
         }
-        let binding = session.mecc_fire_lock(input.source, 17, &self.definition)?;
+        let binding =
+            session.mecc_fire_lock(input.source, self.definition.id as u32, &self.definition)?;
         let muzzle = services.muzzle(session, binding)?;
-        let target = if input.tracking_actor.is_some() {
+        let mut target = if input.tracking_actor.is_some() {
             input.target
         } else {
             services.aim(session, input.source, muzzle, input.range)?
         };
+        if self.profile == RequestProfile::Machinegun {
+            target = crate::mecc_shot_spread::apply(
+                muzzle,
+                target,
+                [random.next_15() as u16, random.next_15() as u16],
+            )
+            .map_err(str::to_owned)?;
+            // The original request performs this reference0 query after the
+            // perturbation even though launch later resolves reference1 again.
+            services.muzzle(
+                session,
+                crate::mecc_fire_lock::Binding {
+                    reference: 0,
+                    ..binding
+                },
+            )?;
+        }
         crate::projectile_launch::Straight::new(
             muzzle,
             target,
             f32::from_bits(self.definition.word(8)?),
         )?;
-        let result: Result<Option<Shot>, String> = (|| {
+        let result: Result<Option<Emission>, String> = (|| {
             let actor = session.construct_basic_projectile(
                 Construction {
                     class: 38,
@@ -275,14 +392,17 @@ impl Factory {
                             .expect("validated declaration interval"),
                     ))) as f32
             });
-            let cue = crate::mecc_audio::pistol_request(17, (random.next_15() * 100) >> 15)?;
-            let sound = services.sound(session, input.source, cue)?;
-            Ok(Some(Shot {
+            let feedback = if self.profile == RequestProfile::Pistol {
+                let cue = crate::mecc_audio::pistol_request(17, (random.next_15() * 100) >> 15)?;
+                Some((cue, services.sound(session, input.source, cue)?))
+            } else {
+                None
+            };
+            Ok(Some(Emission {
                 actor,
                 cooldown,
                 effect,
-                cue,
-                sound,
+                feedback,
             }))
         })();
         if let Err(error) = &result {

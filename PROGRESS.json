@@ -91,7 +91,7 @@
       "title": "Complete Mecc weapon arsenal",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .11.4 connects ordinary partial-pistol hits to actual Vimp collision meshes, damage/recoil, blood, hurt/recovery and death owners. Supplied-command GPU hunt and real muted injury/death sinks pass. The complete arsenal, canonical burst/weapon primary, other damage families and OS gameplay remain unverified or unavailable."
+      "detail": "Preview .11.4 connects ordinary partial-pistol Vimp contacts and damage/death owners. A later local Windows control purchases the Machine Gun, draws its supplied model and emits five partial straight projectiles with acquired spread, canonical depletion from 800 to 795 and release suppression. This source/development checkpoint leaves the public download unchanged. RPG/remaining arsenal, selection, nozzle/audio, canonical projectile scheduling, actual barracks acceptance and red targeting remain open."
     },
     {
       "id": "mecc-inventory",
@@ -296,9 +296,9 @@
       "kind": "feature",
       "group": "Bases, Smarties and resources",
       "title": "Mecc shops and advanced projects",
-      "status": "todo",
+      "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Gift-shop tiers, party house, research/access requirements, healing and equipment supply."
+      "detail": "A local rendered High Village mini-shop path reaches its authored anchor, purchases a Machine Gun through pointer UI and shares its inventory with HUD/firing. Complete access/refusal/re-entry, gift-shop tiers, research, healing and equipment supply remain open; the public download is unchanged."
     },
     {
       "id": "base-reaper",
@@ -415,7 +415,7 @@
       "title": "Character HUDs, maps and objectives",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Health, fuel, magic, adrenaline, weapons, items, resources, targeting, map, notifications and score."
+      "detail": "Local source-art weapon slots read actual Session selection/ammunition, including a purchased Machine Gun decreasing from 800 to 795 after five partial emissions. The source reticle remains neutral until actual targeting/range/visibility is connected. Other character HUDs, map, resources, score and complete layout/fidelity remain open; no new public preview is claimed."
     },
     {
       "id": "rendering",

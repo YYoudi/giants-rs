@@ -1,4 +1,4 @@
-//! Acquired D basic construction for class38, declarations17/42. Launch,
+//! Acquired D basic construction for class38, declarations16/17/42. Launch,
 //! collision callbacks, named-effect activation and live hit dispatch are
 //! separate operations; a constructed projectile is not an eligible hit source.
 use crate::{
@@ -91,12 +91,12 @@ pub fn prepare(
         || !seed.unresolved.is_empty()
         || fields.class != 38
         || definition.class() != 38
-        || !matches!(definition.id, 17 | 42)
+        || !matches!(definition.id, 16 | 17 | 42)
         || fields.configuration[20] != 6
         || !camera_origin.into_iter().all(f32::is_finite)
     {
         return Err(
-            "basic projectile outside acquired D class38/state6/declaration17/42 construction"
+            "basic projectile outside acquired D class38/state6/declaration16/17/42 construction"
                 .into(),
         );
     }

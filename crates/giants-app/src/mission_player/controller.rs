@@ -9,6 +9,9 @@ use bevy::input::mouse::AccumulatedMouseMotion;
 fn shop_probe() -> bool {
     std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() == Ok("1")
 }
+fn shop_fire_probe() -> bool {
+    shop_probe() && std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() == Ok("1")
+}
 type PlayerDraw<'a> = (
     &'a Mesh3d,
     &'a mut Visibility,
@@ -46,6 +49,8 @@ pub(crate) struct Controller {
     // Input-fixture memory only: release RMB long enough to recharge, as a
     // player would. Never changes fuel, actor pose or the ordinary jet service.
     probe_recharge: bool,
+    shop_fire_start: Option<u32>,
+    shop_fire_release: Option<u32>,
     ripper_navigation: ripper_probe::Navigation,
     probe_route: Option<route_probe::Route>,
     probe_hunt_route: Option<route_probe::Route>,
@@ -82,12 +87,14 @@ impl Controller {
     }
     pub(crate) fn equip_weapon_art(
         &mut self,
+        icon: i32,
         weapon: giants_game::held_weapon::Weapon,
     ) -> Result<(), String> {
         if self.owned_backend || self.owned_motion_failed {
             return Err("ordinary weapon art requires its unfailed presentation controller".into());
         }
         self.state.weapon = weapon;
+        self.state.presented_weapon_icon = icon;
         self.subjective.frame = None;
         self.state.set_subjective_weapon(None);
         Ok(())
@@ -506,6 +513,8 @@ impl Controller {
             building_probe_entry: None,
             building_probe_terminal: false,
             probe_recharge: false,
+            shop_fire_start: None,
+            shop_fire_release: None,
             ripper_navigation: Default::default(),
             probe_route: None,
             probe_hunt_route: None,
@@ -600,7 +609,10 @@ pub(super) fn update(
             controller.pending_mouse = Vec2::ZERO;
             controller.fire_press.clear();
             controller.boost_press.clear();
-            if shop_probe() && shops.probe_complete && equipment.ready_for_probe(controller.ticket)
+            if shop_probe()
+                && !shop_fire_probe()
+                && shops.probe_complete
+                && equipment.ready_for_probe(controller.ticket)
             {
                 controller.replay_done = true;
             }
@@ -1364,7 +1376,7 @@ pub(super) fn update(
                         .mission_look(Vec2::new(0., camera.angles[1].to_radians()), false);
                 }
             }
-            if replay_running && shop_probe() {
+            if replay_running && shop_probe() && !(shop_fire_probe() && shops.probe_complete) {
                 let position = controller.state.mission_snapshot().0;
                 let goal = shops
                     .probe_goal(&runtime, controller.ticket)
@@ -1419,6 +1431,16 @@ pub(super) fn update(
                         "mission_shop_input_probe ticket={} step={tick} position={position:?} target={target:?} anchor={goal:?} supplied_commands=true forced_pose=false",
                         controller.ticket
                     );
+                }
+            }
+            if replay_running && shop_fire_probe() && shops.probe_complete {
+                axes = Vec2::ZERO;
+                thrust = false;
+                boost = false;
+                controller.shop_fire_start.get_or_insert(tick);
+                if tick - controller.shop_fire_start.unwrap() >= 120 {
+                    let fired = controller.pistol().unwrap().fired;
+                    controller.shop_fire_release.get_or_insert(fired);
                 }
             }
             let defense = if replay_running
@@ -1675,7 +1697,12 @@ pub(super) fn update(
                     );
                 }
             }
-            let fire = if replay_running && objective_defense_fire {
+            let fire = if replay_running && shop_fire_probe() && shops.probe_complete {
+                tick - controller
+                    .shop_fire_start
+                    .expect("purchased weapon fire input start")
+                    < 120
+            } else if replay_running && objective_defense_fire {
                 true
             } else if replay_running && ripper_probe::enabled() {
                 ripper_fire
@@ -1694,13 +1721,13 @@ pub(super) fn update(
             } else {
                 !replay_running && controller.fire_press.take(held(Action::Fire))
             };
-            // Until the additional execution owners are connected, never shoot
-            // the pistol under the newly purchased weapon's HUD selection.
+            // Only acquired straight profiles execute here. Other purchased
+            // items cannot silently emit the preceding weapon's projectile.
             let fire = fire
-                && !shop_probe()
+                && (!shop_probe() || shop_fire_probe() && shops.probe_complete)
                 && runtime
                     .weapon_hud(controller.ticket)
-                    .is_ok_and(|hud| hud.slots.icons[hud.slots.selected] == 1)
+                    .is_ok_and(|hud| matches!(hud.slots.icons[hud.slots.selected], 1 | 5))
                 && !shops.captures(controller.ticket);
             controller.update_subjective(&prepared.prepared, &runtime, 1. / 120., fire);
             let footsteps = controller.state.mission_audio_steps();
@@ -1727,9 +1754,24 @@ pub(super) fn update(
                     controller.audio_special = special;
                 }
                 let before = controller.pistol().unwrap().cooldown;
-                let result = controller
-                    .state
-                    .mission_fire_step(1. / 120., fire, &scene.asset.terrain)
+                let ticket = controller.ticket;
+                let physical_step = u64::from(controller.steps) + 1;
+                let result = runtime
+                    .step_controlled_weapon(
+                        ticket,
+                        physical_step,
+                        1. / 120.,
+                        |icon, available, random| {
+                            controller.state.mission_selected_fire_step(
+                                1. / 120.,
+                                icon,
+                                available,
+                                fire,
+                                random,
+                                &scene.asset.terrain,
+                            )
+                        },
+                    )
                     .expect("selected mission fire failed");
                 if result.fired {
                     if !controller.world_signals_failed
@@ -1741,23 +1783,27 @@ pub(super) fn update(
                             controller.ticket
                         );
                     }
-                    audio.local.write(crate::mission_audio::Request {
-                        ticket: controller.ticket,
-                        event: crate::mission_audio::Event::Fire(
-                            controller.pistol().unwrap().definition.id,
-                        ),
-                    });
+                    if controller.pistol().unwrap().definition.id == 17 {
+                        audio.local.write(crate::mission_audio::Request {
+                            ticket: controller.ticket,
+                            event: crate::mission_audio::Event::Fire(
+                                controller.pistol().unwrap().definition.id,
+                            ),
+                        });
+                    }
                     let origin = controller
                         .state
                         .combat_pose()
                         .expect("selected mission muzzle")
                         .0;
                     let pistol = controller.pistol().unwrap();
-                    audio.flight.write(crate::mission_flight_audio::Born {
-                        ticket: controller.ticket,
-                        serial: pistol.fired,
-                        origin,
-                    });
+                    if pistol.definition.id == 17 {
+                        audio.flight.write(crate::mission_flight_audio::Born {
+                            ticket: controller.ticket,
+                            serial: pistol.fired,
+                            origin,
+                        });
+                    }
                     println!(
                         "mission_player_fire ticket={} tick={tick} shot={} interval_bits={} before_bits={} cooldown_bits={} held={fire} alive={} origin={:?} ripper_parent={:?} aim_profile=camera_center_500 effects_native=false",
                         controller.ticket,
@@ -1961,6 +2007,29 @@ pub(super) fn update(
                 }
             }
             controller.steps += 1;
+            if shop_fire_probe()
+                && controller
+                    .shop_fire_start
+                    .is_some_and(|start| controller.steps - start >= 180)
+            {
+                let hud = runtime
+                    .weapon_hud(controller.ticket)
+                    .expect("actual purchased weapon HUD");
+                let pistol = controller.pistol().unwrap();
+                assert_eq!(hud.slots.icons[hud.slots.selected], 5);
+                assert_eq!(pistol.definition.id, 16);
+                assert_eq!(
+                    controller.shop_fire_release,
+                    Some(pistol.fired),
+                    "release emitted additional projectiles"
+                );
+                assert!(pistol.fired >= 5 && (790..800).contains(&hud.amounts[hud.slots.selected]));
+                println!(
+                    "mission_shop_fire_probe_completed ticket={} shots={} ammo={} projectile=16 held_then_release=true source=ordinary_purchase partial_transport=true native_nozzle_audio=false os_input=false",
+                    controller.ticket, pistol.fired, hud.amounts[hud.slots.selected]
+                );
+                controller.finish_step = controller.steps;
+            }
             controller.remainder -= 1. / 120.;
             if shops.captures(controller.ticket) {
                 controller.remainder = 0.;
@@ -2091,6 +2160,9 @@ pub(super) fn update(
                             controller.state.buildings.effects.retired,
                             controller.state.buildings.effects.active()
                         );
+                    } else if shop_fire_probe() {
+                        assert!(pistol.fired >= 5);
+                        assert_eq!(pistol.definition.id, 16);
                     } else if Controller::vimp_contact_probe() {
                         assert_eq!(
                             pistol.fired, 0,
@@ -2134,13 +2206,14 @@ pub(super) fn update(
                     }
                     assert_eq!(pistol.fired, pistol.retired + pistol.shots.len() as u32);
                     println!(
-                        "mission_player_fire_finished ticket={} shots={} retired={} active={} world_hits={} ground_hits={} initial_ammo_unchanged=true human_validation=false",
+                        "mission_player_fire_finished ticket={} shots={} retired={} active={} world_hits={} ground_hits={} initial_ammo_unchanged={} human_validation=false",
                         controller.ticket,
                         pistol.fired,
                         pistol.retired,
                         pistol.shots.len(),
                         pistol.world_hits,
-                        pistol.ground_hits
+                        pistol.ground_hits,
+                        pistol.definition.id == 17
                     );
                 } else {
                     assert!(

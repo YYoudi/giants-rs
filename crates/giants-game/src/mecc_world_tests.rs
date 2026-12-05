@@ -3216,3 +3216,183 @@ fn source_mecc_primary_retains_and_stops_canonical_smoke() {
         session.clear();
     }
 }
+
+#[test]
+#[ignore = "Requires GIANTS_MECC_WORLD_ROOT; actual class38 request/effect ownership with supplied aim/muzzle boundaries, not ordinary gameplay or nozzle/audio"]
+fn source_mecc_machinegun_request_keeps_ordered_references_without_pistol_feedback() {
+    use crate::{
+        audio_parameters::Random,
+        mecc_shot::{ContextServices, Input, MachinegunFactory, Services},
+    };
+    struct Boundary {
+        references: Vec<i32>,
+    }
+    impl Services for Boundary {
+        fn aim(&mut self, _: &mut Session, _: Id, _: [f32; 3], _: f32) -> Result<[f32; 3], String> {
+            Err("explicit tracking test must not query normal aim".into())
+        }
+        fn muzzle(
+            &mut self,
+            _: &Session,
+            binding: crate::mecc_fire_lock::Binding<Id>,
+        ) -> Result<[f32; 3], String> {
+            self.references.push(binding.reference);
+            Ok([0., 0., 10.])
+        }
+        fn effect(
+            &mut self,
+            _: &mut Session,
+            _: Id,
+            _: &str,
+            _: &mut Random,
+        ) -> Result<crate::attached_effect_context::Creation, String> {
+            Err("constructor effect must use the actual context pool".into())
+        }
+        fn sound(
+            &mut self,
+            _: &mut Session,
+            _: Id,
+            _: u32,
+        ) -> Result<crate::enemy_projectile::SoundOutcome, String> {
+            Err("machinegun request must not emit pistol feedback".into())
+        }
+    }
+    let root = std::path::PathBuf::from(std::env::var("GIANTS_MECC_WORLD_ROOT").unwrap());
+    let resources =
+        crate::scene_resources::SceneResources::load(&root, "w_Story1.bin", "English").unwrap();
+    let globals =
+        giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+            .unwrap();
+    let declarations = crate::projectile_definition::DebugDefinitions::parse(
+        &std::fs::read(root.join("Bin/weapondefs.bin")).unwrap(),
+    )
+    .unwrap();
+    let factory = MachinegunFactory::load(&resources, &declarations).unwrap();
+    let mut session = Session::new(845);
+    let owner = actor(
+        &mut session,
+        &resources,
+        &globals,
+        &declarations.catalog,
+        None,
+        0.,
+    );
+    let mut contexts = crate::attached_effect_context::Pool::from_active_resources(845, &resources);
+    let mut boundary = Boundary { references: vec![] };
+    let mut random = Random(77);
+    let input = |clock| Input {
+        source: owner,
+        cooldown: Some(clock),
+        target: [20., 0., 10.],
+        tracking_actor: Some(owner),
+        range: 400.,
+        camera_origin: [0., -5., 12.],
+        counter: 7,
+    };
+    let mut services = ContextServices {
+        contexts: &mut contexts,
+        other: &mut boundary,
+    };
+    assert!(
+        factory
+            .attempt(&mut session, input(0.), &mut random, &mut services)
+            .is_err()
+    );
+    assert_eq!(random.0, 77);
+    // Explicit test-only inventory fixture; no purchase/readiness claim.
+    let payload = session
+        .residents
+        .get_mut(&owner.serial)
+        .unwrap()
+        .seed
+        .storage
+        .data_mut()
+        .unwrap();
+    payload[0x64..0x68].copy_from_slice(&1u32.to_le_bytes());
+    payload[0x184..0x188].copy_from_slice(&5i32.to_le_bytes());
+    assert!(
+        factory
+            .attempt(&mut session, input(0.25), &mut random, &mut services)
+            .unwrap()
+            .is_none()
+    );
+    assert_eq!(random.0, 77);
+    let shot = factory
+        .attempt(&mut session, input(0.), &mut random, &mut services)
+        .unwrap()
+        .unwrap();
+    let mut expected = Random(77);
+    let target = crate::mecc_shot_spread::apply(
+        [0., 0., 10.],
+        [20., 0., 10.],
+        [expected.next_15() as u16, expected.next_15() as u16],
+    )
+    .unwrap();
+    assert_eq!(random.0, expected.0);
+    assert_eq!(boundary.references, vec![1, 0, 1]);
+    let metadata = session.basic_projectile(shot.actor).unwrap();
+    assert_eq!(metadata.definition.id, 16);
+    let launch = metadata.launch.as_ref().unwrap();
+    let expected = crate::projectile_launch::Straight::new([0., 0., 10.], target, 600.).unwrap();
+    assert_eq!(
+        launch.velocity.map(f32::to_bits),
+        expected.velocity.map(f32::to_bits)
+    );
+    assert_eq!(session.mecc_shot_record().unwrap().counter, 7);
+    assert_eq!(
+        shot.cooldown.unwrap().to_bits(),
+        declarations.catalog.projectiles[&16].interval.to_bits()
+    );
+    assert!(session.mecc_shot_failure(owner).is_none());
+}
+
+#[test]
+#[ignore = "Requires GIANTS_MECC_WORLD_ROOT and private GIANTS_MACHINEGUN_NATIVE_ROOT; compares state77 payload with original class38 allocator; named effect submission supplied, no flight/gameplay claim"]
+fn source_mecc_machinegun_constructor_matches_original_payload() {
+    let root = std::path::PathBuf::from(std::env::var("GIANTS_MECC_WORLD_ROOT").unwrap());
+    let fixture = std::path::PathBuf::from(std::env::var("GIANTS_MACHINEGUN_NATIVE_ROOT").unwrap());
+    let resources =
+        crate::scene_resources::SceneResources::load(&root, "w_Story1.bin", "English").unwrap();
+    let program = resources
+        .classes
+        .models
+        .first_program(38)
+        .unwrap()
+        .program
+        .as_ref()
+        .unwrap();
+    let seed = Seed::from_program_for(
+        program,
+        Profile::Debug,
+        crate::arithmetic::Precision::Double53,
+    )
+    .unwrap();
+    let specification = crate::specification::Prepared::load_registered(&resources, 38).unwrap();
+    let fields = crate::actor_fields::Fields::load(&resources, 38, &specification).unwrap();
+    let declarations = crate::projectile_definition::DebugDefinitions::parse(
+        &std::fs::read(root.join("Bin/weapondefs.bin")).unwrap(),
+    )
+    .unwrap();
+    for id in [16, 17] {
+        let prepared = crate::basic_projectile::prepare(
+            &seed,
+            &fields,
+            Arc::new(declarations.entries[&id].clone()),
+            1234,
+            [0.; 3],
+        )
+        .unwrap();
+        let mut native = std::fs::read(fixture.join(format!("basic-{id}-payload.bin"))).unwrap();
+        assert_eq!(native.len(), 500);
+        // Two native callback pointers have typed Rust owners. No other byte
+        // is masked; inline declaration, selector and physical stores remain.
+        for at in [0xc, 0x14] {
+            native[at..at + 4].fill(0);
+        }
+        assert_eq!(
+            prepared.seed.storage.data().unwrap(),
+            native.as_slice(),
+            "declaration {id}"
+        );
+    }
+}

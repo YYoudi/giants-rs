@@ -3942,6 +3942,26 @@ impl Session {
         let selected = self.mecc_selected_weapon(id)?;
         crate::mecc_ammunition::consume_base_pistol(selected).map_err(str::to_owned)
     }
+    /// Depletion after an actual successful weapon emission. This does not
+    /// admit a shot or grant ownership; the caller owns the emission boundary.
+    pub fn consume_mecc_selected_weapon(&mut self, id: Id, seconds: f64) -> Result<(), String> {
+        let selected = self.mecc_selected_weapon(id)?;
+        let actor = self
+            .residents
+            .get_mut(&id.serial)
+            .ok_or("ammunition owner absent")?;
+        crate::mecc_ammunition::consume_weapon(
+            actor.seed.storage.state(),
+            actor
+                .seed
+                .storage
+                .data_mut()
+                .ok_or("ammunition payload absent")?,
+            selected,
+            seconds,
+        )
+        .map_err(str::to_owned)
+    }
     pub(crate) fn finish_wield_commit(&mut self, id: Id, selected: i32) -> Result<(), String> {
         let actor = self.get(id).ok_or("weapon commit owner removed")?;
         if actor.seed.storage.state() != 2 {

@@ -65,6 +65,7 @@ pub struct State {
     pub(crate) deaths: u32,
     floor_height: f32,
     pub(crate) weapon: giants_game::held_weapon::Weapon,
+    pub(crate) presented_weapon_icon: i32,
     pub(crate) body: giants_game::cast::Body,
     positions: Vec<[f32; 3]>,
     owned_pose: Option<giants_game::mecc_presentation::Frame>,
@@ -251,6 +252,7 @@ impl State {
     pub(crate) fn ripper_held_source(&self) -> Option<giants_game::resident_states::Id> {
         self.ripper_held.map(|held| held.source())
     }
+    #[cfg(test)]
     pub(crate) fn mission_fire_step(
         &mut self,
         dt: f32,
@@ -271,6 +273,44 @@ impl State {
         pistol
             .step(dt, origin, aim, held, terrain, &self.projectile_objects)
             .map_err(str::to_owned)
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn mission_selected_fire_step(
+        &mut self,
+        dt: f32,
+        icon: i32,
+        available: bool,
+        held: bool,
+        random: &mut giants_game::audio_parameters::Random,
+        terrain: &giants_formats::gti::Terrain,
+    ) -> Result<giants_game::mecc_pistol::Frame, String> {
+        if self.owned_pose.is_some() {
+            return Err("owned Mecc cannot use partial straight-weapon transport".into());
+        }
+        let (origin, aim) = self.combat_pose().map_err(|e| e.to_string())?;
+        let camera = self.camera().1;
+        let held = held && self.alive();
+        let pistol = self
+            .mission_pistol
+            .as_mut()
+            .ok_or("mission transport absent")?;
+        pistol.source_camera(camera)?;
+        if matches!(icon, 1 | 5) && self.presented_weapon_icon == icon {
+            pistol.step_selected(
+                icon,
+                available,
+                random,
+                dt,
+                origin,
+                aim,
+                held,
+                terrain,
+                &self.projectile_objects,
+            )
+        } else {
+            pistol.advance_only(dt, terrain, &self.projectile_objects)
+        }
+        .map_err(str::to_owned)
     }
     pub(crate) fn impact_sound_ids(&self) -> Vec<u32> {
         self.impact_audio
@@ -855,6 +895,7 @@ impl State {
             deaths: 0,
             floor_height: ground.height,
             weapon,
+            presented_weapon_icon: selected_icon,
             body,
             positions,
             owned_pose: None,

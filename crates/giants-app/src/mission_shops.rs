@@ -342,6 +342,8 @@ fn pointer_probe(
     rows: Query<(&Choice, &ComputedNode, &UiGlobalTransform)>,
     mut windows: Query<&mut Window>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
+    mut keys: ResMut<ButtonInput<KeyCode>>,
+    equipment: Res<crate::mission_equipment::State>,
     mut sent: Local<Option<u64>>,
 ) {
     if std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1") {
@@ -352,6 +354,13 @@ fn pointer_probe(
     };
     if *sent == Some(entry.ticket) {
         mouse.release(MouseButton::Left);
+        if state.probe_complete
+            && equipment.ready_for_probe(entry.ticket)
+            && std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() == Ok("1")
+        {
+            keys.press(KeyCode::Escape);
+            keys.release(KeyCode::Escape);
+        }
         return;
     }
     let Some((_, node, transform)) = rows

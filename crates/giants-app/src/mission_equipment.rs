@@ -176,7 +176,7 @@ fn prepare(world: &mut World) {
         let mut query=world.query::<&mut crate::mission_player::Controller>();
         let result=query.iter_mut(world).find(|c|c.equipment_ticket()==key.0)
             .ok_or_else(||"controlled equipment owner absent".to_owned())
-            .and_then(|mut c|c.equip_weapon_art(prepared.weapon));
+            .and_then(|mut c|c.equip_weapon_art(key.1,prepared.weapon));
         state.mounted=Some(mounted);
         if let Err(error)=result {
             release(world,&mut state);state.failed=Some(key);error!("mission_weapon_equipment_refused ticket={} icon={} error={error}",key.0,key.1);return;

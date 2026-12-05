@@ -2493,3 +2493,34 @@ For an independent contact passage, set `GIANTS_MISSION_VIMP_CONTACT_PROBE=1`
 instead of the death-capture flag. The supplied controller stops firing, lands
 near the herd and continues walking toward an actual Vimp. Its 12,000-step
 endpoint requires real player contact responses; no collider or pose is injected.
+
+
+### Selected machinegun firing controls
+
+With `GIANTS_MECC_WORLD_ROOT` pointing to the supplied debug-profile installation:
+
+```powershell
+cargo test --locked -p giants-game mecc_pistol::tests --target x86_64-pc-windows-gnu
+cargo test --locked -p giants-game source_mecc_machinegun_request_keeps_ordered_references_without_pistol_feedback --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The first command covers shared partial transport, immutable in-flight contact
+profiles, selection, spread draw count and ammunition admission. The second uses
+actual declarations, constructor-effect ownership and supplied muzzle/aim boundaries;
+it does not acknowledge the ordinary nozzle/audio or canonical world phases.
+The separate ignored constructor comparison additionally needs
+`GIANTS_MACHINEGUN_NATIVE_ROOT` pointing to a privately collected and reviewed
+original-PC fixture. Its collection is not shipped with the public repository.
+Do not substitute generated expectations or publish its raw payloads.
+
+For the explicit window input control, combine `GIANTS_MISSION_REPLAY=showcase-mecc`,
+`GIANTS_SHOWCASE_WORLD=Story2`, `GIANTS_SHOWCASE_MISSION=3`,
+`GIANTS_MISSION_SHOP_PROBE=1` and `GIANTS_MISSION_WEAPON_FIRE_PROBE=1` with the
+ordinary `--mecc-menu` executable and a fresh user-data folder. Keep audio muted.
+A real window is required for laid-out pointer interaction; do not use offscreen.
+The supplied movement/look/jet commands reach the declaration without moving the
+actor directly, click the actual Machine Gun row, close with Escape and hold then
+release fire. Require exit zero, a capture, the exact executable/source receipt,
+`mission_shop_fire_probe_completed` with five shots/795 ammunition and no refusal.
+Inspect the image. This is a partial firing integration control, not a barracks
+hit, full arsenal, Windows-event input or final preview acceptance.

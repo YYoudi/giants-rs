@@ -235,3 +235,64 @@ prefix and trig/distance kernels. The CRT draw provider is explicitly supplied;
 live RNG ownership/interleaving, later reference query, nozzle effects, complete
 shot construction, ammunition and runtime firing are not established by that
 numeric comparison. The prototype naming route remains unknown.
+
+
+## Ordinary partial machinegun firing checkpoint
+
+The same canonical inventory now admits the selected supplied Machine Gun into
+shared class38 straight transport. Its declaration supplies cadence, damage,
+speed and range; two ordered draws from the ticket's shared random owner feed
+the acquired spread component. Empty ammunition suppresses emission. Successful
+emissions consume the actual Session reserve using the acquired object-local
+quantity rule, so purchases, firing and the HUD share one inventory. A physical
+step can be consumed only once; a failed emission boundary is retained rather
+than replaying its RNG or inventory stores. Unsupported selected weapons advance
+older projectiles without emitting the previous weapon under the new selection.
+Presentation must match the selected item before it can fire.
+
+The legacy pistol constructor remains bounded. Its shared transport retains one
+serial space across selection changes and snapshots each emitted contact's own
+source, definition, range, damage and camera. Synthetic controls cover unavailable
+ammunition, two-draw spread, residual cadence, rejected profiles and an older
+pistol contact after selection changes. The class38 supplied impact recipes are
+identical for these two declarations; the pistol's per-shot and flight-audio
+requests are not sent for the machinegun. Its persistent nozzle/audio still need
+their actual execution and cancellation owners.
+
+Separately, `mecc_shot::MachinegunFactory` owns the acquired canonical selector16
+request boundary, distinct from the ordinary partial transport and the legacy
+pistol request API. It preserves the reference1 / spread / reference0 /
+constructor-effect / reference1 launch ordering and has no pistol sound draw.
+Original-PC allocation for declarations16/17 and an installed Rust comparison
+agree on both complete 500-byte payloads after excluding only two native callback
+pointers with typed Rust counterparts. A second installed control checks the
+real constructor-effect pool, cooldown suppression, ordered supplied reference
+boundaries and launch velocity. These are component controls; they do not prove
+canonical world scheduling, native nozzle playback or ordinary canonical firing.
+Prototype PS2 naming remains an unknown attribution, not a newly confirmed match.
+
+Development Windows GNU executable SHA256
+`ef37642e0327611951aad4cb13d2812f5e681936b6a81e312f981c2a90e2e74e`
+passes a window-rendered High Village path: ordinary movement reaches the declared
+shop, a pointer purchase grants the Machine Gun, Escape closes its overlay, the
+selected supplied model is drawn, and maintained fire emits five actual partial
+projectiles. Release produces no additional shot. The canonical HUD shows 795
+from the purchased 800 reserve; four terrain contacts and one still-live shot
+are observed at the endpoint. The inspected capture shows the held model,
+neutral source reticle and selected ammunition slot. No barracks hit/destruction
+is established by this control. Input/focus levels are supplied, not Windows
+events. The dirty development source/build receipt is private; this is not a
+released package or a new public download.
+
+The failed predecessor is retained: it fired before shopping and reached five
+machinegun emissions but ended on an old pistol-only assertion, without a capture.
+Its strict verdict is false. The successful executable suppresses pre-purchase
+shots and checks release explicitly. A legacy endpoint log in that executable
+still says `initial_ammo_unchanged=true`; the actual HUD and dedicated shop-fire
+record establish 795. The source log has subsequently been corrected; that text
+correction is not retroactively attributed to the captured executable.
+
+Next acceptance remains actual barracks damage, the remaining ordinary arsenal
+including RPG, selection commands, persistent nozzle/audio and cleanup, negative
+and lifecycle shop controls, actual eligible/in-range/visible red targeting and
+the final same-executable main/preview/dashboard release. The full goal stays open.

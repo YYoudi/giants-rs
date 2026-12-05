@@ -1,5 +1,6 @@
-//! Initial normal-Mecc pistol, using the measured fire gate and straight flight.
-//! Object hits stop a shot; actor impact/damage services are not invented here.
+//! Ordinary partial class38 straight transport; the original pistol entry stays
+//! bounded, while selected machinegun execution uses its own acquired spread.
+//! Canonical state77 scheduling and persistent nozzle/audio remain separate.
 use crate::{
     arithmetic::Precision,
     player_equipment::Initial,
@@ -13,6 +14,8 @@ mod source;
 pub use source::OwnedHit;
 
 pub struct Pistol {
+    pistol_definition: Projectile,
+    machinegun_definition: Option<Projectile>,
     source_owner: Option<crate::resident_states::Id>,
     source_camera: Option<[f32; 3]>,
     emitted: std::collections::BTreeMap<u32, source::Emission>,
@@ -87,6 +90,12 @@ impl Pistol {
             .clone();
         Shot::new(&definition, [0.; 3], [0., 1., 0.])?;
         Ok(Self {
+            pistol_definition: definition.clone(),
+            machinegun_definition: catalog.icons.get(&5).and_then(|icon| {
+                (icon.projectile == 16)
+                    .then(|| catalog.projectiles.get(&16).cloned())
+                    .flatten()
+            }),
             source_owner: None,
             source_camera: None,
             emitted: Default::default(),
@@ -122,6 +131,73 @@ impl Pistol {
         terrain: &Terrain,
         objects: &[crate::projectile_world::Object],
     ) -> Result<Frame, &'static str> {
+        if self.definition.id != 17 {
+            return Err("legacy pistol step cannot execute a different selected weapon");
+        }
+        self.step_inner(dt, origin, aim, held, terrain, objects, None)
+    }
+    /// Shared partial class38 transport. Ownership/ammunition are supplied by
+    /// the actual Session caller, not granted here. Native primary scheduling,
+    /// persistent nozzle/audio and canonical projectile allocation are separate.
+    #[allow(clippy::too_many_arguments)]
+    pub fn step_selected(
+        &mut self,
+        icon: i32,
+        available: bool,
+        random: &mut crate::audio_parameters::Random,
+        dt: f32,
+        origin: [f32; 3],
+        aim: [f32; 3],
+        held: bool,
+        terrain: &Terrain,
+        objects: &[crate::projectile_world::Object],
+    ) -> Result<Frame, &'static str> {
+        let definition = match icon {
+            1 => &self.pistol_definition,
+            5 => self
+                .machinegun_definition
+                .as_ref()
+                .ok_or("machinegun declaration absent")?,
+            _ => return Err("selected weapon outside acquired straight class38 transport"),
+        };
+        if definition.class != 38 || definition.flags != 0x20330 {
+            return Err("selected straight weapon declaration outside acquired profile");
+        }
+        // Validate before changing the current profile. In-flight shots retain
+        // their launch state and immutable contact provenance across switches.
+        Shot::new(definition, origin, aim)?;
+        self.definition = definition.clone();
+        self.step_inner(
+            dt,
+            origin,
+            aim,
+            held && available,
+            terrain,
+            objects,
+            Some(random),
+        )
+    }
+    /// Keep already emitted contacts moving while another, unsupported weapon
+    /// is selected. Never emit the previous weapon under the new selection.
+    pub fn advance_only(
+        &mut self,
+        dt: f32,
+        terrain: &Terrain,
+        objects: &[crate::projectile_world::Object],
+    ) -> Result<Frame, &'static str> {
+        self.step_inner(dt, [0.; 3], [0., 1., 0.], false, terrain, objects, None)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn step_inner(
+        &mut self,
+        dt: f32,
+        origin: [f32; 3],
+        aim: [f32; 3],
+        held: bool,
+        terrain: &Terrain,
+        objects: &[crate::projectile_world::Object],
+        random: Option<&mut crate::audio_parameters::Random>,
+    ) -> Result<Frame, &'static str> {
         if self.source_owner.is_some() && self.source_camera.is_none() {
             return Err("bound pistol requires the actual source camera sample");
         }
@@ -142,6 +218,16 @@ impl Pistol {
             if self.shots.len() >= 4096 {
                 return Err("mission projectile budget");
             }
+            let aim = if self.definition.id == 16 {
+                let random = random.ok_or("machinegun spread requires the owning random stream")?;
+                crate::mecc_shot_spread::apply(
+                    origin,
+                    aim,
+                    [random.next_15() as u16, random.next_15() as u16],
+                )?
+            } else {
+                aim
+            };
             let mut shot = Shot::new(&self.definition, origin, aim)?;
             self.fired = self
                 .fired
@@ -388,6 +474,160 @@ mod tests {
         crate::resident_states::Session::new(ticket)
             .register(2, &seed, &[], crate::object_lists::DirectFlags::default())
             .unwrap()
+    }
+    fn straight_arsenal_fixture() -> (Catalog, Terrain) {
+        let (mut catalog, terrain) = fixture();
+        let mut machine = catalog.projectiles[&17].clone();
+        machine.id = 16;
+        machine.interval = 0.2;
+        machine.range = 400.;
+        // Distinct synthetic damage catches accidental use of the current
+        // selection's metadata for an older in-flight projectile.
+        machine.direct_damage = 19.;
+        catalog.projectiles.insert(16, machine);
+        let mut icon = catalog.icons[&1].clone();
+        icon.id = 5;
+        icon.projectile = 16;
+        catalog.icons.insert(5, icon);
+        (catalog, terrain)
+    }
+    #[test]
+    fn selected_machinegun_uses_spread_reserve_gate_and_its_own_contact_profile() {
+        let (catalog, terrain) = straight_arsenal_fixture();
+        let mut transport = Pistol::from_initial(Initial::non_base(true), &catalog).unwrap();
+        transport.bind_source(source_owner(720)).unwrap();
+        transport.source_camera([1., 5., 5.]).unwrap();
+        let mut random = crate::audio_parameters::Random(73);
+        let mut expected = random;
+        let mut step = |available, dt, random: &mut crate::audio_parameters::Random| {
+            transport
+                .step_selected(
+                    5,
+                    available,
+                    random,
+                    dt,
+                    [1., 5., 5.],
+                    [29., 5., 5.],
+                    true,
+                    &terrain,
+                    &[wall(8.)],
+                )
+                .unwrap()
+        };
+        assert!(!step(false, 0.05, &mut random).fired);
+        assert_eq!(random.0, expected.0);
+        let frame = step(true, 0.05, &mut random);
+        expected.next_15();
+        expected.next_15();
+        assert_eq!(random.0, expected.0);
+        assert!(frame.fired);
+        let hit = frame
+            .world_hits
+            .into_iter()
+            .next()
+            .unwrap()
+            .into_source()
+            .unwrap();
+        assert_eq!(
+            (hit.definition(), hit.class(), hit.damage(), hit.range()),
+            (16, 38, 19., 400.)
+        );
+        assert!(!step(true, 0.05, &mut random).fired);
+        assert_eq!(random.0, expected.0);
+        assert_eq!(transport.fired, 1);
+        assert!(
+            transport
+                .step(0.01, [1.; 3], [2.; 3], true, &terrain, &[])
+                .is_err()
+        );
+        assert!(
+            transport
+                .step_selected(
+                    3,
+                    true,
+                    &mut random,
+                    0.01,
+                    [1.; 3],
+                    [2.; 3],
+                    true,
+                    &terrain,
+                    &[]
+                )
+                .is_err()
+        );
+        assert_eq!(transport.definition.id, 16);
+    }
+    #[test]
+    fn switching_preserves_inflight_provenance_and_one_serial_space() {
+        let (catalog, terrain) = straight_arsenal_fixture();
+        let mut transport = Pistol::from_initial(Initial::non_base(true), &catalog).unwrap();
+        transport.bind_source(source_owner(721)).unwrap();
+        transport.source_camera([1., 5., 5.]).unwrap();
+        let mut random = crate::audio_parameters::Random(74);
+        let first = transport
+            .step_selected(
+                1,
+                true,
+                &mut random,
+                0.001,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                true,
+                &terrain,
+                &[wall(8.)],
+            )
+            .unwrap();
+        assert!(first.fired && first.world_hits.is_empty());
+        let second = transport
+            .step_selected(
+                5,
+                true,
+                &mut random,
+                0.02,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                false,
+                &terrain,
+                &[wall(8.)],
+            )
+            .unwrap();
+        let old = second
+            .world_hits
+            .into_iter()
+            .next()
+            .unwrap()
+            .into_source()
+            .unwrap();
+        assert_eq!(
+            (old.definition(), old.serial(), old.damage(), old.range()),
+            (17, 1, 12., 700.)
+        );
+        transport.cooldown = 0.;
+        let next = transport
+            .step_selected(
+                5,
+                true,
+                &mut random,
+                0.05,
+                [1., 5., 5.],
+                [29., 5., 5.],
+                true,
+                &terrain,
+                &[wall(8.)],
+            )
+            .unwrap();
+        let new = next
+            .world_hits
+            .into_iter()
+            .next()
+            .unwrap()
+            .into_source()
+            .unwrap();
+        assert_eq!((new.definition(), new.serial(), new.damage()), (16, 2, 19.));
+        assert_eq!(
+            transport.fired,
+            transport.retired + transport.shots.len() as u32
+        );
     }
     #[test]
     fn actual_contact_receipt_retains_shooter_and_refuses_changed_hit_or_late_binding() {
