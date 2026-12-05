@@ -38,6 +38,17 @@ pub(crate) fn shore_capture() -> bool {
     std::env::var("GIANTS_DELPHI_WATER_CAPTURE").as_deref() == Ok("swim-boost-shore")
         || landing_capture()
 }
+fn landing_turn_steps() -> Result<u32, String> {
+    match std::env::var("GIANTS_DELPHI_LANDING_TURN_STEPS") {
+        Ok(raw) => raw
+            .parse::<u32>()
+            .ok()
+            .filter(|steps| *steps <= 120)
+            .ok_or_else(|| "Delphi landing turn requires 0..=120 supplied command steps".into()),
+        Err(std::env::VarError::NotPresent) => Ok(44),
+        Err(_) => Err("Delphi landing turn selection is not Unicode".into()),
+    }
+}
 #[derive(bevy::prelude::Resource, Default)]
 pub(crate) struct State {
     ticket: Option<u64>,
@@ -85,7 +96,7 @@ impl State {
                     buttons: 0,
                 }));
             }
-            if self.ground_turn < 32 {
+            if self.ground_turn < landing_turn_steps()? {
                 self.ground_turn += 1;
                 return Ok(Some(Commands {
                     axes: [0, 0, -32, 0],
