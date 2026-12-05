@@ -149,6 +149,13 @@ fn player_fixture(
                 name: &descriptor.name,
                 tree: &tree.name,
                 seconds: 0.,
+                radius: crate::collision_radius::ColdProfile::load(
+                    resources,
+                    2,
+                    crate::arithmetic::Precision::Double53,
+                )
+                .unwrap()
+                .radius,
             },
         )
         .unwrap();

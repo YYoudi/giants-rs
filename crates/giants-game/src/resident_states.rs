@@ -55,6 +55,8 @@ pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, Partia
 mod ripper_melee;
 pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
+mod ripper_grab;
+pub use ripper_grab::GrabSelection;
 mod ripper_retreat;
 mod ripper_variant;
 mod surface_frame;

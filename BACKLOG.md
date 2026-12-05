@@ -14,6 +14,11 @@ failure-menu refinements and fragment work. A fresh exact-main rendered check
 observes real movement but reaches its navigation bound without the requested
 melee/death endpoint; Windows menu input still fails activation. See
 OWNED_NPCS.md. No new main integration or preview is established by these checks.
+The local mode69 caller now uses the ordinary controller's actual radius and
+current Session contact geometry, with the original animation/target gates.
+Six original-primary controls pass at explicit service boundaries; positive
+grabs still require the real held-player pose/controller and throw consumer.
+Do not treat wind-up or a missed grab as complete attack acceptance.
 
 Local failure-loop follow-up, 5 December: the sourced failure menu renders and
 an initial ordinary retry releases the old Session and constructs health 100

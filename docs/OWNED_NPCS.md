@@ -11,6 +11,15 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ### Grab-selector dependency and main recheck, 5 December 2026
 
+The local mode69 caller now keeps its actual target/facing prefix, animation51
+clock gate and ordered Session contact query. The ordinary partial controller
+supplies its current collision radius alongside the existing current contact
+geometry. Six whole original-PC primary controls check the wait, missed query,
+lost-target and positive binding order with explicitly supplied service
+boundaries. A positive selection still refuses the unimplemented held-player
+consumer before creating a parent relationship. This is not a delivered grab or
+throw, and must not be presented as fixing the complete encounter.
+
 `ripper_grab_query` implements the independently acquired PC grab-candidate and
 held-target selection helpers. Twenty-six cases execute both original helper
 bodies and agree with Rust, with an explicitly supplied reference point and
