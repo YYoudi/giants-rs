@@ -1104,7 +1104,11 @@ pub(super) fn update(
                     }
                     // Aim at the live actor while following the sampled route.
                     // Rotate only the supplied keyboard axes into that look frame.
-                    axes = Vec2::from_angle(aim_yaw - desired).rotate(axes);
+                    axes = Vec2::from_array(route_probe::look_relative_axes(
+                        axes.to_array(),
+                        desired,
+                        aim_yaw,
+                    ));
                 }
             }
             if replay_running && crate::frontend_scene::building_interaction_probe() {
