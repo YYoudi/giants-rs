@@ -209,8 +209,9 @@ mod tests {
     fn initial_sound_and_later_ground_failure_keep_ordered_state_without_replay() {
         let candidates = [candidate()];
         let frame = Frame::new(&candidates, &[42]).unwrap();
-        for fail in [true, false] {
+        for (action, fail) in [(0, true), (0, false), (3, true), (3, false)] {
             let mut s = state();
+            s.entry.action = action;
             s.entry.mode = 0;
             s.effect = None;
             let mut m = Machine::new(s);
@@ -233,6 +234,7 @@ mod tests {
             assert_eq!(services.calls, 1);
             assert!(m.failure().is_some());
             assert_eq!(m.state().entry.context, 100);
+            assert_eq!(m.state().entry.action, action);
             if fail {
                 assert_eq!(
                     (
@@ -2260,10 +2262,10 @@ impl<K: Copy + Ord, E: Copy> Machine<K, E> {
         };
         if original.entry.class != class
             || original.entry.mode != mode
-            || original.entry.action != 0
+            || !state23_entry::ordinary_action(original.entry.action)
         {
             return Err(
-                "complete primary requires the matching acquired class/action0 continuation".into(),
+                "complete primary requires the matching acquired class/ordinary-action continuation".into(),
             );
         }
         let Some(prefix) = state23_entry::ordinary_prefix(original.entry, context)? else {
