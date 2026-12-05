@@ -1246,5 +1246,13 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('8d104c79982996fa30
 # Visually inspected combined-build Kabuto display: VP8-only, no metadata.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp'] = 'afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0'
 
+# Exact reviewed concurrent navigation revisions: bounded fixed-speed command
+# and retained Kabuto strength definitions, unknown attribution and explicit
+# supplied/world/input/fidelity limits. No corpus or signature confirmation.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '91043e18895bcee16c860f74eb138f554acfb8a03e3ab69dcbd138cc33b2cfa6',
+    '7207344ecc818e148b84468fbfbc79c6a26eb229e8ee68e70ec1bf8666377f33',
+})
+
 if __name__ == '__main__':
     main()
