@@ -614,7 +614,7 @@ pub struct Session {
     vimp_events: Option<crate::mecc_animation_events::Bank>,
     ripper_events: BTreeMap<i32, crate::mecc_animation_events::Bank>,
     mecc_countdown_world: Option<f32>,
-    active_enemy_radial_hit: Option<crate::radial_damage::Hit<Id>>,
+    active_enemy_radial_hit: Option<(crate::radial_damage::Hit<Id>, bool)>,
     mecc_shot_record: Option<crate::mecc_shot::Record>,
     mecc_reticle_owner: Option<Id>,
     mecc_target_range: Option<(Id, bool)>,

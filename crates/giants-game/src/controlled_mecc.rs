@@ -115,7 +115,7 @@ impl HitResponse {
                 session.enemy_projectile_mecc_source(self.owner, self.source)?;
             }
             HitOrigin::RadialProjectile { .. } => {
-                session.active_enemy_radial_request(self.source, self.owner)?;
+                session.validate_active_enemy_radial_response(self.source, self.owner)?;
                 session.enemy_projectile_mecc_source(self.owner, self.source)?;
             }
             HitOrigin::RipperMelee { epoch } => {

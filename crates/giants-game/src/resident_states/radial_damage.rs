@@ -44,6 +44,7 @@ impl Session {
     ) -> Result<Hit<Id>, String> {
         let hit = self
             .active_enemy_radial_hit
+            .map(|v| v.0)
             .ok_or("no actual radial hit callback is active")?;
         if hit.source != source || hit.target != target {
             return Err("radial response belongs to another source or target".into());
@@ -51,9 +52,33 @@ impl Session {
         self.validate_active_enemy_radial_hit(hit)?;
         Ok(hit)
     }
+    pub(crate) fn begin_active_enemy_radial_hit(&mut self, hit: Hit<Id>) -> Result<(), String> {
+        self.validate_active_enemy_radial_hit(hit)?;
+        let (_, consumed) = self.active_enemy_radial_hit.as_mut().unwrap();
+        if *consumed {
+            return Err("this radial callback already consumed its receiver".into());
+        }
+        *consumed = true;
+        Ok(())
+    }
+    pub(crate) fn validate_active_enemy_radial_response(
+        &self,
+        source: Id,
+        target: Id,
+    ) -> Result<(), String> {
+        self.active_enemy_radial_request(source, target)?;
+        if self
+            .active_enemy_radial_hit
+            .is_none_or(|(_, consumed)| !consumed)
+        {
+            return Err("radial receiver has not entered its actual callback".into());
+        }
+        Ok(())
+    }
     pub(crate) fn validate_active_enemy_radial_hit(&self, hit: Hit<Id>) -> Result<(), String> {
         let current = self
             .active_enemy_radial_hit
+            .map(|v| v.0)
             .ok_or("no actual radial hit callback is active")?;
         if current.source != hit.source
             || current.target != hit.target
@@ -373,7 +398,7 @@ impl<H: Hits> Services<Id> for World<'_, H> {
         if self.session.active_enemy_radial_hit.is_some() {
             return Err("radial hit callback is already running".into());
         }
-        self.session.active_enemy_radial_hit = Some(hit);
+        self.session.active_enemy_radial_hit = Some((hit, false));
         let result = self.hits.damage(self.session, hit);
         self.session.active_enemy_radial_hit = None;
         result
@@ -389,6 +414,14 @@ mod tests {
         impl Hits for Sink {
             fn damage(&mut self, session: &mut Session, hit: Hit<Id>) -> Result<(), String> {
                 session.active_enemy_radial_request(hit.source, hit.target)?;
+                assert!(
+                    session
+                        .validate_active_enemy_radial_response(hit.source, hit.target)
+                        .is_err()
+                );
+                session.begin_active_enemy_radial_hit(hit)?;
+                assert!(session.begin_active_enemy_radial_hit(hit).is_err());
+                session.validate_active_enemy_radial_response(hit.source, hit.target)?;
                 let mut changed = hit;
                 changed.amount = f32::from_bits(hit.amount.to_bits() + 1);
                 assert!(session.validate_active_enemy_radial_hit(changed).is_err());
@@ -427,6 +460,8 @@ mod tests {
             elapsed_seconds: 1.,
             cursor: None,
         };
+        assert!(world.damage(hit).is_err());
+        // A distinct native impact/expiry traversal may legitimately hit again.
         assert!(world.damage(hit).is_err());
         assert!(
             world

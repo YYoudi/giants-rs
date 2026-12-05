@@ -176,8 +176,7 @@ impl Session {
         if !matches!(
             meta.phase,
             enemy_projectile::Phase::ImpactServices | enemy_projectile::Phase::ExpiryServices
-        ) || meta.mecc_receiver.is_some()
-            || !hit.amount.is_finite()
+        ) || !hit.amount.is_finite()
         {
             return Err(
                 "radial Mecc receiver already consumed or outside its real reaction".into(),
@@ -199,13 +198,7 @@ impl Session {
                 Err("radial Mecc finalization requires its real terminal owner".into())
             };
         }
-        self.residents
-            .get_mut(&hit.source.serial)
-            .unwrap()
-            .enemy_projectile
-            .as_mut()
-            .unwrap()
-            .mecc_receiver = Some(receiver::Phase::Running);
+        self.begin_active_enemy_radial_hit(hit)?;
         let result = self.damage_mecc_from_source_inner(
             Hit {
                 source: hit.source,
@@ -220,17 +213,6 @@ impl Session {
             random,
             services,
         );
-        if let Some(meta) = self
-            .residents
-            .get_mut(&hit.source.serial)
-            .and_then(|a| a.enemy_projectile.as_mut())
-        {
-            meta.mecc_receiver = Some(if result.is_ok() {
-                receiver::Phase::Complete
-            } else {
-                receiver::Phase::Failed
-            });
-        }
         result?;
         if !self.post_hurt_target_no_effect(hit.target)? {
             return Err("radial Mecc hit requires its real terminal/credit owner".into());
