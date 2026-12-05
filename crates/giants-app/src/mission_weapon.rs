@@ -1,10 +1,12 @@
-//! Mission-owned projectile diagnostics and functional HUD. Native effects and
-//! original HUD artwork remain separate from firing/physics capability.
+//! Mission-owned projectile diagnostics and HUD with supplied interface art.
+//! Artwork and inventory display do not establish native firing or targeting.
 use bevy::{asset::RenderAssetUsages, prelude::*};
+mod art;
 
 #[derive(Resource, Default)]
 struct State {
     mounted: Option<Mounted>,
+    failed: Option<u64>,
 }
 struct Mounted {
     ticket: u64,
@@ -16,6 +18,8 @@ struct Mounted {
     material: Handle<crate::actor_scene::Material>,
     fired: u32,
     active: usize,
+    artwork: art::Artwork,
+    inventory_view: art::View,
 }
 #[derive(Resource)]
 struct HudPalette {
@@ -54,9 +58,12 @@ fn release(world: &mut World) {
     let Some(m) = world.resource_mut::<State>().mounted.take() else {
         return;
     };
+    let entities = m.entities.len();
+    let hud_images = m.artwork.texture_count();
     for entity in m.entities {
         world.despawn(entity);
     }
+    m.artwork.release(world);
     world.resource_mut::<Assets<Mesh>>().remove(m.mesh.id());
     world.resource_mut::<Assets<Image>>().remove(m.image.id());
     world
@@ -70,12 +77,14 @@ fn release(world: &mut World) {
             .contains(m.material.id())
     );
     println!(
-        "mission_weapon_released ticket={} fired={} last_active={} entities=4 remaining_assets=0 shared_font_preserved=true",
+        "mission_weapon_released ticket={} fired={} last_active={} entities={entities} hud_images={hud_images} remaining_assets=0 shared_font_preserved=true",
         m.ticket, m.fired, m.active
     );
 }
-fn mount(world: &mut World, ticket: u64) {
+fn mount(world: &mut World, ticket: u64) -> Result<(), String> {
     use crate::mission_runtime::MissionOwned;
+    let artwork = art::Artwork::load(world)?;
+    let hud_images = artwork.texture_count();
     let view = world
         .resource::<crate::source_view::SourceView>()
         .buffer
@@ -190,43 +199,12 @@ fn mount(world: &mut World, ticket: u64) {
             .id();
         (label, fill)
     });
-    let crosshair = world
-        .spawn((
-            crate::mission_runtime::MissionOwned(ticket),
-            UiTargetCamera(camera),
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0.),
-                top: px(0.),
-                width: percent(100.),
-                height: percent(100.),
-                ..default()
-            },
-        ))
-        .id();
-    for (width, height) in [(18., 2.), (2., 18.)] {
-        world.spawn((
-            ChildOf(crosshair),
-            UiTargetCamera(camera),
-            Node {
-                position_type: PositionType::Absolute,
-                left: percent(50.),
-                top: percent(50.),
-                margin: UiRect {
-                    left: px(-width / 2.),
-                    top: px(-height / 2.),
-                    ..default()
-                },
-                width: px(width),
-                height: px(height),
-                ..default()
-            },
-            BackgroundColor(Color::WHITE),
-        ));
-    }
+    let inventory_view = artwork.mount(world, ticket, camera, font);
+    let inventory_root = inventory_view.root;
+    let crosshair = inventory_view.crosshair;
     world.resource_mut::<State>().mounted = Some(Mounted {
         ticket,
-        entities: vec![draw, root, camera, crosshair],
+        entities: vec![draw, root, camera, crosshair, inventory_root],
         label,
         gauges,
         mesh,
@@ -234,10 +212,13 @@ fn mount(world: &mut World, ticket: u64) {
         material,
         fired: 0,
         active: 0,
+        artwork,
+        inventory_view,
     });
     println!(
-        "mission_weapon_mounted ticket={ticket} assets=3 borrowed_font=true hud=health_fuel_pistol effects=diagnostic"
+        "mission_weapon_mounted ticket={ticket} projectile_assets=3 hud_images={hud_images} borrowed_font=true hud=health_fuel_owned_slots source_art=true neutral_reticle=true target_range_bound=false effects=diagnostic"
     );
+    Ok(())
 }
 fn quad(v: &mut Vec<[f32; 3]>, colors: &mut Vec<[f32; 4]>, p: [Vec3; 4], color: [f32; 4]) {
     for i in [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0] {
@@ -267,6 +248,9 @@ fn update(world: &mut World) {
         release(world);
     }
     let Some(ticket) = wanted else { return };
+    if world.resource::<State>().failed == Some(ticket) {
+        return;
+    }
     let mut query = world.query::<&crate::mission_player::Controller>();
     let Some(controller) = query.iter(world).find(|c| c.prepared(ticket)) else {
         return;
@@ -292,12 +276,29 @@ fn update(world: &mut World) {
             [1., 0.35, 0.05, 1.],
         );
     }
-    if world.resource::<State>().mounted.is_none() {
-        mount(world, ticket);
+    let hud = match world
+        .resource::<crate::mission_runtime::Runtime>()
+        .weapon_hud(ticket)
+    {
+        Ok(hud) => hud,
+        Err(error) => {
+            release(world);
+            world.resource_mut::<State>().failed = Some(ticket);
+            error!(
+                "mission_weapon_hud_refused ticket={ticket} error={error} fabricated_inventory=false"
+            );
+            return;
+        }
+    };
+    if world.resource::<State>().mounted.is_none()
+        && let Err(error) = mount(world, ticket)
+    {
+        world.resource_mut::<State>().failed = Some(ticket);
+        error!("mission_weapon_art_refused ticket={ticket} error={error} fallback=false");
+        return;
     }
     let m = world.resource::<State>().mounted.as_ref().unwrap();
     let mesh = m.mesh.clone();
-    let label = m.label;
     let gauges = m.gauges;
     if v.is_empty() {
         v = vec![[0.; 3]; 3];
@@ -308,8 +309,13 @@ fn update(world: &mut World) {
         mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, v);
     }
-    world.get_mut::<Text>(label).unwrap().0 = "PISTOL".into();
-    // Presentation of the existing controller values, not original HUD artwork.
+    world.resource_scope(|world, state: Mut<State>| {
+        let mounted = state.mounted.as_ref().unwrap();
+        mounted
+            .artwork
+            .write_inventory(world, &mounted.inventory_view, &hud, mounted.label);
+    });
+    // Existing functional health/fuel gauges retain their actual controller values.
     for (index, ((label, fill), (name, value))) in gauges
         .into_iter()
         .zip([("HEALTH", health), ("FUEL", fuel)])

@@ -3904,6 +3904,20 @@ impl Session {
         )
         .map_err(str::to_owned)
     }
+    /// Full HUD/equipment slot snapshot from the same owned inventory used by
+    /// selection and ammunition. It is not the six-weight mass projection.
+    pub fn mecc_weapon_slots(&self, id: Id) -> Result<crate::mecc_weapon_inventory::Slots, String> {
+        let actor = self
+            .get(id)
+            .ok_or("weapon inventory owner absent or foreign")?;
+        if actor.class != 2 || actor.seed.storage.profile() != Profile::Debug {
+            return Err("weapon inventory requires a debug-profile Mecc".into());
+        }
+        crate::mecc_weapon_inventory::Slots::read(
+            actor.seed.storage.state(),
+            actor.seed.storage.data().unwrap_or(&[]),
+        )
+    }
     pub fn mecc_ammunition(
         &self,
         id: Id,

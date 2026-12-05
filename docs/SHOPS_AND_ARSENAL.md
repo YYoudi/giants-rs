@@ -41,8 +41,8 @@ actor producer to hide an unsupported purchase or projectile family.
 
 ## Initial source status
 
-The common mission path currently has a partial base-pistol owner and functional
-health/fuel overlay with a drawn white cross. Existing acquired inventory readers,
+At the start of this objective, the common mission path had a partial base-pistol
+owner and functional health/fuel overlay with a drawn white cross. Acquired inventory readers,
 source weapon declarations and local-target publication are reusable dependencies;
 they do not yet establish ordinary shop access, purchase, another usable weapon,
 a rendered source reticle or complete native HUD fidelity. No shop correspondence
@@ -101,4 +101,32 @@ outside this weapon-only component.
 These are intermediate components, not rendered gameplay acceptance. No new
 prototype PS2 attribution is confirmed. The next integration must bind actual
 shop entry/exit and the complete transaction, then the same player inventory to
-wield, shots and HUD. The public download remains unchanged.
+wield and shots. The public download remains unchanged.
+
+## Visible HUD and declared-owner checkpoint
+
+The mission HUD now reads all four weapon slots, selection and ammunition from
+the canonical Session inventory. It loads supplied weapon/slot/infinity artwork,
+resolves names from the same supplied English text table as the frontend, and
+composes a neutral reticle from the supplied corner image. Local rendered
+inspection confirms these elements in ordinary Mecc gameplay. Layout, scale and
+reticle animation fidelity remain unverified; this is a portable composition,
+not an acquired native pixel layout. The reticle remains neutral until the
+actual target/range/occlusion producer is bound. Loading a red image does not
+establish that producer.
+
+The inspected Windows GNU development executable has SHA256
+`a72564223673513d5a7a8ecc191ed188c07ea912177aae96bc75d93d29427f43`.
+It is a private precommit development snapshot, not a released package or an
+acceptance of shop access, purchases or additional weapons. Three ordinary menu
+cancellations and fresh entries pass on that same executable, including removal
+of all ten owned HUD images per entry and preservation of the shared font. Preserve
+the existing public preview identity until the complete requested path is tested.
+
+Declared class1092 mini-shops also acquire cold Session ownership through their
+actual mission/world keys and source stock writes. An installed-data control
+checks both stock lists, repeated-construction refusal and fresh-ticket ownership.
+It retains the live-callback refusal: construction does not initialize or execute
+the shop's first callback, GUI entry, purchase, effects or audio. This source
+extension follows the inspected HUD executable and still requires rendered
+integration in the final common build.

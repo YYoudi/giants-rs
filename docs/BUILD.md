@@ -1,5 +1,20 @@
 # Build on Windows with MinGW
 
+For the installed mini-shop declaration/owner lifecycle control, set
+`GIANTS_SHOP_ROOT` to a compatible supplied installation and run:
+
+```powershell
+cargo test --locked -p giants-game installed_minishop_stock_has_one_declared_owner_and_fresh_session --target x86_64-pc-windows-gnu -- --ignored
+```
+
+This verifies actual declared stock, repeat refusal and fresh Session ownership;
+it deliberately retains the uninitialized live-callback boundary. It is not a
+shop-entry, purchase or graphical readiness test. The developer example
+`menu_art_inspect` accepts a supplied game folder followed by texture names and
+emits a width/height/length header plus raw RGBA per image. Capture stdout as
+bytes in private research storage. Never commit extracted images or inspection
+streams. Ordinary HUD/rendered acceptance remains in SHOPS_AND_ARSENAL.md.
+
 The actual menu-owned target-roster/navigation controls use
 `GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:
 

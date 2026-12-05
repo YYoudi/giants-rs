@@ -25,6 +25,10 @@ pub(crate) struct CampaignCompletion {
     pub film: Option<String>,
     pub player_entry: giants_game::player_start::Context,
 }
+pub(crate) struct WeaponHud {
+    pub slots: giants_game::mecc_weapon_inventory::Slots,
+    pub amounts: [i32; 4],
+}
 #[cfg(test)]
 mod barracks_tests;
 mod campaign;
@@ -336,6 +340,22 @@ fn prepare_delphi(
     .map(Some)
 }
 impl Runtime {
+    pub(crate) fn weapon_hud(&self, ticket: u64) -> Result<WeaponHud, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("weapon HUD ticket absent")?;
+        let owner = active.player_owner()?;
+        let slots = active.resident_states.mecc_weapon_slots(owner)?;
+        let mut amounts = [0; 4];
+        for (index, icon) in slots.icons.into_iter().enumerate() {
+            if icon >= 0 {
+                amounts[index] = active.resident_states.mecc_ammunition(owner, icon)?.amount;
+            }
+        }
+        Ok(WeaponHud { slots, amounts })
+    }
     /// Explicit diagnostic command, never ordinary startup or an initializer ack.
     /// Retain a failed attempt so a later frame cannot replay its completed stores.
     pub(crate) fn prepare_kabuto_camera_inspection(

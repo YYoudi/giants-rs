@@ -20,7 +20,7 @@ inventory/equipment, firing/projectile/damage and presentation services so Delph
 can reuse the shop framework with its own acquired rules. Do not copy Mecc ammo,
 signatures, menu layout or item restrictions into Delphi by analogy.
 
-Current intermediate dependency: the shared menu-art adapter decodes sixteen
+Initial intermediate dependency: the shared menu-art adapter decodes sixteen
 actual Mecc/Delphi crosshair/weapon/slot/equipment textures in an installed control.
 The resource inventory stays private. This is not shop, weapon or HUD gameplay
 acceptance and does not change the .12.05.1 download.
@@ -31,7 +31,11 @@ weapon slots, capacity/refill admission and ammunition-backed grant stores.
 The admission result preserves conversion of an owned weapon into its ammunition
 icon. Private original-PC comparisons pass; no prototype correspondence is newly
 confirmed. These services still require real shop access/transaction, carried
-person/wield consumers and one inventory shared by shots and the HUD. Detailed
+person/wield consumers and one inventory shared by purchases and shots. The new
+HUD reads the canonical Session slots/selection/ammunition and draws supplied
+interface artwork in a local rendered control. Its reticle stays neutral pending
+the actual targeting producer. Class1092 shops have separately controlled cold
+declaration ownership; their first callback and ordinary entry remain open. Detailed
 component scope and counts are in SHOPS_AND_ARSENAL.md; they do not finish the
 ordinary gameplay acceptance or alter the published preview.
 

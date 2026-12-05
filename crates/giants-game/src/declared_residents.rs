@@ -63,6 +63,9 @@ pub(crate) fn constructor_profile(class: i32, state: u8) -> bool {
         || class == 215 && state == 51
         || class == 1052 && state == 96
         || matches!(class, 686 | 1060 | 1226) && state == 98
+        // The acquired mini-shop state has its own source-owned two-list
+        // payload. Cold construction does not acknowledge its live callback.
+        || class == 1092 && state == 102
 }
 impl Template {
     fn load(resources: &SceneResources, class: i32) -> Result<Self, String> {
@@ -181,7 +184,7 @@ pub fn construct_acquired(plan: &Plan, session: &mut Session) -> Report {
     construct_states(
         plan,
         session,
-        |state| matches!(state, 0 | 7 | 23 | 51 | 96 | 98),
+        |state| matches!(state, 0 | 7 | 23 | 51 | 96 | 98 | 102),
         true,
     )
 }
@@ -346,6 +349,83 @@ fn construct_states(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "requires GIANTS_SHOP_ROOT; actual declared stock/owner lifecycle, not shop entry or a live callback"]
+    fn installed_minishop_stock_has_one_declared_owner_and_fresh_session() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_SHOP_ROOT").unwrap());
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story2.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            crate::mission_loading::prepare(&root, menu.request("Story2", 3).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut previous = Vec::new();
+        for ticket in [741, 742] {
+            let mut session = Session::new(ticket);
+            for &id in &previous {
+                assert!(session.get(id).is_none());
+            }
+            let report = construct_acquired(&plan, &mut session);
+            let shops = report
+                .records
+                .iter()
+                .filter(|r| r.class == Some(1092))
+                .collect::<Vec<_>>();
+            assert!(
+                !shops.is_empty(),
+                "the selected mission must actually declare a mini-shop"
+            );
+            previous.clear();
+            for record in shops {
+                let id = *record.result.as_ref().unwrap();
+                let actor = session.get(id).unwrap();
+                assert_eq!(session.declaration(record.key), Some(id));
+                assert_eq!(actor.seed.storage.profile(), Profile::Debug);
+                assert_eq!(actor.seed.storage.state(), 102);
+                assert!(session.list(1).contains(&id));
+                assert!(session.actor_world_tick(id).is_err());
+                let data = actor.seed.storage.data().unwrap();
+                let stock = crate::minishop::Stock::read(data, 102, Profile::Debug).unwrap();
+                let source = match record.key.scope {
+                    Scope::Mission => plan.entries[record.key.index].source.as_ref().unwrap(),
+                    Scope::World => plan.world_entries[record.key.index].class_input().unwrap(),
+                };
+                let initial = source.state_seed.as_ref().unwrap().storage.data().unwrap();
+                for (slots, base) in [(&stock.delphi, 0), (&stock.mecc, 164)] {
+                    let count =
+                        u32::from_le_bytes(initial[base..base + 4].try_into().unwrap()) as usize;
+                    assert_eq!(slots.len(), count);
+                    for (index, slot) in slots.iter().enumerate() {
+                        assert_eq!(
+                            slot.icon,
+                            i32::from_le_bytes(
+                                initial[base + 4 + index * 4..base + 8 + index * 4]
+                                    .try_into()
+                                    .unwrap()
+                            )
+                        );
+                        assert_eq!(slot.cooldown_bits, 0);
+                    }
+                }
+                assert_eq!(
+                    actor.construction_fields.as_ref().unwrap().position,
+                    source.position
+                );
+                previous.push(id);
+            }
+            let repeated = construct_acquired(&plan, &mut session);
+            assert!(
+                repeated
+                    .records
+                    .iter()
+                    .filter(|r| r.class == Some(1092))
+                    .all(|r| r.result.is_err())
+            );
+        }
+    }
     #[test]
     #[ignore = "requires GIANTS_BUILDING_ROOT; pub cold identity/resource/list ownership and retained live-pose refusal, not physics or rendered acceptance"]
     fn installed_pub_cold_owner_keeps_live_pose_and_callback_boundaries() {
