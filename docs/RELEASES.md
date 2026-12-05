@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Free large Ripper lethal ownership - 5 December 2026
+
+Runtime `78c69d7` includes main `f69ee17` and connects the ordinary lethal
+class219 marker consumer for The Wife. Its exact GNU build passes two rendered
+free-large deaths, corpse retirement and menu/re-entry, four enemy launches and
+actual reciprocal player injury/recoil without actor quarantine. OWNED_NPCS.md
+pins the full source/executable receipt, pending-audio cancellation distinction,
+CPU/native controls and limits. It observes ranged attacks; horizontal movement
+is not established by that receipt. No new preview is published; preserve the
+immutable .12.05.1 receipt and the main lane's mission delivery.
+
 ## High Village and modular Mecc progression — preview .12.05.1
 
 Receipt source `dfda8d9f26f8404bdf18d3eb72a5e70545a79486`, Windows GNU

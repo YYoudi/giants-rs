@@ -9,6 +9,69 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Large Ripper lethal marker ownership, 5 December 2026
+
+Runtime `78c69d78b6f42dad13014d53cf933bd8c92dec3d`, GNU executable SHA256
+`97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb`,
+includes main `f69ee17` and passes a 226.000-second rendered The Wife control.
+The actual free class230 actor160 dies on tickets1/3 at steps8246/8559, from
+pistol shots10/14, with no held-player parent. Both corpse cores retire and both
+normal menu returns release all entities and audio assets; a pending request on
+the first return is cancelled with its consumed audio owner, while the second
+logs pending=false. Four actual enemy projectiles launch. Mecc receives actual
+35.441536 and20 damage on ticket1 and43.533672 on ticket3, with controller recoil.
+There is no actor quarantine or lethal-service refusal. This receipt observes
+ranged attacks, not horizontal NPC displacement. The inspected final image is
+the mission-selection menu, not a combat screenshot. Supplied player/menu
+commands exercise ordinary consumers; Windows input and full effects fidelity
+remain unverified. Use the normal menu route documented below: Preview tools >
+Browse all missions > Mecc Story2 > The Wife, with configured movement/look,
+right mouse thrust, Space boost, left mouse pistol and Escape to return. No
+script or environment variable activates the Rippers. The earlier 112/113 free-large controls failed at the missing
+class219 lethal consumer and do not establish this success.
+
+The same binary's 251.531-second Story1 regression exits0 and observes actors
+6/7/61 moving more than five horizontal units on both tickets, twelve enemy
+launches, five actual projectile injuries, two pistol deaths (actors6/61), two
+corpse retirements and two menu returns with zero entities/audio assets and
+pending=false. Its overall and legacy bounded acceptance are **false**: the
+unimplemented action1 actor76 is quarantined on each entry, and the original
+specific objective-credit endpoint is not satisfied. Only ticket1's actual
+placement2 death is credited1/4; no ticket3 credit is inferred from actor61's
+retirement. These observations establish the delivered NPC subset, not complete
+Story1 admission, progression or mission completion. The final image is again
+the selection menu. Mission rules are preserved.
+
+A separate 87.141-second same-binary nonlethal pistol capture passes with one
+enemy launch and no actor quarantine. Its inspected view shows Mecc, the living
+large Ripper and actual blood quads. Pose/material and blood placement/scale
+fidelity remain incomplete. The pinned VP8-only dashboard display copy carries
+this limited scope; it is not the final menu image or a death/cleanup receipt.
+Synthetic validation passes1148 workspace tests (326 ignored), the installed
+marker lifecycle control,45 Python tests and strict all-target Clippy. Genuine
+Windows input remains unverified: activation failed twice after the documented
+single window refresh/retry, and the isolated manual test was stopped.
+
+The ordinary pistol lethal consumer now handles the actual class219 marker
+owned by a free large Ripper. The acquired PC callback marks that child for
+retirement; it does not select the retreat closing animation. Session validates
+its reciprocal identity, non-running frame and actual active lethal damage
+scope before marking. A private witness distinguishes this request from an
+arbitrary flag write. The existing common retirement clears references and
+releases external assets before unlinking; a pending history is retired without
+claiming that its callback ran. Other hierarchy/group/protected-target profiles
+still refuse rather than acknowledge missing consumers.
+
+Fresh prototype PS2 lookup retains raw `object_destroy` as an **unknown** naming
+candidate for PC debug-1.1 0x0049dd60, called from 0x004dafd0. Four private
+original-helper controls preserve all other object bytes while marking; they do
+not validate native world cleanup or graphics. No new attribution is confirmed,
+no prototype signature/layout is imported, and prior PC aliases remain retained
+in private evidence. The source-owned marker control also checks rejection
+outside the damage scope, duplicate requests, unchanged animation mode, pending
+history and actual common cleanup. Other death endpoints in that CPU fixture
+are supplied services, not rendered fidelity evidence.
+
 ### Ordinary radial projectile damage, 5 December 2026
 
 Runtime `4e287ef43b3f563a329f0e5b44eaaf143bf649b0`, GNU executable SHA256

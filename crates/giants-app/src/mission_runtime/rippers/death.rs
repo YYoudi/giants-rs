@@ -46,14 +46,25 @@ impl Services<'_> {
 impl PartialPistolDeathServices for Services<'_> {
     fn check(&self, session: &Session, actor: &RipperDamageState) -> Result<(), String> {
         self.factory.map_err(Clone::clone)?;
+        if let Some((marker, 219)) = actor.owner {
+            session.check_ripper_lethal_surface_marker(actor.id, marker)?;
+        }
         if actor.parent.is_some()
-            || actor.owner.is_some()
+            || actor.owner.is_some_and(|(_, class)| class != 219)
             || actor.action == 100
             || actor
                 .target
                 .is_some_and(|t| matches!(t.state, 47 | 49) && t.flags & 0x8000 == 0)
         {
-            return Err("lethal hierarchy/group/protected-target consumers remain required".into());
+            return Err(format!(
+                "lethal hierarchy/group/protected-target consumers remain required: parent={:?} owner={:?} action={} target={:?} group={:?} group_index={}",
+                actor.parent,
+                actor.owner,
+                actor.action,
+                actor.target,
+                actor.group,
+                actor.group_index
+            ));
         }
         session.check_ripper_corpse_without_mana()?;
         let selection = self.selection(session, actor.position)?;
@@ -111,13 +122,16 @@ impl State23Services for Services<'_> {
     fn execute(
         &mut self,
         session: &mut Session,
-        _: &RipperDamageState,
+        victim: &RipperDamageState,
         request: RipperDamageService,
         random: &mut Random,
     ) -> Result<(), String> {
         use crate::mission_audio::Event;
         use giants_game::state23_damage::Service;
         match request {
+            Service::DestroyActor { actor } => {
+                session.mark_ripper_lethal_surface_marker(victim.id, actor)?;
+            }
             Service::StopAttached { actor, sound } => self.sounds.push(Event::StopActorSound {
                 owner: actor,
                 sound,
