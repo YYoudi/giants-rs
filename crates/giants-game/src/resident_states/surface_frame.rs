@@ -18,6 +18,7 @@ pub(super) struct Owned {
     pub state: crate::actor_finalization::State,
     view: View,
     history: Option<u64>,
+    lethal_owner_mark: bool,
 }
 pub struct Frame<'a> {
     pub number: u64,
@@ -197,6 +198,53 @@ impl ActorWorldServices for Adapter<'_, '_> {
     }
 }
 impl Session {
+    /// Validate the real callback-owned class219 child before accepting a lethal
+    /// pistol hit. This neither marks it nor claims closing animation completion.
+    pub fn check_ripper_lethal_surface_marker(&self, owner: Id, marker: Id) -> Result<(), String> {
+        let source = self.ordinary_frame_actor(owner)?;
+        let combat = self.state23_snapshot(owner)?;
+        let target = self.surface_frame_actor(marker)?;
+        let frame = target
+            .surface_frame
+            .as_ref()
+            .ok_or("lethal marker frame absent")?;
+        if combat.owner != Some((marker, 219))
+            || source.surface_link != Some(SurfaceLink::Owner { marker })
+            || !matches!(target.surface_link, Some(SurfaceLink::Marker { owner: actual, .. }) if actual == owner)
+            || target.world_tick_running
+            || frame.view.failure.is_some()
+            || frame.view.cleanup_started
+            || frame.lethal_owner_mark
+            || frame.view.next_frame == 0
+            || target
+                .world_tick
+                .as_ref()
+                .is_none_or(|tick| tick.phase() != crate::actor_world_tick::Phase::Finished)
+        {
+            return Err("lethal marker requires its actual completed reciprocal owner".into());
+        }
+        Ok(())
+    }
+
+    /// PC debug-1.1 0x004dafd0 calls 0x0049dd60 for its class219 owner:
+    /// only bit15 is set. Prototype PS2 `object_destroy` remains unassigned.
+    /// Ordinary reference/external-asset retirement remains a separate consumer.
+    pub fn mark_ripper_lethal_surface_marker(
+        &mut self,
+        owner: Id,
+        marker: Id,
+    ) -> Result<(), String> {
+        self.check_ripper_lethal_surface_marker(owner, marker)?;
+        let combat = self.state23_snapshot(owner)?;
+        if !self.ripper_damage_is_running(owner) || combat.damage < combat.limit {
+            return Err("lethal marker requires the actual running lethal damage callback".into());
+        }
+        let target = self.residents.get_mut(&marker.serial).unwrap();
+        target.construction_fields.as_mut().unwrap().object_flags |= 0x8000;
+        target.surface_frame.as_mut().unwrap().lethal_owner_mark = true;
+        Ok(())
+    }
+
     /// PC class73 mode43/45 / class230 mode71 write only their real child's mode2. The
     /// ordinary child frame and existing retirement batch still own closing,
     /// event/reference completion, external release and unlinking.
@@ -332,6 +380,7 @@ impl Session {
                 cleanup_started: false,
             },
             history: Some(0),
+            lethal_owner_mark: false,
         };
         self.residents.get_mut(&id.serial).unwrap().surface_frame = Some(owned);
         Ok(())

@@ -19,17 +19,18 @@ impl Session {
         let fields = actor.construction_fields.as_ref().unwrap();
         let Some(SurfaceLink::Marker {
             owner: actual,
-            mode: 2,
+            mode,
             ..
         }) = actor.surface_link
         else {
             return Err("surface retirement requires actual closing completion".into());
         };
-        if actual != owner
+        if (mode != 2 && !frame.lethal_owner_mark)
+            || actual != owner
             || frame.view.cleanup_started != started
             || frame.view.failure.is_some()
             || frame.view.next_frame == 0
-            || frame.history.is_some()
+            || (frame.history.is_some() && !frame.lethal_owner_mark)
             || actor.world_tick_running
             || actor
                 .world_tick
