@@ -2,6 +2,14 @@
 
 ## Ordinary Ripper death FX and The Wife regression - 5 December 2026
 
+The same executable now also passes two The Wife classic-Ripper movement,
+pistol-death, effect/core-retirement and clean menu/reentry encounters. A separate
+inspected medium death frame observes that actor's actual projectile hit, Mecc
+damage/recoil and subsequent pistol death with visible pieces/blood. Large and
+classic actors move on both entries. These supplied-command controls extend
+the exact local/main receipt; they do not prove Windows input or change the
+older downloadable preview. See OWNED_NPCS.md for the two distinct endpoints.
+
 Runtime `9b6f020184f739f208b8ae55d2dd1dafb6c23fd3`, GNU executable SHA256
 `9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`,
 connects source pieces and blood trails to canonical world preparation, emission,

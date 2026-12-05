@@ -9,6 +9,54 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### The Wife movement and classic-Ripper encounter, 5 December 2026
+
+The existing main integration now has a separate 254.000-second rendered
+The Wife control on runtime `9b6f020184f739f208b8ae55d2dd1dafb6c23fd3`, GNU
+executable SHA256
+`9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`.
+It targets an actual declared class73 actor through supplied normal player
+commands; no NPC position, mode, health, RNG or availability is supplied.
+Both entries observe completed ordinary horizontal movement: class230 owner160
+travels up to 308.84/181.39 source units and class73 owner164 up to
+301.73/483.25. These measurements establish movement in The Wife, beyond the
+earlier large-Ripper-only death controls which did not observe it.
+
+The two entries reach actual class73 pistol deaths and core retirement, with
+94 finite death-FX bodies retired per entry. The source untimed carrier remains
+until cancellation. Ten enemy projectiles launch; the class232 projectile259
+from the large Ripper applies twenty damage and recoil to the Mecc controller
+on the first entry. This is not a class73 melee or projectile-hit witness.
+No actor/effect quarantine occurs. Both menu returns clear all entities and
+audio assets, with pending=false; the final mission-selection image was
+inspected. Commands are supplied, not Windows keyboard/mouse events. This
+control does not establish a visible medium death frame or complete fidelity.
+
+A separate 132.078-second capture on the same executable does establish a
+bounded reciprocal classic encounter. Class73 owner164 launches actual class90
+projectile288; its accepted hit at step10193 changes Mecc damage from zero to
+12.319277, leaves 87.680725 health and copies recoil to the controller. The next
+step completes the real class73 pistol-death callback. Five death bodies enter
+their ordinary callbacks, and the capture request follows six player steps
+later. The inspected image shows scattered pieces and blood at the left of the
+frame, alongside a jetting Mecc and a separate projectile effect. Do not assign
+that entire image or the projectile effect to the death graph. Camera proximity
+to terrain, shading/deformation and native phase/pixel fidelity remain open.
+This one-death capture has no menu/reentry endpoint; the separate two-entry
+control above supplies that evidence. It does not establish class73 melee.
+
+Test the installed common main launcher, then **Preview tools > Browse all
+missions > Mecc Story2 > The Wife**. Approach the village and its declared
+Rippers with configured movement and mouse look; default left mouse fires the
+pistol, right mouse uses the jetpack, Space boosts and Escape returns to the
+menu. NPC admission needs no diagnostic flag. The tested artifact is retained
+without rebuilding or relabelling its source: functional main merge `54b5206`
+and audit-only follow-up `644c31bc` have no runtime-source changes from this
+executable. The downloadable .12.05.1 preview remains older. No new preview ZIP
+or prototype PS2 attribution is introduced by this validation. The reviewed
+medium death display copy is pinned in the dashboard gallery with the exact
+executable identity and these limits.
+
 ### Ordinary large-Ripper death effects, 5 December 2026
 
 The ordinary lethal callback now retains each death graph in the common mixed
