@@ -711,5 +711,11 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/0b879091911ded6bb275f76d7e385bd0a
 # no implemented-jump, ABI or native initialization claim. Exact blob only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e')
 
+# Reviewed CI merge/concurrent navigation prose: existing minimal aliases,
+# separately scoped action2 owner and still-unknown jump route; no new ABI,
+# complete jump or native initialization claim. Exact paths/blobs only.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('7cc30150054c7b0aaf6099b285ca28f13129ccf000032191e722663a01283606')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18')
+
 if __name__ == '__main__':
     main()
