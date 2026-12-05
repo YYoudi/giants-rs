@@ -53,6 +53,7 @@ pub(crate) struct State {
     reentry_frames: u32,
     ground_jump: bool,
     ground_approach: u32,
+    ground_turn: u32,
     ground_steps: u32,
     ground_air: u32,
     ground_animation: u32,
@@ -81,6 +82,13 @@ impl State {
                 self.ground_approach += 1;
                 return Ok(Some(Commands {
                     axes: [0, 0, 32, 0],
+                    buttons: 0,
+                }));
+            }
+            if self.ground_turn < 32 {
+                self.ground_turn += 1;
+                return Ok(Some(Commands {
+                    axes: [0, 0, -32, 0],
                     buttons: 0,
                 }));
             }
