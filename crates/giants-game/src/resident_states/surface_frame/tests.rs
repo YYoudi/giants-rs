@@ -139,7 +139,7 @@ fn source_surface_world_keeps_current_pose_and_latches_late_failure() {
         let mut modes = std::collections::BTreeSet::new();
         let mut marked = false;
         for step in 0..600 {
-            if step == 48 {
+            if step == 48 || (lethal && step == 0) {
                 session
                     .advance_actor_common_motion(
                         source,
