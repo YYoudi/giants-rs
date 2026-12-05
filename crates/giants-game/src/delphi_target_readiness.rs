@@ -154,6 +154,27 @@ pub struct Linked<K, P> {
 pub trait Services<K, P> {
     fn position(&mut self, target: K) -> Result<[f32; 3], String>;
     fn candidate(&mut self, target: K) -> Result<Candidate, String>;
+    /// Owned readers may resolve the acquired lazy predicate without projecting
+    /// unused health/context fields. The complete-candidate adapter stays valid.
+    fn eligible_header(
+        &mut self,
+        target: K,
+        owner_position: [f32; 3],
+        owner_second_column: [f32; 3],
+    ) -> Result<Option<Header>, String> {
+        let candidate = self.candidate(target)?;
+        if !eligible(candidate, owner_position, owner_second_column)? {
+            return Ok(None);
+        }
+        Ok(Some(Header {
+            state: candidate.state,
+            class: candidate.class,
+            flags: candidate.flags,
+            personality: candidate.personality,
+            exclusion: candidate.exclusion,
+            position: candidate.position,
+        }))
+    }
     /// Actual acquired state1 payload relationship, not an arbitrary parent.
     fn replacement(&mut self, target: K) -> Result<K, String>;
     fn construct_proxy(&mut self) -> Result<P, String>;
@@ -174,6 +195,15 @@ pub struct Input {
     pub parameters: Parameters,
     pub half: f32,
 }
+/// Owner inputs required before eligibility. Facing stays with the reached
+/// predicate provider instead of being demanded by the cost prefix.
+#[derive(Clone, Copy, Debug)]
+pub struct OwnerInput {
+    pub owner_position: [f32; 3],
+    pub reserve: f32,
+    pub parameters: Parameters,
+    pub half: f32,
+}
 /// Complete acquired helper over required providers. The original cost is NOT
 /// recomputed after retargeting. Readiness precedes eligibility; replacement,
 /// construction, flag writes, identity and final matrix retain that order.
@@ -182,6 +212,28 @@ pub fn complete<K: Copy, P: Copy>(
     state: &mut Linked<K, P>,
     input: Input,
     services: &mut impl Services<K, P>,
+) -> Result<(), String> {
+    complete_with(
+        state,
+        OwnerInput {
+            owner_position: input.owner_position,
+            reserve: input.reserve,
+            parameters: input.parameters,
+            half: input.half,
+        },
+        services,
+        |services, target| {
+            services.eligible_header(target, input.owner_position, input.owner_second_column)
+        },
+    )
+}
+/// Same acquired helper with lazy owned eligibility. No facing, health or
+/// selected-player value is acquired before the cost branch reaches it.
+pub fn complete_with<K: Copy, P: Copy, S: Services<K, P>>(
+    state: &mut Linked<K, P>,
+    input: OwnerInput,
+    services: &mut S,
+    mut eligibility: impl FnMut(&mut S, K) -> Result<Option<Header>, String>,
 ) -> Result<(), String> {
     let position = services.position(state.target)?;
     if !prepare(
@@ -193,12 +245,12 @@ pub fn complete<K: Copy, P: Copy>(
     )? {
         return Ok(());
     }
-    let candidate = services.candidate(state.target)?;
+    let Some(candidate) = eligibility(services, state.target)? else {
+        return Ok(());
+    };
     let personality = candidate.personality;
     let target_state = candidate.state;
-    if !eligible(candidate, input.owner_position, input.owner_second_column)?
-        || personality & 0x400000 == 0
-    {
+    if personality & 0x400000 == 0 {
         return Ok(());
     }
     if target_state == 1 {

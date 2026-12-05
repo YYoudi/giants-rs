@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+The owned linked helper uses the compatible Delphi root/executable setup below:
+
+```powershell
+cargo test --locked -p giants-game source_delphi_linked_ --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It uses actual caller/header/radius/proxy owners and new/reused manual matrices,
+with controlled target choice, reserve, flat terrain and selected identity. It
+checks cost-before-facing, missing providers, retained late effects, no replay,
+scope cleanup and the separate Kabuto final-effect/proxy roles. It does not
+acknowledge linked physical/render admission, native world scheduling or dash.
+
 For the owned common-list pending-selection control, use the compatible Delphi
 root/executable setup below and run:
 

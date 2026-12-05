@@ -31,6 +31,13 @@ query-time refresh. The bounds writer and cached point-transform dependency
 also retain **unknown** prototype PS2 attribution after fresh lookups;
 the fresh lookup assigns no prototype routine identity or ABI. The held state0
 constructor's retained health store is likewise PC evidence, not a recovered name.
+The owned linked helper is in
+[`resident_states::delphi_linked`](../crates/giants-game/src/resident_states/delphi_linked.rs),
+reusing [`delphi_target_readiness`](../crates/giants-game/src/delphi_target_readiness.rs)
+and the shared current target header/radius owner used by Kabuto feedback.
+It constructs and retains actual proxy matrices without granting renderer or
+linked physical admission. The helper, state1 predicate, constructor and shape
+callee all retain **unknown** prototype PS2 attribution after fresh lookups.
 
 Delphi pre-world display preparation is implemented in
 [`delphi_display`](../crates/giants-game/src/delphi_display.rs), reusing the

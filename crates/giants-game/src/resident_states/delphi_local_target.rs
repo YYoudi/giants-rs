@@ -144,6 +144,74 @@ impl Session {
             .object_flags |= 0x40000000;
         Ok(())
     }
+    pub fn delphi_target_proxy_flags(&self, proxy: Id) -> Result<u32, String> {
+        if proxy_invalid(self, Some(proxy)) {
+            return Err("Delphi proxy flags owner unacquired".into());
+        }
+        self.actor_world_flags(proxy)
+    }
+    pub(super) fn write_delphi_target_proxy_flags(
+        &mut self,
+        proxy: Id,
+        flags: u32,
+    ) -> Result<(), String> {
+        self.delphi_target_proxy_flags(proxy)?;
+        self.residents
+            .get_mut(&proxy.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap()
+            .object_flags = flags;
+        Ok(())
+    }
+    /// Retained manual proxy matrix, independent of ordinary affine scheduling.
+    /// A constructor or visibility flag alone never supplies an identity matrix.
+    pub fn delphi_target_proxy_matrix(
+        &self,
+        proxy: Id,
+    ) -> Result<crate::procedural_aim::Matrix, String> {
+        if self.delphi_target_proxy_flags(proxy)? & 0x10000 == 0 {
+            return Err("Delphi proxy manual matrix role absent".into());
+        }
+        let actor = self.get(proxy).unwrap();
+        let cache = actor
+            .affine_cache
+            .as_ref()
+            .ok_or("Delphi proxy matrix not written")?;
+        if !cache.external_orientation
+            || cache.pose != affine_pose_words(actor.construction_fields.as_ref().unwrap())
+        {
+            return Err("Delphi proxy matrix owner is stale".into());
+        }
+        Ok(crate::procedural_aim::Matrix {
+            flags: cache.value.flags,
+            values: cache.value.matrix,
+        })
+    }
+    pub(super) fn write_delphi_target_proxy_matrix(
+        &mut self,
+        proxy: Id,
+        matrix: crate::procedural_aim::Matrix,
+    ) -> Result<(), String> {
+        if self.delphi_target_proxy_flags(proxy)? & 0x10000 == 0
+            || matrix.flags & 0x20 != 0
+            || !matrix.values.into_iter().all(f32::is_finite)
+            || matrix.values[12..] != [0., 0., 0., 1.]
+        {
+            return Err("Delphi proxy matrix outside acquired manual affine profile".into());
+        }
+        let actor = self.residents.get_mut(&proxy.serial).unwrap();
+        actor.affine_cache = Some(OwnedAffine {
+            value: crate::actor_affine::Cache {
+                flags: matrix.flags,
+                matrix: matrix.values,
+            },
+            pose: affine_pose_words(actor.construction_fields.as_ref().unwrap()),
+            external_orientation: true,
+        });
+        Ok(())
+    }
     pub fn delphi_local_target(&self, owner: Id) -> Option<&View> {
         self.get(owner)?.delphi_local_target.as_ref()
     }
@@ -354,6 +422,7 @@ fn proxy_invalid(session: &Session, proxy: Option<Id>) -> bool {
     proxy.is_some_and(|id| {
         session.get(id).is_none_or(|actor| {
             !actor.acquired_construction
+                || !actor.delphi_target_proxy_constructed
                 || actor.class != 0x3d4
                 || actor.seed.storage.profile() != Profile::Debug
                 || actor.seed.storage.state() != 78

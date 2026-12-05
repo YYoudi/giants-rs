@@ -2545,6 +2545,18 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December owned linked helper: the actual running caller's position/reserve,
+lazy eligibility and shared current Ripper shape now feed real proxy construction,
+flags and retained manual matrices. Cost rejection needs no facing cache, health
+or selected identity. Six caller cases plus a real Kabuto final-effect/constructor
+role control pass; three complete original-PC helpers match new/reused proxy and
+unaffordable outputs, with unchanged unrelated headers/payload words. Target
+choice/reserve, flat terrain and selected identity remain controlled. Other
+families' shape providers, actual mission selection/viewport, proxy drawing,
+linked physical, override/authority/notification/sequence/post-world consumers
+remain required. This is not ordinary dash, native scheduling or fidelity; do
+not close the full Delphi objective on the linked/proxy CPU dependency.
+
 5 December owned Ripper scalar: pending selection now reads the actual primary's
 independent retained field by default, with no speed/opacity/zero fallback. An
 installed near case runs the primary and real motion/terrain-finalization/bounds

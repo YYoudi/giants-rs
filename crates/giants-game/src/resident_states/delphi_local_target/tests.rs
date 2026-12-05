@@ -1,6 +1,8 @@
 use super::*;
 #[path = "cached_bounds_tests.rs"]
 mod cached_bounds_tests;
+#[path = "linked_tests.rs"]
+mod linked_tests;
 #[path = "movement_tests.rs"]
 mod movement_tests;
 #[path = "pending_tests.rs"]
@@ -205,6 +207,12 @@ struct Plan {
     binds: usize,
     events: Vec<&'static str>,
     proxy: Option<crate::delphi_target_proxy::Template>,
+    linked_globals: Option<Arc<giants_formats::global_data::GlobalData>>,
+    linked_selected_reads: usize,
+    linked_states: Vec<crate::delphi_target_readiness::Linked<Id, Id>>,
+    linked_failure: Option<&'static str>,
+    linked_columns: Vec<[f32; 3]>,
+    linked_existing_proxy: Option<Id>,
     geometry: Option<Arc<crate::scene_resources::SceneResources>>,
     ray_samples: Vec<crate::delphi_target_ray::Sample>,
     geometry_outputs: Vec<crate::delphi_target_owned::Output>,
@@ -515,6 +523,68 @@ impl target::World<Id, Id> for Bound<'_> {
         state: &mut crate::delphi_target_readiness::Linked<Id, Id>,
     ) -> Result<(), String> {
         self.plan.events.push("linked");
+        if let Some(globals) = self.plan.linked_globals.clone() {
+            if let Some(proxy) = self.plan.linked_existing_proxy {
+                state.proxy = Some(proxy);
+            }
+            if std::env::var_os("GIANTS_DELPHI_LINKED_EXPORT").is_some() {
+                self.plan
+                    .linked_columns
+                    .push(if self.plan.linked_failure == Some("facing") {
+                        [f32::NAN; 3]
+                    } else {
+                        self.session
+                            .delphi_prephysical_target_basis(
+                                self.owner,
+                                self.session.delphi_local_target(self.owner).unwrap().number,
+                            )?
+                            .1
+                    });
+            }
+            // Deliberate reached-helper fault controls, after the outer
+            // caller's independently acquired eligibility checks.
+            if self.plan.linked_failure == Some("facing") {
+                self.session.prepare_actor_affine(self.owner)?;
+            }
+            if self.plan.linked_failure == Some("health") {
+                self.session
+                    .residents
+                    .get_mut(&state.target.serial)
+                    .unwrap()
+                    .seed
+                    .storage
+                    .data_mut()
+                    .unwrap()[12..16]
+                    .copy_from_slice(&0x1234_u32.to_le_bytes());
+            }
+            let template = self
+                .plan
+                .proxy
+                .as_ref()
+                .ok_or("required linked proxy template absent")?;
+            let mut world = linked_tests::World {
+                selected: if self.plan.linked_failure == Some("selection") {
+                    None
+                } else {
+                    self.plan.selected_player
+                },
+                reads: &mut self.plan.linked_selected_reads,
+            };
+            let result = self.session.complete_delphi_prephysical_linked_target(
+                self.owner,
+                DelphiLinkedInput {
+                    number: self.session.delphi_local_target(self.owner).unwrap().number,
+                    globals: &globals,
+                    exponent: 0.25,
+                    half: 0.5,
+                },
+                state,
+                template,
+                &mut world,
+            );
+            self.plan.linked_states.push(*state);
+            return result;
+        }
         state.prefix.fallback = self
             .session
             .get(state.target)

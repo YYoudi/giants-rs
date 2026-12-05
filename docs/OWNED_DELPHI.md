@@ -1,5 +1,43 @@
 # Owned Delphi construction, physical state and animation
 
+## Owned linked readiness and proxy - 5 December 2026
+
+`complete_delphi_prephysical_linked_target` now reads the running caller's actual
+position/reserve and lazy eligibility owners. Cost rejection never demands a
+facing cache, health or selected-player service. The complete-candidate CPU API
+keeps its existing contract through the same kernel. Selected identity remains
+an independent required world provider.
+
+The shared current header/radius reader supplies the ordinary Ripper proxy shape,
+also retaining Kabuto feedback's existing transform. Missing geometry and physical
+flags remain errors. The acquired direct proxy constructor has its own role,
+distinct from Kabuto's same-class final effect. Actual flag stores and manual
+matrix writes use the canonical actor cache; construction never invents an
+identity matrix, and these writes acknowledge no ordinary affine/render phase.
+The state1 replacement reader resolves the actual cold Kabuto group's final
+effect; unsupported shape families still require their real providers.
+
+Six installed linked-caller cases check new/reused proxy identity, unaffordable
+early exit, missing geometry, health and selected-player refusals, retained late
+identity writes, hidden-state preservation, no replay and cleanup. Faults are
+introduced at the reached helper, after the outer caller's checks. A separate
+actual Kabuto construction checks the final-effect relation and forbids treating
+that effect as a Delphi proxy. Target choice/reserve, flat terrain and selected
+identity remain controlled; linked physical/render admission is still refused.
+
+Three complete original-PC helper executions, including real proxy construction
+and original shape/matrix callees, match readiness, fallback, proxy flags and all
+17 matrix words. Selected reads are 1/1/0 for new/reused/unaffordable cases, with
+no constructor on reuse or cost rejection. Other caller/target headers and
+payload words stay unchanged. These are bounded source/PC controls, not native
+world scheduling, ordinary dash or visual fidelity. Fresh prototype PS2 lookups
+retain unknown attribution and the earlier aliases; detailed records stay private.
+
+Next connect actual mission selection/viewport, remaining target-family owners,
+proxy drawing and linked physical/override/authority/notification/sequence/post-world
+consumers. The full Delphi objective remains open. The older rendered build below
+retains its own receipt; this component follow-up creates no public download.
+
 ## Owned Ripper scalar and retained bounds - 5 December 2026
 
 Pending selection now defaults to the independent scalar retained by the real

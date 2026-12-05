@@ -22,6 +22,8 @@ mod delphi_held;
 mod delphi_landing;
 mod delphi_pending;
 pub use delphi_pending::{Input as DelphiPendingInput, World as DelphiPendingWorld};
+mod delphi_linked;
+pub use delphi_linked::{Input as DelphiLinkedInput, World as DelphiLinkedWorld};
 mod delphi_readiness;
 pub use delphi_landing::{
     ClipChange as DelphiClipChange, Damage as DelphiLandingDamage,
@@ -493,6 +495,8 @@ pub struct Resident {
     delphi_copy_parameter: Option<f32>,
     delphi_held_pose: Option<delphi_held::Owned>,
     delphi_local_target: Option<DelphiLocalTargetView>,
+    /// Acquired direct proxy constructor role, independent of matrix/render readiness.
+    delphi_target_proxy_constructed: bool,
     delphi_movement: Option<delphi_movement::View>,
     delphi_physics_present: bool,
     delphi_physical: Option<crate::delphi_physical::Owned>,
@@ -805,6 +809,7 @@ impl Session {
                 delphi_copy_parameter: None,
                 delphi_held_pose: None,
                 delphi_local_target: None,
+                delphi_target_proxy_constructed: false,
                 delphi_movement: None,
                 delphi_physics_present: false,
                 delphi_physical: None,
@@ -8090,6 +8095,7 @@ impl Session {
         let actor = staged.residents.get_mut(&id.serial).unwrap();
         actor.channels = Some(channels);
         actor.acquired_construction = true;
+        actor.delphi_target_proxy_constructed = true;
         self.publish_staged(staged, id)
     }
     /// Acquired attached flags4 constructor and constant-scale configuration.

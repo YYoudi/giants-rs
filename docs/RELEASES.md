@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Delphi owned linked-target proxy - 5 December 2026
+
+The running local caller can now bind real position/reserve, lazy eligibility,
+current Ripper header/radius and direct proxy construction/flag/manual-matrix
+owners. Cost rejection needs no facing cache or selected-player service. Six
+linked-caller cases and a real Kabuto final-effect/proxy-role control pass.
+Three complete original-PC helpers agree on compared outputs, including new and
+reused proxy matrices and the unaffordable prefix. Proxy drawing and linked
+physical/notification/sequence consumers still block ordinary dash; these CPU
+dependencies add no runtime/render/fidelity or public-download acceptance.
+Prototype PS2 attribution remains unknown after fresh lookup.
+
 ## Delphi owned Ripper scalar - 5 December 2026
 
 The pending-world default now reads the actual Ripper primary's retained scalar
