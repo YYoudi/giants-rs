@@ -45,6 +45,18 @@ checks; seventeen installed Kabuto controls pass on the same runtime before the
 host-only input-latch change. Native initialization, full campaign, combat,
 feeding, growth, visible scenery omissions and body framing remain open. This
 branch/source-build receipt neither updates main nor creates a preview download.
+## Actual held-player parent in Ripper projectile scenes - 5 December 2026
+
+Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256
+`3afaeffb65dddf2d10d363e1a8c2a37e60379d98f54f919ccb7d52c2cc2c07f9`,
+connects the actual acquired held-player parent/current lock to ordinary enemy
+projectile query identities. Story1 observes flight during a real hold, reciprocal
+large-Ripper injury/death/core retirement and one entity-clean menu return. Its
+full verdict remains false at separate NPC held-melee/target ownership guards.
+The same binary passes two The Wife death/core-retirement/menu cycles; both audio
+releases have zero assets but pending requests. Exact scopes are in OWNED_NPCS.md.
+This is source/local-build progress, not a new preview download or completed goal.
+
 ## Callbackless scenery contacts in ordinary Ripper encounters - 5 December 2026
 
 Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256

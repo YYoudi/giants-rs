@@ -9,6 +9,45 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Held-player parent in ordinary enemy projectile scenes, 5 December 2026
+
+Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256
+`3afaeffb65dddf2d10d363e1a8c2a37e60379d98f54f919ccb7d52c2cc2c07f9`,
+projects the actual held Mecc parent into the ordinary query registry. It
+requires the acquired current world-lock affine and canonical controlled step;
+a presentation link alone, stale pose, missing parent, foreign owner or ambiguous
+attachment never supplies a collision binding. Parent query keys remain distinct
+from Session serials. The original owner/parent exclusion is unchanged.
+
+Eight original-PC candidate-branch controls use supplied owner/parent identities,
+without replacing a callee or asserting live list/hold/pose admission. The fresh
+prototype PS2 lookup remains **unknown**, with no new confirmed name. A synthetic
+control checks the current lock, marked parent retention until actual release,
+stale-step rejection, missing-parent rejection and foreign tickets. All 1,163
+workspace tests pass (338 installed controls ignored), with strict all-target
+Clippy and formatting.
+
+The 214.718-second rendered Story1 control observes actual source path movement,
+Mecc held by the large Ripper, and shots227/228 entering current-scene flight at
+steps10197/10212 during the real hold. No scene-parent mismatch occurs. The same
+large Ripper inflicts a real 25-point kind3 throw injury, then dies from ordinary
+pistol hits while holding Mecc; core corpse retirement and one zero-entity menu
+return follow. The full verdict remains **false**: a classic Ripper reaches the
+unsupported held-Mecc kind3 adapter at step14043, and one shot refuses its actual
+NPC target ownership profile. The second mission request is not a second accepted
+encounter. The run has 41 launches and 35 completed declared contacts; no mission
+credit is inferred. Death FX skip, health-item primary/rendering and other maps
+still need their actual consumers and rendered validation.
+
+The same executable passes a 230.078-second The Wife regression: two large-Ripper
+pistol deaths, two core corpse retirements, three launches, no actor quarantine
+and two zero-entity menu returns. Both audio releases have zero assets but report
+pending=true; this does not establish complete audio retirement. No Mecc injury
+is observed in this particular regression. Its inspected final image is the
+mission selection menu. These controls supply ordinary commands, not Windows
+input. The older reciprocal injury and active-image receipts below stay distinct.
+No competing preview download is published; the full Ripper goal remains active.
+
 ### State0 no-shot contact connection, 5 December 2026
 
 Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256

@@ -103,11 +103,22 @@ impl State {
             let mut entries = registry.declarations.clone();
             // Key1 is the partial controller's query-local player slot, not a
             // Session serial. Prepared declaration keys start at2.
+            let player_parent = session
+                .enemy_projectile_scene_parent(contact.owner)?
+                .map(|parent| {
+                    registry
+                        .actors
+                        .get(&parent)
+                        .copied()
+                        .ok_or("held Mecc projectile parent absent from ordinary registry")
+                })
+                .transpose()?
+                .unwrap_or(0);
             entries.push(Entry {
                 target: Target::Actor(contact.owner),
                 object: giants_game::projectile_world::Object {
                     id: 1,
-                    parent: 0,
+                    parent: player_parent,
                     active: contact.active,
                     personality: contact.personality,
                     bounds: contact.bounds,
