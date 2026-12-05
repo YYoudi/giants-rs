@@ -461,6 +461,16 @@ REVIEWED_ATTRIBUTION_LABELS["docs/SYMBOL_NAVIGATION.md"].update({
     "6c9e7ea26cb2735e1d3f273576e25293fd59c87b17bf55fc3626b1ea97782793",
     "6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67"})
 
+# Reviewed minimal navigation/death-objective summaries in concurrent reachable
+# history. Exact Git blobs and sole paths; no extraction or corpus approval.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add(
+    '5dc94851cc034fc9c4865af25ccbc15cfb8e7b86d306729d0e36231476425853')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).update({
+    '8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
+    '6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47',
+    '1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc'})
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):

@@ -1,5 +1,17 @@
 # Preview releases and milestone integration
 
+## Delphi landing dependency — 5 December 2026
+
+Source `044f69f` connects explicit landing selection and actual owned
+positional-impact world consumers. The isolated native comparison agrees on
+160 cases / 196,000 words, including 20 prefixes stopped before the required
+damage body. Six installed App entry/water/cancellation/re-entry controls pass.
+Rendered build `ba26d30` reaches the higher opposite shore and downhill jump,
+then refuses the missing retained slide-effect producer. Landing draw/audio/
+retirement acceptance and actual fall-damage producers remain open.
+Existing published builds retain their immutable receipts; this dependency
+does not publish a new Windows download or establish ordinary dash availability.
+
 ## Delphi owned terrestrial movement component — 5 December 2026
 
 The explicit source component now connects typed target/sequence ownership to

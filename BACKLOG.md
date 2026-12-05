@@ -2062,6 +2062,17 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
+5 December landing dependency: explicit dry sword landing selection agrees
+with the original PC on 160 cases / 196,000 words (140 complete calls and 20
+damage-entry prefixes). The common App now owns actual landing contexts and
+positional-impact world/audio/draw/retirement consumers. Six installed App
+entry/water/cancellation/re-entry controls pass. Rendered landing acceptance
+is still pending: small jumps return without an impact; the opposite-shore
+downhill route reaches the explicit missing retained slide-effect producer.
+Acquire and connect that blocker, then finish a visible draw, real muted sink and
+retirement before claiming that path. Fall-damage authority/body/owner sound,
+actual target/display producers, ordinary dash, HUD, combat and spells remain.
+
 5 December owned terrestrial component: the explicit targeted entry now binds
 actual typed pending/active targets and shared sequence handles to physical,
 copy, post/reserve, item activation and secondary/zero-ANM phases. Native/source

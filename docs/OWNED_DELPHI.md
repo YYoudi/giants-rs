@@ -1,5 +1,31 @@
 # Owned Delphi construction, physical state and animation
 
+## Landing selection and world consumers — 5 December 2026
+
+The dry sword selector now has an explicit landing profile with externally read
+animation rows and impact parameters. It preserves grounded unwrapped landing
+priority, the mutable control/damage prefix and shared random state on late
+refusal. A fresh original-PC comparison agrees on 160 cases / 196,000 words:
+140 complete selector calls and 20 prefixes stopped at the required damage
+body entry. Sixty cases execute real effect-context preparation. This does not
+validate the damage body, a complete physical trajectory or native fidelity.
+
+The common App driver now retains actual detached landing contexts, activates
+the existing positional-impact actors and schedules their audio, drawing and
+canonical retirement. Required fall-damage authority, damage execution and
+owner-sound producers still refuse explicitly. The installed six-test App
+entry/water/cancellation/re-entry suite passes. Rendered landing acceptance is
+pending; small jumps reach the ground without an impact effect. The rendered
+opposite-shore route reaches the higher bank through actual swimming and boost,
+then stops at the explicit missing slide producer during the downhill jump.
+The first remaining runtime blocker is this retained slide effect, followed by
+an earned landing draw/audio/retirement passage and fall-damage producers.
+No new public download or ordinary dash availability is claimed.
+
+This failed rendered acceptance uses source `ba26d30` and GNU executable SHA256
+`effab2d1757df84bfb580ec394990cc0e5a0c74a31917cadb68c9af10939a3e4`.
+The supplied-command controls do not establish Windows input or native fidelity.
+
 ## Owned terrestrial movement component — 5 December 2026
 
 `Session::advance_delphi_targeted_controlled` now composes the prepared local

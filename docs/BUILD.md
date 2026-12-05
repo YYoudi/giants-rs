@@ -1,5 +1,13 @@
 # Build on Windows with MinGW
 
+The explicit Delphi swimming probe also admits `ground-landing-visible` and
+`ground-landing` capture endpoints using the same setup below. It earns a dry
+shore approach and downhill jump through supplied controller commands. The
+visible endpoint requires actual associated impact draws; the full endpoint
+also requires canonical retirement and settled ground animation. No pose,
+contact, effect or threshold is injected. These endpoints are development
+controls awaiting rendered acceptance, not Windows input evidence.
+
 For the explicit Delphi target-movement component controls, set the compatible
 `GIANTS_DELPHI_ROOT` and `GIANTS_DELPHI_EXECUTABLE` as for the other installed
 controls, then run:
