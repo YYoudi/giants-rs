@@ -876,6 +876,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('739795ad5d466c2646c199182
 # Exact reviewed Kabuto pending-hit navigation: qualified unknown attribution,
 # shared source-effect consumer link and explicit missing recipient only.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('74b658c2db5a9f28f7a0f57fb1c90e1b9813ea9bf238394d0284e8eafc1ceeea')
+# Exact parsed-counter/guard binding navigation; the same unknown search route,
+# independent source owners and explicit missing damage/campaign acceptance.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('75aa551ed9758f2f2cce6b41a586d81a211b7da99b5eeee72b1548e028d31fb6')
 
 # Exact concurrent Delphi camera navigation and independent Rust point reader;
 # only qualified unknown aliases, external scalar metadata and adapter links.

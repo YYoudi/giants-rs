@@ -10023,6 +10023,18 @@ impl Session {
             .mesh_contacts = Some(result.clone());
         Ok(result)
     }
+    /// Resolve the common prefix over actual constructed actor/parent fields.
+    /// No recipient, damage, accounting or finalizer is acknowledged here.
+    pub fn hit_route(
+        &self,
+        target: Id,
+        kind: u32,
+        context: crate::hit_routing::Context,
+    ) -> Result<crate::hit_routing::Route<Id>, String> {
+        crate::hit_routing::resolve(self.hit_actor(target)?, kind, context, |id| {
+            self.hit_actor(id)
+        })
+    }
     fn hit_actor(&self, id: Id) -> Result<crate::hit_routing::Actor<Id>, String> {
         let actor = self.get(id).ok_or("hit actor absent or foreign")?;
         let fields = actor

@@ -39,6 +39,7 @@ pub(super) struct Frame<'a> {
     pub slow_areas: &'a [giants_game::object_time::SlowArea],
     pub sensitivity: f32,
     pub global_request: bool,
+    pub hit_context: &'a Result<giants_game::hit_routing::Context, String>,
 }
 impl Driver {
     pub(super) fn landing_effects_initialized(&self) -> bool {
@@ -249,6 +250,7 @@ impl Driver {
                         resources: plan.resources(),
                         epoch: stamp,
                         random,
+                        hit_context: frame.hit_context,
                     },
                 )?;
                 match policy.next {
@@ -283,6 +285,7 @@ impl Driver {
                 resources: plan.resources(),
                 epoch: stamp,
                 random,
+                hit_context: frame.hit_context,
             });
             factory.continue_held_actions_with_hit(
                 session,
@@ -642,6 +645,7 @@ mod tests {
                             slow_areas: &[],
                             sensitivity: 1.,
                             global_request: false,
+                            hit_context: &Err("standalone source control has no process guard owner".into()),
                         },
                         &mut random,
                         &mut stamp,
@@ -657,7 +661,7 @@ mod tests {
                     assert!(factory.captured_completed_frame(&session,owner,step).is_err());
                     let before_retry = (random.0, stamp.0, camera.output.view, driver.number);
                     let replay = driver.advance(&factory,&mut session,owner,&plan,&asset.terrain,&mut world,&mut camera,
-                        Frame { commands:[0;8],seconds:1./120.,areas:&[],slow_areas:&[],sensitivity:1.,global_request:false },
+                        Frame { commands:[0;8],seconds:1./120.,areas:&[],slow_areas:&[],sensitivity:1.,global_request:false,hit_context:&Err("standalone source control has no process guard owner".into()) },
                         &mut random,&mut stamp,&mut sound,&mut monitored).err().expect("quarantined frame must refuse");
                     assert!(replay.starts_with("Kabuto source driver quarantined:"));
                     assert_eq!((random.0,stamp.0,camera.output.view,driver.number),before_retry);

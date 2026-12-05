@@ -1,5 +1,17 @@
 # Build on Windows with MinGW
 
+Parsed-counter ownership has a separate installed control:
+
+```powershell
+cargo test --locked -p giants-game installed_parsed_counter --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It uses `GIANTS_KABUTO_ROOT` for the supplied installation and checks real Mecc
+and Kabuto records, request identity and retained supplied post-parse writes.
+It admits no unported predicate or completion. The menu controls also reject
+missing launch configuration/counter owners and foreign tickets before using
+the actual process guards at an earned contact. Ripper damage remains required.
+
 The private first-hit helper comparison uses `GIANTS_KABUTO_HIT_CONTROL`:
 
 ```powershell

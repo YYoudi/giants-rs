@@ -4,7 +4,7 @@
 use super::{Id, Policy, Session};
 use giants_game::{kabuto_attack_pending::View, kabuto_hit as hit};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Point {
     Hit,
     Origin,
@@ -148,9 +148,31 @@ impl hit::World<Id, Point> for Current<'_, '_, '_> {
         // is supplied or inferred from the source actor's existence.
         Ok(true)
     }
-    fn action(&mut self, _: hit::Action<Id, Point>) -> Result<(), String> {
+    fn action(&mut self, action: hit::Action<Id, Point>) -> Result<(), String> {
         self.validate()?;
-        Err("Kabuto pending target common hit wrapper not connected".into())
+        if action.source != self.view.owner
+            || action.target != self.view.target
+            || action.point != Some(Point::Hit)
+        {
+            return Err("Kabuto hit request differs from its earned current contact".into());
+        }
+        let context = *self.policy.hit_context.as_ref().map_err(Clone::clone)?;
+        match self
+            .session
+            .hit_route(action.target, action.kind, context)?
+        {
+            giants_game::hit_routing::Route::Suppressed => Ok(()),
+            giants_game::hit_routing::Route::Dispatch { target, kind }
+                if target == action.target
+                    && kind == 4
+                    && self.session.get(target).is_some_and(|a| {
+                        matches!(a.class, 73 | 230) && a.seed.storage.state() == 23
+                    }) =>
+            {
+                Err("Kabuto pending Ripper damage services not connected".into())
+            }
+            _ => Err("Kabuto hit requires its remaining forwarded or recipient services".into()),
+        }
     }
 }
 pub(super) fn pending(

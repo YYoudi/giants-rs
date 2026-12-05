@@ -28,6 +28,7 @@ pub(super) struct Policy<'a, 'b> {
     pub resources: &'a giants_game::scene_resources::SceneResources,
     pub epoch: &'a mut giants_game::animation_epoch::Stamp,
     pub random: &'a mut giants_game::audio_parameters::Random,
+    pub hit_context: &'a Result<giants_game::hit_routing::Context, String>,
 }
 impl Policy<'_, '_> {
     pub(super) fn pending_hit(

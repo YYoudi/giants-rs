@@ -542,6 +542,12 @@ prototype identity or import a layout. Native prefix and cold receiver controls,
 actual source scope, persistent failure and explicit unbound-writer invalidation
 remain separate from whole native-world/UI and rendered lethal acceptance. See
 [OWNED_NPCS.md](OWNED_NPCS.md) for the precise current partial-process scope.
+The same unknown `mission_init` route also leads to the parsed-counter projection
+in [`mission_notice::Loaded`](../crates/giants-game/src/mission_notice/loaded.rs).
+Kabuto's source binding retains that counter while its objective predicate
+remains unavailable, then reads the actual persistent process guards and common
+owned-actor hit route. Neither a missing configuration/counter nor an unsupported
+program supplies successful damage, campaign completion or native readiness.
 
 ## Building damage search routes
 

@@ -1,5 +1,36 @@
 # Owned cold Kabuto construction
 
+## Parsed counter and common hit guards - source work in progress
+
+Kabuto's ordinary entry now owns the counter written by the actual source parse,
+independently of objective-predicate admission. It retains the exact request,
+scenario, slot, required count and prefix. Unsupported objectives remain an
+explicit error, rather than becoming an empty program. The common Mecc campaign
+also reads this counter projection; Kabuto keeps one owner instead of allocating
+a second campaign counter. Pending pickup, suppression and clocks are separate
+owners, not supplied by this projection.
+
+The hit continuation reads the existing process/configuration owner with the
+matching actual source scope and routes the owned target through `hit_routing`.
+Missing launch configuration, missing parsed counter, foreign scope and unknown
+process transitions refuse the request. A retained guard value cannot replace
+a missing counter owner. The next explicit refusal is the real Ripper damage
+service; ordinary attack is still disabled and no damage is applied.
+
+Read-only inspection of the first Kabuto record distinguishes its marked
+class1207/state61 objective from the unmarked Ripper used by the contact control.
+No Ripper hit or mesh removal is credited as that mission's completion.
+Seventy-two original offline wrapper controls execute the actual dispatch,
+nonlethal callback and objective finalizer with supplied fields/guards and
+absent sound/zero-count blood. Their living marked/unmarked targets leave the
+deliberately unavailable mission-counter context unread. This does not establish
+live damage services, particles, playback, death or campaign completion.
+Validation passes 1,169 portable tests (349 external controls ignored), strict
+workspace/all-target GNU Clippy, seven installed Kabuto menu controls, the
+separate Mecc/Kabuto parsed-counter control and six shared installed
+Mecc/Delphi/NPC/platform/house regressions. Forty-five Python checks pass.
+No new graphics receipt or downloadable preview is created by this source work.
+
 ## Pending-contact effects - source work in progress, 5 December 2026
 
 The menu-owned supplied-command contact now reaches the acquired hit helper

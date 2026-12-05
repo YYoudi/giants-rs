@@ -419,6 +419,16 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+New source wiring retains the parsed mission counter independently of an
+unavailable predicate program, then obtains the actual persistent process
+guards and shared owned-actor hit route. Missing/foreign counter and configuration
+owners refuse lazily at the reached contact. The source declaration's marked
+class1207/state61 owner is distinct from the real unmarked Ripper struck by the
+pilot; neither a Ripper hit nor mesh removal supplies its mission credit.
+The next required consumer is actual Ripper damage/blood/audio/death and the
+remaining wrapper accounting. Ordinary attack remains disabled; this does not
+replace the graphical movement build or published preview receipt.
+
 The next basic-action delivery is an actual attack on the ordinary mission's
 real Ripper target. New source-only CPU wiring advances the retained contact
 through the hit helper and three actual shared impact families, then refuses

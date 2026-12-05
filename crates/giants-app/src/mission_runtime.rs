@@ -3685,7 +3685,14 @@ fn drive(
             Ok(mut payload) => {
                 let (root, actors, blocked, resident_states, bindings) =
                     spawn(&mut commands, pending.ticket, &mut payload);
-                let campaign = Some(campaign::State::prepare(&payload.packet, &payload.plan));
+                // Kabuto retains its parsed counter in its own entry until the
+                // common campaign adapter can consume the declared producers.
+                // Never allocate a second counter or an empty objective program.
+                let campaign = if matches!(payload.kabuto, Ok(Some(_))) {
+                    None
+                } else {
+                    Some(campaign::State::prepare(&payload.packet, &payload.plan))
+                };
                 runtime.active = Some(Active {
                     ticket: pending.ticket,
                     root,
@@ -4613,6 +4620,59 @@ mod tests {
                     ..Default::default()
                 };
                 runtime.initialize_kabuto_resources(ticket);
+                assert!(
+                    runtime.kabuto_hit_context(ticket).is_err(),
+                    "absent configuration must not create cleared process guards"
+                );
+                let mut launch = crate::startup_configuration::Configuration::begin();
+                runtime.normal_combat_globals = launch.take_combat_process();
+                if !missing_definitions {
+                    let context = runtime.kabuto_hit_context(ticket).unwrap();
+                    assert_eq!(
+                        context.blocked,
+                        runtime
+                            .normal_combat_globals
+                            .as_ref()
+                            .unwrap()
+                            .world_guards(ticket)
+                            .unwrap()
+                    );
+                    assert!(runtime.kabuto_hit_context(ticket + 1).is_err());
+                    let active = runtime.active.as_mut().unwrap();
+                    assert!(
+                        active.campaign.is_none(),
+                        "Kabuto may not keep a second campaign counter"
+                    );
+                    let entry = active.kabuto_resources.as_mut().unwrap().as_mut().unwrap();
+                    assert_eq!(entry.progress.as_ref().unwrap().counter, 0);
+                    assert!(
+                        entry.objectives.is_err(),
+                        "unacquired source objective must remain unavailable"
+                    );
+                    let actual = std::mem::replace(
+                        &mut entry.progress,
+                        Err("control removed parsed counter owner".into()),
+                    );
+                    let scope = runtime.normal_combat_globals.as_ref().unwrap().scope();
+                    assert!(
+                        runtime.kabuto_hit_context(ticket).is_err(),
+                        "known process guards cannot replace a missing counter owner"
+                    );
+                    assert_eq!(
+                        runtime.normal_combat_globals.as_ref().unwrap().scope(),
+                        scope
+                    );
+                    runtime
+                        .active
+                        .as_mut()
+                        .unwrap()
+                        .kabuto_resources
+                        .as_mut()
+                        .unwrap()
+                        .as_mut()
+                        .unwrap()
+                        .progress = actual;
+                }
                 assert_eq!(
                     runtime.kabuto_movement_candidate(ticket),
                     !missing_definitions
@@ -4866,7 +4926,7 @@ mod tests {
                                 if probe==KabutoTargetProbe::CloseAttack {
                                     let active=runtime.active.as_ref().unwrap();
                                     if let Err(error)=&result {
-                                        assert_eq!(error,"Kabuto pending target common hit wrapper not connected");
+                                        assert_eq!(error,"Kabuto pending Ripper damage services not connected");
                                         let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
                                         assert!(step+1>selected_frame.unwrap()+1,"animation-window samples must precede actual hit admission");
                                         let pending=active.resident_states.kabuto_pending_observation(owner).expect("hit must follow its real current sample");

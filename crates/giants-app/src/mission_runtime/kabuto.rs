@@ -13,6 +13,10 @@ pub(super) struct Entry {
     pub camera: Result<Camera, String>,
     world: Result<world::World, String>,
     driver: Result<driver::Driver, String>,
+    // This parsed counter is the sole Kabuto progress owner. A later campaign
+    // adapter must move it rather than allocate a second counter or reset it.
+    pub(super) progress: Result<giants_game::mission_notice::Loaded, String>,
+    pub(super) objectives: Result<giants_game::mission_objectives::Program, String>,
 }
 impl Entry {
     pub(super) fn validate_world(&self) -> Result<(), String> {
@@ -559,6 +563,11 @@ impl Runtime {
                 camera,
                 world,
                 driver,
+                progress: giants_game::mission_notice::Loaded::from_parsed(&active.payload.packet),
+                objectives: giants_game::mission_objectives::Program::prepare(
+                    &active.payload.packet,
+                    &active.payload.plan,
+                ),
             }
         });
         match &result {
@@ -569,6 +578,13 @@ impl Runtime {
             Err(error) => active
                 .blocked
                 .push(format!("Kabuto owned resources: {error}")),
+        }
+        if let Ok(entry) = &result
+            && let Err(reason) = &entry.objectives
+        {
+            active
+                .blocked
+                .push(format!("Kabuto objective consumer: {reason}"));
         }
         // A failed attempt is retained. Ordinary frame polling must not replay
         // completed resource effects or repeatedly advance the shared stream.
@@ -589,6 +605,9 @@ impl Runtime {
         sound: &mut services::OwnerSound<'_>,
         events: &mut dyn giants_game::animation_event_dispatch::Services,
     ) -> Result<(), String> {
+        // Resolve lazily: missing launch configuration must refuse a reached
+        // hit, without blocking a movement-only inspection or inventing zeros.
+        let hit_context = self.kabuto_hit_context(ticket);
         let active = self
             .active
             .as_mut()
@@ -644,6 +663,7 @@ impl Runtime {
                 slow_areas: &areas,
                 sensitivity,
                 global_request,
+                hit_context: &hit_context,
             },
             &mut active.variant_random,
             &mut active.cinematic_epoch,
