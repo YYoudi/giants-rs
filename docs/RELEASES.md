@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Delphi retained slide source follow-up - 5 December 2026
+
+The common runtime now retains the slide emitter, two descendant channels and
+actual muted local loop transport. Build `6798db5`, executable SHA256
+`732a75e3428a6099a571db7b130c5c67c62203575c05c0c13831d75fb73caeac`,
+passes the earned supplied-command slide birth/exit/audio-stop/particle-retirement
+passage after correcting the effect's own reference binding. A side capture shows a small
+rubble fragment; clear dust feedback and active-slide cancellation/fresh-entry
+acceptance remain open. Geometry submission is not pixel proof or ordinary Windows input.
+See OWNED_DELPHI.md for comparison/test scope and remaining providers.
+This source dependency publishes no new Windows download and does not complete
+ordinary dash, fall damage, combat or Delphi's campaign.
+
 ## Delphi landing dependency — 5 December 2026
 
 Source `044f69f` connects explicit landing selection and actual owned

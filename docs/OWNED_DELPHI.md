@@ -1,6 +1,39 @@
 # Owned Delphi construction, physical state and animation
 
-## Landing selection and world consumers — 5 December 2026
+## Retained slide runtime dependency — 5 December 2026
+
+The common menu-to-Delphi application now owns the retained slide context,
+two-channel emitter, actual local loop voice, dust/rubble descendants, timed
+physics and canonical retirement. The source-owned attachment consumes the
+effect model's own sampled reference after its animation tail; the parent
+supplies its current affine and scale. The earlier parent-reference binding
+was incorrect and is covered by an installed ownership regression.
+
+The supplied-command Rstory1 route earns the opposite bank, jumps and selects
+slide mode77 through ordinary controller commands. Build `6798db5`, GNU executable
+SHA256 `732a75e3428a6099a571db7b130c5c67c62203575c05c0c13831d75fb73caeac`,
+creates both descendants, starts an actual muted sink, releases the context and
+loop on slide exit, then expires both particles by step632. Geometry submission
+and material-alpha observations pass. The side capture shows a small rubble
+fragment left of Delphi; clear dust feedback remains visually unverified.
+Capture readiness is not pixel verification.
+Active-slide cancellation/fresh-entry and actual Windows-input acceptance remain
+open on this executable. Existing published previews retain their own receipts.
+
+Separate original-PC controls agree on 478 staged-constructor words, 334 child
+constructor words and four owner-selection frames / 32 fields. Constructor
+normalizations and the null-bank CPU sound boundary remain explicit; these do
+not compare a complete callback trajectory or establish original audio transport,
+native world scheduling or pixel fidelity. The three installed slide controls,
+1,143 portable Rust tests, 45 Python tests, Rustfmt and strict Clippy pass on the
+attachment correction. Prototype PS2 attribution for these routes remains unknown.
+
+The next visible checks are particle feedback, active cancellation and fresh
+entry. Fall-damage authority/body/owner sound, actual target/display producers,
+ordinary dash, HUD, combat, spells and the complete campaign remain open. No new
+public Windows download or completed gameplay feature is claimed here.
+
+## Earlier landing selection and world consumers — 5 December 2026
 
 The dry sword selector now has an explicit landing profile with externally read
 animation rows and impact parameters. It preserves grounded unwrapped landing

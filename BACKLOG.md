@@ -2062,16 +2062,20 @@ update the relevant rows and preserve other lanes' evidence and limitations.
 
 ### Delphi next steps
 
-5 December landing dependency: explicit dry sword landing selection agrees
-with the original PC on 160 cases / 196,000 words (140 complete calls and 20
-damage-entry prefixes). The common App now owns actual landing contexts and
-positional-impact world/audio/draw/retirement consumers. Six installed App
-entry/water/cancellation/re-entry controls pass. Rendered landing acceptance
-is still pending: small jumps return without an impact; the opposite-shore
-downhill route reaches the explicit missing retained slide-effect producer.
-Acquire and connect that blocker, then finish a visible draw, real muted sink and
-retirement before claiming that path. Fall-damage authority/body/owner sound,
-actual target/display producers, ordinary dash, HUD, combat and spells remain.
+5 December retained slide follow-up: the common App owns the real context,
+two-channel emitter, local loop sink and dust/rubble descendants. Its binding
+now uses the effect's own sampled reference after ANM, with the actual parent
+world affine/scale. The receipt-bound supplied-command route creates both
+children, stops/releases the emitter and voice, then retires both particles.
+A side capture now shows a small rubble fragment, but geometry/material-alpha
+observations do not establish clear dust feedback. Next finish that visual
+acceptance and active-slide cancellation/fresh entry on the same build.
+Three installed slide controls, 1,143 portable Rust tests and 45 Python tests pass;
+constructor/selector PC comparisons are scoped in OWNED_DELPHI.md. Earlier landing
+selection retains its 160 cases / 196,000 words and required damage-entry guards.
+Fall-damage authority/body/owner sound, actual target/display producers, ordinary
+dash, HUD, combat and spells remain. Do not close this gameplay objective on
+constructor, geometry-submission or CPU evidence alone.
 
 5 December owned terrestrial component: the explicit targeted entry now binds
 actual typed pending/active targets and shared sequence handles to physical,

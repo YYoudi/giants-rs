@@ -216,6 +216,17 @@ clock and request sinks. Actual source context registration, effect/sound refusa
 retained RNG and quarantine/replay/cleanup are checked. It does not activate or
 render the splash, bind an audio device or enable the ordinary fast-water path.
 
+The explicit Delphi slide observer uses `GIANTS_DELPHI_WATER_PROBE=1`,
+`GIANTS_DELPHI_WATER_CAPTURE=ground-slide` and the existing Delphi showcase replay,
+with the supplied read-only data/executable configuration. The earned Rstory1
+route uses `GIANTS_DELPHI_LANDING_TURN_STEPS=20` and
+`GIANTS_DELPHI_LANDING_HOLD_STEPS=4`. It requires actual context/emitter/descendant
+birth, source slide selection and full retirement. `ground-slide-visible` instead
+requests a live-particle capture after supplied look commands; its capture-ready
+marker and positive material alpha are not GPU pixel or Windows-input proof.
+Keep the required real-sink and fresh-entry acceptance separate. These are
+explicit inspection controls, not changes to ordinary gameplay thresholds.
+
 Run the synthetic commands below, then exercise the requested interaction in
 the rendered common application, including its effects/audio, mission transition
 or cancellation and fresh entry. Keep supplied-command evidence separate from

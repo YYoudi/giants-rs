@@ -4265,9 +4265,16 @@
     "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp": "ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97",
     "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp": "e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a",
     "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp": "1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f",
-    "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp": "ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74"
+    "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp": "ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74",
+    "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp": "0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe"
   },
   "screenshots": [
+    {
+      "title": "Delphi slide debris at the bank",
+      "image": "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp",
+      "caption": "The supplied-command Rstory1 route reaches the opposite bank, jumps and selects the source slide. A small rubble fragment is visible left of Delphi's legs in this side view. The retained loop uses an actual muted sink; emitter release and both particle retirements are verified separately. Clear dust feedback remains visually unverified. Actual terrain/body/camera, automated ordinary controller commands; Windows input, native materials and full fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6798db5779d395345893ac932b8a31858876844e"
+    },
     {
       "title": "Delphi walks at shore with boost still requested",
       "image": "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp",
