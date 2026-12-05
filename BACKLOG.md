@@ -23,6 +23,16 @@ Story4 still requires its real building health owner and Grandpa retains its
 player-entry prerequisite. These remain separate from this delivered encounter.
 Keep full death FX/items, native fidelity and actual Windows combat open.
 
+Action2 follow-up: the separate `ripper_guard` dependency preserves its source
+action and stationary mode85 target/clock/facing policy, rather than substituting
+ordinary pursuit. Thirty-two original-PC primary controls agree with the Rust
+dependency. This is not yet a live guard: connect its initial/common mode86
+continuations and secondary fire through canonical Session ownership, existing
+motion/animation and real projectile services, then verify the declared Story1
+guard in a receipt-bound rendered encounter. Preserve this dependency status
+and repeat the prototype PS2 lookup before resumed native work. The current
+main launcher and rendered combat receipt above remain the testable delivery.
+
 Runtime `33d6c83`, 5 December: the ordinary positive class230 hold/throw is now
 connected to the real partial Mecc controller, current references, canonical
 parent/step/epoch checks, source impulse and existing kind3 hurt/death guards.
