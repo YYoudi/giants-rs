@@ -653,6 +653,12 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # Reviewed bounded target-predicate navigation; attribution remains unknown.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('181a9aa2870aa85291d54a6e1d30beeb541a6176a42b52ae81027789d748efed')
 
+# Reviewed concurrent Delphi viewport/item navigation: ten bounded prose lines,
+# unknown attribution, unchanged minimal aliases; exact sole-path pin only.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    'bdbd4921faa0a8b550b2e9dde4549a5fa241dd08619aac4a2e1ae6f2517907db'
+)
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
