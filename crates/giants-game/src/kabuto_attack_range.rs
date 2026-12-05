@@ -1,7 +1,36 @@
 //! Acquired ordered attack-definition sampling. Prototype PS2
 //! `kabuto_attack_or_eat` is an unknown navigation route, not an attribution.
-//! Real ANM caches, current actor fields and the parent action remain required.
+//! The Session binding supplies real retained ANM/current actor fields for its
+//! acquired target profile. The following parent action remains required.
 use crate::kabuto_animation_cache::Entry;
+
+/// Acquired attack-side mask prefix. The draw belongs to the existing PC
+/// gameplay stream, separately from any audio-backend stream. A positive signal
+/// skips both the draw and side filtering; this does not select an action.
+pub fn flag8_mask(
+    signal: f32,
+    flags: u32,
+    related: bool,
+    mut random: impl FnMut() -> Result<u32, String>,
+) -> Result<u32, String> {
+    if !signal.is_finite() {
+        return Err("Kabuto attack signal outside finite profile".into());
+    }
+    if signal > 0. {
+        return Ok(0x1000);
+    }
+    let draw = random()?;
+    if draw >= 100 {
+        return Err("Kabuto attack random draw outside its source bound".into());
+    }
+    let mask = if draw > 75 { 0xc0 } else { 0x30 };
+    Ok(mask
+        & if flags & 0x40 != 0 && !related {
+            !0x20
+        } else {
+            !0x10
+        })
+}
 
 pub trait World {
     /// Actual retained node's ANM rate words. The native parent dereferences
@@ -79,6 +108,31 @@ mod tests {
     use crate::{
         kabuto_animation_cache::Definition, kabuto_attack_sample as sample, procedural_aim::Matrix,
     };
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_FLAG8_MASK_CONTROL; original PC mask/RNG prefix with supplied existing TLS state"]
+    fn installed_flag8_mask_matches_original_prefix() {
+        let text =
+            std::fs::read_to_string(std::env::var_os("GIANTS_KABUTO_FLAG8_MASK_CONTROL").unwrap())
+                .unwrap();
+        let mut count = 0;
+        for line in text.lines() {
+            let w: Vec<_> = line
+                .split_whitespace()
+                .map(|v| u32::from_str_radix(v, 16).unwrap())
+                .collect();
+            assert_eq!(w.len(), 7);
+            let mut random = crate::audio_parameters::Random(w[3]);
+            let mut draws = 0;
+            let mask = flag8_mask(f32::from_bits(w[0]), w[1], w[2] != 0, || {
+                draws += 1;
+                Ok((random.next_15() * 100) >> 15)
+            })
+            .unwrap();
+            assert_eq!([mask, random.0, draws], w[4..7]);
+            count += 1;
+        }
+        assert!(count > 0);
+    }
     fn row() -> Entry {
         Entry {
             definition: Definition {

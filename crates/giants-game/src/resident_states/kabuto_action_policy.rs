@@ -67,6 +67,7 @@ impl Session {
             .action_policy;
         p.entered = Some(number);
         p.running = true;
+        p.range = None;
         p.caller = Some(caller);
         let result = match input {
             Some(input) => policy::advance(
@@ -236,7 +237,14 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
             .copy_from_slice(&10f32.to_le_bytes());
         // Nonzero relationship words need their distinct acquired consumers.
         // Do not reinterpret a native pointer word as an owned identity.
-        if self.word(0xc)? != 0 || (bit == 2 && self.word(8)? != 0) {
+        if self.word(0xc)? != 0
+            || self
+                .session
+                .kabuto_reference_state(self.owner)?
+                .reference
+                .is_some()
+            || (bit == 2 && self.word(8)? != 0)
+        {
             return Ok(Some(required));
         }
         let mask = if bit == 8 { 0x14f0 } else { 0x80f };
@@ -267,7 +275,46 @@ impl<W: policy::Services> policy::World for Adapter<'_, W> {
             self.session
                 .kabuto_target_status(self.owner, target, if bit == 8 { 2 } else { 1 })?;
         self.check()?;
-        // An eligible target still requires the actual action/range selector.
+        if eligible && bit == 8 {
+            let signal = f32::from_bits(self.word(0x130)?);
+            let flags = self.word(0)?;
+            // This distinct relationship still has no nonempty typed producer.
+            if signal <= 0. && flags & 0x40 != 0 && self.word(8)? != 0 {
+                return Ok(Some(required));
+            }
+            let mask = crate::kabuto_attack_range::flag8_mask(signal, flags, false, || {
+                self.world.attack_random(self.session, self.owner)
+            })?;
+            self.check()?;
+            let world = &mut self.world;
+            let selection = self.session.select_kabuto_attack_range(
+                self.owner,
+                self.resources,
+                self.number,
+                mask,
+                |session, target| world.attack_bounds(session, target),
+            )?;
+            self.check()?;
+            self.session
+                .residents
+                .get_mut(&self.owner.serial)
+                .unwrap()
+                .kabuto_group
+                .as_mut()
+                .unwrap()
+                .action_policy
+                .range = Some(policy::RangeView {
+                owner: self.owner,
+                number: self.number,
+                target: target.unwrap(),
+                mask,
+                selection,
+            });
+            return Ok(Some(policy::Next::Required(
+                policy::Required::Flag8RangeDecision,
+            )));
+        }
+        // Other positive action families still require their acquired consumers.
         Ok(eligible.then_some(required))
     }
     fn position(&self) -> Result<[f32; 3], String> {

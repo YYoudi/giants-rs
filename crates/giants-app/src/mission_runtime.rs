@@ -4815,12 +4815,18 @@ mod tests {
                                 },1./120.,1.,false,&mut sound,&mut events);
                                 if attack && buttons==4 {
                                     let error=result.expect_err("positive action is still an explicit native continuation requirement");
-                                    assert!(error.contains("Kabuto action policy requires acquired Flag8 continuation"),"{error}");
+                                    assert!(error.contains("Kabuto action policy requires acquired Flag8RangeDecision continuation"),"{error}");
                                     let active=runtime.active.as_ref().unwrap();
                                     let state=active.resident_states.kabuto_query_target_state(owner)?;
                                     let actual=state.raw.expect("source query must retain its actual raw target");
                                     assert_eq!(state.accepted.is_some(),probe==KabutoTargetProbe::AcceptedAttack,"raw and visually accepted paths must remain distinct");
                                     assert!(active.resident_states.kabuto_target_status(owner,Some(actual),2)?);
+                                    let range=active.resident_states.kabuto_attack_range_observation(owner).expect("actual parent must retain its completed range dependency");
+                                    assert_eq!((range.owner,range.target,range.number),(owner,actual,(step+1) as u64));
+                                    assert!([0x10,0x20,0xc0,0x1000].contains(&range.mask));
+                                    let selection=range.selection.expect("actual installed parent mask must find an attack definition");
+                                    assert!(selection.squared_distance.is_finite() && selection.squared_distance>=0.);
+                                    eprintln!("Actual parent range prefix ticket={ticket} frame={} raw_target={actual:?} mask={:x} index={} distance2={} real_anm_fields=true action_unimplemented=true",step+1,range.mask,selection.index,selection.squared_distance);
                                     let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
                                     let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed source owner must quarantine replay");
                                     assert!(replay.starts_with("Kabuto source driver quarantined:"));

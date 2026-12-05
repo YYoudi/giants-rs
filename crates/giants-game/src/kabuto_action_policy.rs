@@ -19,6 +19,7 @@ pub struct Input {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Required {
     Flag8,
+    Flag8RangeDecision,
     Flag2,
     Clip157,
     RecoveryClip(u32),
@@ -221,8 +222,33 @@ pub(crate) struct Phase {
     pub completed: Option<u64>,
     pub caller: Option<Scratch>,
     pub view: Option<View>,
+    pub range: Option<RangeView>,
+}
+/// Completed range dependency retained even when the following parent action
+/// refuses. This is not a completed action or a successful source frame.
+#[derive(Clone, Copy, Debug)]
+pub struct RangeView {
+    pub owner: crate::resident_states::Id,
+    pub number: u64,
+    pub target: crate::resident_states::Id,
+    pub mask: u32,
+    pub selection: Option<crate::kabuto_attack_range::Selection>,
 }
 pub trait Services {
+    fn attack_random(
+        &mut self,
+        _: &crate::resident_states::Session,
+        _: crate::resident_states::Id,
+    ) -> Result<u32, String> {
+        Err("Kabuto attack random owner absent".into())
+    }
+    fn attack_bounds(
+        &mut self,
+        _: &crate::resident_states::Session,
+        _: crate::resident_states::Id,
+    ) -> Result<crate::kabuto_reference_target::Bounds, String> {
+        Err("Kabuto attack current target bounds provider absent".into())
+    }
     fn recovery_impact(
         &mut self,
         _: &mut crate::resident_states::Session,

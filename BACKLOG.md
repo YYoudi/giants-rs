@@ -339,11 +339,24 @@ sample comparisons and 32 full selectors agree, including 2,144 ordered sample
 inputs. These controls supply already-retained nodes, affine/motion/bounds fields
 and math context; they do not prove ANM cache production or delivered attacks.
 
-Next connect the actual common ANM epoch/cache, current actor motion and bounds
-to that selector, then acquire the reached parent transition, typed target and
-impact consumers. Preserve cache reuse when sample ticks change within an epoch;
-do not replace it with independently evaluated poses or a missing-node default.
-Ordinary attack input remains disabled and the full gameplay objective stays open.
+The actual Flag8 prefix now draws its side mask from the existing executable
+gameplay stream and invokes that selector with the source actor's shared retained
+ANM cache/epoch, current affine/velocity, target finalization/model rates and the
+common current-pose bounds producer. The raw-only and accepted-target controls
+each pass both fresh entries through this prefix without supplied masks, targets,
+poses or rates. The following `Flag8RangeDecision` remains an explicit refusal;
+its completed range observation survives quarantine without granting a frame.
+The installed ANM control checks 61 nodes, unchanged epochs and 55 changed-epoch
+matrices; 1,024 varied-seed original-PC mask-prefix contexts match. TLS state is
+supplied in that native control; complete CRT startup is not established.
+
+Next acquire the reached parent's local resource-bounds/range threshold and
+typed target/action transition, then its actual animation and impact consumers.
+Do not confuse local resource dimensions with the world bounds used for sample
+distance. Preserve cache reuse when sample ticks change within an epoch; never
+substitute missing nodes, fresh poses or default actor velocities. Other target
+families without owned finalization/motion remain explicit boundaries. Ordinary
+attack input remains disabled and the full gameplay objective stays open.
 
 Current movement dependency: actual menu-owned Rippers exposed an incorrect
 target adapter (actor class/personality were used in place of state/category).

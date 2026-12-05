@@ -1,5 +1,26 @@
 # Owned cold Kabuto construction
 
+## Actual attack-range owner binding - 5 December 2026
+
+Intermediate CPU/ECS dependency only: the common menu-owned Flag8 prefix now
+uses the existing gameplay random stream, actual retained ANM caches and epoch,
+current source affine/velocity, target finalization/model rates and common world
+bounds. Raw-only and visually accepted target controls each repeat on two fresh
+entries. They reach a retained range result before the next explicit
+`Flag8RangeDecision` refusal; replay remains quarantined and scope/audio owners
+retire. Neither target identity, mask, pose nor velocity is supplied by the pilot.
+
+The installed reference-cache control checks 61 nodes; same-epoch queries retain
+the existing matrix and 55 matrices change with a new epoch. Current reference
+storage/channels remain distinct from raw hierarchy sampling. A separate 1,024
+varied-seed original-PC mask-prefix comparison executes the actual bounded RNG
+with supplied existing TLS state. It does not execute complete CRT startup.
+Prototype PS2 attribution remains unknown. The parent's resource-dimension range
+threshold, typed target/action transition and hit consumers remain open, as do
+other target families without owned field producers. Ordinary attack input stays
+disabled. No new graphical build, image or preview accompanies this dependency;
+the movement build and its Windows-input limitation below remain unchanged.
+
 ## Actual-target navigation dependency - 5 December 2026
 
 Testable source build `866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6`, GNU SHA256
