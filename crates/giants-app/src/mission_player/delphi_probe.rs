@@ -92,7 +92,7 @@ pub(crate) struct State {
     ground_visible: u32,
     ground_settled: u32,
     ground_look_steps: u32,
-    reported_draws: Vec<giants_game::resident_states::Id>,
+    reported_draws: Vec<(giants_game::resident_states::Id, u32)>,
     pub done: bool,
 }
 impl State {
@@ -100,25 +100,33 @@ impl State {
         &mut self,
         id: giants_game::resident_states::Id,
         class: i32,
-        position: [f32; 3],
-        matrix: [f32; 16],
-        vertices: &[[f32; 3]],
+        frame: &giants_game::smoke_particle_draw::Frame,
         eye: Option<[f32; 3]>,
     ) {
-        if self.reported_draws.contains(&id) {
+        let count = if let Some((_, count)) = self
+            .reported_draws
+            .iter_mut()
+            .find(|(actor, _)| *actor == id)
+        {
+            *count += 1;
+            *count
+        } else {
+            self.reported_draws.push((id, 0));
+            0
+        };
+        if !count.is_multiple_of(16) {
             return;
         }
-        self.reported_draws.push(id);
         let mut bounds = [[f32::INFINITY; 3], [f32::NEG_INFINITY; 3]];
-        for vertex in vertices {
+        for vertex in &frame.positions {
             for axis in 0..3 {
                 bounds[0][axis] = bounds[0][axis].min(vertex[axis]);
                 bounds[1][axis] = bounds[1][axis].max(vertex[axis]);
             }
         }
         println!(
-            "delphi_slide_draw_observed actor={id:?} class={class} position={position:?} translation={:?} local_bounds={bounds:?} eye={eye:?} submitted_geometry_only=true",
-            [matrix[3], matrix[7], matrix[11]]
+            "delphi_slide_draw_observed actor={id:?} sample={count} class={class} position={:?} matrix={:?} local_bounds={bounds:?} profiles={:?} eye={eye:?} submitted_geometry_only=true",
+            frame.position, frame.matrix, frame.profiles
         );
     }
     pub fn commands(&mut self, ticket: u64) -> Result<Option<Commands>, String> {

@@ -188,8 +188,16 @@ impl Effects {
                     .get(id)
                     .and_then(|a| a.construction_fields.as_ref())
                     .ok_or("born slide particle fields absent")?;
+                let terrain = &active.payload.world.as_ref().map_err(Clone::clone)?.terrain;
+                let ground = giants_game::terrain_queries::StaticTerrainQuery::new(
+                    terrain,
+                    1. / terrain.spacing,
+                    giants_game::arithmetic::Precision::Double53,
+                )?
+                .sample([fields.position[0], fields.position[1]])?
+                .height;
                 println!(
-                    "mission_delphi_slide_particle_born ticket={} frame={number} actor={id:?} class={} position={:?}",
+                    "mission_delphi_slide_particle_born ticket={} frame={number} actor={id:?} class={} position={:?} terrain_height={ground}",
                     active.ticket, fields.class, fields.position
                 );
             }

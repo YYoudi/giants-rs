@@ -389,9 +389,7 @@ fn delphi_motion(
                                 probe.report_slide_draw(
                                     draw.id,
                                     draw.geometry.class,
-                                    draw.frame.position,
-                                    draw.frame.matrix,
-                                    &draw.frame.positions,
+                                    &draw.frame,
                                     scene.camera_origin,
                                 );
                             }
