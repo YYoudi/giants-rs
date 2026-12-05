@@ -51,10 +51,10 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
     }
     target_class()?;
     if let Ok(mode) = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB")
-        && (!matches!(mode.as_str(), "1" | "hold") || target_class()? != Some(230))
+        && (!matches!(mode.as_str(), "1" | "hold" | "held-combat") || target_class()? != Some(230))
     {
         return Err(
-            "grab capture requires actual class230 and hold or completed-throw endpoint".into(),
+            "grab capture requires actual class230 and hold, completed-throw or held-combat endpoint".into(),
         );
     }
     if std::env::var_os("GIANTS_MISSION_RIPPER_WAIT_FAILED_SHOT").is_some()
@@ -103,6 +103,7 @@ pub(super) struct Input {
 #[derive(Default)]
 pub(super) struct Navigation {
     grab_seen: bool,
+    held_source: Option<giants_game::resident_states::Id>,
     throw_seen: Option<u32>,
     player_death_reported: bool,
     recharging: bool,
@@ -147,8 +148,12 @@ pub(super) fn input(
     let position = state.mission_snapshot().0;
     let snapshot = runtime.ripper_input_snapshot(ticket, position, target_class()?)?;
     let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
-    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold"));
+    let held_combat = grab_mode.as_deref() == Some("held-combat");
+    let grab = matches!(grab_mode.as_deref(), Some("1" | "hold" | "held-combat"));
     navigation.grab_seen |= snapshot.player_held;
+    if let Some(source) = snapshot.held_source {
+        navigation.held_source = Some(source);
+    }
     if grab
         && navigation.grab_seen
         && snapshot.player_throw.is_some()
@@ -171,7 +176,7 @@ pub(super) fn input(
     let lethal_boundary =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_LETHAL_BOUNDARY").as_deref() == Ok("1");
     let death = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
-    let pistol = pistol || lethal_boundary || death;
+    let pistol = pistol || lethal_boundary || death || held_combat;
     let routed = retreat || close || hit || pistol;
     let chase =
         routed || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CHASE").as_deref() == Ok("1");
@@ -253,7 +258,17 @@ pub(super) fn input(
         // Read-only endpoints over ordinary consumers. No damage, impact or
         // availability is supplied by selecting a diagnostic capture target.
         capture: if grab {
-            if grab_mode.as_deref() == Some("hold") {
+            if held_combat {
+                navigation.held_source.is_some()
+                    && !snapshot.player_held
+                    && state.ripper_held_source().is_none()
+                    && snapshot
+                        .death
+                        .is_some_and(|(id, _, marked, failed, retired)| {
+                            Some(id) == navigation.held_source && marked && retired && !failed
+                        })
+                    && state.remaining_health() > 0.
+            } else if grab_mode.as_deref() == Some("hold") {
                 snapshot.player_held
             } else {
                 navigation.throw_seen.is_some_and(|at| step >= at + 120)
@@ -364,7 +379,13 @@ pub(super) fn input(
         input.fire = pistol
             && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
             && !(death && snapshot.death.is_some())
-            && if death {
+            && if held_combat {
+                snapshot.player_held
+                    || (navigation.held_source.is_none()
+                        && snapshot
+                            .target_health
+                            .is_some_and(|(damage, limit)| damage < limit * 0.5))
+            } else if death {
                 true
             } else if lethal_boundary {
                 snapshot.unsupported_lethal.is_none()
@@ -391,7 +412,9 @@ pub(super) fn input(
             None
         };
         let camera = state.subjective_inputs().0;
-        let aim = if let Some(waypoint) = waypoint {
+        let aim = if held_combat && snapshot.player_held {
+            snapshot.target.unwrap_or(target)
+        } else if let Some(waypoint) = waypoint {
             waypoint
         } else if chase
             || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_CONTINUATION").as_deref() == Ok("1")
