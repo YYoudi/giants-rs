@@ -71,7 +71,22 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Current NPC candidate `50fe19e` connects the actual state0 no-shot surface owner
+Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
+world-lock pose in ordinary enemy projectile scenes. Eight supplied native
+candidate-branch controls and 1,163 synthetic checks pass; exact GNU and rendered
+receipts are in OWNED_NPCS.md. Story1 observes projectiles advancing during a real
+hold, same-large-Ripper throw injury25, pistol death, core retirement and one clean
+entity menu return. Its full verdict is false: another classic Ripper's held-Mecc
+kind3 adapter and one actual NPC target ownership profile remain refused. Acquire
+the actual parent/field/receiver contracts before relaxing either guard. The Wife
+passes two deaths/core retirements/menu cycles without actor quarantine on the
+same executable; no Mecc injury is observed in this particular regression. Its
+audio assets reach zero, but both releases report pending=true. Preserve these
+limits and the older reciprocal-injury receipts separately. Full death FX skip,
+health-item primary/rendering, other maps/recipients, Windows input and native
+fidelity remain open. No mission flow or competing preview download is introduced.
+
+Earlier candidate `50fe19e` connects the actual state0 no-shot surface owner
 to the same positive enemy-shot contact path, with no invented health/FX. Exact
 GNU receipt and failed rendered controls are in OWNED_NPCS.md. Story1 observes
 four previously refused state0 contacts, zero projectile quarantines and actual
