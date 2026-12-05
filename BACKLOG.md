@@ -42,12 +42,20 @@ the living Ripper, real pistol injury/blood and Mecc health100. All five Story2
 scenario declaration/binding controls pass; this is not all-world live coverage.
 OWNED_NPCS.md pins the exact build and supplied-command boundaries.
 
-**Next ordinary acceptance:** traverse the RoadHome starting collision scene
-with the actual carried-wife/control owners, then verify its Ripper encounter
-and the remaining declared maps rather than rare fragments. Both terrain-only
-and separate local collision-bound pilots stall before the encounter. Retain
-these as failed navigation controls, not AI passes; the route experiment is
-outside this delivery. Do not remove collision owners or force player/NPC poses.
+RoadHome coverage `2ed71b8`: a source-destination departure pilot traverses the
+actual starting support without changing collision or carried-wife ownership.
+Two complete encounters now pass movement, four enemy launches, reciprocal
+player/NPC damage, two deaths/core retirements and menu/re-entry, with zero
+entities/audio assets or pending audio at both returns and no actor quarantine.
+The supplementary inspected encounter shows the carried wife and an injured
+Mecc outside the structure. Earlier terrain-only/collision-bound pilots remain
+failed navigation controls. OWNED_NPCS.md pins receipts and boundaries.
+
+**Next ordinary acceptance:** verify High Village and the remaining authored
+Ripper maps in the ordinary runtime. Resolve a missing platform/collision owner
+only when the actual encounter requires it; do not return to rare fragments or
+replace a provider with empty geometry. Keep carried-wife/collision owners and
+the source mission flow intact. No forced player/NPC pose or collider removal.
 Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.

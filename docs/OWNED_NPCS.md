@@ -9,6 +9,47 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### RoadHome encounters with the carried wife, 5 December 2026
+
+Revision `2ed71b88b07f7623089ef9a699a1556fecb60d55`, GNU executable SHA256
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+verifies the existing ordinary Ripper and carried-Mecc consumers on RoadHome.
+The failed earlier pilots were aiming through the underside of an actual
+support building. A read-only frame inspection shows that collision scene and
+the retained carried load; it does not establish an NPC encounter. The corrected
+supplied-player pilot follows the actual authored return destination until
+outside its initial support bounds, then resumes the ordinary Ripper pursuit.
+No collider, player/NPC pose, carried actor, damage or mission state is changed.
+This changes diagnostic commands, not ordinary admission or gameplay behavior.
+
+A separate two-session encounter/death/retirement/menu-re-entry control exits 0
+in 77.109 seconds. Both sessions admit their own seven class73/one class230
+owners, and class73 actors 174 and 175 move horizontally more than five units.
+Four actual enemy projectiles launch. Pistol shot 11 kills actor 174 at step 2251
+on ticket 1; fresh ticket 3 kills its actor 174 with shot 13 at step 2382. Both
+corpse cores retire one resident, 88 payload bytes and three registrations.
+Ticket 3 receives an actual 25-point melee hit and a 10-point projectile hit,
+with canonical damage and controller responses copied while carrying the wife.
+Both returns leave zero entities/audio assets with no pending audio. No Ripper
+actor is quarantined. The final mission-selection image is inspected.
+
+A separate bounded inspection on this same binary exits 0 in 32.797 seconds:
+it observes the real building departure, a pistol death and an actual 10-point
+enemy projectile injury. Its inspected image shows the carried wife, free Mecc
+at health90 and the Rippers outside the building. This is supplementary scene
+evidence; its inspection endpoint is explicitly not encounter acceptance and
+does not replace the complete two-session control above. The earlier failed
+navigation receipts remain failed. Full death FX/items, all actors' behavior,
+mission completion and native fidelity remain separate.
+
+Normal menu: Preview tools -> Browse all missions -> Mecc Story2 -> The Road
+Home. Leave the starting structure toward the mission destination, then
+approach the declared Rippers. Use configured movement, right mouse thrust,
+Space boost and left mouse pistol. No NPC activation flag is required. These
+checks supply player/menu commands and do not establish Windows-input gameplay.
+The related prototype PS2 `MeccPhysicsExApplyLocation` navigation key remains
+unknown; the inspection acquires no PC routine or new attribution.
+
 ### Authored Story2 encounter coverage, 5 December 2026
 
 The ordinary component already follows each selected scenario's declarations;
@@ -45,8 +86,8 @@ No NPC activation flag is required. RoadHome's first navigation control stalls
 at an actual collision owner; it is a failed supplied-player route, not a passed
 encounter or a demonstrated Ripper AI failure. A separate local collision-bound
 route experiment also stalls before the encounter and remains outside this
-delivery. Both failed receipts are retained; RoadHome still requires a traversed
-ordinary approach and encounter. Preserve the actual carried-wife load, collision
+delivery. Both failed receipts are retained; the later RoadHome delivery above
+addresses the supplied approach and encounter. Preserve the actual carried-wife load, collision
 and control owners while diagnosing this limit; do not remove a collider or
 force a player/NPC pose to reach the target.
 No native-function acquisition or new prototype PS2 attribution is made here.

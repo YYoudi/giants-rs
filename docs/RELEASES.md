@@ -1,5 +1,19 @@
 # Preview releases and milestone integration
 
+## RoadHome Ripper encounter coverage - 5 December 2026
+
+Revision `2ed71b8`, GNU executable
+`b7029f6683d79d0d588224ad4e04d3630ac77eca67b7e57505f9dabe5ba684b2`,
+passes two complete RoadHome movement/attack/reciprocal-damage/pistol-death/
+corpse-retirement/menu-re-entry sessions with the actual carried-wife owner.
+Both returns leave zero entities/audio assets and no pending audio or Ripper
+quarantine. A separate inspected scene shows the wife, injured Mecc and Rippers
+after leaving the starting structure. The supplied pilot uses the actual return
+destination to leave its support, without changing ordinary gameplay, collision
+or mission state. Earlier failed navigation controls remain failed. OWNED_NPCS.md
+records exact receipts and the distinction between scene inspection, encounter
+acceptance and Windows input. No preview package or new attribution is claimed.
+
 ## Starving! Ripper encounter coverage - 5 December 2026
 
 Revision `6b4aba5` extends only the guarded supplied-player diagnostic to the
@@ -10,7 +24,7 @@ re-entry sessions, with zero quarantined Rippers and zero remaining entities,
 audio assets or pending audio at both returns. A separate inspected encounter
 image shows the living Ripper and actual pistol injury/blood. OWNED_NPCS.md pins
 the source/build, ordinary menu, separate populations and supplied-input limits.
-RoadHome navigation remains unverified after two failed local pilot approaches;
+At this earlier milestone RoadHome remained unverified after two failed pilot approaches;
 its experimental collision-bound route is outside this delivery. No native
 acquisition, new attribution, mission completion or preview package is claimed.
 
