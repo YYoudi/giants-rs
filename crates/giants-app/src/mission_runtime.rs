@@ -2092,6 +2092,14 @@ impl Runtime {
             .active
             .as_ref()
             .filter(|a| a.ticket == ticket && a.owned_mecc.is_none())?;
+        if let Some(campaign) = a.campaign.as_ref().and_then(|c| c.as_ref().ok())
+            && !campaign.program.death_targets.is_empty()
+        {
+            return Some(format!(
+                "Objectives: {} / {}\nDestroy the marked buildings.",
+                campaign.progress.counter, campaign.program.required
+            ));
+        }
         let npc = a.payload.npcs.as_ref().ok()?.as_ref()?;
         let player = a
             .resident_states
