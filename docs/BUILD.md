@@ -3,8 +3,23 @@
 The installed `source_kabuto_` App controls below now include bounded initial
 idle frames and the common menu owner's idle -> turn/look/walk -> release ->
 cleanup -> fresh-entry sequence. They retain source frame receipts and refuse
-the first unsupported step renderer; ordinary gameplay admission, real hardware
-input, dynamic GPU output and longer idle/target continuations remain unverified.
+the first unsupported step renderer when absent. The installed projection-asset
+control additionally earns 274 forward cycles before the required impact refuses
+cycle 275, retaining that failure and retiring its assets. This current-frame
+diagnostic does not validate native retained-queue/fading behavior. Ordinary
+gameplay admission, real hardware input, dynamic GPU output and longer
+idle/target continuations remain unverified.
+
+The optional positive-mode foot-contact comparison requires a private,
+identity-bound `GIANTS_KABUTO_CONTACT_CONTROL` fixture:
+
+```powershell
+cargo test --locked -p giants-game installed_kabuto_step_contact_matches_original --target x86_64-pc-windows-gnu -- --ignored
+```
+
+It compares 256 original-PC calls with supplied ground planes and recording impact
+endpoints. It excludes the zero-mode path, impact actor creation, native terrain
+query and device rendering. Keep its inputs and reports private.
 
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:

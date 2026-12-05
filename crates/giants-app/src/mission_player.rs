@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 mod controller;
 pub(crate) mod jet;
 mod kabuto;
+pub(crate) mod kabuto_steps;
 pub(crate) mod ripper_probe;
 pub(crate) mod route_probe;
 pub(crate) use controller::Controller;
@@ -28,9 +29,15 @@ impl bevy::app::Plugin for Plugin {
             .add_message::<crate::mission_buildings::ordinary::Pose>()
             .init_resource::<State>()
             .init_resource::<kabuto::Input>()
+            .init_resource::<kabuto_steps::State>()
             .add_systems(
                 Update,
-                (kabuto::update, sync, controller::update)
+                (
+                    kabuto_steps::update,
+                    kabuto::update,
+                    sync,
+                    controller::update,
+                )
                     .chain()
                     .in_set(PlayerUpdate)
                     .after(crate::mission_environment::EnvironmentUpdate)

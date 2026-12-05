@@ -85,6 +85,7 @@ pub mod kabuto_resource_phase;
 pub mod kabuto_resource_timers;
 pub mod kabuto_resources;
 pub mod kabuto_size;
+pub mod kabuto_step_contact;
 pub mod kabuto_step_draw;
 pub mod kabuto_submission;
 pub mod kabuto_texture;

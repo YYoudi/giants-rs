@@ -1161,7 +1161,7 @@ impl Runtime {
                 .map_err(Clone::clone)?;
             entry.camera.as_ref().map_err(Clone::clone)?;
             entry.validate_world()?;
-            return Err("Kabuto ordinary controls still require foot-contact rendering/effects, material device routing and remaining idle/target continuations".into());
+            return Err("Kabuto ordinary controls still require retained foot-draw queue/render validation, contact impact creation, material device routing and remaining idle/target continuations".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -4418,8 +4418,9 @@ mod tests {
                         };
                         let mut primary = |id,cue| audio.borrow_mut().enqueue_owner(id,cue);
                         let mut draw = |_| Err("required foot renderer unavailable in bounded source entry control".into());
+                        let mut contact=|_:giants_game::animation_event_dispatch::Actor<'_>,_,_|Err("required foot contact continuation unavailable in bounded menu control".into());
                         let mut events = kabuto::AnimationEvents {
-                            owner, primary:&mut primary, profile:&profile, draw:&mut draw,
+                            owner, primary:&mut primary, profile:&profile, draw:&mut draw,contact:&mut contact,
                         };
                         let initial=runtime.active.as_ref().unwrap().resident_states.get(owner).unwrap().construction_fields.as_ref().unwrap().clone();
                         for step in 0..44 {

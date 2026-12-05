@@ -77,6 +77,8 @@ pub struct Actor<'a> {
     pub fields: &'a crate::actor_fields::Fields,
     pub references: &'a [crate::procedural_aim::Matrix],
     pub affine: Option<crate::actor_affine::Cache>,
+    /// Actual current ANM model rates when supplied by the owning phase.
+    pub model: Option<[f32; 4]>,
 }
 /// Ordered world effects. Successful handling acknowledges the requested
 /// service only; queued audio is not device playback. Required effects refuse

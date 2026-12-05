@@ -1,5 +1,32 @@
 use super::*;
 
+/// Safe world event backends cannot mutate Session payloads during this ANM
+/// pass. Retain its real current state, then evaluate the size helper lazily
+/// after ContactBegin, instead of asking the device/audio backend for a size.
+struct EventBackend<'a> {
+    owner: Id,
+    payload: &'a [u8],
+    world: &'a mut dyn crate::animation_event_dispatch::Services,
+}
+impl crate::animation_event_dispatch::Services for EventBackend<'_> {
+    fn execute(
+        &mut self,
+        actor: crate::animation_event_dispatch::Actor<'_>,
+        request: crate::animation_event_dispatch::Request,
+    ) -> Result<(), String> {
+        if actor.owner != self.owner {
+            return Err("Kabuto event owner changed during ANM".into());
+        }
+        self.world.execute(actor, request)
+    }
+    fn contact_scalar(&mut self, owner: Id) -> Result<f32, String> {
+        if owner != self.owner {
+            return Err("Kabuto event gain owner changed during ANM".into());
+        }
+        crate::kabuto_size::camera_gain(self.payload)
+    }
+}
+
 impl Session {
     pub(crate) fn advance_kabuto_animation_gravity(
         &mut self,
@@ -62,6 +89,15 @@ impl Session {
         {
             return Err("Kabuto ANM physical cache differs from payload".into());
         }
+        let event_payload = events.as_ref().map(|_| payload.to_vec());
+        let mut event_backend = events.map(|world| EventBackend {
+            owner,
+            payload: event_payload.as_deref().unwrap(),
+            world,
+        });
+        let events = event_backend
+            .as_mut()
+            .map(|b| b as &mut dyn crate::animation_event_dispatch::Services);
         let mut fields = actor
             .construction_fields
             .as_ref()

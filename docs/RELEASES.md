@@ -2,6 +2,15 @@
 
 ## Kabuto source continuation - 5 December 2026
 
+Further source-only work connects installed footprint images, projected terrain
+geometry and owned Bevy mesh/material assets. The contact gain comes from the
+current owner; its positive-mode kernel agrees with 256 original-PC supplied
+ground/impact controls. A longer installed CPU asset control earns 274 source
+cycles before required impact creation refuses cycle 275. It verifies retained
+failure state, replay quarantine and asset retirement. Native queue/fading,
+dynamic GPU output, ordinary input and startup admission remain unverified.
+This checkpoint does not change the preview, gallery or main build.
+
 The menu-owned source driver now resolves the actual no-target continuation after
 held-reference handling before completing an idle frame. Bounded installed
 controls run idle, turn/look/walk, release, completed-owner cleanup and fresh

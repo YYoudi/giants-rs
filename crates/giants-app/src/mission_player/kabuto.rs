@@ -113,7 +113,7 @@ pub(super) fn update(world: &mut World) {
                 }).map_err(str::to_owned)?;
                 let profile=input.profile.as_ref().ok_or("Kabuto event profile not prepared")?
                     .as_ref().map_err(Clone::clone)?;
-                world.resource_scope(|world,mut runtime:Mut<crate::mission_runtime::Runtime>| {
+                world.resource_scope(|world,mut steps:Mut<super::kabuto_steps::State>| world.resource_scope(|world,mut meshes:Mut<Assets<Mesh>>| world.resource_scope(|world,mut runtime:Mut<crate::mission_runtime::Runtime>| {
                     crate::mission_audio::with_actor_stops(world,ticket,|audio| {
                         let audio=std::cell::RefCell::new(audio);
                         let mut sound=|session:&giants_game::resident_states::Session,id,kind,cue|match kind {
@@ -121,15 +121,15 @@ pub(super) fn update(world: &mut World) {
                             giants_game::kabuto_action_select::Sound::Start=>audio.borrow_mut().start_owner(session,id,cue),
                         };
                         let mut primary=|id,cue|audio.borrow_mut().enqueue_owner(id,cue);
-                        // This remains a required device/world service. Do not
-                        // acknowledge a packet merely to keep the actor moving.
-                        let mut draw=|_|Err("Kabuto foot projection renderer not connected".into());
+                        let target=std::cell::RefCell::new((&mut *steps,&mut *meshes));
+                        let mut draw=|packet| {let mut target=target.borrow_mut();let (steps,meshes)=&mut *target;steps.draw(ticket,owner,meshes,packet)};
+                        let mut contact=|actor:giants_game::animation_event_dispatch::Actor<'_>,kind,scalar|target.borrow().0.contact(actor,kind,scalar);
                         let mut events=crate::mission_runtime::kabuto::AnimationEvents {
-                            owner,primary:&mut primary,profile,draw:&mut draw,
+                            owner,primary:&mut primary,profile,draw:&mut draw,contact:&mut contact,
                         };
                         runtime.advance_kabuto(ticket,command,step as f32,1.,false,&mut sound,&mut events)
                     })
-                })
+                })))
             })();
             if let Err(error)=result {
                 error!("mission_kabuto_input_refused ticket={ticket} error={error} ready_not_synthesized=true");

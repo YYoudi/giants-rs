@@ -453,6 +453,11 @@ pub(crate) struct AnimationEvents<'a> {
     pub primary: &'a mut dyn FnMut(Id, u32) -> Result<(), String>,
     pub profile: &'a giants_game::kabuto_step_draw::Profile,
     pub draw: &'a mut dyn FnMut(giants_game::kabuto_step_draw::Packet) -> Result<(), String>,
+    pub contact: &'a mut dyn FnMut(
+        giants_game::animation_event_dispatch::Actor<'_>,
+        u32,
+        f32,
+    ) -> Result<(), String>,
 }
 impl giants_game::animation_event_dispatch::Services for AnimationEvents<'_> {
     fn execute(
@@ -480,6 +485,9 @@ impl giants_game::animation_event_dispatch::Services for AnimationEvents<'_> {
                     .profile
                     .prepare(world, *reference, actor.fields.scale)?;
                 (self.draw)(packet)
+            }
+            giants_game::animation_event_dispatch::Request::ContactFinish { kind, scalar } => {
+                (self.contact)(actor, kind, scalar)
             }
             request => Err(format!(
                 "Kabuto animation event world service not connected: {request:?}"

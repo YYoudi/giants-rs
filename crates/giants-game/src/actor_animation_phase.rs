@@ -106,6 +106,7 @@ impl Pipeline<'_> {
                 &mut self.random,
                 events,
                 sample.affine,
+                Some(sample.model),
             )?;
             references = Some(matrices.to_vec());
         }

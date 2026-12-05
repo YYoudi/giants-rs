@@ -131,7 +131,7 @@ impl Bank {
         contexts: &mut Pool<Id>,
         random: &mut Random,
     ) -> Result<u32, String> {
-        self.dispatch_with_events(input, contexts, random, None, None)
+        self.dispatch_with_events(input, contexts, random, None, None, None)
     }
     pub fn dispatch_with_events(
         &mut self,
@@ -140,6 +140,7 @@ impl Bank {
         random: &mut Random,
         mut services: Option<&mut dyn crate::animation_event_dispatch::Services>,
         affine_cache: Option<crate::actor_affine::Cache>,
+        model: Option<[f32; 4]>,
     ) -> Result<u32, String> {
         let Input {
             owner,
@@ -245,6 +246,7 @@ impl Bank {
                                 fields,
                                 references,
                                 affine: affine_cache,
+                                model,
                             },
                             request,
                         )?;

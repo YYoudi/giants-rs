@@ -331,6 +331,40 @@ impl Camera {
 }
 
 impl Runtime {
+    pub(crate) fn kabuto_step_resources(
+        &self,
+        ticket: u64,
+        owner: super::ActorId,
+    ) -> Result<
+        (
+            std::sync::Arc<giants_game::scene_resources::SceneResources>,
+            &giants_formats::gti::Terrain,
+        ),
+        String,
+    > {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto foot resources ticket absent")?;
+        if active.player_owner()? != owner
+            || active
+                .resident_states
+                .kabuto_group(owner)
+                .is_none_or(|g| g.cleaned_up())
+        {
+            return Err("Kabuto foot resources owner absent or foreign".into());
+        }
+        Ok((
+            active.payload.plan.resources().clone(),
+            active
+                .payload
+                .packet
+                .terrain
+                .as_ref()
+                .ok_or("Kabuto foot terrain absent")?,
+        ))
+    }
     pub(crate) fn kabuto_input_source(&self) -> Option<(u64, super::ActorId, std::path::PathBuf)> {
         let active = self.active.as_ref()?;
         let prepared = active.payload.kabuto.as_ref().ok()?.as_ref()?;

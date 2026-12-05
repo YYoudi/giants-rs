@@ -1,5 +1,20 @@
 # Owned cold Kabuto construction
 
+Current intermediate dependency: the menu-owned source driver now reaches its
+first foot contacts using the installed texture and real Bevy mesh/material assets.
+The positive-mode contact continuation consumes current references, model rates,
+terrain and owner size gain; 256 original-PC controls agree with its bounded kernel.
+Ground and impact endpoints are supplied in that native comparison.
+
+An installed CPU asset control completes 274 forward-input cycles with current
+body/camera and 121 projection submissions, then refuses required impact creation
+at cycle 275. Replay stays quarantined and owned assets retire. These are supplied
+cycles at 120 Hz, not a rendered or keyboard-driven session. The diagnostic batch
+does not establish native retained-queue/fading semantics or GPU output. All four
+native initializer requirements remain pending; normal menu admission and the
+published Windows preview are unchanged. Next connect the actual impact and
+retained draw consumers before ordinary graphical/input acceptance.
+
 Source checkpoint, 5 December 2026: the ordinary mission owner retains the input,
 physical/animation driver and current body/camera. The acquired no-target policy
 after the held-reference handoff now resolves its actual selection/commit before

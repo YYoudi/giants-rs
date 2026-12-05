@@ -112,8 +112,23 @@ cycles and twenty released-input cycles, then retires and enters a fresh owner;
 this bounded 44-cycle sequence passes on both tickets. The replay guard preserves
 the earned idle-frame receipt. These are source controls, not OS input or GPU proof.
 
-**Next ordinary blocker:** connect the actual footprint device consumer and
-required contact effects to walk past the first step event. Longer idle variations
+The next source checkpoint connects actual installed footprint texture, Bevy
+mesh/material assets and static terrain projection to the existing owner. The
+contact continuation reads current animation model rates, reference matrices and
+the owner's size gain instead of a supplied constant. Its positive-mode kernel
+matches 256 original-PC controls with supplied ground/impact endpoints.
+
+A longer installed source control completes 274 supplied forward-input cycles
+with current body/camera and 121 projection submissions. Cycle 275 requires real
+contact impact creation and is refused, retaining its prefix and quarantining
+replay. Owned projection assets are released after the control. This is CPU asset
+evidence only: the current-frame diagnostic batch does not establish the native
+retained queue, fading, device output or ordinary controls. The failed initial
+600-cycle attempt remains private evidence of this boundary.
+
+**Next ordinary blocker:** connect required contact impact creation and the actual
+retained footprint queue/submission consumer, then verify dynamic rendering.
+Longer idle variations
 and nonempty target continuations still refuse at their actual boundaries.
 Camera/controls, continuous play, pause, return and re-entry need ordinary
 graphical/hardware validation. All four native initializer requirements remain
