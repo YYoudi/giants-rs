@@ -52,10 +52,44 @@ fn same_static_platform_projection(
                     || x.bounds.max != y.bounds.max
                     || a.mesh.triangles != b.mesh.triangles
                 {
+                    eprintln!(
+                        "mission_ripper_platform_changed initial_id={} current_id={} initial_class={} current_class={} initial_state={} current_state={} initial_flags={:#x} current_flags={:#x} initial_collision={:#x} current_collision={:#x} bounds_changed={} geometry_changed={} initial_triangles={} current_triangles={} provider_acknowledged=false",
+                        x.id,
+                        y.id,
+                        a.class,
+                        b.class,
+                        a.state,
+                        b.state,
+                        x.object_flags,
+                        y.object_flags,
+                        x.collision_flags,
+                        y.collision_flags,
+                        x.bounds.min != y.bounds.min || x.bounds.max != y.bounds.max,
+                        a.mesh.triangles != b.mesh.triangles,
+                        a.mesh.triangles.len(),
+                        b.mesh.triangles.len()
+                    );
                     return false;
                 }
             }
-            _ => return false,
+            (a, b) => {
+                eprintln!(
+                    "mission_ripper_platform_population_changed initial_next={:?} current_next={:?} provider_acknowledged=false",
+                    a.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    )),
+                    b.map(|p| (
+                        p.mesh.fields.id,
+                        p.class,
+                        p.state,
+                        p.mesh.fields.collision_flags
+                    ))
+                );
+                return false;
+            }
         }
     }
 }
