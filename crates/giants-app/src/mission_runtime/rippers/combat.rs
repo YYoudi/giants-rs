@@ -11,6 +11,9 @@ pub(in crate::mission_runtime) trait Services:
     MeccEnemyHitServices + giants_game::actor_retirement::Services
 {
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String>;
+    fn radial_cross_context(&self, _: &Session) -> Result<bool, String> {
+        Err("radial context requires the actual process owner".into())
+    }
     fn preflight_held_player(&mut self, _: &Session, _: Id, _: Id, _: u64) -> Result<(), String> {
         Err("actual held-player controller unavailable".into())
     }
@@ -221,6 +224,16 @@ impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::
             );
         }
         Ok(())
+    }
+    fn radial_cross_context(&self, session: &Session) -> Result<bool, String> {
+        if session.get(self.owner).is_none() {
+            return Err("radial controlled owner absent".into());
+        }
+        self.guard_binding.as_ref().map_err(Clone::clone)?;
+        self.globals
+            .as_ref()
+            .ok_or("radial process owner absent")?
+            .radial_cross_context(self.owner.ticket())
     }
     fn world_suppressed(&mut self, session: &Session) -> Result<bool, String> {
         self.shared_world_suppressed(session)
