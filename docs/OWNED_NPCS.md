@@ -9,7 +9,59 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
-### Authored action1 path, runtime connection under validation
+### Ordinary authored Ripper path delivery, 5 December 2026
+
+Runtime `9fbc24becf68019105a7842cd58eccdc42a9d081` includes main `04292648`.
+Windows GNU executable SHA256:
+`3e47628e9c41968ebb3ba0f80d1d9c55161adb626cd3a827c36a1df375e31260`.
+Its 87.813-second rendered A Boy Called Timmy control passes the bounded chase
+endpoint. Fifteen completed large-Ripper samples show 142.10260 horizontal units
+of movement after the first post-alignment sample, modes20/21/22 then65, and ten
+actual class232 launches, with no living-actor quarantine. The saved frame was
+inspected: ordinary Mecc and village are drawn, but buildings obscure the NPC.
+The image alone does not establish visible NPC movement or reciprocal combat.
+Nine shots stop at still-unported declared contacts; no player injury, NPC death,
+retirement or menu/re-entry is established by this particular control. Its full
+goal verdict remains false. These limits do not disable the ordinary actors.
+
+A separate 125.797-second Story1 partial-pistol control passes on this exact
+binary. It reaches the actual class230 hit callback (damage 0 to 12, 38 blood births)
+after path movement and sixteen enemy launches, with no living-actor quarantine.
+Its inspected frame visibly draws the large Ripper, nearby classic Rippers and
+blood. A stripped display copy is pinned in the dashboard gallery. Model
+shading/deformation and scenery clipping remain visibly incomplete. This is
+player-to-NPC injury only: no player injury, NPC death or re-entry is established
+by this control, and fifteen failed declared-contact shots remain retained.
+
+The same executable also passes a 200.906-second The Wife regression: two
+actual free class230 partial-pistol deaths, two core corpse retirements and two
+menu releases with zero remaining entities/audio assets. Three enemy projectiles
+launch; a class232 hit on the second entry changes actual Mecc damage from 0 to 20
+and updates controller recoil. The final inspected image is the selection menu,
+not a death frame. The first audio return reports pending=false, the second
+pending=true with zero assets; do not describe both as an empty pending queue.
+The Wife receipt observes ranged attacks, not horizontal NPC movement, and does
+not supply the missing reciprocal action1 encounter.
+
+Test from the ordinary menu: Preview tools > Browse all missions > Mecc Story1 >
+A Boy Called Timmy. The authored large Ripper follows its declared village route
+and selects its acquired attack transitions. Use configured movement (default
+WASD), mouse look, right mouse thrust, Space boost and left mouse pistol;
+Escape returns to the menu. The Wife remains available under Mecc Story2.
+No script or environment variable activates these NPCs. Diagnostic runs supply
+normal player/menu commands only, and are not Windows keyboard/mouse evidence.
+The downloadable .12.05.1 preview remains a separately identified older build;
+merging source does not update that download.
+
+The combined workspace passes 1,159 synthetic tests, with 337 installed controls
+ignored; strict workspace/all-target Clippy and 45 Python controls pass. The
+separate installed current-frame test also passes repeated-sample/RNG checks.
+Fresh prototype PS2 candidates and PC aliases are recorded below: no new
+attribution is confirmed, and no PS2 signature or layout is imported. The complete
+Ripper goal remains open for reciprocal action1 combat/death/re-entry, actual
+declared-contact consumers, remaining maps, full effects and native fidelity.
+
+### Action1 acquisition and historical failed controls
 
 `ripper_path_curve` reconstructs the acquired static class1052 curve builder and
 the position-only Ripper sampler. Private controls execute the exact PC builder
@@ -30,12 +82,12 @@ supplied by cold construction.
 
 The ordinary Ripper driver now connects this source curve through action1's
 mode0/20..22 primary, ground query, secondary, ANM and affine ordering. This
-connection is **implemented, runtime unverified** until its identified rendered
-encounter passes. Body24/group borrows the actual root; body2c retains the path
+connection has the bounded movement/firing receipt above; its complete
+reciprocal encounter remains **unverified**. Body24/group borrows the actual root; body2c retains the path
 parameter, distinct from the existing body40 group index. Path motion bypasses common physical/environment
 finalization without acknowledging either. Normal perception selects the
 class-specific pursuit transition; the separate ranged lookup uses the actual
-declared house recipients, current owned header health and real list order.
+declared house recipients, current owned header health and the partial runtime registration order.
 Missing recipients remain a refusal. A private mode0 witness permits corpse
 cleanup to release its borrowed root reference without destroying that root.
 
@@ -107,6 +159,19 @@ marked source, while the failed reaction stays failed and the shot stays owned
 until scope retirement. The two-class control checks these boundaries and
 retains the original failure. Actual declared-impact consumers remain required;
 this bookkeeping change cannot establish them.
+
+Source `e4ed45e` retains the failed contact latch but its151.531-second
+full-encounter control stops on actual player death, before NPC death or menu
+acceptance. Source `e46a2a4`, executable SHA256
+`f9680e78da91925a1550e6a827adeb8310ee699b9c95bff369f4aa9cca1a7da5`,
+then reaches the supplied chase endpoint at step2960, with actual path movement
+and class232 launches, but exits101 before saving an image: presentation reads
+an already completed shared-clock sample and republishes its house receipt.
+Both runs remain failed evidence. The ordinary producer now keys publication by
+the actual shared-clock sample and preserves the completed sample's receipt;
+the existing driver guard still prevents repeated AI/RNG/damage/services. The
+installed current-frame control repeats that real call and checks empty output
+and unchanged RNG, while new samples still require fresh house publication.
 
 The path parameter now has its own typed body2c field. Four original mode20
 scalar-flow controls preserve a separately poisoned body40 group index while
@@ -1924,7 +1989,7 @@ action1 prefix. These are supplied-service controls, not ordinary pistol, blood,
 lethal-service or rendered encounter acceptance. The direct callback still
 refuses launched projectile sources; their actual contact/hit route is required.
 Source `f9c1a63` passes1,069 workspace tests with218 ignored, seven synthetic owned
-damage checks, strict Clippy/formatting and45 Python checks. The supplied-command
+damage checks, strict Clippy/formatting and 45 Python checks. The supplied-command
 GPU refusal above does not establish an ordinary invocation of this direct
 callback or a positive damage/death result.
 
@@ -2119,7 +2184,7 @@ The local failure-producer build is source
 `ccc202f13b6266bd498cf120c0f6107cf6a03784`, executable SHA256
 `1522f83db52b53f06f64b9553e6150a2c8b69ead261974b81749ee9a2e125f70`,
 Rust1.98.0/MinGW16.2.0. Its receipt remains local. Workspace checks pass1,053
-tests with216 ignored, strict Clippy, formatting and45 Python tests. The
+tests with216 ignored, strict Clippy, formatting and 45 Python tests. The
 identity-bound failure controls pass250 original observations; the source audit
 at that commit scans1,274 reachable commits/7,116 blobs with zero findings.
 This dependency build has no new graphical or Windows-input acceptance and
@@ -2175,7 +2240,7 @@ The ordinary hit-consumer build is source
 `18316e77c19379002feb69b9d3d8c3cedc261a05`, executable SHA256
 `ac0c09121ce261730aaf9ca0b37d27fa99e8cffaabbaf5660d4f908461b87d71`,
 Rust1.98.0/MinGW16.2.0. Workspace checks pass1,054 tests with216 ignored,
-strict Clippy, formatting and45 Python tests. The source two-ticket frame control
+strict Clippy, formatting and 45 Python tests. The source two-ticket frame control
 and muted real-device voice reuse pass. The source-backed world guards remain
 unavailable; this local build is not a completed combat milestone or a published
 preview. No full encounter, Ripper death or new Windows-input acceptance follows
