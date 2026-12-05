@@ -466,12 +466,24 @@ pub(super) fn input(
                 && fuel > 10.
                 && !navigation.recharging;
             input.boost = false;
+            if distance < 6. || snapshot.player_held {
+                input.axes = Vec2::ZERO;
+            }
+            if matches!(snapshot.target_mode, Some(61..=67))
+                && let Some(range) = snapshot.target_attack_range
+            {
+                if distance < range * 0.7 {
+                    input.axes = Vec2::NEG_Y;
+                } else if distance < range * 0.9 {
+                    input.axes = Vec2::ZERO;
+                }
+            }
             if snapshot.target_mode == Some(68) {
                 input.axes = Vec2::NEG_Y;
                 input.thrust = !navigation.recharging;
             }
-            if distance < 6. || snapshot.player_held {
-                input.axes = Vec2::ZERO;
+            if navigation.recharging && !snapshot.player_held {
+                input.axes = Vec2::NEG_Y;
             }
         }
         if previous != (navigation.recharging, navigation.climbing) || step.is_multiple_of(240) {

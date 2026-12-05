@@ -1,6 +1,7 @@
 //! Read-only input-diagnostic view of the same ordinary draw submissions.
 use super::*;
 pub(crate) struct RipperInputSnapshot {
+    pub target_attack_range: Option<f32>,
     pub grab_point: Option<[f32; 3]>,
     pub player_center: Option<[f32; 3]>,
     pub player_vertical_speed: Option<f32>,
@@ -92,6 +93,9 @@ impl Runtime {
         let pistol = component.and_then(|c| c.pistol_hit_snapshot());
         let pistol_hit = pistol.map(|(id, serial, step, _)| (id, serial, step));
         Ok(RipperInputSnapshot {
+            target_attack_range: component
+                .map(|c| c.variant_attack_range_for_probe())
+                .transpose()?,
             grab_point: target_actor.and_then(|id| session.current_reference_point(id, 0).ok()),
             player_center: component
                 .and_then(|c| c.player_contact_for_probe())
