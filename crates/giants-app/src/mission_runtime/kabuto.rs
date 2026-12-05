@@ -332,6 +332,26 @@ impl Camera {
 }
 
 impl Runtime {
+    /// Actual current source listener, without the Mecc controller's mirror or
+    /// an inspection-camera/default-matrix substitution.
+    pub(crate) fn kabuto_audio_view(&self, ticket: u64) -> Option<[f32; 16]> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        if active.payload.kabuto_camera_inspection.is_some() || self.kabuto_body()?.0 != ticket {
+            return None;
+        }
+        let camera = active
+            .kabuto_resources
+            .as_ref()?
+            .as_ref()
+            .ok()?
+            .camera
+            .as_ref()
+            .ok()?;
+        camera
+            .current(&active.resident_states)
+            .then_some(camera.output.view)
+    }
+
     pub(crate) fn kabuto_impact_draws(
         &mut self,
         ticket: u64,

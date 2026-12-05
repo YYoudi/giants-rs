@@ -4541,6 +4541,8 @@ mod tests {
                             assert!(runtime.actor_audio_position(ticket+1,owner).is_none());
                             let candidate = runtime.environment_candidate()?.ok_or("menu-owned camera absent")?;
                             assert_eq!(candidate.camera_source,"kabuto_entry_world");
+                            assert_eq!(runtime.kabuto_audio_view(ticket).unwrap().map(f32::to_bits),candidate.camera.view.map(f32::to_bits));
+                            assert!(runtime.kabuto_audio_view(ticket+1).is_none());
                             assert!(candidate.eye.into_iter().all(f32::is_finite));
                         }
                         let asset=runtime.active.as_ref().unwrap().payload.world.as_ref().unwrap().clone();
