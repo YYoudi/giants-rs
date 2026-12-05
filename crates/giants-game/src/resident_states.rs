@@ -550,6 +550,12 @@ fn affine_pose_words(fields: &crate::actor_fields::Fields) -> [u32; 7] {
         fields.scale.to_bits(),
     ]
 }
+#[derive(Clone, Copy)]
+enum ReferencePhase {
+    Finalized,
+    Primary,
+    GuardSecondary,
+}
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counts {
     pub residents: usize,
@@ -3140,6 +3146,9 @@ impl Session {
             fields.configuration[1] = state.entry.parameter.to_bits();
             fields.configuration[11] = state.entry.active_limit.to_bits();
             fields.configuration[14] = state.steering.personality;
+            if state.entry.action == 2 && matches!(state.entry.mode, 85 | 86) {
+                fields.angles[0] = state.steering.heading;
+            }
             actor.state23_combat = Some(combat);
             outcome
         })();
@@ -11003,7 +11012,7 @@ impl Session {
     /// Native origin/outside-reference semantics remain distinct from a missing
     /// producer for an in-range animated slot.
     pub fn current_reference_point(&self, id: Id, index: i32) -> Result<[f32; 3], String> {
-        self.reference_point_at(id, index, false)
+        self.reference_point_at(id, index, ReferencePhase::Finalized)
     }
     /// A primary may read its previous finalization's affine before common
     /// motion. This is not permission to consume a current collision shape.
@@ -11026,9 +11035,59 @@ impl Session {
         {
             return Err("primary reference pose changed before common motion".into());
         }
-        self.reference_point_at(id, index, true)
+        self.reference_point_at(id, index, ReferencePhase::Primary)
     }
-    fn reference_point_at(&self, id: Id, index: i32, primary: bool) -> Result<[f32; 3], String> {
+    /// The D position helper leaves the affine cache intact before secondary.
+    /// Consume that actual prior writer, not a fabricated fresh matrix. Animated
+    /// reference matrices still require the current canonical channel clocks.
+    pub fn current_guard_secondary_reference_point(
+        &self,
+        id: Id,
+        index: i32,
+    ) -> Result<[f32; 3], String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let fields = actor.construction_fields.as_ref().unwrap();
+        if actor.class != 73
+            || fields.action != 2
+            || actor.state23_combat.as_ref().is_none_or(|c| c.mode != 86)
+            || !actor.world_tick_running
+            || !actor.ripper_animation_consumed
+            || actor.ripper_animation_failed
+            || self.actor_finalization(id)?.phase()
+                != crate::resident_finalization::Phase::MotionFinished
+        {
+            return Err("guard muzzle requires its actual secondary phase".into());
+        }
+        if fields.object_flags & 0x20 != 0 {
+            let cache = actor
+                .affine_cache
+                .as_ref()
+                .ok_or("guard prior affine writer absent")?;
+            let prior = &self.actor_finalization(id)?.state().fields;
+            let pose = [
+                prior.current[0],
+                prior.current[1],
+                prior.current[2],
+                prior.angles[0],
+                prior.angles[1],
+                prior.angles[2],
+                prior.scale,
+            ]
+            .map(f32::to_bits);
+            if cache.pose != pose
+                || cache.external_orientation != (fields.object_flags & 0x10000 != 0)
+            {
+                return Err("guard affine does not belong to its last completed frame".into());
+            }
+        }
+        self.reference_point_at(id, index, ReferencePhase::GuardSecondary)
+    }
+    fn reference_point_at(
+        &self,
+        id: Id,
+        index: i32,
+        phase: ReferencePhase,
+    ) -> Result<[f32; 3], String> {
         let actor = self
             .get(id)
             .ok_or("current reference actor absent or foreign")?;
@@ -11064,7 +11123,17 @@ impl Session {
         };
         let references = matrices.iter().map(|m| m.values).collect::<Vec<_>>();
         let cached = if fields.object_flags & 0x20 != 0 {
-            self.cached_affine_at(id, primary)?.matrix
+            if matches!(phase, ReferencePhase::GuardSecondary) {
+                actor
+                    .affine_cache
+                    .as_ref()
+                    .ok_or("guard affine absent")?
+                    .value
+                    .matrix
+            } else {
+                self.cached_affine_at(id, matches!(phase, ReferencePhase::Primary))?
+                    .matrix
+            }
         } else {
             [0.; 16]
         };

@@ -74,7 +74,7 @@ impl State {
             if self.driver.projectiles.insert(id) {
                 session.prepare_enemy_projectile_environment(id, frame.resources, &terrain)?;
                 println!(
-                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_primary current_muzzle=true prepared_fx_only=true flight_complete=false",
+                    "mission_ripper_projectile_launched ticket={} owner={id:?} class={} step={} source=ordinary_actor_callback owned_muzzle=true prepared_fx_only=true flight_complete=false",
                     frame.ticket,
                     session.get(id).unwrap().class,
                     frame.step

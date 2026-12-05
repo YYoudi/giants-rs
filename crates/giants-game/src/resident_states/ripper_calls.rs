@@ -8,7 +8,162 @@ use crate::{
 };
 type Effect = crate::attached_effect_context::Id;
 
+#[cfg(test)]
+mod guard_tests {
+    use super::*;
+
+    struct Unreached;
+    impl crate::primary_enemy_fire::Dependencies<Effect> for Unreached {
+        fn prepare_effect(
+            &mut self,
+            _: &mut Session,
+            _: crate::enemy_projectile::EffectRequest<'_>,
+            _: &mut Random,
+        ) -> Result<crate::enemy_projectile::EffectOutcome, String> {
+            panic!("a cold/foreign source must not reach effect creation")
+        }
+        fn positional_sound(
+            &mut self,
+            _: &mut Session,
+            _: u32,
+            _: [f32; 3],
+        ) -> Result<crate::enemy_projectile::SoundOutcome, String> {
+            panic!("a cold/foreign source must not reach audio")
+        }
+    }
+
+    #[test]
+    #[ignore = "requires GIANTS_BUILDING_ROOT; actual declared Story1 guard, rejection before owned secondary, no live firing/GPU acceptance"]
+    fn installed_guard_secondary_refuses_cold_and_foreign_sources_before_creation() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story1.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            crate::mission_loading::prepare(&root, menu.request("Story1", 0).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut session = Session::new(10201);
+        let _report = crate::declared_residents::construct_acquired(&plan, &mut session);
+        let owner = session
+            .list(1)
+            .into_iter()
+            .find(|&id| {
+                session.get(id).is_some_and(|a| {
+                    a.class == 73
+                        && a.construction_fields
+                            .as_ref()
+                            .is_some_and(|f| f.action == 2)
+                })
+            })
+            .unwrap();
+        let channels = session.get(owner).unwrap().channels.unwrap();
+        let state = crate::state23_animation::State {
+            class: 73,
+            mode: 86,
+            timer: 0.,
+            counter: 0,
+            forward_speed: 0.,
+            channels,
+        };
+        let before = session.counts();
+        let mut factory = crate::primary_enemy_fire::Factory::new(plan.resources());
+        let mut random = Random(102);
+        let mut services = Unreached;
+        for id in [
+            owner,
+            Id {
+                ticket: 10202,
+                serial: owner.serial,
+            },
+        ] {
+            assert!(
+                session
+                    .current_guard_secondary_reference_point(id, 0)
+                    .is_err()
+            );
+            let mut bridge = crate::primary_enemy_fire::Bridge::new(
+                &mut session,
+                &mut factory,
+                id,
+                crate::primary_enemy_fire::Scope::OwnedGuardSecondary,
+                &mut services,
+            );
+            assert!(
+                bridge
+                    .fire_guard_secondary(&state, [0.; 3], 0., &mut random)
+                    .is_err()
+            );
+            assert!(bridge.attempt().is_none());
+        }
+        assert_eq!(session.counts(), before);
+        assert_eq!(factory.cached_classes(), 0);
+        assert_eq!(random.0, 102);
+        assert!(session.state23_combat(owner).is_none());
+    }
+}
+
 impl Session {
+    pub(crate) fn validate_guard_secondary_shot(
+        &self,
+        id: Id,
+        state: &crate::state23_animation::State,
+        target: [f32; 3],
+    ) -> Result<(), String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let fields = actor.construction_fields.as_ref().unwrap();
+        let combat = actor
+            .state23_combat
+            .as_ref()
+            .ok_or("guard secondary combat absent")?;
+        if actor.class != 73
+            || fields.action != 2
+            || state.class != 73
+            || state.mode != 86
+            || combat.mode != state.mode
+            || !actor.world_tick_running
+            || !actor.ripper_animation_consumed
+            || actor.ripper_animation_failed
+            || actor.state23_animation_failed
+            || actor.channels.as_ref() != Some(&state.channels)
+            || self.actor_finalization(id)?.phase()
+                != crate::resident_finalization::Phase::MotionFinished
+        {
+            return Err("guard shot requires its actual current secondary owner/channels".into());
+        }
+        let peer = self
+            .get(combat.retaliation.ok_or("guard shot target absent")?)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("guard shot target fields absent or foreign")?;
+        if !target.into_iter().all(f32::is_finite)
+            || target.map(f32::to_bits) != peer.position.map(f32::to_bits)
+        {
+            return Err(
+                "guard secondary target differs from its current raw source position".into(),
+            );
+        }
+        Ok(())
+    }
+    pub fn update_ripper_guard(
+        &mut self,
+        id: Id,
+        input: FrameInput<'_, Id>,
+        parameters: crate::ripper_guard::Parameters,
+        random: &mut Random,
+        services: &mut impl Services<Id, Effect>,
+    ) -> Result<Outcome, String> {
+        self.update_ripper_owned_primary(
+            id,
+            input,
+            random,
+            services,
+            |_, machine, input, random, services| {
+                machine.advance_guard(input, parameters, random, services)
+            },
+        )
+    }
     pub fn update_ripper_classic_close(
         &mut self,
         id: Id,
