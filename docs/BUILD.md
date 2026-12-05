@@ -84,6 +84,13 @@ supplied. Source-only guards additionally exercise outside-reference protection,
 children-first teardown and replay refusal; native deletion and raster remain
 outside this control.
 
+For the canonical Story1 objective-owner dependency, set `GIANTS_BUILDING_ROOT`
+to the user-supplied installation and run `cargo test --locked -p giants-game
+installed_story1_objectives --target x86_64-pc-windows-gnu -- --ignored`.
+It checks real declarations, supplied terminal health/player inputs, one-shot
+marks, stale poses and foreign sessions. It does not produce hits or establish
+rendered gameplay. See [OWNED_NPCS.md](OWNED_NPCS.md) for executable-bound checks.
+
 For earned Kabuto component-frame completion/re-entry, use the same compatible
 installation and external executable metadata provider, then run:
 
@@ -2272,9 +2279,10 @@ navigation/look/jet commands for a first-flight GPU check, set
 `GIANTS_SHOWCASE_MISSION=1`, `GIANTS_MISSION_RIPPER_PROBE=1` and
 `GIANTS_AUDIO_MUTE=1`. Use a fresh
 user-data directory with `--offscreen --silent-capture --muted-transport --capture`.
-The guard admits the five Story2 scenario indices and refuses other worlds,
-unmuted transport, owned-controller inspection
-and a simultaneous Vimp probe. The capture endpoint requires an actual canonical
+The guard admits explicit source Mecc missions in Story1..5; the ordinary menu
+and loader still own actual scenario bounds and player admission. Other
+character worlds, unmuted transport, owned-controller inspection
+and a simultaneous Vimp probe remain refused. The capture endpoint requires an actual canonical
 projectile draw revision,80 by default; the optional
 `GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS` accepts1..120. It follows current source
 actors/projectiles through ordinary look commands, never assigning their pose,

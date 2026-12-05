@@ -6,6 +6,23 @@ automatically wired into the main menu-to-mission build.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Runtime `136ce69`, 5 December: Story1 now passes two bounded action3 movement/
+enemy-launch/pistol-death/core-retirement/menu-re-entry encounters, with an
+actual fresh1/4 objective credit after each kill. Both returns release every
+entity/audio asset with no pending audio. The same binary passes The Wife's
+actual hold/throw/release with25-point player damage. OWNED_NPCS.md pins the
+source, executable, supplied-input scope, inspected images and earlier failures.
+Canonical objective owners, the no-Vimp objective tick and cold-peer retaliation
+publication remove concrete encounter blockers. No new preview is published.
+
+**Next NPC acceptance:** retain this testable common build while connecting the
+distinct authored actions1/2 and active radial/peer-hit consumers. Story1 still
+refuses two authored actors per entry and19 radial attempts on the pinned
+two-session receipt; do not label it whole-map combat or mission completion.
+Story4 still requires its real building health owner and Grandpa retains its
+player-entry prerequisite. These remain separate from this delivered encounter.
+Keep full death FX/items, native fidelity and actual Windows combat open.
+
 Runtime `33d6c83`, 5 December: the ordinary positive class230 hold/throw is now
 connected to the real partial Mecc controller, current references, canonical
 parent/step/epoch checks, source impulse and existing kind3 hurt/death guards.
@@ -66,6 +83,21 @@ Ripper maps in the ordinary runtime. Resolve a missing platform/collision owner
 only when the actual encounter requires it; do not return to rare fragments or
 replace a provider with empty geometry. Keep carried-wife/collision owners and
 the source mission flow intact. No forced player/NPC pose or collider removal.
+
+Runtime `823aed7` admits source action3 through the acquired ordinary
+Ripper continuation while retaining that action and canonical snapshot checks.
+Its native prefix controls are intermediate evidence. A bounded actual Story1
+chase/own-projectile observation succeeds with both action3 owners moving;
+three other actor quarantines and projectile-contact refusals remain. This is
+not whole-map combat acceptance. The same build passes two High Village death/
+retirement/menu-re-entry sessions, with zero entities/audio assets but pending
+audio at both returns. OWNED_NPCS.md pins exact receipts and observed limits.
+Earlier Story1/Story4 encounter controls remain failed at distinct authored
+actions and the real unbound objective-owner combat guard. Grandpa's ordinary
+entry remains refused at command11 relocation. Connect the actual NPC death/
+proximity owners and other authored action continuations progressively, while
+the mission lane owns player-entry/progression. No default counter or marker.
+
 Retain the held-camera
 occlusion, partial native parented physics/blending, hot/linked-kill variants,
 active radial/peer hits, death FX and health-item presentation as open work.

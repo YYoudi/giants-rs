@@ -9,6 +9,138 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Story1 combat and real objective owners, 5 December 2026
+
+Runtime `136ce6947d701c6716d6c5c149e6c5d430c01cfa`, GNU executable SHA256
+`8cfc716c028668ce821aaf035120f567f099bcb7dd6f5d93db45f757a87e7e83`,
+passes two bounded rendered Story1 / A Boy Called Timmy encounters in 349.703
+seconds. Both source-action3 actors move on both sessions; the scene emits26
+enemy projectiles. Actual pistol kills occur on owner7/placement3 at step8761
+and owner6/placement2 at step7663 after re-entry. Each actual death consumes its
+own mark and credits the fresh source counter to1/4. Both corpse cores retire;
+both menu returns leave zero entities/audio assets with no pending audio.
+The final mission-selection image is inspected. No pistol callback or mission
+collection is refused on this receipt.
+
+This is **bounded encounter acceptance**, not whole-map combat: the source
+action2 classic and action1 large actor remain quarantined on each entry, and19
+enemy radial-blast attempts retain their missing active-hit/Vimp-alert consumer.
+No injury from those refused blasts is acknowledged. The complete mission,
+all four credits, native scheduling and full death FX/items remain unverified.
+The diagnostic's full acceptance remains false separately from its successful
+bounded encounter result. No actor is moved or assigned a different action.
+
+The same binary passes a105.140-second The Wife hold/throw/release control.
+Actual class230 owner160 holds Mecc at step8383, throws/releases at8646 and
+inflicts25 damage through the ordinary controller, leaving health75. Its
+inspected encounter image shows free Mecc and the large Ripper, with imperfect
+pose/camera presentation. No Ripper actor is quarantined. This is a separate
+player-injury control, not another death/menu cycle or a claim
+that the earlier35-point melee injury also occurred on this receipt.
+
+The changes connect current canonical Ripper death and callbackless proximity
+owners under [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md). Maps without a
+Vimp collection component now advance their actual objective program with the
+shared current clock and their real localized notice catalog. A credited owner
+survives only matching witnessed retirement. Pistol retaliation publishes to
+the constructor's existing cold slot before a peer's first primary; it does not
+fabricate that peer's complete combat state or waive its unported action.
+
+Earlier intermediate receipts remain distinct: the first pilot failed terrain
+route sampling; the next exposed missing cold-peer retaliation publication and
+was stopped after its callback failure; the following completed two encounters
+but never advanced objectives without Vimps. None establishes this final credit.
+The corrected supplied-input pilot can use normal direct jet commands when no
+sampled route exists, retaining actual fuel, terrain and building collisions.
+
+To test normally: launch with `--data-root <installation> --mecc-menu`, then
+**Preview tools > Browse all missions > Mecc Story1 > A Boy Called Timmy**, or
+**Mecc Story2 > The Wife** for the large Ripper. Use configured movement/look,
+right mouse jet, Space boost, left mouse pistol and Escape to return. No script
+or environment variable activates these NPCs. The rendered controls supply
+player/menu commands; genuine Windows-input combat remains unverified.
+This source/local-build milestone does not publish a competing preview download.
+The .12.04.1 download remains a separate older receipt.
+
+Fresh prototype PS2 lookups retain the existing probable death/proximity
+attributions and unknown `ripper_shot` relationship. No new correspondence is
+confirmed, no former alias is removed and no prototype ABI/layout is imported.
+Installed owner controls and1,137 portable tests pass, with strict workspace
+Clippy. Raw inputs, controls and full receipts remain private.
+
+### Authored actions and wider Mecc encounters, 5 December 2026
+
+Revision `823aed7` preserves the declared action3 through the acquired PC
+ordinary entry/primary, surface, firing and typed-contact consumers. It does not
+rewrite it to action0. Current canonical source action must still match each
+owned snapshot. Actions1/2/100/101 retain their distinct unported continuations;
+no provider, state or readiness is substituted for them. The existing damage
+callback's separate nonzero-action policy is unchanged.
+
+A fresh prototype PS2 `ripper_move` lookup remains **unknown** attribution.
+Read-only original-PC controls compare actions0/3 through the shared initial
+mode/sound boundary: 512 paired contexts / 1,024 original invocations, including
+214 entered and 298 skipped pairs, agree while retaining the input action.
+Original clock/player/distance/sound helper code executes with supplied fields,
+offline mode, no slow areas and an absent sound registry. Only the retained
+input action is normalized for comparison. This stops before class perception;
+it is not complete callbacks, live world scheduling or runtime acceptance.
+
+Its GNU executable SHA256
+`ce7bf8d1303c908c100f6a74e392d5d0a9e46d0e2bd4e3f0519269f273eb9b60`
+passes a **bounded** Story1 action3 chase/flight observation in 203.282 seconds.
+All four ordinary-action actors complete frames instead of only the previous
+two; both actual action3 owners6/7 move horizontally more than five units. The
+selected canonical actor moves at least twenty units and its own projectile
+reaches the eighty-revision observation endpoint. Twenty-three enemy launches
+occur across the scene. The inspected image shows a living classic Ripper close
+to Mecc with health100, with substantial camera occlusion; it does not establish
+clear projectile pixels or native visual fidelity. The player/menu commands are
+supplied; no NPC pose/action, health, RNG, clock or provider is overridden.
+
+The same run retains **three actor quarantines**: the action2 classic and action1
+large owner refuse their initial continuations; an action0 actor later refuses
+the unbound objective-owner combat guard. Actual projectile/player contacts
+also retain that refusal. No death, retirement, menu cycle, reciprocal injury or
+whole-map combat acceptance is claimed. The wrapper deliberately reports full
+encounter acceptance false separately from the observed chase. The
+encounter image is not a full combat receipt. These limits must accompany any
+main integration of this profile.
+
+A same-binary High Village regression passes two complete movement/pistol-death/
+corpse-core-retirement/menu-re-entry sessions in 218.390 seconds, with one actual
+enemy launch and moving actor227 on both tickets. Both returns release all
+entities/audio assets and no Ripper actor is quarantined. Both audio snapshots
+retain a pending request, unlike the earlier independently pinned High Village
+receipt. The final mission-selection image is inspected. Full death FX remain
+held at their existing initial-skip boundary. This preserves the already
+delivered encounter while the new Story1 profile remains separately bounded.
+
+A same-binary The Wife close-interaction regression passes in 95.172 seconds.
+The actual class230 owner160 inflicts a35-point melee injury at step8713, holds
+Mecc at8800, then releases/throws at9152 with an additional25-point kind3 injury.
+The ordinary controller copies both actual damage responses; the inspected
+image shows free Mecc at health40 and the Ripper. No actor is quarantined.
+This verifies the shared contact/parent/damage consumers on this receipt;
+it is not another death/menu cycle or Windows-input control.
+
+The guarded supplied-input diagnostic now accepts explicit missions from the
+source Mecc catalogs. Ordinary menu parsing, scenario bounds, player admission,
+AI and collision remain responsible for availability. An optional read-only
+source-action selector follows actual canonical actors without hiding other
+actors or their quarantines. It never activates Rippers or changes their action.
+
+Earlier rendered controls on revision `e993bf8` remain **failed**: Story1's first
+mission moves two ordinary actors and launches twelve projectiles, but initially
+refuses four actors with other authored actions; both remaining actors later
+refuse combat because their mission objective program has unbound live owners.
+Story4's first mission launches three projectiles, then both large Rippers reach
+the same objective-owner barrier. Neither control establishes a death, clean
+menu cycle or playable whole-map encounter. Grandpa Borjoyzee on main `accf93c`
+is refused before gameplay because its command11 does not request the supported
+marker relocation. Do not waive these failures or invent a zero counter, marker
+or player pose. The mission lane retains entry/progression ownership.
+
 ### High Village ordinary combat blockers, 5 December 2026
 
 Runtime `560782af0aa8dfe1de6c15ff4bcf4d5dc9a2d7a4` resolves two encountered

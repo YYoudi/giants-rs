@@ -45,7 +45,8 @@ REVIEWED_ATTRIBUTION_LABELS = {'crates/giants-game/src/ripper_primary_turn.rs': 
                                    'a0c4addf0a738b4bf910f9f730d85fd8410c09ffed60c7ba683fd7de201a868a',
                                    'b95db50f67716523141c0bf3d11ccf1928ea2299c48f39fea32501ee09f0c44f',
                                    'bbf89e34ec9cc515385bb66664e978ce79f2ba20d1ec47764e936d95a704fc34'},
- 'docs/SYMBOL_NAVIGATION.md': {'8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
+ 'docs/SYMBOL_NAVIGATION.md': {'1c76ee3041990643a88eac71c00ef1ed603a50878f060e91b6f5fa41fbe51bfc',
+                                '8b5d7cb93ceadf1196ab93e4e191e380ca405539cb5b0aabccdd65e31aef3db6',
                                 '2c6209f19c2501f04af5e8bedd300add649365585ac3ee4426e8f83fecc0a527',
                                 '54f44eb3e522e497078e1aa4eb096d65aa80077816d8f1e7c616db4720485742',
                                 'bfc821e2e2ef55caabf6d86ea1bf6c828a55ef72d2af60b40bb9e9689ac50f8b',
@@ -427,6 +428,17 @@ REVIEWED_HISTORICAL_IMAGES.update({
 # Exact reviewed concurrent handwritten mission predicates and navigation prose.
 # These digest/path pins do not authorize native listings or broader patterns.
 REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-game/src/mission_objectives.rs', set()).add('d8353c591b3bde4e56762137e076e81e2f03e1fb955c592341861d895771bcba')
+# The canonical Ripper/current callbackless-owner admission changes retain the
+# already reviewed predicate aliases; no new native listing or attribution.
+REVIEWED_ATTRIBUTION_LABELS['crates/giants-game/src/mission_objectives.rs'].add('44332c482aeb4c0b7a2c5f424880042be709f7949e5b07f7574bf0a4e5ad4553')
+# The current-owner method paragraph retains the reviewed mission aliases.
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('df7faebabecca47a7ca3deae03da0c4d8d1015981984603a1112814f293c098b')
+# Exact public concurrent method/receipt prose: existing aliases are unchanged;
+# only handwritten dependency, provider and bounded encounter reports were added.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    '8b7be2b646f18d5990b9537d22e9a9a05bafb3379bb3d5dc3089f7d8e019e02a',
+    '6564be74147e84c1acf67c5364b5061b9a1b7fde68350a6581f5a721161cc109',
+})
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('afe08bdafc0cd1d53d02678ac7966039bddecef9df6d893136a5521e4e08f18c')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('6ac97ba04dd0ea6e7da65e6b400d18694dce3df4108d547cc8c2fb5735b72c67')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/MISSION_PROGRESSION.md', set()).add('28a8dc6d6286c7f0519f35b5b9454eedb338ffc1f1484b61000e3bcca3d927db')
@@ -445,6 +457,12 @@ REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('451d56ef6c767dea
 # No additional path or pattern exemption is introduced.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('f223a1d2e2b3f2b2d26f26d182e9868353f18d29e6d03d8185dd3b51b2ed88fc')
 REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('c2b89f177329f79ba9618ead45c59ddfc54fcf60047f8a3844fe53bdd9e276db')
+
+# Reviewed exact concurrent Kabuto navigation merge; aliases remain minimal.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('6d506967455af6c6aa18626584b075efbe1831985cf84cffda296f2e95363f47')
+
+# Reviewed exact mission-method merge of the existing provider and NPC prose.
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].add('5dc94851cc034fc9c4865af25ccbc15cfb8e7b86d306729d0e36231476425853')
 
 
 def approved_images(root):

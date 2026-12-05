@@ -6,6 +6,8 @@
 //! acquired health/retirement predicate is not the barracks stock-credit loop.
 //! No prototype ABI/layout is imported.
 use crate::{mission_notice, volume_queries::Bounds};
+mod passive;
+pub use passive::PassiveTarget;
 
 /// Source declarations admitted to stationary destinations and the acquired
 /// live selector4/5 death-owner subset. Other
@@ -19,6 +21,9 @@ pub struct Program {
     pub targets: Vec<(crate::declared_residents::Key, Target)>,
     /// Live owners only; never snapshots of initial health or retirement.
     pub death_targets: Vec<crate::declared_residents::Key>,
+    /// Callbackless targets read their current canonical pose/marks, never the
+    /// source placement snapshot used by the separately admitted state94 marker.
+    pub passive_targets: Vec<(crate::declared_residents::Key, PassiveTarget)>,
 }
 impl Program {
     pub fn prepare(
@@ -55,6 +60,7 @@ impl Program {
         }
         let mut targets = Vec::new();
         let mut death_targets = Vec::new();
+        let mut passive_targets = Vec::new();
         for (i, mark) in marks {
             if mark == 0 {
                 continue;
@@ -72,6 +78,23 @@ impl Program {
                 .map_err(Clone::clone)?
                 .storage
                 .state();
+            if mark == 2 && state == 23 && matches!(source.class, 73 | 230) {
+                death_targets.push(crate::declared_residents::Key {
+                    scope: crate::declared_residents::Scope::Mission,
+                    index: i,
+                });
+                continue;
+            }
+            if mark == 1 && state == 0 {
+                passive_targets.push((
+                    crate::declared_residents::Key {
+                        scope: crate::declared_residents::Scope::Mission,
+                        index: i,
+                    },
+                    PassiveTarget::prepare(plan.resources(), source.class)?,
+                ));
+                continue;
+            }
             // These variants do not emit stock credits from their shot
             // callback. Their common post-actor death predicate supplies one
             // credit from the actual canonical owner. Other variants still
@@ -145,11 +168,17 @@ impl Program {
                 },
             ));
         }
-        if targets.is_empty() && death_targets.is_empty() && quota.is_none() {
+        if targets.is_empty()
+            && death_targets.is_empty()
+            && passive_targets.is_empty()
+            && quota.is_none()
+        {
             return Err("no admitted objective producer in selected mission".into());
         }
-        let producers =
-            targets.len() + death_targets.len() + usize::from(quota.is_some_and(|v| v != -1));
+        let producers = targets.len()
+            + death_targets.len()
+            + passive_targets.len()
+            + usize::from(quota.is_some_and(|v| v != -1));
         if record.parameter == 0 || producers != record.parameter as usize {
             return Err(
                 "objective producer coverage does not match the source required count".into(),
@@ -162,6 +191,7 @@ impl Program {
             prefix: record.name.as_bytes().to_vec(),
             targets,
             death_targets,
+            passive_targets,
         })
     }
 }

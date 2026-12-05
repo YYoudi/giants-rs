@@ -1,5 +1,24 @@
 # Source-owned mission progression
 
+## Canonical Ripper and callbackless proximity owners
+
+The objective program admits death marks on constructed class73/230 state23
+owners. The predicate reads their current damage and configured limit through
+Session, preserving the existing one-shot mark and notice rules. Only a credit
+actually consumed by that predicate survives a matching witnessed core retirement;
+an absent body never creates a credit. The older barracks route is unchanged.
+
+An admitted eventless state0 proximity target reads its canonical current pose,
+existing valid affine and registered current-model bounds. It does not use a
+placement snapshot or acknowledge animation, physics, world callbacks or native
+bounding-box readiness. Missing/stale caches, foreign owners and resource marks
+are refused. This derived query representation is not native cache fidelity.
+Story1's four declared producers are three Ripper deaths and one such proximity
+owner. Other unsupported objective families still prevent program admission.
+This contract does not implement the distinct Ripper actions1/2 or complete a
+mission by itself. Follow the central reconstruction method below and the
+exact rendered receipts in [OWNED_NPCS.md](OWNED_NPCS.md).
+
 This is the central description of the mission reconstruction work begun for
 Starving. Follow [RECONSTRUCTION_METHOD.md](RECONSTRUCTION_METHOD.md) before
 extending native services. Availability is established by the exact public
@@ -84,6 +103,16 @@ their supplied health/retirement is CPU evidence, not a played mission victory.
 This dependency does not replace the mission/film flow or establish High Village
 completion or following-mission acceptance. See OWNED_NPCS.md for encounter
 results and SYMBOL_NAVIGATION.md for the separately probable name attribution.
+
+Broader Ripper encounter checks expose additional source death/proximity owners
+outside this admitted subset. In particular, marked Rippers and other declared
+actor families cannot inherit a barracks health predicate or a stationary
+destination snapshot. Their actual current Session health, bounds/position,
+retirement and one-shot marks must be connected independently. Until then the
+ordinary combat guard retains the unbound-program refusal; no absent objective
+program becomes a fabricated zero counter. The separate Grandpa entry refusal
+also retains command11's real relocation/continuity requirements. NPC encounter
+work must not replace the source mission/film flow to bypass either boundary.
 
 ## Bounded ordinary Mecc failure and retry
 

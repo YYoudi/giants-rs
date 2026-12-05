@@ -288,13 +288,7 @@ impl Session {
             for view in views {
                 let id = view.id.actor()?;
                 let credit = view.retaliation.map(Reference::actor).transpose()?;
-                self.residents
-                    .get_mut(&id.serial)
-                    .unwrap()
-                    .state23_combat
-                    .as_mut()
-                    .ok_or("Ripper credit state absent")?
-                    .retaliation = credit;
+                self.publish_partial_pistol_retaliation(id, credit)?;
             }
             Ok(())
         })();
@@ -311,11 +305,93 @@ impl Session {
         operation.failed = result.as_ref().err().cloned();
         result
     }
+
+    /// Retaliation has a constructor-owned slot before the first primary frame.
+    /// Publishing that slot must not fabricate a complete combat continuation
+    /// for an authored action that has not run. Match the existing alert route.
+    fn publish_partial_pistol_retaliation(
+        &mut self,
+        id: Id,
+        credit: Option<Id>,
+    ) -> Result<(), String> {
+        self.state23_snapshot(id)?;
+        if credit.is_some_and(|owner| self.get(owner).is_none()) {
+            return Err("Ripper retaliation source absent or foreign".into());
+        }
+        let actor = self.residents.get_mut(&id.serial).unwrap();
+        if let Some(state) = actor.state23_combat.as_mut() {
+            state.retaliation = credit;
+        } else {
+            actor.cold_alert_target = credit;
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires GIANTS_BUILDING_ROOT; real Story1 owners, supplied retaliation only, no hit/AI/render acceptance"]
+    fn installed_partial_pistol_preserves_cold_and_live_retaliation_owners() {
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = crate::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story1.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            crate::mission_loading::prepare(&root, menu.request("Story1", 0).unwrap()).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut session = Session::new(9901);
+        let _report = crate::declared_residents::construct_acquired(&plan, &mut session);
+        let owners: Vec<_> = session
+            .list(1)
+            .into_iter()
+            .filter(|&id| {
+                session
+                    .get(id)
+                    .is_some_and(|a| a.seed.storage.state() == 23)
+            })
+            .collect();
+        assert!(owners.len() >= 2);
+        let source = owners[0];
+        let cold = owners[1];
+        assert!(session.state23_combat(cold).is_none());
+        let before = session.state23_snapshot(cold).unwrap();
+        session
+            .publish_partial_pistol_retaliation(cold, None)
+            .unwrap();
+        session
+            .publish_partial_pistol_retaliation(cold, Some(source))
+            .unwrap();
+        assert!(session.state23_combat(cold).is_none());
+        let mut expected = before;
+        expected.retaliation = Some(source);
+        assert_eq!(session.state23_snapshot(cold).unwrap(), expected);
+        session
+            .residents
+            .get_mut(&cold.serial)
+            .unwrap()
+            .state23_combat = Some(expected.clone());
+        session
+            .publish_partial_pistol_retaliation(cold, None)
+            .unwrap();
+        expected.retaliation = None;
+        assert_eq!(session.state23_combat(cold), Some(&expected));
+        let foreign = Id {
+            ticket: 9902,
+            serial: source.serial,
+        };
+        assert!(
+            session
+                .publish_partial_pistol_retaliation(cold, Some(foreign))
+                .is_err()
+        );
+        assert_eq!(session.state23_combat(cold), Some(&expected));
+    }
     struct Queue(Vec<u32>);
     impl state23_hurt::Sounds<Reference> for Queue {
         fn request(

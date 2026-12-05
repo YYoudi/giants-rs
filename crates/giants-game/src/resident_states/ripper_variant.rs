@@ -48,7 +48,8 @@ impl<S: Services<Id, Effect>> Services<Id, Effect> for Bridge<'_, '_, S> {
             || actor.class != 230
             || state.entry.class != 230
             || state.entry.mode != 62
-            || state.entry.action != 0
+            || !crate::state23_entry::ordinary_action(state.entry.action)
+            || state.entry.action != fields.action
             || state.parameter_184.to_bits() != 0
             || actor.channels.is_none_or(|c| c[0] != state.primary)
             || fields.position.map(f32::to_bits) != state.entry.position.map(f32::to_bits)

@@ -154,6 +154,12 @@ The class230 cooldown and class73/class230 retreat adapters also lead to
 independently checked PC timer/animation/marker contracts, not newly confirmed
 prototype identities or complete combat delivery. Both binary identities are
 pinned by the central method. Old address aliases remain valid.
+The same unknown route reaches the shared actions0/3 entry in
+[`state23_entry`](../crates/giants-game/src/state23_entry.rs). Source action3 is
+retained through the owned primary/surface/fire/contact adapters; it is not
+rewritten to action0. Original-PC prefix comparisons and the separate bounded
+Story1 observation assign no new routine identity or full-map combat acceptance.
+Actions1/2/100/101 retain their distinct continuations. See OWNED_NPCS.md.
 The classic mode41/mode43 helper is distinct from its enclosing primary: source
 marker-before-personality ordering, its own cue and buried-speed restoration
 remain separate from the variant's mode71 contract. Their `ripper_move`
