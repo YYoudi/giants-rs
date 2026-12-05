@@ -4272,7 +4272,8 @@
     "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp": "a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b",
     "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp": "a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942",
     "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp": "d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb",
-    "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64"
+    "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
+    "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd"
   },
   "screenshots": [
     {
@@ -4304,6 +4305,12 @@
       "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
       "preview_tag": "preview-2026.12.05.1",
       "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
+      "title": "The Wife: ordinary large Ripper pistol contact",
+      "image": "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp",
+      "caption": "Actual nonlethal pistol contact on the free class230 Ripper, with the player, living target and blood quads visible in the common renderer. Exact combined-main runtime 78c69d7; supplied ordinary movement/look/fire commands, no actor pose, health or death injection. The same executable separately passes two large-Ripper deaths, corpse cleanup and menu/re-entry. This image itself is not a death or cleanup receipt. Pose, materials, blood placement/scale and full native fidelity remain incomplete; Windows input is unverified. This source/local build is separate from preview .12.05.1. Executable SHA256: 97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb.",
+      "commit": "78c69d78b6f42dad13014d53cf933bd8c92dec3d"
     },
     {
       "title": "Ripper explosion and melee damage in Story1",

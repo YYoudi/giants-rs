@@ -68,10 +68,31 @@ fn source_surface_world_keeps_current_pose_and_latches_late_failure() {
             .unwrap()
             .clone(),
     );
-    for (ticket, blending, fail) in [
-        (9511, crate::animation_channels::Blending::Disabled, false),
-        (9512, crate::animation_channels::Blending::Enabled, false),
-        (9513, crate::animation_channels::Blending::Enabled, true),
+    for (ticket, blending, fail, lethal) in [
+        (
+            9511,
+            crate::animation_channels::Blending::Disabled,
+            false,
+            false,
+        ),
+        (
+            9512,
+            crate::animation_channels::Blending::Enabled,
+            false,
+            false,
+        ),
+        (
+            9513,
+            crate::animation_channels::Blending::Enabled,
+            true,
+            false,
+        ),
+        (
+            9514,
+            crate::animation_channels::Blending::Disabled,
+            false,
+            true,
+        ),
     ] {
         let mut session = Session::new(ticket);
         let mut fields = Fields::load(&resources, 73, &specification)
@@ -118,7 +139,7 @@ fn source_surface_world_keeps_current_pose_and_latches_late_failure() {
         let mut modes = std::collections::BTreeSet::new();
         let mut marked = false;
         for step in 0..600 {
-            if step == 48 {
+            if step == 48 || (lethal && step == 0) {
                 session
                     .advance_actor_common_motion(
                         source,
@@ -262,10 +283,76 @@ fn source_surface_world_keeps_current_pose_and_latches_late_failure() {
                     .is_empty()
             );
             session.actor_current_affine(marker).unwrap();
+            if lethal && step == 1 {
+                session
+                    .check_ripper_lethal_surface_marker(source, marker)
+                    .unwrap();
+                assert!(
+                    session
+                        .mark_ripper_lethal_surface_marker(source, marker)
+                        .is_err()
+                );
+                assert!(
+                    session
+                        .check_ripper_lethal_surface_marker(source, source)
+                        .is_err()
+                );
+                let relation = session.surface_link(marker);
+                assert!(!matches!(
+                    relation,
+                    Some(SurfaceLink::Marker { mode: 2, .. })
+                ));
+                // Ordinary history may already have been acquired for the next
+                // common frame when its owner's pistol callback marks it.
+                session.begin_surface_marker_history(marker, 2).unwrap();
+                struct LethalServices;
+                impl State23Services for LethalServices {
+                    fn execute(
+                        &mut self,
+                        session: &mut Session,
+                        victim: &RipperDamageState,
+                        request: RipperDamageService,
+                        _: &mut crate::audio_parameters::Random,
+                    ) -> Result<(), String> {
+                        // Other endpoints are supplied recording-fixture inputs;
+                        // only the real canonical marker mark is under test here.
+                        if let crate::state23_damage::Service::DestroyActor { actor } = request {
+                            session.mark_ripper_lethal_surface_marker(victim.id, actor)?;
+                            assert!(
+                                session
+                                    .mark_ripper_lethal_surface_marker(victim.id, actor)
+                                    .is_err()
+                            );
+                        }
+                        Ok(())
+                    }
+                }
+                let limit = session.state23_snapshot(source).unwrap().limit;
+                session
+                    .damage_state23(
+                        source,
+                        limit,
+                        None,
+                        crate::state23_damage::Context {
+                            player_is_state1: true,
+                            drop_percent: 0,
+                            death_timer: 1.,
+                        },
+                        &mut random,
+                        &mut LethalServices,
+                    )
+                    .unwrap();
+                assert_eq!(session.surface_link(marker), relation);
+                assert_ne!(session.actor_world_flags(marker).unwrap() & 0x8000, 0);
+                marked = true;
+                break;
+            }
         }
         if !fail {
             assert!(marked);
-            assert_eq!(modes, [0, 1, 2, 3].into_iter().collect());
+            if !lethal {
+                assert_eq!(modes, [0, 1, 2, 3].into_iter().collect());
+            }
         }
         assert!(
             session
