@@ -593,6 +593,21 @@ REVIEWED_HISTORICAL_IMAGES[
 ] = '0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe'
 
 
+# Reviewed concurrent public navigation/method summaries: bounded Kabuto jump
+# dependencies and Mecc mission ownership, with explicit probable/unknown names.
+# The sole added PC alias is a minimal common-death-predicate reference; no
+# listing, native input, personal path or broad hazard exemption is included.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    'e4b487aeac80461f60389159b981b43c7b7e5777b30af6731d27154041ae3631',
+    '64d753ba53466fdb363d6aa7d4f4149be21fb5874e4deca99ce88a9113811d18',
+    '3f2cef0bb5e3aa34732c4b79597a9607dbf7b9742c137c2a3e65866cbc34f25e',
+})
+REVIEWED_ATTRIBUTION_LABELS['docs/MISSION_PROGRESSION.md'].update({
+    'b094f6965b7f60396b62cabdea493af297c88a043dc9abaa97207bd0ad24762a',
+    'b26fc444c044f18cad825828245f6dd9b70834f2893ecda6bedb3e055de7e7d6',
+})
+
+
 def scan(root):
     approved = approved_images(root)
     def git(*args):
