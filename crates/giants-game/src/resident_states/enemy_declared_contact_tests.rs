@@ -10,7 +10,7 @@ struct Services {
 impl DeclaredImpactServices for Services {
     fn target(&mut self, key: crate::static_geometry::SourceKey) -> Result<DeclaredTarget, String> {
         assert_eq!(key, (false, 69));
-        Ok(DeclaredTarget { fields: self.fields.clone(), health: crate::building_damage::House { damage: self.consumed, limit: 330. } })
+        Ok(DeclaredTarget { fields: self.fields.clone(), health: (self.fields.configuration[20] == 61).then_some(crate::building_damage::House { damage: self.consumed, limit: 330. }) })
     }
     fn world_suppressed(&mut self, _: &Session) -> Result<bool, String> {
         self.calls.push("world"); Ok(self.suppressed)
@@ -19,7 +19,7 @@ impl DeclaredImpactServices for Services {
         self.calls.push("hurt");
         assert_eq!(request.point, [3., 4., 5.]); assert_eq!(request.tag, 0x1234);
         assert_eq!(session.get(request.source).unwrap().construction_fields.as_ref().unwrap().object_flags & 0x8000, 0);
-        self.consumed += request.amount; random.next_15();
+        if self.fields.configuration[20] != 0 { self.consumed += request.amount; random.next_15(); }
         if self.fail == Some("hurt") { Err("reached house service failure".into()) } else { Ok(()) }
     }
     fn terminal(&mut self, session: &Session, request: DeclaredImpact) -> Result<(), String> {
@@ -80,5 +80,25 @@ fn declared_house_failure_retains_consumed_prefix_and_cannot_replay() {
         let calls = services.calls.len();
         assert!(session.complete_enemy_projectile_declared_contact(shot,&mut rng,&mut services).is_err());
         assert_eq!(services.calls.len(),calls);
+    }
+}
+
+#[test]
+fn actual_state0_descriptor_needs_no_health_or_rng_but_retires_the_shot() {
+    for class in [90, 232] {
+        let (mut session, shot, mut services) = fixture(class);
+        services.fields.configuration[20] = 0;
+        // Configured health is not a mutable health owner or a shot callback.
+        services.fields.configuration[12] = 1000f32.to_bits();
+        let mut rng = crate::audio_parameters::Random(17);
+        let target = services.target((false, 69)).unwrap();
+        assert!(target.health.is_none()); assert!(target.terminal_no_effect().unwrap());
+        assert_eq!(session.complete_enemy_projectile_declared_contact(shot, &mut rng, &mut services).unwrap(), ObjectContactOutcome::Marked);
+        assert_eq!(services.consumed, 0.); assert_eq!(rng.0, 17);
+        let mut release = RetirementMock::default();
+        session.cleanup_enemy_projectile_object_contact(shot, &mut release).unwrap();
+        assert_eq!(release.calls, 1);
+        services.fields.response_flags = 2;
+        assert!(services.target((false, 69)).unwrap().terminal_no_effect().is_err());
     }
 }

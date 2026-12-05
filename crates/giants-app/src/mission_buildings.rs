@@ -110,6 +110,15 @@ impl World {
         }
         Ok((id, owner))
     }
+    pub(crate) fn enemy_declared_target(
+        &self,
+        key: giants_game::static_geometry::SourceKey,
+    ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
+        if let Some(target) = self.no_shot.enemy_target(key)? {
+            return Ok(target);
+        }
+        self.enemy_house_target(key)
+    }
     pub(crate) fn enemy_house_target(
         &self,
         key: giants_game::static_geometry::SourceKey,
@@ -117,8 +126,21 @@ impl World {
         let (_, owner) = self.enemy_house(key)?;
         Ok(giants_game::enemy_projectile::DeclaredTarget {
             fields: owner.fields.clone(),
-            health: owner.damage,
+            health: Some(owner.damage),
         })
+    }
+    pub(crate) fn hit_enemy_declaration(
+        &mut self,
+        ticket: u64,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+        camera: [f32; 3],
+        residents: usize,
+        random: &mut giants_game::audio_parameters::Random,
+    ) -> Result<Option<HitResult>, String> {
+        if self.no_shot.note_enemy_hit(ticket, request)? {
+            return Ok(None);
+        }
+        self.hit_enemy_house(ticket, request, camera, residents, random)
     }
     pub(crate) fn hit_enemy_house(
         &mut self,
@@ -917,6 +939,124 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    #[ignore = "Requires GIANTS_BUILDING_ROOT; actual state0 surface and supplied backend request, no gameplay or native readiness proof"]
+    fn installed_state0_enemy_contact_preserves_source_fields_without_health_or_rng() {
+        use giants_game::{enemy_projectile::DeclaredImpact, resident_states::Session};
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_BUILDING_ROOT").unwrap());
+        let menu = giants_game::mission_selection::MissionMenu::parse(
+            &std::fs::read(root.join("Bin/w_Story1.bin")).unwrap(),
+            0,
+            true,
+        )
+        .unwrap();
+        let packet =
+            giants_game::mission_loading::prepare(&root, menu.request("Story1", 0).unwrap())
+                .unwrap();
+        let world = packet.world_asset(&root).unwrap();
+        let plan = packet.instance_plan(&root, "English").unwrap();
+        let mut state =
+            crate::mecc_dev_scene::State::load_prepared(&root, &world, &packet).unwrap();
+        let mut session = Session::new(1281);
+        // Actual constructor; launch/collision remain supplied service boundaries.
+        let resources = plan.resources();
+        let program = resources
+            .classes
+            .models
+            .first_program(232)
+            .unwrap()
+            .program
+            .as_ref()
+            .unwrap();
+        let specification = std::sync::Arc::new(
+            giants_game::specification::Prepared::load_registered(resources, 232).unwrap(),
+        );
+        let seed = giants_game::state_storage::Seed::from_program_for(
+            program,
+            giants_game::state_storage::Profile::Debug,
+            giants_game::arithmetic::Precision::Double53,
+        )
+        .unwrap();
+        let bindings = resources
+            .class_state_bindings_for(232, giants_game::state_storage::Profile::Debug)
+            .unwrap();
+        let shot = session
+            .construct_enemy_projectile(giants_game::resident_states::Construction {
+                class: 232,
+                seed: &seed,
+                bindings: &bindings,
+                flags: giants_game::object_lists::DirectFlags::project(232, program),
+                state_resources: std::sync::Arc::new(
+                    giants_game::state_resources::Prepared::load(
+                        resources,
+                        232,
+                        giants_game::state_storage::Profile::Debug,
+                    )
+                    .unwrap(),
+                ),
+                fields: giants_game::actor_fields::Fields::load(resources, 232, &specification)
+                    .unwrap(),
+                specification,
+            })
+            .unwrap();
+        let key = (false, 133);
+        let before = state.buildings.enemy_declared_target(key).unwrap();
+        assert_eq!(before.fields.class, 509);
+        assert_eq!(before.fields.configuration[20], 0);
+        assert!(before.health.is_none());
+        assert!(before.terminal_no_effect().unwrap());
+        assert!(state.buildings.enemy_house_target(key).is_err());
+        let count = session.counts().residents;
+        let mut rng = giants_game::audio_parameters::Random(17);
+        let births = state.buildings.effects.births;
+        let request = DeclaredImpact {
+            source: shot,
+            target: key,
+            point: before.fields.position,
+            tag: 0,
+            amount: 20.,
+        };
+        assert!(
+            state
+                .buildings
+                .hit_enemy_declaration(1281, request, before.fields.position, count, &mut rng)
+                .unwrap()
+                .is_none()
+        );
+        let after = state.buildings.enemy_declared_target(key).unwrap();
+        assert!(after.health.is_none());
+        assert_eq!(rng.0, 17);
+        assert_eq!(state.buildings.effects.births, births);
+        assert_eq!(session.counts().residents, count);
+        assert_eq!(before.fields.configuration, after.fields.configuration);
+        assert_eq!(
+            before.fields.position.map(f32::to_bits),
+            after.fields.position.map(f32::to_bits)
+        );
+        assert_eq!(before.fields.object_flags, after.fields.object_flags);
+        assert_eq!(before.fields.response_flags, after.fields.response_flags);
+        assert!(
+            state
+                .buildings
+                .enemy_declared_target((false, usize::MAX))
+                .is_err()
+        );
+        assert!(
+            state
+                .buildings
+                .hit_enemy_declaration(
+                    1281,
+                    DeclaredImpact {
+                        target: (false, usize::MAX),
+                        ..request
+                    },
+                    before.fields.position,
+                    count,
+                    &mut rng
+                )
+                .is_err()
+        );
+    }
     #[test]
     #[ignore = "Requires GIANTS_BUILDING_ROOT; real ordinary house hit and current NPC target receipts; no GPU, playback or native actor/frame admission"]
     fn installed_house_npc_targets_follow_real_health_without_actor_readiness() {

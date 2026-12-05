@@ -271,11 +271,11 @@ pub struct DeclaredImpact {
     pub tag: u32,
     pub amount: f32,
 }
-/// A current read from the existing static house owner, not a Resident or a
-/// second mutable health authority. Other declaration families remain unbound.
+/// A current read from the existing static owner, not a Resident or a second
+/// health authority. State0 has no shot callback and supplies no health owner.
 pub struct DeclaredTarget {
     pub fields: Fields,
-    pub health: crate::building_damage::House,
+    pub health: Option<crate::building_damage::House>,
 }
 impl DeclaredTarget {
     pub fn terminal_no_effect(&self) -> Result<bool, String> {
@@ -288,13 +288,16 @@ impl DeclaredTarget {
         if self.fields.object_flags & 0x8000 != 0 {
             return Ok(false);
         }
-        if ![self.health.damage, self.health.limit]
+        let health = self
+            .health
+            .ok_or("declared terminal requires an actual health owner")?;
+        if ![health.damage, health.limit]
             .into_iter()
             .all(f32::is_finite)
         {
             return Err("declared terminal requires actual finite house health".into());
         }
-        Ok(self.health.damage < self.health.limit)
+        Ok(health.damage < health.limit)
     }
 }
 pub trait DeclaredImpactServices {

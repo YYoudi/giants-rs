@@ -9,6 +9,8 @@ use giants_game::{
 use std::collections::BTreeMap;
 
 struct Surface {
+    enemy: Option<((bool, usize), Fields)>,
+    enemy_hits: u64,
     class: i32,
     state: u32,
     fields: Object,
@@ -59,6 +61,53 @@ fn player_words(o: &giants_game::player_world_collision::Object) -> Vec<u32> {
         .collect()
 }
 impl Surfaces {
+    fn enemy_surface(&self, key: (bool, usize)) -> Result<Option<&Surface>, String> {
+        let mut matches = self
+            .0
+            .values()
+            .filter(|s| s.enemy.as_ref().is_some_and(|(k, _)| *k == key));
+        let Some(surface) = matches.next() else {
+            return Ok(None);
+        };
+        if matches.next().is_some() || surface.state != 0 {
+            return Err("state0 impact identity is ambiguous or has another descriptor".into());
+        }
+        Ok(Some(surface))
+    }
+    pub(super) fn enemy_target(
+        &self,
+        key: (bool, usize),
+    ) -> Result<Option<giants_game::enemy_projectile::DeclaredTarget>, String> {
+        Ok(self
+            .enemy_surface(key)?
+            .map(|s| giants_game::enemy_projectile::DeclaredTarget {
+                fields: s.enemy.as_ref().unwrap().1.clone(),
+                health: None,
+            }))
+    }
+    pub(super) fn note_enemy_hit(
+        &mut self,
+        ticket: u64,
+        request: giants_game::enemy_projectile::DeclaredImpact,
+    ) -> Result<bool, String> {
+        if self.enemy_surface(request.target)?.is_none() {
+            return Ok(false);
+        }
+        let surface = self
+            .0
+            .values_mut()
+            .find(|s| s.enemy.as_ref().is_some_and(|(k, _)| *k == request.target))
+            .unwrap();
+        // The acquired state0 descriptor has no shot callback. The common
+        // dispatcher still marks a positive state6 source after that dispatch.
+        // Record this actual request without a health store, FX or pistol serial.
+        surface.enemy_hits += 1;
+        println!(
+            "mission_no_shot_enemy_contact ticket={ticket} source={:?} target={:?} class={} state=0 count={} descriptor_callback_absent=true health_changed=false geometry_changed=false",
+            request.source, request.target, surface.class, surface.enemy_hits
+        );
+        Ok(true)
+    }
     pub(super) fn prepare(plan: &Plan, player: &Prepared, projectile: &Prepared) -> Self {
         let source = plan.resources();
         let mut surfaces = BTreeMap::new();
@@ -71,7 +120,7 @@ impl Surfaces {
                     giants_game::specification::Prepared::load_registered(source, record.class)?;
                 Fields::load(source, record.class, &spec)
             })();
-            let fields = match fields {
+            let mut fields = match fields {
                 Ok(fields) => fields,
                 Err(reason) => {
                     println!(
@@ -81,6 +130,14 @@ impl Surfaces {
                     continue;
                 }
             };
+            fields.position = record.instance.fields.current;
+            fields.current = record.instance.fields.current;
+            fields.previous = record.instance.fields.previous;
+            fields.angles = record.instance.fields.angles;
+            fields.scale = record.instance.fields.scale;
+            fields.object_flags = record.instance.fields.object_flags;
+            fields.response_flags = record.instance.fields.response_flags;
+            fields.configuration[14] = record.instance.fields.collision_flags;
             let physical = player
                 .player_objects
                 .iter()
@@ -88,6 +145,8 @@ impl Surfaces {
             surfaces.insert(
                 object.fields.id,
                 Surface {
+                    enemy: Some((record.key, fields.clone())),
+                    enemy_hits: 0,
                     class: record.class,
                     state: 0,
                     fields: object.fields,
@@ -113,6 +172,8 @@ impl Surfaces {
     pub(super) fn publish_pub(&mut self, frame: &super::ordinary::Frame) {
         let p = &frame.player;
         let surface = self.0.entry(p.fields.id).or_insert_with(|| Surface {
+            enemy: None,
+            enemy_hits: 0,
             class: 53,
             state: 7,
             fields: p.fields,
@@ -124,6 +185,8 @@ impl Surfaces {
             hits: 0,
             serial: None,
         });
+        // A live pub is a distinct state7 owner, outside this state0 proof.
+        surface.enemy = None;
         surface.fields = p.fields;
         surface.triangles = p.triangles.iter().map(|t| t.vertices).collect();
         surface.player = Some((object_words(&p.fields), player_words(p)));

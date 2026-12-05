@@ -262,7 +262,7 @@ impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::
         &self,
         key: giants_game::static_geometry::SourceKey,
     ) -> Result<giants_game::enemy_projectile::DeclaredTarget, String> {
-        self.houses.enemy_house_target(key)
+        self.houses.enemy_declared_target(key)
     }
     fn hurt_declared(
         &mut self,
@@ -270,7 +270,7 @@ impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::
         request: giants_game::enemy_projectile::DeclaredImpact,
         random: &mut Random,
     ) -> Result<(), String> {
-        if let Some(hit) = self.houses.hit_enemy_house(
+        if let Some(hit) = self.houses.hit_enemy_declaration(
             self.owner.ticket(),
             request,
             self.camera,
@@ -285,7 +285,11 @@ impl<D: giants_game::actor_retirement::Services + giants_game::resident_states::
         &self,
         key: giants_game::static_geometry::SourceKey,
     ) -> Result<(), String> {
-        if self.houses.enemy_house_target(key)?.terminal_no_effect()? {
+        if self
+            .houses
+            .enemy_declared_target(key)?
+            .terminal_no_effect()?
+        {
             Ok(())
         } else {
             Err("declared house hit requires its actual mission terminal consumer".into())

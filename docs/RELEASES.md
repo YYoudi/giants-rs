@@ -1,5 +1,20 @@
 # Preview releases and milestone integration
 
+## Callbackless scenery contacts in ordinary Ripper encounters - 5 December 2026
+
+Runtime `50fe19e3df21d6253c91a9f3c4af8f1680ed5cf6`, GNU executable SHA256
+`02ea5dc20b8cb6e1151f953dab86e179060674e6c29b04e927d3317c14027ff9`,
+connects actual state0 scenery contacts to positive enemy-shot dispatch and
+retirement without invented health or FX. Story1 observes four such contacts,
+large-Ripper movement and actual player injury, but its full control fails on
+the unsupported fragmented Mecc death consumer. A separate held-combat run has
+one reciprocal large-Ripper death/core-retirement/menu cycle and actual player
+death on re-entry. OWNED_NPCS.md preserves exact receipts and limitations.
+The same executable passes two reciprocal The Wife death/core-retirement/menu
+cycles, with zero remaining entities/audio assets. This bounded source/local
+milestone is not a new preview download or full goal
+completion. Keep the existing download and displayed capture identities distinct.
+
 ## Enemy-shot house impacts in ordinary Ripper encounters - 5 December 2026
 
 Runtime `3698af37d08e75cbce3d4c88813e4a9fcf33f7d4`, GNU executable SHA256

@@ -22,7 +22,11 @@ separate typed declaration-impact receipt. Their real source amount, world guard
 FX/audio, health geometry and common projectile retirement stay authoritative;
 no partial-pistol source or additional house health is synthesized. Collision
 record indices and draw source offsets are retained separately. OWNED_NPCS.md
-pins the rendered receipt and remaining state0/objective/ordering limitations.
+pins the rendered receipt and remaining objective/ordering limitations.
+The existing state0 surface owner also supplies its actual collision key and
+placed header for the acquired callbackless positive-shot dispatch. This path
+creates no health, FX or geometry change; configured health alone is not a damage
+policy. State7 and other missing owners remain outside that state0 proof.
 
 Ordinary state61 houses also publish current read-only NPC target receipts from
 their existing `mission_buildings::World` owner. Health authority stays there;
