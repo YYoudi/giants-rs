@@ -53,7 +53,15 @@ impl PartialPistolDeathServices for Services<'_> {
                 .target
                 .is_some_and(|t| matches!(t.state, 47 | 49) && t.flags & 0x8000 == 0)
         {
-            return Err("lethal hierarchy/group/protected-target consumers remain required".into());
+            return Err(format!(
+                "lethal hierarchy/group/protected-target consumers remain required: parent={:?} owner={:?} action={} target={:?} group={:?} group_index={}",
+                actor.parent,
+                actor.owner,
+                actor.action,
+                actor.target,
+                actor.group,
+                actor.group_index
+            ));
         }
         session.check_ripper_corpse_without_mana()?;
         let selection = self.selection(session, actor.position)?;
