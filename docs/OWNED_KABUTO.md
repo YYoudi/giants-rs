@@ -1,5 +1,25 @@
 # Owned cold Kabuto construction
 
+## Ordinary wrapped miss continuation - source dependency, 6 December 2026
+
+The ordinary pending attack now joins the existing idle policy when its actual
+animation wraps. A miss retains its canonical target; it neither invokes damage
+nor constructs cold recipient combat state. The next frame without a current
+attack definition follows the actual idle policy instead of resampling a missing
+definition. Paired capture and remaining relation/transfer consumers still refuse.
+
+A command-only pilot selects its real attack, turns and retreats through normal
+commands, then observes the wrapped miss and sixty released cycles. Both ordinary
+menu entries pass with no recipient hit, zero score/objective credit and clean
+release/re-entry. This is CPU/runtime evidence, not GPU combat or Windows input.
+Separate original-PC joined controls cover 208 contexts over the actual normal
+definitions and compare the existing idle kernel's incoming/outgoing scratch.
+They supply sampler/hit boundaries; the 1,024 earlier idle controls remain a
+separate retained comparison. Stack reuse for a hit amount is not interpreted
+as a semantic retained-time overwrite. Prototype PS2 attribution remains unknown.
+Ordinary attack input remains disabled until remaining consumers and rendered/input
+acceptance exist. The launcher and downloadable preview receipts are unchanged.
+
 ## Definition-driven normal contact strength - source dependency, 6 December 2026
 
 The pending sampler now checks its actual retained animation definition instead

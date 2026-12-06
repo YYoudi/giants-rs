@@ -30,7 +30,7 @@ including actual lethal consumers, independent world score and the unmarked
 objective finalizer. Marked-objective context and other source owners remain
 required; this CPU integration does not enable ordinary combat.
 Material descriptor selection in the acquired PC profile is not playback.
-The unsupported wrapped-caller continuation remains required; no damage is
+Unsupported relationship/capture continuations remain required; no damage is
 fabricated, and this work establishes no prototype ABI or new attribution.
 This unknown route enables no ordinary attack or native-fidelity claim.
 
@@ -42,8 +42,16 @@ Paired definitions still require their separate consumer. Original-PC caller
 slices use real definition rows with supplied sampler/hit boundaries; they
 establish neither a full parent nor an additional prototype identity. The
 installed command-only late-approach pilot independently selects another normal
-animation and reaches real contact/child geometry. Ordinary input and wrapped
-target continuations remain separate acceptance, as do capture and fidelity.
+animation and reaches real contact/child geometry. Ordinary input, remaining
+target continuations, capture and fidelity remain separate acceptance.
+
+The same unknown navigation route reaches the ordinary wrapped pending caller in
+[`resident_states/kabuto_held_reference`](../crates/giants-game/src/resident_states/kabuto_held_reference.rs)
+and its existing `kabuto_idle_continuation::advance` policy. A real miss retains
+the typed target and joins idle without damage. Joined original-PC controls use
+real definitions with supplied sampler/hit boundaries; the command-only runtime
+pilot independently reaches a miss and released continuation. Neither establishes
+a complete native parent, prototype identity, ordinary input or GPU combat.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
 navigation route to the acquired PC request and animation continuations in

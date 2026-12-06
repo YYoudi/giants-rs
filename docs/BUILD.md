@@ -1,5 +1,19 @@
 # Build on Windows with MinGW
 
+The ordinary wrapped-miss comparison uses the private
+`GIANTS_KABUTO_WRAPPED_IDLE_CONTROL` joined-control file. Existing idle controls
+use `GIANTS_KABUTO_IDLE_CONTROL` separately:
+
+```powershell
+cargo test --locked -p giants-game installed_wrapped_normal_contact_joins_original_idle_policy --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_withdrawn_attack_wraps_without_inventing_a_hit --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The App test requires the same installed root/executable variables below and
+supplies approach/turn/retreat/button commands only. It requires a real wrapped
+miss, retained target, no recipient hit or score and sixty released cycles on
+both menu entries. This does not enable ordinary attacks or prove GPU combat.
+
 The definition-driven Kabuto caller comparison uses the private
 `GIANTS_KABUTO_CALLER_CONTROL` request file:
 

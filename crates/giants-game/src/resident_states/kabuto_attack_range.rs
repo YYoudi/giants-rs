@@ -332,6 +332,18 @@ impl Session {
         }
         result
     }
+    /// Actual completed resource checkpoint; this grants no later caller or
+    /// startup admission and does not advance any clock.
+    pub fn kabuto_resource_sample(
+        &self,
+        owner: Id,
+    ) -> Option<(u64, crate::kabuto_resource_timers::View)> {
+        let g = self.kabuto_group(owner).filter(|g| !g.cleaned_up())?;
+        Some((
+            g.resource_phase_completed?,
+            g.resource_phase_view?.resources?,
+        ))
+    }
     /// Completed sample observation, including before a following hit refusal.
     pub fn kabuto_pending_observation(
         &self,

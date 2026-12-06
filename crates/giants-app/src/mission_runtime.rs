@@ -4408,6 +4408,17 @@ mod tests {
             KabutoTargetProbe::LateCloseAttack,
         );
     }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; actual command-only retreat after selection, pending wrapped miss and release/re-entry, not GPU or OS input"]
+    fn source_kabuto_menu_withdrawn_attack_wraps_without_inventing_a_hit() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::WithdrawAttack,
+        );
+    }
     #[derive(Clone, Copy, PartialEq, Eq)]
     enum KabutoTargetProbe {
         Navigation,
@@ -4415,6 +4426,7 @@ mod tests {
         AcceptedAttack,
         CloseAttack,
         LateCloseAttack,
+        WithdrawAttack,
     }
     fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         check_source_kabuto_menu_entry_with_targets(camera, missing_definitions, drive, false);
@@ -4443,7 +4455,9 @@ mod tests {
         let attack = probe != KabutoTargetProbe::Navigation;
         let close = matches!(
             probe,
-            KabutoTargetProbe::CloseAttack | KabutoTargetProbe::LateCloseAttack
+            KabutoTargetProbe::CloseAttack
+                | KabutoTargetProbe::LateCloseAttack
+                | KabutoTargetProbe::WithdrawAttack
         );
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
@@ -4921,6 +4935,7 @@ mod tests {
                             let mut corpse_changed=false;
                             let mut corpse_frames=0;
                             let mut death_geometry_frames=0;
+                            let mut wrapped_miss=None;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -4928,11 +4943,12 @@ mod tests {
                                 let dx=destination[0]-fields.position[0];let dy=destination[1]-fields.position[1];
                                 let desired=dx.atan2(-dy).to_degrees();
                                 let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
-                                let turn=if hit_frame.is_some() {0} else {error.clamp(-32.,32.) as i8};
-                                let distance_limit=if probe==KabutoTargetProbe::LateCloseAttack {400.} else if close {1.} else {3600.};
-                                let forward=if hit_frame.is_none() && error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
-                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::LateCloseAttack=>accepted_frames>0 && dx*dx+dy*dy<900.,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
-                                let buttons=if hit_frame.is_none() && due && (close || !attack_requested) {
+                                let withdraw=probe==KabutoTargetProbe::WithdrawAttack && selected_frame.is_some();
+                                let turn=if withdraw {32} else if hit_frame.is_some() {0} else {error.clamp(-32.,32.) as i8};
+                                let distance_limit=if matches!(probe,KabutoTargetProbe::LateCloseAttack|KabutoTargetProbe::WithdrawAttack) {400.} else if close {1.} else {3600.};
+                                let forward=if withdraw {-32} else if hit_frame.is_none() && error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
+                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::WithdrawAttack=>accepted_frames>0,KabutoTargetProbe::LateCloseAttack=>accepted_frames>0 && dx*dx+dy*dy<900.,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
+                                let buttons=if hit_frame.is_none() && wrapped_miss.is_none() && due && (close || !attack_requested) {
                                     attack_requested=true;
                                     4
                                 } else {0};
@@ -5035,6 +5051,24 @@ mod tests {
                                 let camera=runtime.environment_candidate()?.ok_or("menu-owned source camera absent while approaching target")?;
                                 assert_eq!(camera.camera_source,"kabuto_entry_world");
                                 assert!(camera.eye.into_iter().all(f32::is_finite));
+                                if probe==KabutoTargetProbe::WithdrawAttack && selected_frame.is_some() {
+                                    let active=runtime.active.as_ref().unwrap();
+                                    let session=&active.resident_states;
+                                    assert!(session.state23_combat(target).is_none(),"withdrawal must not enter the real hit consumer or construct recipient combat state");
+                                    let (number,sample)=session.kabuto_resource_sample(owner).expect("actual resource-phase sample");
+                                    assert_eq!(number,(step+1) as u64);
+                                    if sample.wrapped && session.kabuto_pending_observation(owner).is_some_and(|p|p.number==number && !p.trigger) {
+                                        assert_eq!(session.kabuto_action_target(owner)?,Some(target),"source miss must retain its actual target");
+                                        wrapped_miss.get_or_insert(step+1);
+                                    }
+                                    if wrapped_miss.is_some_and(|at|step+1>=at+60) {
+                                        let progress=&active.kabuto_resources.as_ref().unwrap().as_ref().unwrap().progress.as_ref().unwrap();
+                                        assert_eq!((progress.hit_score(),progress.counter),(0,0));
+                                        attack_checked=true; // The requested endpoint is a real miss and released continuation.
+                                        eprintln!("Actual withdrawn wrapped attack ticket={ticket} wrap_frame={} released_cycles=60 actual_hit=false target_not_forcibly_cleared=true supplied_commands=true gpu=false",wrapped_miss.unwrap());
+                                        break;
+                                    }
+                                }
                                 if hit_frame.is_some() {
                                     let active=runtime.active.as_ref().unwrap();
                                     let (effects,bodies,pending)=active.payload.rippers.as_ref().unwrap().as_ref().unwrap().death_effect_observation()?;
@@ -5076,7 +5110,8 @@ mod tests {
                             if probe==KabutoTargetProbe::RawAttack {assert_eq!(accepted_frames,0);} else {assert!(accepted_frames>0,"actual visual acceptance must be exercised");}
                             assert!(!attack || attack_requested,"the requested real query stage must precede the attack request");
                             assert!(!attack || attack_checked,"actual attack request must reach its selected acceptance endpoint");
-                            assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),(probe!=KabutoTargetProbe::RawAttack).then_some(owner));
+                            if probe==KabutoTargetProbe::WithdrawAttack {assert!(wrapped_miss.is_some(),"actual pending miss must cross its wrapped caller and continue");}
+                            else {assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),(probe!=KabutoTargetProbe::RawAttack).then_some(owner));}
                             eprintln!("Actual menu target navigation ticket={ticket}: raw={raw_frames}, accepted={accepted_frames}, attack_checked={attack_checked}; commands only, no target/pose/action/Ready supplied");
                             return Ok(());
                         }

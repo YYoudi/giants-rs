@@ -480,8 +480,13 @@ and acceptance scope; they do not replace that objective or update the download.
 The newer source-only pending contact uses the retained animation definition and
 its acquired base/alternate strength selection, preserving the paired-capture
 refusal. A command-only late-approach control naturally selects animation205 and
-earns the real Ripper contact/death-child geometry in two entries. Wrapped-target
-and further combo/recipient services, actual rendered attack feedback and ordinary
+earns the real Ripper contact/death-child geometry in two entries. The ordinary
+wrapped pending caller now rejoins the existing idle policy without clearing a
+missed target. A command-only turn/retreat pilot crosses a real miss and sixty
+released cycles on both entries with no hit, score or objective credit. Separate
+208 original-PC joined controls retain supplied sampler/hit boundaries; the
+earlier 1,024 idle comparisons remain separate. Further relationship/capture,
+combo/recipient services, actual rendered attack feedback and ordinary
 input remain required. This does not change the separately receipted launcher or
 preview download.
 
@@ -610,10 +615,13 @@ at frame2123, after the real frame2052 selection. One hundred complete original-
 calls agree with 881 ordered samples and 33 triggers on supplied retained cache-
 hit nodes/fields. This is a CPU/ECS dependency, not ordinary attack availability.
 
-Next acquire the selected animation's actual hit consumer. The existing typed charge
-target is authoritative, including its reaction-class reader; normalized pointer
-storage must not make it appear absent. Keep explicit hit and unsupported wrapped-
-caller refusals until their required consumers are acquired. Local resource dimensions stay separate from
+The normal selected-animation hit consumer and ordinary wrapped idle join above
+supersede those earlier first-hit/refusal endpoints. Next connect and validate
+rendered attack feedback and the remaining ordinary combo/recipient consumers
+before enabling the mouse action. The existing typed charge target remains
+authoritative, including its reaction-class reader; normalized pointer storage
+must not make it appear absent. Keep remaining relationship/capture refusals
+until their actual consumers are acquired. Local resource dimensions stay separate from
 world sample bounds. Preserve same-epoch cache reuse; never
 substitute missing nodes, fresh poses or default actor velocities. Other target
 families without owned finalization/motion remain explicit boundaries. Ordinary
