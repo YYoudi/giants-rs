@@ -205,8 +205,8 @@ fn canonical_health_bank_requires_real_context_consumption_and_quarantines_failu
             );
             assert_eq!(service.random.0, seed);
         }
-        // A callback/service receipt cannot acknowledge ordinary mixed drawing.
-        assert!(session.mixed_particle_draw_state(guide).is_err());
+        // The source24 guide owns no draw, before or after its callback.
+        assert!(session.mixed_particle_draw_state(guide).unwrap().is_none());
         session.clear();
         assert_eq!(session.counts(), Default::default());
     }
@@ -419,4 +419,116 @@ fn installed_health_guide_and_paired_glow_constructors_match_exact_pc() {
         count += 1;
     }
     assert_eq!(count, 8);
+}
+
+#[test]
+#[ignore = "Requires GIANTS_NPC_ROOT; actual guide/children/callback/attachment owners with a supplied item pose, no GPU or world admission"]
+fn canonical_health_cohort_binds_draws_and_releases_its_attached_children() {
+    use crate::{
+        animation_epoch::Stamp, attached_effect_context::Pool, audio_parameters::Random,
+        resident_states::Id as Actor, ripper_health_drop,
+    };
+    let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+    let resources = SceneResources::load(&root, "w_Story2.bin", "English").unwrap();
+    let globals =
+        giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+            .unwrap();
+    let factory = ripper_health_drop::Factory::load(&resources, &globals).unwrap();
+    let (mut session, item, attached) =
+        ripper_health_drop::tests::birth_fixture(&resources, &factory, [10., 20., 5.]);
+    let origin = session.ripper_health_drop(item).unwrap().context.unwrap();
+    let mut pool: Pool<Actor> = attached.into_pool();
+    let before = session.counts();
+    let mut cohort =
+        super::cohort::Cohort::adopt(&mut session, &mut pool, &resources, item, origin).unwrap();
+    let guide = cohort.guide();
+    let listed = (0..15)
+        .filter(|&list| session.list(list).contains(&guide))
+        .collect::<Vec<_>>();
+    println!("guide={guide:?} lists={listed:?}");
+    assert!(!listed.contains(&4), "source24 birth keeps its zero mask");
+    assert!(
+        session.mixed_particle_draw_state(guide).unwrap().is_none(),
+        "the guide owns no draw"
+    );
+    session.prepare_actor_affine(item).unwrap();
+    let mut random = Random(17);
+    let mut stamp = Stamp(0);
+    let mut children = Vec::new();
+    for number in 1..=8 {
+        let areas = [];
+        let prepared = cohort
+            .advance(
+                &mut session,
+                super::cohort::Frame {
+                    number,
+                    global_seconds: 0.125,
+                    areas: &areas,
+                },
+                super::cohort::Update {
+                    pool: &mut pool,
+                    resources: &resources,
+                    random: &mut random,
+                    stamp: &mut stamp,
+                },
+            )
+            .unwrap();
+        children.extend(prepared.born.iter().copied());
+        for actor in cohort.children() {
+            let state = session.mixed_particle_draw_state(actor).unwrap();
+            println!(
+                "frame={number} draw_child={actor:?} some={}",
+                state.is_some()
+            );
+        }
+        cohort.consume();
+        for (actor, step) in &prepared.callbacks {
+            let fields = session
+                .get(*actor)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap();
+            println!(
+                "frame={number} actor={actor:?} step={step:?} class={} object_flags={:#x} render_flags={:#x} draw={:?} position={:?}",
+                session.get(*actor).unwrap().class,
+                fields.object_flags,
+                session.timed_effect_render_flags(*actor).unwrap_or(0),
+                session
+                    .mixed_particle_draw_state(*actor)
+                    .map(|s| s.map(|s| s.world.values)),
+                fields.position,
+            );
+        }
+    }
+    assert_eq!(children.len(), 3, "three source56 channels emit once each");
+    let again = cohort
+        .advance(
+            &mut session,
+            super::cohort::Frame {
+                number: 9,
+                global_seconds: 0.125,
+                areas: &[],
+            },
+            super::cohort::Update {
+                pool: &mut pool,
+                resources: &resources,
+                random: &mut random,
+                stamp: &mut stamp,
+            },
+        )
+        .unwrap();
+    assert!(
+        again.born.is_empty(),
+        "an unreached interval grants no new birth"
+    );
+    cohort.consume();
+    cohort.cleanup(&mut session, &pool).unwrap();
+    assert_eq!(
+        session.counts(),
+        before,
+        "guide and children release every owner"
+    );
+    session.clear();
+    assert_eq!(session.counts(), Default::default());
 }

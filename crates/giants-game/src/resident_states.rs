@@ -61,6 +61,7 @@ pub use ripper_damage::{
     PartialPistolContact, PartialPistolDeathServices, PartialPistolServices, RipperDeathServices,
 };
 mod ripper_melee;
+pub use ripper_health_drop::{check_dead_health_item_retirement, cleanup_dead_health_item};
 pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
 mod ripper_grab;

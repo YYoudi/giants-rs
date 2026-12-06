@@ -373,6 +373,9 @@ impl Pool<crate::resident_states::CinematicSupport> {
     }
 }
 impl<K: Copy + Eq> Pool<K> {
+    pub fn ticket(&self) -> u64 {
+        self.ticket
+    }
     /// Transfer a source-marked positional descendant only after all fallible
     /// construction and canonical owner checks, without creating a parent ID.
     pub fn activate_cinematic_timed_positioned(

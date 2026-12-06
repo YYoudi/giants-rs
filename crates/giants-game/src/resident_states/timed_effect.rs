@@ -327,6 +327,55 @@ impl Session {
         });
         self.publish_staged(staged, id)
     }
+    /// Cache published by this attached body's last completed parented
+    /// preparation, while it still matches the body's current pose words.
+    pub(crate) fn timed_attached_cache(
+        &self,
+        id: Id,
+    ) -> Result<(crate::actor_affine::Cache, f32), String> {
+        let actor = self
+            .get(id)
+            .ok_or("attached timed body absent or foreign")?;
+        let fields = actor
+            .construction_fields
+            .as_ref()
+            .ok_or("attached timed fields absent")?;
+        let cache = actor
+            .affine_cache
+            .as_ref()
+            .filter(|cache| cache.pose == affine_pose_words(fields))
+            .ok_or("attached timed affine not prepared or stale")?;
+        Ok((cache.value, fields.scale))
+    }
+    /// Actual persistent attachment of an ordinary timed body: its parent and
+    /// the parent/child reference indices. This is ownership, not a pose.
+    pub(crate) fn timed_attached_binding(&self, id: Id) -> Option<(Id, u32, u32)> {
+        match self.get(id)?.timed_effect.as_ref()?.placement {
+            Placement::Attached {
+                recipient: Parent::Actor(parent),
+                tag,
+                reference,
+                ..
+            } => Some((parent, tag, reference)),
+            _ => None,
+        }
+    }
+    /// Whether any timed body still names this actor as its attachment parent.
+    pub(crate) fn has_timed_attached_children(&self, id: Id) -> bool {
+        self.residents.values().any(|other| {
+            other.timed_effect.as_ref().is_some_and(|timed| {
+                timed.immediate.is_some_and(
+                    |binding| matches!(binding.parent, Parent::Actor(parent) if parent == id),
+                ) || matches!(
+                    timed.placement,
+                    Placement::Attached {
+                        recipient: Parent::Actor(parent),
+                        ..
+                    } if parent == id
+                )
+            })
+        })
+    }
     pub fn timed_effect_origin(&self, id: Id) -> Option<crate::attached_effect_context::Id> {
         Some(self.get(id)?.timed_effect.as_ref()?.origin)
     }
@@ -646,13 +695,33 @@ impl Session {
         id: Id,
         contexts: &crate::attached_effect_context::Pool<Id>,
     ) -> Result<crate::timed_effect_object::Destruction, String> {
-        self.destroy_expired_positioned_particle(id, contexts, true)
+        self.destroy_positioned_or_attached(id, contexts, true, false)
+    }
+    /// Teardown of a persistent paired child whose source parent is being
+    /// released. The body owns no timer; the composing owner retires the parent.
+    /// Its retired origin, idle callback and independent cleanup profile are
+    /// still required, as for an expired particle.
+    pub fn destroy_attached_mixed_particle(
+        &mut self,
+        id: Id,
+        contexts: &crate::attached_effect_context::Pool<Id>,
+    ) -> Result<crate::timed_effect_object::Destruction, String> {
+        self.destroy_positioned_or_attached(id, contexts, true, true)
     }
     fn destroy_expired_positioned_particle(
         &mut self,
         id: Id,
         contexts: &crate::attached_effect_context::Pool<Id>,
         mixed: bool,
+    ) -> Result<crate::timed_effect_object::Destruction, String> {
+        self.destroy_positioned_or_attached(id, contexts, mixed, false)
+    }
+    fn destroy_positioned_or_attached(
+        &mut self,
+        id: Id,
+        contexts: &crate::attached_effect_context::Pool<Id>,
+        mixed: bool,
+        attached: bool,
     ) -> Result<crate::timed_effect_object::Destruction, String> {
         let actor = self
             .get(id)
@@ -684,25 +753,36 @@ impl Session {
             .collect::<Vec<_>>();
         if self.common_walk_running
             || self.common_walk_failure.is_some()
-            || if mixed { !m.runtime.expired_mixed() } else { !m.runtime.expired_smoke() }
+            || if attached {
+                false
+            } else if mixed {
+                !m.runtime.expired_mixed()
+            } else {
+                !m.runtime.expired_smoke()
+            }
             || m.cinematic_scope.is_some()
             || m.immediate.is_some()
             || m.ordinary.preparing()
             || m.ordinary.footprint.is_some()
-            || !matches!(m.placement, Placement::Position(_))
+            || if attached {
+                !matches!(m.placement, Placement::Attached { .. })
+            } else {
+                !matches!(m.placement, Placement::Position(_))
+            }
             || !contexts.retired(m.origin)
             || !contexts.uses_image(&m.runtime.source)
             || actor.seed.storage.profile() != Profile::Debug
             || actor.seed.storage.state() != 78
             || data.len() != 268
             || data[0xf8..0x10c].iter().any(|v| *v != 0)
-            || fields.object_flags & 0x8000 == 0
+            || !attached && fields.object_flags & 0x8000 == 0
             || fields.control_flags & 0x20 != 0
             || fields.configuration[14] & 0x20 != 0
             || fields.shadow.is_some()
             || fields.action != 0
             || actor.attachment.is_some()
-            || actor.presentation_parent.is_some()
+            // An attached body keeps its source parent as presentation parent.
+            || !attached && actor.presentation_parent.is_some()
             || lists != expected
             || !self.specifications.contains_key(&id.serial)
             || !self.state_resources.contains_key(&id.serial)

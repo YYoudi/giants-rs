@@ -11,22 +11,41 @@ impl Session {
             .timed_effect
             .as_ref()
             .ok_or("mixed draw owner absent")?;
-        if !m.runtime.mixed_draw()
-            || m.cinematic_scope.is_some()
-            || !matches!(m.placement, Placement::Position(_))
-        {
+        // A persistent paired child (source3, no opcode24 operand) is bound by
+        // the same attachment writer as the cinematic attached objects; its
+        // world matrix is that acquired parent-reference binding. A source24
+        // birth keeps its zero mask and owns no draw.
+        if !m.runtime.mixed_draw() || m.cinematic_scope.is_some() {
+            return Err("mixed draw outside acquired ordinary canonical profile".into());
+        }
+        if matches!(
+            m.placement,
+            Placement::Attached {
+                opaque: Some(_),
+                ..
+            }
+        ) {
+            return Ok(None);
+        }
+        let attached = matches!(m.placement, Placement::Attached { .. });
+        if !(attached || matches!(m.placement, Placement::Position(_))) {
             return Err("mixed draw outside acquired ordinary canonical profile".into());
         }
         if m.runtime.failure.is_some() || !m.runtime.idle() || m.ordinary.preparing() {
             return Err("mixed draw callback/preparation pending or quarantined".into());
         }
-        if !m.ordinary.prepared || m.immediate.is_some() || m.runtime.hidden {
-            return Ok(None);
-        }
         let f = actor
             .construction_fields
             .as_ref()
             .ok_or("mixed draw fields absent")?;
+        let prepared = if attached {
+            actor.affine_cache.is_some()
+        } else {
+            m.ordinary.prepared
+        };
+        if !prepared || m.immediate.is_some() || m.runtime.hidden {
+            return Ok(None);
+        }
         if !f.scale.is_finite()
             || f.scale <= 0.
             || actor.seed.storage.state() != 78

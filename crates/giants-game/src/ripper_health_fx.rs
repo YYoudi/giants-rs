@@ -201,5 +201,6 @@ pub(crate) fn configured<K>(
     })
 }
 
+pub mod cohort;
 #[cfg(test)]
 mod tests;

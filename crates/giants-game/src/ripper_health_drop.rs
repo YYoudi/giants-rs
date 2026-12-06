@@ -204,6 +204,9 @@ pub struct Owned {
     /// Native source birth has no excluded pickup owner. This is distinct
     /// from `owner`, which retains the Ripper that created the item.
     pub exclusion_owner: Option<Id>,
+    /// Core release attempt/failure of the collected or expired item.
+    pub(crate) retirement_attempt: u32,
+    pub(crate) retirement_failure: bool,
 }
 /// Actual mode4 attachment; Prepared retains a context, not GPU readiness.
 pub trait Effects {
@@ -300,6 +303,10 @@ impl Factory {
             geometry,
             amount: [medium, large],
         })
+    }
+    /// The exact registered body every live birth of this factory owns.
+    pub fn body(&self) -> &Arc<crate::specification::Prepared> {
+        &self.body
     }
     /// Current source bounds only. The caller must prepare the owned affine;
     /// this does not advance state37, establish contact or acknowledge healing.

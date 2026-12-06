@@ -26,6 +26,15 @@ pub struct Scene {
     pub(crate) keys: BTreeMap<Target, u32>,
 }
 impl Scene {
+    /// Whether an unowned segment meets any eligible object: the same ordered
+    /// obstruction query a projectile uses, without a shot or an owner.
+    pub fn obstructs(&self, from: [f32; 3], to: [f32; 3]) -> Result<bool, &'static str> {
+        Ok(
+            crate::projectile_world::query(u32::MAX, u32::MAX, from, to, &self.objects)?
+                .selected
+                .is_some(),
+        )
+    }
     /// Preserve supplied registry order. The reserved shot key cannot alias a
     /// scene entry; a declaration and an actor with equal numbers remain distinct.
     pub fn new(entries: Vec<Entry>) -> Result<Self, String> {
