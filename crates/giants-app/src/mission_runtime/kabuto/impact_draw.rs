@@ -151,6 +151,7 @@ impl State {
         Ok(Some(Draw {
             rigid: None,
             texture: None,
+            vertex_alpha: None,
             class: state.class,
             transparency: state.transparency,
             id: DrawOwner::Actor(id),

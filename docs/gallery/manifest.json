@@ -4283,7 +4283,23 @@
     "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp": "4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77",
     "media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp": "953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2",
     "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp": "db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0",
-    "media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp": "afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0"
+    "media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp": "afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0",
+    "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f",
+    "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp": "d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893",
+    "media/c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281.webp": "c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281",
+    "media/6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5.webp": "6a7ca3811edf80676af5cd1952f961366acf6f36590bea86d61e2ccbb4980da5",
+    "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp": "2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9",
+    "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp": "d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53",
+    "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp": "4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147",
+    "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp": "cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702",
+    "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp": "d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c",
+    "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp": "ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97",
+    "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp": "e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a",
+    "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp": "1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f",
+    "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp": "ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74",
+    "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp": "0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe",
+    "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp": "a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea",
+    "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp": "7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca"
   },
   "screenshots": [
     {
@@ -4781,6 +4797,90 @@
       "image": "media/d097a319f146a5e7651643ebbaed6f8bc864e5119b213fb6c219b7c0727dd7a4.webp",
       "caption": "Bevy GPU render from source 1799a51 after an explicitly supplied mode-1 command. The actual owned actor supplies its separate look angle and size gain; external PC profile coefficients drive the unclipped camera and projection kernels in the shared renderer. Head and horns are now visible. Static pose/placement, floor/chase/wall handling, real startup and warm ordering, live animation/input and fidelity remain unverified; all four initializer gates remain pending. This diagnostic is not playable Kabuto and is not included in Windows previews .9 or .10.",
       "commit": "1799a5106c50c78aa9c2e7a9cffd38d87b61647a"
+    },
+    {
+      "title": "Delphi: shared clock and frontend menu lifecycle",
+      "image": "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp",
+      "commit": "1e6372e09090d679e99f2f0c02e8010c7d7ab0c3",
+      "caption": "Actual common-renderer endpoint from Yan after the supplied-command jump/slide/effect cleanup control. A separate two-entry control retains the same live clock through actual frontend gate pops, clean menu returns and fresh entry. The inspected image remains a partial water/back view, without clear dust, ordinary targeted dash or native pixel fidelity. Windows movement input remains unverified; manual automation was interrupted. Exact local source executable SHA256: 70da5b8bd087f55fadd2ee164c38e35f70ff1c98e075e35072600b761631fe9c. This source build is separate from the public preview download."
+    },
+    {
+      "title": "Delphi camera publication on the combined source build",
+      "image": "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp",
+      "commit": "be347370dc84494766547402510e3fd25f9f8fe2",
+      "caption": "Actual shared-renderer endpoint of the supplied-command slide and cleanup control. This partial water/back image is after effect retirement; it does not prove clear dust, target drawing or dash admission. The exact binary separately passes two live-descendant cancellation/re-entry cycles and the preceding-camera reader checks. Windows menu navigation, opening skip and an Alt jump were observed separately; sustained controls and complete Windows-input acceptance remain unverified. Poses, materials, campaign and native fidelity remain incomplete. This source build includes main 3de136fe and does not replace the downloadable preview. Exact executable SHA256: 6cd01232ee506539c33d930d4e670fa481220ca2fc6bdd007557727798f6cf8c."
+    },
+    {
+      "title": "Delphi slide debris at the bank",
+      "image": "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp",
+      "caption": "The supplied-command Rstory1 route reaches the opposite bank, jumps and selects the source slide. A small rubble fragment is visible left of Delphi's legs in this side view. This older visual build starts an actual muted sink; it predates the premature-voice-retirement fix and is not sustained-audio evidence. Later voice continuity/cancellation and both particle retirements are verified separately. Clear dust feedback remains visually unverified. Actual terrain/body/camera, automated ordinary controller commands; Windows input, native materials and full fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6798db5779d395345893ac932b8a31858876844e"
+    },
+    {
+      "title": "Delphi walks at shore with boost still requested",
+      "image": "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp",
+      "caption": "After 54 actual boost frames, Delphi continues ordinary ground movement for 32 consecutive physical frames while the supplied boost request stays held. The looping boost voice stops and the held-object visibility flag is restored. The avatar remains at the shallow shoreline in this image. Actual mission terrain, normal camera/body and source-start path; automated commands. Windows input, held attachment pose, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "cac290bc381e2bf3943ab4e83559c996be0ab688"
+    },
+    {
+      "title": "Delphi swimming boost",
+      "image": "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp",
+      "caption": "The source-controlled player reaches the sustained boost animation after 48 actual boost frames. The normal camera and body follow, and the actual owner-bound boost sound starts and follows through the real audio plugin at zero volume. Commands/time are supplied after the real mission start and opening skip; no Windows input or native-fidelity claim. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+    },
+    {
+      "title": "Delphi swimming boost released",
+      "image": "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp",
+      "caption": "The first released command selects ordinary forward swimming and stops the actual looping owner voice. The body is still blending from its boost animation in this image. Same executable, actual terrain, supplied commands/time and real muted sinks. Holding boost into shore, terrestrial dash/energy, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+    },
+    {
+      "title": "Delphi menu after two active-boost cancellations",
+      "image": "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp",
+      "caption": "The ordinary mission selector after two actual source-start, swimming-boost, cancellation and fresh-entry cycles. Both cancellations occur with the boost and owner voices active. Each return has zero owned mission entities, particle objects, active voices and remaining audio assets. Supplied commands/menu requests; the first splash had already expired before cancellation. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+    },
+    {
+      "title": "Delphi swimming jump and water re-entry",
+      "image": "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp",
+      "caption": "After 32 actual wet frames, a supplied ordinary jump exits the water for 60 frames, then resumes swimming and creates this second animated splash. The common application retains the same player, normal camera and body, retires the first splash and starts two actual muted owner voices. Commands/time are supplied after the real mission start and opening skip; Windows input, turbo/combat, washed-out materials, full scheduling and native fidelity remain unverified. Local source build outside the published preview.",
+      "commit": "781014cf2b06abb61b997aea3202261881e7a2d8"
+    },
+    {
+      "title": "Delphi source water-entry splash",
+      "image": "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp",
+      "caption": "A real source-start jump into water creates the canonical animated splash, drawn with its vertical alpha gradient; its actual muted owner voice starts and follows Delphi. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
+    },
+    {
+      "title": "Delphi first dry contact after a source water-entry splash",
+      "image": "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp",
+      "caption": "After 215 wet source frames the splash has expired and the physical contact first becomes dry; the swimming-to-land blend is still in progress. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
+    },
+    {
+      "title": "Delphi ordinary swimming source candidate",
+      "image": "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp",
+      "caption": "After slow shoreline entry and 32 actual wet frames, the same source-owned Delphi uses the swimming animation and retained normal camera. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
+      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
+    },
+    {
+      "title": "Delphi first dry contact after swimming",
+      "image": "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp",
+      "caption": "After 235 actual wet frames the source contact becomes dry and submits the owned held reset and positional stop. This near-shore image captures the first dry-contact frame, with the animation blend still in progress. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
+      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
+    },
+    {
+      "title": "Delphi in the combined runtime",
+      "image": "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp",
+      "caption": "Delphi visible in Yan, the Samurai Smartie after combining the recent Mecc, NPC, Kabuto and dashboard work. Scripted scene inspection on this exact local build; Windows menu rendering was observed, but window activation prevented a new ordinary-input check. Earlier jump/input evidence keeps its own build identity. Water, turbo, combat, held equipment and native materials remain incomplete. This capture does not update the published download. Local executable SHA256: 540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583.",
+      "commit": "62581bd3884ba8702a0ee7503b072d70f9b3c639"
+    },
+    {
+      "title": "Delphi jumping through the common mission preview",
+      "image": "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp",
+      "caption": "Actual Windows menu entry and Alt jump in Yan, the Samurai Smartie, on runtime source 5a2e158. Brief forward/right inputs, mouse camera response, ground return and two entry/cleanup cycles were checked on the same local build. Sustained held input, water, turbo, combat, effect/audio transport and complete mission admission remain unverified or unavailable. Materials and native fidelity remain incomplete. This local source capture does not update the published download.",
+      "commit": "5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc"
     }
   ],
   "featured_comparisons": [

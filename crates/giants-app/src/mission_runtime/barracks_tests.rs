@@ -69,6 +69,7 @@ fn installed_normal_barracks_hits_update_owned_health_geometry_and_retire_effect
         spawn(&mut Commands::new(&mut queue, &ecs), 414, &mut payload);
     queue.apply(&mut ecs);
     let mut runtime = Runtime {
+        clock: Some(crate::process_clock::Clock::for_control()),
         active: Some(Active {
             ticket: 414,
             root: scene_root,

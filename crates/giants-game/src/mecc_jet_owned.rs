@@ -63,7 +63,7 @@ impl Pool {
             })
             .collect()
     }
-    fn require(&self, id: Id, actor: Actor) -> Result<usize, String> {
+    pub(crate) fn require(&self, id: Id, actor: Actor) -> Result<usize, String> {
         self.entries
             .iter()
             .position(|e| e.id == id && e.actor == actor)

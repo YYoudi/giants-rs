@@ -27,6 +27,38 @@ pub struct Emission {
     source: Arc<Image>,
 }
 impl Emission {
+    pub(crate) fn prepare(
+        source: Arc<Image>,
+        record: giants_formats::effect_program::Record,
+        random: &mut Random,
+    ) -> Result<Self, String> {
+        if record.opcode != 0x28 {
+            return Err("retained emitter requires a reference-selected channel".into());
+        }
+        let configuration = Service {
+            kind: ServiceKind::Source28,
+            record,
+            random_sample: Some(random.next_15()),
+        }
+        .emission_configuration()?;
+        let [low, high] = configuration.selectors[0];
+        if low > high || high > 65535 {
+            return Err("retained emitter reference selector outside acquired range".into());
+        }
+        let entry_offset = source
+            .find(&configuration.effect)
+            .ok_or("retained emitter descendant absent")?
+            .1
+            .offset;
+        source
+            .program_tail(entry_offset)
+            .map_err(|e| e.to_string())?;
+        Ok(Self {
+            configuration,
+            entry_offset,
+            source,
+        })
+    }
     /// Shared fixed-position registration descriptor. This retains the real
     /// source and initial channel data, not a callback or emission receipt.
     pub(crate) fn fixed(
@@ -94,6 +126,10 @@ pub struct Callback {
     pub first: bool,
     pub child: Option<Id>,
 }
+pub struct Callbacks {
+    pub first: bool,
+    pub children: Vec<Id>,
+}
 /// Resolve the selected guide using the actual current world/reference owner.
 /// No default point, presentation pose or success provider is installed.
 pub trait Guide {
@@ -132,6 +168,7 @@ pub struct Staged<K> {
     pub(crate) template: Template,
     pub initial: Initial<K>,
     pub emission: Emission,
+    pub(crate) additional_emissions: Vec<Emission>,
     /// Required result of registration/VM completion, not a committed pool flag.
     pub retained_flags: u32,
     pub retained_phase: u32,
@@ -210,6 +247,7 @@ impl<K: Copy> Staged<K> {
                 entry_offset,
                 source: image,
             },
+            additional_emissions: vec![],
             retained_flags: context.flags() | 0x40000,
             retained_phase: 4,
             resume_cursor: program.records[7].offset,

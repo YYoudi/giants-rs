@@ -33,11 +33,30 @@ struct Object {
     parts: Vec<Part>,
 }
 #[derive(Resource, Default)]
-struct State {
+pub(crate) struct State {
     ticket: Option<u64>,
     objects: BTreeMap<Id, Object>,
     failed: Option<u64>,
     reported: usize,
+    released_assets: usize,
+    missing_release_assets: usize,
+}
+impl State {
+    pub(crate) fn contains(&self, ticket: u64, id: Id) -> bool {
+        self.ticket == Some(ticket) && self.objects.contains_key(&id)
+    }
+    pub(crate) fn lifecycle(&self) -> (Option<u64>, usize, usize, usize) {
+        (
+            self.ticket,
+            self.objects.len(),
+            self.released_assets,
+            self.missing_release_assets,
+        )
+    }
+    fn record_release(&mut self, receipt: (usize, usize)) {
+        self.released_assets = self.released_assets.saturating_add(receipt.0);
+        self.missing_release_assets = self.missing_release_assets.saturating_add(receipt.1);
+    }
 }
 #[derive(SystemParam)]
 struct Gpu<'w> {
@@ -47,16 +66,26 @@ struct Gpu<'w> {
     buffers: ResMut<'w, Assets<ShaderBuffer>>,
 }
 impl Gpu<'_> {
-    fn remove(&mut self, commands: &mut Commands, object: Object) {
+    fn remove(&mut self, commands: &mut Commands, object: Object) -> (usize, usize) {
+        let mut removed = 0;
+        let mut missing = 0;
+        let mut record = |present| {
+            if present {
+                removed += 1;
+            } else {
+                missing += 1;
+            }
+        };
         for part in object.parts {
             commands.entity(part.entity).try_despawn();
-            self.meshes.remove(part.mesh.id());
-            self.materials.remove(part.material.id());
+            record(self.meshes.remove(part.mesh.id()).is_some());
+            record(self.materials.remove(part.material.id()).is_some());
         }
         for image in object.images {
-            self.images.remove(image.id());
+            record(self.images.remove(image.id()).is_some());
         }
-        self.buffers.remove(object.world.id());
+        record(self.buffers.remove(object.world.id()).is_some());
+        (removed, missing)
     }
 }
 fn update(
@@ -71,7 +100,7 @@ fn update(
     let ticket = runtime.active_ticket();
     if state.ticket != ticket {
         for (_, object) in std::mem::take(&mut state.objects) {
-            gpu.remove(&mut commands, object);
+            state.record_release(gpu.remove(&mut commands, object));
         }
         state.ticket = ticket;
         state.failed = None;
@@ -111,7 +140,8 @@ fn update(
             .copied()
             .collect::<Vec<_>>();
         for id in removed {
-            gpu.remove(&mut commands, state.objects.remove(&id).unwrap());
+            let object = state.objects.remove(&id).unwrap();
+            state.record_release(gpu.remove(&mut commands, object));
         }
         let basis = Mat4::from_cols(Vec4::X, -Vec4::Z, Vec4::Y, Vec4::W);
         for draw in draws {
@@ -121,7 +151,8 @@ fn update(
                 .get(&draw.id)
                 .is_some_and(|o| o.passes != draw.frame.passes)
             {
-                gpu.remove(&mut commands, state.objects.remove(&draw.id).unwrap());
+                let object = state.objects.remove(&draw.id).unwrap();
+                state.record_release(gpu.remove(&mut commands, object));
             }
             if let std::collections::btree_map::Entry::Vacant(entry) = state.objects.entry(draw.id)
             {
@@ -298,7 +329,7 @@ fn update(
     })();
     if let Err(error) = result {
         for (_, object) in std::mem::take(&mut state.objects) {
-            gpu.remove(&mut commands, object);
+            state.record_release(gpu.remove(&mut commands, object));
         }
         state.failed = Some(ticket);
         error!("mission_smoke_draw_refused ticket={ticket}: {error}");

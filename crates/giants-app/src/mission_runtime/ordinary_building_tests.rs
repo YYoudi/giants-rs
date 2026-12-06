@@ -46,6 +46,7 @@ fn installed_normal_pub_consumes_shared_clock_and_persistent_collision_prefixes(
         spawn(&mut Commands::new(&mut queue, &ecs), 424, &mut payload);
     queue.apply(&mut ecs);
     let mut runtime = Runtime {
+        clock: Some(crate::process_clock::Clock::for_control()),
         active: Some(Active {
             ticket: 424,
             root: scene_root,

@@ -33,7 +33,10 @@ pub(crate) struct WeaponHud {
 mod barracks_tests;
 mod campaign;
 mod combat_globals;
+mod delphi;
+pub(crate) mod dialogs;
 mod failure;
+mod input_context;
 pub(crate) mod kabuto;
 mod landing;
 mod mecc_hit_clock;
@@ -74,6 +77,38 @@ impl bevy::app::Plugin for Plugin {
         app.world_mut()
             .resource_mut::<Runtime>()
             .normal_combat_globals = process;
+        let spell_access = app
+            .world_mut()
+            .get_resource_mut::<crate::startup_configuration::Configuration>()
+            .and_then(|mut config| config.take_spell_access());
+        app.world_mut().resource_mut::<Runtime>().spell_access = spell_access;
+        input_context::install_owner(app.world_mut()).expect("input context installed once");
+        let clock = app
+            .world_mut()
+            .get_resource_mut::<crate::startup_configuration::Configuration>()
+            .and_then(|mut configuration| configuration.take_clock());
+        app.world_mut().resource_mut::<Runtime>().clock = clock;
+        let dialogs = app
+            .world_mut()
+            .get_resource_mut::<crate::startup_configuration::Configuration>()
+            .and_then(|mut configuration| configuration.take_dialogs());
+        app.world_mut().resource_mut::<Runtime>().dialogs = dialogs;
+        app.add_systems(
+            Update,
+            dialogs::sync
+                .after(crate::mission_environment::EnvironmentUpdate)
+                .before(crate::mission_player::PlayerUpdate),
+        );
+        app.add_systems(
+            Update,
+            crate::process_clock::update
+                .before(crate::frontend_scene::input)
+                .before(crate::mission_player::PlayerUpdate),
+        );
+        app.add_systems(
+            Update,
+            input_context::collect.before(crate::frontend_scene::input),
+        );
         app.add_systems(
             Update,
             failure::update
@@ -125,6 +160,8 @@ struct Payload {
     delphi_body: Option<Arc<giants_game::player_body::Prepared>>,
 
     delphi: Result<Option<giants_game::delphi_declared::Factory>, String>,
+    delphi_entry: Option<delphi::State>,
+    delphi_entry_need: Option<String>,
     controller: Result<Option<crate::mecc_dev_scene::State>, String>,
     carried: Result<Option<(usize, Arc<giants_game::carried_actor::Prepared>)>, String>,
     smarties: Result<smarties::State, String>,
@@ -228,6 +265,10 @@ impl Active {
 }
 #[derive(Resource, Default)]
 pub struct Runtime {
+    spell_access: Option<giants_game::spell_access::Process>,
+    input_context: Option<giants_game::input_context::Process>,
+    pub(crate) clock: Option<crate::process_clock::Clock>,
+    dialogs: Option<dialogs::Dialogs>,
     normal_combat_globals: Option<giants_game::mission_guard_state::Process>,
     normal_mecc_hit_clock: giants_game::controlled_mecc_hit_clock::Clock,
     normal_failure_sample: Option<(u64, u64)>,
@@ -649,18 +690,42 @@ impl Runtime {
         }
         Ok(())
     }
-    pub(crate) fn sample_world_clock(
+    pub(crate) fn clock_stamp(&self) -> Result<crate::process_clock::Stamp, String> {
+        self.clock
+            .as_ref()
+            .ok_or("actual process clock launch owner absent")?
+            .current()
+    }
+    pub(crate) fn publish_world_clock(
         &mut self,
         ticket: u64,
-        observed_ms: u32,
-    ) -> Result<(), String> {
+    ) -> Result<giants_game::frame_clock::State, String> {
+        let stamp = self.clock_stamp()?;
         let active = self
             .active
             .as_mut()
             .filter(|a| a.ticket == ticket)
             .ok_or("mission clock ticket absent")?;
         let owner = active.player_owner()?;
-        active.payload.signals.sample(owner, observed_ms)
+        active.payload.signals.publish(owner, stamp)?;
+        Ok(stamp.state)
+    }
+    #[cfg(test)]
+    pub(crate) fn sample_world_clock(
+        &mut self,
+        ticket: u64,
+        observed_ms: u32,
+    ) -> Result<(), String> {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("mission clock ticket absent")?
+            .player_owner()?;
+        self.clock
+            .as_mut()
+            .ok_or("supplied process clock owner absent")?
+            .sample_supplied(observed_ms)?;
+        self.publish_world_clock(ticket).map(|_| ())
     }
     pub(crate) fn publish_player_noise(&mut self, ticket: u64) -> Result<(), String> {
         let active = self
@@ -765,6 +830,37 @@ impl Runtime {
         id: giants_game::resident_states::Id,
     ) -> Option<[f32; 3]> {
         let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        if let Some(frame) = active.resident_states.delphi_physical(id) {
+            // The controlled Delphi component owns a completed source pose;
+            // it has no independent Mecc presentation-position mirror.
+            if active.player_owner().ok() != Some(id)
+                || frame.number == 0
+                || frame.failure.is_some()
+            {
+                return None;
+            }
+            let fields = active
+                .resident_states
+                .get(id)?
+                .construction_fields
+                .as_ref()?;
+            return (fields.object_flags & 0xc000 == 0
+                && fields.position.into_iter().all(f32::is_finite))
+            .then_some(fields.position);
+        }
+        if self.delphi_slide_emitter(ticket) == Some(id) {
+            // This local voice is lifetime-bound to the actual retained
+            // emitter. Its canonical constructor/callback position exists
+            // before a presentation mirror; no spatial routing is inferred.
+            let fields = active
+                .resident_states
+                .get(id)?
+                .construction_fields
+                .as_ref()?;
+            return (fields.object_flags & 0x8000 == 0
+                && fields.position.into_iter().all(f32::is_finite))
+            .then_some(fields.position);
+        }
         if active.bindings.player == Some(id) && active.resident_states.kabuto_group(id).is_some() {
             // This source controller owns canonical fields, not the partial
             // Mecc's presentation-position mirror. Require its current body
@@ -880,6 +976,22 @@ impl Runtime {
         };
         if high - low >= 32 {
             return Err("impact cue reservation exceeds source budget".into());
+        }
+        Ok((low..=high).collect())
+    }
+    pub(crate) fn owned_slide_cues(&self, ticket: u64) -> Result<Vec<u32>, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("slide cue resource ticket absent or foreign")?;
+        let Some([low, high]) =
+            giants_game::delphi_slide_effect::cue_range(active.payload.plan.resources())?
+        else {
+            return Ok(vec![]);
+        };
+        if high - low >= 32 {
+            return Err("slide cue reservation exceeds source budget".into());
         }
         Ok((low..=high).collect())
     }
@@ -1218,6 +1330,9 @@ impl Runtime {
             entry.camera.as_ref().map_err(Clone::clone)?;
             entry.validate_world()?;
             return Err("Kabuto ordinary controls still require foot-projection and contact-impact graphical validation, actual initializer/device consumers and unsupported action/target continuations".into());
+        }
+        if matches!(p.delphi, Ok(Some(_))) {
+            return Err("Delphi complete mission admission still requires target, held-child, water and effect scheduling".into());
         }
         let player = p.player.as_ref().map_err(Clone::clone)?;
         if player.start.kind != 2 || p.controller.is_err() {
@@ -2991,48 +3106,96 @@ fn spawn(
             blocked.push(format!("update at {}: {error}", result.source_offset));
         }
     }
+    let (resident_states, bindings_by_role) = if payload.delphi_entry.is_some() {
+        blocked.push("Delphi entry is waiting for the scene camera".into());
+        (
+            giants_game::resident_states::Session::new(ticket),
+            ActorBindings::default(),
+        )
+    } else {
+        construct_residents(ticket, payload, &mut blocked, None)
+    };
+    (root, actors, blocked, resident_states, bindings_by_role)
+}
+fn construct_residents(
+    ticket: u64,
+    payload: &mut Payload,
+    blocked: &mut Vec<String>,
+    mut entry_camera: Option<&mut dyn delphi::EntryCamera>,
+) -> (giants_game::resident_states::Session, ActorBindings) {
     let mut resident_states = giants_game::resident_states::Session::new(ticket);
     let mut bindings_by_role = ActorBindings::default();
+    let mut generic_entry = None;
+    if let Some(need) = &payload.delphi_entry_need {
+        blocked.push(format!("Delphi scene entry preparation: {need}"));
+    }
     payload.delphi_body = None;
     match &payload.delphi {
         Ok(Some(factory)) => {
-            let attempt = factory.construct_declared(
-                &mut resident_states,
-                giants_game::animation_channels::Blending::Enabled,
-            );
-            bindings_by_role.player = attempt.owner;
-            bindings_by_role.delphi_projection = Some(attempt.projection);
-            match attempt.result {
-                Ok(initial) => {
-                    match giants_game::player_body::Prepared::from_session(
-                        payload.plan.resources(),
-                        &resident_states,
-                        initial.owner,
-                    ) {
-                        Ok(body) => payload.delphi_body = Some(Arc::new(body)),
-                        Err(error) => blocked.push(format!("Delphi body preparation: {error}")),
+            if let Some(camera) = &mut entry_camera {
+                let result = (|| -> Result<giants_game::player_shell::Entry, String> {
+                    let mut entry =
+                        giants_game::player_shell::Factory::load(payload.plan.resources())?
+                            .construct(&mut resident_states)?;
+                    bindings_by_role.player = Some(entry.owner());
+                    let world = payload
+                        .packet
+                        .world
+                        .as_ref()
+                        .ok_or("Delphi source world absent")?;
+                    entry.initialize_declared_world_pose(
+                        &mut resident_states,
+                        world,
+                        &mut delphi::CameraRef(*camera),
+                    )?;
+                    Ok(entry)
+                })();
+                match result {
+                    Ok(entry) => generic_entry = Some(entry),
+                    Err(error) => {
+                        blocked.push(format!("Delphi source entry: {error}"));
+                        return (resident_states, bindings_by_role);
                     }
-                    println!(
-                        "mission_delphi_constructed ticket={ticket} owner={:?} class=3 held={:?} copies={} position={:?} projection_checkpoint={:?} declared_placement=true native_relocation_verified=false controller=false ready=false",
-                        initial.owner,
-                        initial.special.held,
-                        initial.special.copies.len(),
-                        factory.declared_start().position,
-                        attempt.projection
-                    );
-                    let projection = if bindings_by_role.delphi_projection
-                        != Some(giants_game::delphi_player::ProjectionStatus::Completed)
-                    {
-                        "pre-special projection callback, "
-                    } else {
-                        ""
-                    };
-                    blocked.push(format!("Delphi {projection}live animation, physical/camera/input and controller admission pending"));
                 }
-                Err(error) => blocked.push(format!(
-                    "Delphi cold initialization owner={:?}: {error}",
-                    attempt.owner
-                )),
+            } else {
+                let attempt = factory.construct_declared(
+                    &mut resident_states,
+                    giants_game::animation_channels::Blending::Enabled,
+                );
+                bindings_by_role.player = attempt.owner;
+                bindings_by_role.delphi_projection = Some(attempt.projection);
+                match attempt.result {
+                    Ok(initial) => {
+                        match giants_game::player_body::Prepared::from_session(
+                            payload.plan.resources(),
+                            &resident_states,
+                            initial.owner,
+                        ) {
+                            Ok(body) => payload.delphi_body = Some(Arc::new(body)),
+                            Err(error) => blocked.push(format!("Delphi body preparation: {error}")),
+                        }
+                        println!(
+                            "mission_delphi_constructed ticket={ticket} owner={:?} class=3 held={:?} copies={} position={:?} projection_checkpoint={:?} declared_placement=true native_relocation_verified=false controller=false ready=false",
+                            initial.owner,
+                            initial.special.held,
+                            initial.special.copies.len(),
+                            factory.declared_start().position,
+                            attempt.projection
+                        );
+                        let projection = if bindings_by_role.delphi_projection
+                            != Some(giants_game::delphi_player::ProjectionStatus::Completed)
+                        {
+                            "pre-special projection callback, "
+                        } else {
+                            ""
+                        };
+                        blocked.push(format!("Delphi {projection}live animation, physical/camera/input and controller admission pending"));
+                    }
+                    Err(error) => blocked.push(format!(
+                        "Delphi cold initialization owner={:?}: {error}",
+                        attempt.owner
+                    )),
+                }
             }
         }
         Err(error) => blocked.push(format!("Delphi preparation: {error}")),
@@ -3426,8 +3589,58 @@ fn spawn(
             )),
         }
     }
-    (root, actors, blocked, resident_states, bindings_by_role)
+    if let Some(mut entry) = generic_entry {
+        let result = (|| -> Result<(), String> {
+            let selected = entry
+                .relocate_delphi_start(&mut resident_states)?
+                .ok_or("Delphi live start marker absent")?;
+            let factory = payload
+                .delphi
+                .as_ref()
+                .map_err(Clone::clone)?
+                .as_ref()
+                .ok_or("Delphi factory absent")?;
+            let key = giants_game::declared_residents::Key {
+                scope: giants_game::declared_residents::Scope::Mission,
+                index: factory
+                    .declared_start()
+                    .marker_index()
+                    .ok_or("Delphi live relocation requires its declared start marker")?,
+            };
+            if resident_states.declaration(key) != Some(selected) {
+                return Err(
+                    "Delphi live marker differs from its ordered source declaration".into(),
+                );
+            }
+            let camera = entry_camera
+                .as_mut()
+                .ok_or("Delphi projection provider absent")?;
+            let attempt = factory.retype_player_shell_with_projection(
+                &mut resident_states,
+                entry.owner(),
+                giants_game::animation_channels::Blending::Enabled,
+                &mut delphi::CameraRef(*camera),
+            );
+            bindings_by_role.delphi_projection = Some(attempt.projection);
+            let initial = attempt.result?;
+            payload.delphi_body = Some(Arc::new(giants_game::player_body::Prepared::from_session(
+                payload.plan.resources(),
+                &resident_states,
+                initial.owner,
+            )?));
+            println!(
+                "mission_delphi_source_entry ticket={ticket} owner={:?} marker={selected:?} local_context=true same_identity=true projection_completed=true body_snapshot=true primary=false controller=false ready=false",
+                initial.owner
+            );
+            Ok(())
+        })();
+        if let Err(error) = result {
+            blocked.push(format!("Delphi ordered activation: {error}"));
+        }
+    }
+    (resident_states, bindings_by_role)
 }
+
 fn drive(
     mut commands: Commands,
     scene: Res<Scene>,
@@ -3602,6 +3815,14 @@ fn drive(
                 })();
                 let kabuto = prepare_kabuto(&root, &plan, &packet);
                 let delphi = prepare_delphi(&root, &plan, &packet);
+                let (delphi_entry, delphi_entry_need) = if matches!(&delphi, Ok(Some(_))) {
+                    match delphi::State::prepare(&root, &plan, &packet) {
+                        Ok(state) => (Some(state), None),
+                        Err(error) => (None, Some(error)),
+                    }
+                } else {
+                    (None, None)
+                };
                 let npcs = npc::State::prepare(&root, &plan);
                 let rippers = rippers::State::prepare(&root, &plan);
                 let player = player_entry
@@ -3683,6 +3904,8 @@ fn drive(
                     delphi_body: None,
 
                     delphi,
+                    delphi_entry,
+                    delphi_entry_need,
                     controller,
                     carried,
                     smarties,
@@ -3809,6 +4032,14 @@ pub(crate) fn audit(
     let Some(active) = runtime.active.as_mut().filter(|a| !a.reported) else {
         return;
     };
+    if active
+        .payload
+        .delphi_entry
+        .as_ref()
+        .is_some_and(|entry| entry.pending)
+    {
+        return;
+    }
     let count = actors.iter().filter(|a| a.ticket == active.ticket).count();
     let entities = owned.iter().filter(|e| e.0 == active.ticket).count();
     if count != active.actors {
@@ -4117,6 +4348,8 @@ mod tests {
             delphi_body: None,
 
             delphi: Ok(None),
+            delphi_entry: None,
+            delphi_entry_need: None,
         }
     }
 
@@ -5648,6 +5881,7 @@ mod tests {
             spawn(&mut Commands::new(&mut queue, &world), 998, &mut payload);
         queue.apply(&mut world);
         let mut runtime = Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
             active: Some(Active {
                 ticket: 998,
                 root: scene_root,

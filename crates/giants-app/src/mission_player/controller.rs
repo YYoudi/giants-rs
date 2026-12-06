@@ -655,8 +655,6 @@ pub(crate) struct HeldPart {
 }
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct HostTime<'w> {
-    simulation: Res<'w, Time>,
-    real: Res<'w, Time<Real>>,
     shops: ResMut<'w, crate::mission_shops::State>,
     equipment: Res<'w, crate::mission_equipment::State>,
 }
@@ -664,16 +662,16 @@ pub(super) struct HostTime<'w> {
 pub(super) struct AudioRequests<'w, 's> {
     building_pose: MessageWriter<'w, crate::mission_buildings::ordinary::Pose>,
     building: MessageWriter<'w, crate::mission_buildings::Update>,
-    local: MessageWriter<'w, crate::mission_audio::Request>,
+    pub(super) local: MessageWriter<'w, crate::mission_audio::Request>,
     flight: MessageWriter<'w, crate::mission_flight_audio::Born>,
-    owned: crate::mission_audio::OwnedAudio<'w, 's>,
+    pub(super) owned: crate::mission_audio::OwnedAudio<'w, 's>,
 }
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     mut controllers: Query<(&PlayerInitial, &mut Controller)>,
     mut runtime: ResMut<Runtime>,
-    frontend: Res<crate::frontend_scene::Scene>,
     host_time: HostTime,
+    frontend: Res<crate::frontend_scene::Scene>,
     keys: Res<ButtonInput<KeyCode>>,
     buttons: Res<ButtonInput<MouseButton>>,
     mouse: Res<AccumulatedMouseMotion>,
@@ -689,8 +687,6 @@ pub(super) fn update(
 ) {
     use crate::mecc_input::{self, Action};
     let HostTime {
-        simulation: time,
-        real: real_time,
         mut shops,
         equipment,
     } = host_time;
@@ -829,16 +825,20 @@ pub(super) fn update(
                 controller.ticket
             );
         }
-        if !controller.world_signals_failed
-            && let Err(error) = runtime
-                .sample_world_clock(controller.ticket, real_time.elapsed().as_millis() as u32)
-        {
-            controller.world_signals_failed = true;
-            error!(
-                "mission_world_clock_refused ticket={} error={error}",
-                controller.ticket
-            );
+        if controller.world_signals_failed {
+            continue;
         }
+        let clock_seconds = match runtime.publish_world_clock(controller.ticket) {
+            Ok(clock) => clock.seconds,
+            Err(error) => {
+                controller.world_signals_failed = true;
+                error!(
+                    "mission_world_clock_refused ticket={} error={error}",
+                    controller.ticket
+                );
+                continue;
+            }
+        };
         let focused = windows.iter().any(|(w, _)| w.focused);
         if !controller.owned_backend
             && !controller.building_failed
@@ -996,7 +996,7 @@ pub(super) fn update(
                 4. / 120.
             }
         } else {
-            f64::from(time.delta_secs().min(0.1))
+            f64::from(clock_seconds.min(0.1))
         };
         let reticle_terrain = (!controller.owned_backend).then(|| {
             giants_game::terrain_queries::StaticTerrainQuery::new(

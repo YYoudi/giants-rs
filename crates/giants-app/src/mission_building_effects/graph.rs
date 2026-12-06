@@ -323,6 +323,7 @@ impl Graph {
             };
             draws.push(
                 crate::mission_runtime::NpcDraw {
+                    vertex_alpha: None,
                     rigid,
                     class: body.construction.class,
                     id: crate::mission_runtime::NpcDrawOwner::BuildingEffect(node.serial),

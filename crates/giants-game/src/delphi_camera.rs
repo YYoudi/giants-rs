@@ -6,7 +6,8 @@ pub type State = crate::camera_override::State<crate::resident_states::Id>;
 
 pub struct Environment {
     pub local_owner: bool,
-    /// Supplied source mode; only -1 permits this callback's view changes.
+    /// Legacy name for the dialog-stack level: only -1 permits this callback.
+    /// This is neither camera mode/view nor camera-reference selection.
     pub mode: i32,
     pub buttons: u32,
     pub aspect: f32,
@@ -18,9 +19,44 @@ pub struct Environment {
 /// Local ownership and buttons come from that same movement invocation.
 pub struct Context<'a> {
     pub state: &'a mut State,
+    /// Legacy dialog-level snapshot; see Environment::mode.
     pub mode: i32,
     pub aspect: f32,
     pub target: Option<crate::resident_states::Id>,
+}
+
+pub struct DialogEnvironment<'a, K> {
+    pub current_player: Option<crate::resident_states::Id>,
+    pub dialogs: &'a crate::dialog_stack::State<K>,
+    pub buttons: u32,
+    pub aspect: f32,
+    pub target: Option<crate::resident_states::Id>,
+}
+
+/// Required live dialog owner. An absent, failed or unobserved UI producer must
+/// return an error rather than manufacture the base level.
+pub trait DialogLevel {
+    fn level(&self) -> Result<i32, String>;
+}
+impl<K: Copy + Eq> DialogLevel for crate::dialog_stack::State<K> {
+    fn level(&self) -> Result<i32, String> {
+        crate::dialog_stack::State::level(self)
+    }
+}
+/// Live world inputs reborrowed at the actual pre-heading callback. The selected
+/// player is independent of the preceding viewport/camera owner.
+pub struct LiveContext<'a> {
+    pub state: &'a mut State,
+    pub current_player: Option<crate::resident_states::Id>,
+    pub dialogs: &'a dyn DialogLevel,
+    pub aspect: f32,
+    pub target: Option<crate::resident_states::Id>,
+}
+/// Additive water/landing composition. Older supplied-snapshot controlled APIs
+/// retain their explicit boundaries; neither variant acknowledges a full primary.
+pub struct WaterContext<'a> {
+    pub camera: LiveContext<'a>,
+    pub water: crate::resident_states::DelphiLandingWater<'a>,
 }
 
 /// Base class-3 third-person profile from user-supplied initialized PC data.

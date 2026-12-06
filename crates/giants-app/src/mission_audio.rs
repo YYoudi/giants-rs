@@ -85,6 +85,7 @@ pub(crate) struct ProbeStatus {
     pub active_loop: bool,
     pub actor_started: u32,
     pub actor_active: usize,
+    pub actor_owners: Vec<giants_game::resident_states::Id>,
 }
 
 pub struct Plugin;
@@ -850,7 +851,11 @@ fn process(
         .or_else(|| {
             world
                 .get_resource::<crate::mission_runtime::Runtime>()
-                .and_then(|runtime| runtime.kabuto_audio_view(mounted.ticket))
+                .and_then(|runtime| {
+                    runtime
+                        .delphi_audio_view(mounted.ticket)
+                        .or_else(|| runtime.kabuto_audio_view(mounted.ticket))
+                })
         });
     // Preserve the existing retire-before-update behavior through the same
     // scoped command used by actor callbacks. Never stop another actor's cue.
@@ -1426,6 +1431,10 @@ fn update(world: &mut World) {
         .controls(frontend.flow.phase)
         || world
             .resource::<crate::mission_showcase::State>()
+            .is_delphi_preview()
+            && frontend.flow.phase == giants_game::mission_loading::Phase::AwaitingRuntime
+        || world
+            .resource::<crate::mission_showcase::State>()
             .kabuto_controls(frontend.flow.phase)
         || owned::requested()
             && std::env::var("GIANTS_MISSION_REPLAY").as_deref() == Ok("owned-player-inspection")
@@ -1466,10 +1475,13 @@ fn update(world: &mut World) {
             release(world, mounted);
             return;
         }
-        if (owned::requested()
-            || world
-                .resource::<crate::mission_runtime::Runtime>()
-                .normal_landing_supported(mounted.ticket))
+        let ordinary_impact = world
+            .resource::<crate::mission_runtime::Runtime>()
+            .normal_landing_supported(mounted.ticket);
+        let delphi_impact = world
+            .resource::<crate::mission_runtime::Runtime>()
+            .delphi_landing_supported(mounted.ticket);
+        if (owned::requested() || ordinary_impact || delphi_impact)
             && let Err(error) = (|| -> Result<(), String> {
                 let cues = world
                     .resource::<crate::mission_runtime::Runtime>()
@@ -1477,7 +1489,15 @@ fn update(world: &mut World) {
                 // The ordinary partial Mecc consumes the same real local pain
                 // transport as the owned primary; preparation is not an
                 // inspection-backend feature or a playback acknowledgment.
-                owned::reserve_damage(world, &mut mounted)?;
+                if owned::requested() || ordinary_impact {
+                    owned::reserve_damage(world, &mut mounted)?;
+                }
+                if delphi_impact {
+                    let cues = world
+                        .resource::<crate::mission_runtime::Runtime>()
+                        .owned_slide_cues(mounted.ticket)?;
+                    owned::reserve_retained(world, &mut mounted, &cues)?;
+                }
                 owned::impact::reserve(world, &mut mounted, &cues)
             })()
         {
@@ -1513,6 +1533,17 @@ fn update(world: &mut World) {
                 ticket: Some(mounted.ticket),
                 active_loop,
                 actor_started: mounted.actor_started,
+                actor_owners: mounted
+                    .voices
+                    .values()
+                    .filter(|v| {
+                        v.started
+                            && world
+                                .get::<AudioSink>(v.entity)
+                                .is_some_and(|s| !s.empty() && !s.is_paused())
+                    })
+                    .filter_map(|v| v.actor_owner)
+                    .collect(),
                 actor_active: mounted
                     .voices
                     .values()

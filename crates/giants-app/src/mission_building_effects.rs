@@ -467,6 +467,7 @@ impl Runtime {
                 })
                 .transpose()?;
             draws.push(crate::mission_runtime::NpcDraw {
+                vertex_alpha: None,
                 rigid: None,
                 class: body.playback.spawn.class,
                 id: crate::mission_runtime::NpcDrawOwner::BuildingEffect(body.serial),

@@ -48,6 +48,12 @@ impl Session {
         target: Id,
         factor: f32,
     ) -> Result<Cache, String> {
+        feedback::target_transform(self.current_target_feedback_fields(target)?, factor)
+    }
+
+    /// Shared acquired header/radius inputs to the target transform. This does
+    /// not recompute mesh bounds or supply missing physical-block flags.
+    pub fn current_target_feedback_fields(&self, target: Id) -> Result<feedback::Target, String> {
         let geometry = self.actor_environment(target)?.geometry_fields();
         if geometry.physical {
             return Err("Kabuto feedback target physical-block flags not connected".into());
@@ -56,16 +62,13 @@ impl Session {
             .get(target)
             .and_then(|a| a.construction_fields.as_ref())
             .ok_or("Kabuto feedback target header absent or foreign")?;
-        feedback::target_transform(
-            feedback::Target {
-                position: fields.position,
-                height: f32::from_bits(fields.configuration[23]),
-                scale: fields.scale,
-                radius: geometry.radius,
-                physical_flags: None,
-            },
-            factor,
-        )
+        Ok(feedback::Target {
+            position: fields.position,
+            height: f32::from_bits(fields.configuration[23]),
+            scale: fields.scale,
+            radius: geometry.radius,
+            physical_flags: None,
+        })
     }
 
     fn kabuto_query_effect_state(&self, owner: Id) -> Result<(Id, feedback::State), String> {

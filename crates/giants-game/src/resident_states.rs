@@ -17,8 +17,26 @@ mod camera_profile;
 mod cinematic_constant;
 mod delphi;
 mod delphi_camera;
+mod delphi_copies;
 mod delphi_held;
+mod delphi_landing;
+mod delphi_pending;
+pub use delphi_pending::{Input as DelphiPendingInput, World as DelphiPendingWorld};
+mod delphi_linked;
+pub use delphi_linked::{Input as DelphiLinkedInput, World as DelphiLinkedWorld};
+mod delphi_readiness;
+pub use delphi_landing::{
+    ClipChange as DelphiClipChange, Damage as DelphiLandingDamage,
+    Services as DelphiLandingServices, Water as DelphiLandingWater,
+};
 mod delphi_local_target;
+mod delphi_movement;
+pub use delphi_movement::{
+    Context as DelphiMovementContext, Controlled as DelphiTargetedContext,
+    Services as DelphiMovementServices, Swimming as DelphiTargetedSwimmingContext,
+    View as DelphiMovementView,
+};
+use delphi_movement::{Frame as DelphiMovementFrame, Reserve as DelphiMovementReserve};
 mod ordinary_building;
 mod player_shell;
 mod radial_damage;
@@ -485,6 +503,9 @@ pub struct Resident {
     delphi_copy_parameter: Option<f32>,
     delphi_held_pose: Option<delphi_held::Owned>,
     delphi_local_target: Option<DelphiLocalTargetView>,
+    /// Acquired direct proxy constructor role, independent of matrix/render readiness.
+    delphi_target_proxy_constructed: bool,
+    delphi_movement: Option<delphi_movement::View>,
     delphi_physics_present: bool,
     delphi_physical: Option<crate::delphi_physical::Owned>,
     mecc_special_child: Option<crate::mecc_special::Child>,
@@ -517,6 +538,9 @@ pub struct Resident {
     mecc_physics_present: bool,
     mecc_physical_cycle: Option<crate::mecc_physical_cycle::Owned>,
     affine_cache: Option<OwnedAffine>,
+    /// Raw cache copied by cold player-marker placement. Historical storage,
+    /// never an evaluated/current affine or a renderer-readiness certificate.
+    cold_player_start_cache: Option<crate::actor_affine::Cache>,
     state23_animation_counter: i32,
     state23_animation_failed: bool,
     state23_animation_running: bool,
@@ -805,6 +829,8 @@ impl Session {
                 delphi_copy_parameter: None,
                 delphi_held_pose: None,
                 delphi_local_target: None,
+                delphi_target_proxy_constructed: false,
+                delphi_movement: None,
                 delphi_physics_present: false,
                 delphi_physical: None,
                 mecc_special_child: None,
@@ -821,6 +847,7 @@ impl Session {
                 mecc_physics_present: false,
                 mecc_physical_cycle: None,
                 affine_cache: None,
+                cold_player_start_cache: None,
                 state23_animation_counter: 0,
                 state23_animation_failed: false,
                 state23_animation_running: false,
@@ -8254,6 +8281,7 @@ impl Session {
         let actor = staged.residents.get_mut(&id.serial).unwrap();
         actor.channels = Some(channels);
         actor.acquired_construction = true;
+        actor.delphi_target_proxy_constructed = true;
         self.publish_staged(staged, id)
     }
     /// Acquired attached flags4 constructor and constant-scale configuration.
@@ -9288,6 +9316,9 @@ impl Session {
             }
             if let Some(target) = &actor.delphi_local_target {
                 refers |= target.references(id);
+            }
+            if let Some(movement) = &actor.delphi_movement {
+                refers |= movement.active_target == Some(id);
             }
             if let Some(proxy) = actor.vimp_death_proxy {
                 refers |= proxy.ghost == Some(id);
