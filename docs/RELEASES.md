@@ -33,6 +33,15 @@ SHOPS_AND_ARSENAL.md records the inspected same-build capture, failed predecesso
 Q-executable pistol/menu regression and a later source-only effect-accounting fix.
 This remains local source/development validation. The active arsenal, selection,
 reticle and publication acceptance stays open; the public preview is unchanged.
+## Delphi screen-side input - 6 December 2026
+
+Ordinary Delphi play had inverted side keys and inverted left/right mouse
+rotation. The Delphi driver now resolves its side actions left/right and negates
+the horizontal device counter before the shared heading channel; the shared
+kernels and the look axis are unchanged. A portable control fails on the previous
+order and passes now. Interaction on an identified build remains unverified; no
+preview follows until it is checked in play.
+
 ## Delphi forced-view publication - 6 December 2026
 
 The common Delphi motion path now runs the acquired forced branch of the camera

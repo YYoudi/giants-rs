@@ -1,5 +1,28 @@
 # Owned Delphi construction, physical state and animation
 
+## Screen-side input - 6 December 2026
+
+The owner reported inverted side keys and inverted left/right mouse rotation in
+ordinary Delphi play on the forced-view build. A portable control measures the
+convention with the shared kernels and the ordinary camera: a positive side axis
+moves along the object's +X, which that view places on the screen's left, and a
+rising heading turns the view left. The Delphi driver fed the shared channels in
+the Mecc order (right action to the positive side axis) and passed the device
+counters unnegated, so both effects were mirrored on screen. It now resolves the
+side actions in the order left/right and negates the horizontal device counter
+before the heading channel, as the Kabuto driver already does for its side
+actions. The shared channel, force, rotation and camera kernels are unchanged,
+as are the probe's supplied commands and the look axis.
+
+`delphi_side_actions_and_mouse_keep_their_named_screen_sides` checks both side
+actions at five headings and one rightward mouse sample through the shared
+channel assembly, rotation kernel and ordinary camera view. With the previous
+order and sign it fails on the first side assertion. State: runtime connected,
+interaction unverified. The sign of the native device counters and the native
+order of the side actions were not acquired again here. The same measurement
+applies to any driver feeding these channels in the previous order, so the Mecc
+driver and Kabuto's heading deserve an in-play check in their own lanes.
+
 ## Forced-view publication in the common renderer - 6 December 2026
 
 The common Delphi motion path no longer refuses a forced camera override. Once

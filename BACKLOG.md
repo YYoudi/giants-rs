@@ -1,5 +1,14 @@
 # Detailed backlog
 
+## Delphi source lane - screen-side input, 6 December 2026
+
+The Delphi driver's side keys and horizontal mouse rotation were mirrored on
+screen in ordinary play. Its host boundary now resolves side actions left/right
+and negates the horizontal device counter; a portable control covers five
+headings and fails on the previous mapping. Still open: an in-play check on an
+identified build, the same check for the Mecc driver and Kabuto heading in their
+lanes, Delphi's crosshair and right-mouse Turbo toward a surface, then the sword.
+
 The complete scope is retained in PROGRESS.json and the generated README checklist.
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
