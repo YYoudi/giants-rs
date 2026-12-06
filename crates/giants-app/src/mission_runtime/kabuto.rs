@@ -355,6 +355,7 @@ pub(crate) struct AttackContact {
     pub death_effects: usize,
     pub death_bodies: usize,
     pub owner_position: Option<[f32; 3]>,
+    pub owner_heading: Option<f32>,
     pub target_position: Option<[f32; 3]>,
     pub death_bounds: Option<([f32; 3], [f32; 3])>,
 }
@@ -463,6 +464,12 @@ impl Runtime {
                 .and_then(|owner| session.get(owner))
                 .and_then(|a| a.construction_fields.as_ref())
                 .map(|f| f.position),
+            owner_heading: active
+                .player_owner()
+                .ok()
+                .and_then(|owner| session.get(owner))
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.angles[0]),
             target_position: session
                 .get(target)
                 .and_then(|a| a.construction_fields.as_ref())

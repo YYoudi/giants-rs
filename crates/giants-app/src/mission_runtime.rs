@@ -5080,6 +5080,21 @@ mod tests {
                                     let (_,frames)=runtime.smoke_draws(view)?.expect("current effect geometry");
                                     let rippers=runtime.active.as_ref().unwrap().payload.rippers.as_ref().unwrap().as_ref().unwrap();
                                     death_geometry_frames+=frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).count();
+                                    // Observation for the graphical death-feedback review: the
+                                    // actual frames submitted 156 steps after the hit, when the
+                                    // offscreen pilot takes its capture.
+                                    if hit_frame==Some(step+1-156) {
+                                        let owned=frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).count();
+                                        eprintln!("Death draw observation ticket={ticket} at_hit_plus=156 death_frames={owned} all_frames={}", frames.len());
+                                        for draw in frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).take(4) {
+                                            let low=draw.frame.positions.iter().fold([f32::MAX;3],|low,position| std::array::from_fn(|axis| low[axis].min(position[axis])));
+                                            let high=draw.frame.positions.iter().fold([f32::MIN;3],|high,position| std::array::from_fn(|axis| high[axis].max(position[axis])));
+                                            let alpha=draw.frame.colors.iter().map(|color| color[3]).fold((f32::MAX,f32::MIN),|(low,high),value| (low.min(value),high.max(value)));
+                                            let matrix=draw.frame.matrix;
+                                            eprintln!("Death draw ticket={ticket} id={:?} class={} position={:?} vertex_low={low:?} vertex_high={high:?} alpha={alpha:?} profiles={:?} vertex_alpha={} passes={} matrix={:?}",
+                                                draw.id, draw.geometry.class, draw.frame.position, draw.frame.profiles, draw.frame.vertex_alpha, draw.frame.passes, matrix);
+                                        }
+                                    }
                                     let draws=runtime.npc_draws(ticket)?;
                                     assert!(!draws.iter().any(|draw|draw.id==NpcDrawOwner::Actor(target)),
                                         "source death flag excludes the original body from ordinary drawing");
