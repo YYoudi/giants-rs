@@ -60,13 +60,16 @@ pub(crate) fn update(world: &mut World) {
         state.remainder += world.resource::<Time>().delta_secs_f64().min(0.1);
         let step=1./120.;
         while state.remainder+f64::EPSILON>=step && !state.complete {
-            let observation=world.resource::<crate::mission_runtime::Runtime>()
-                .kabuto_attack_observation(ticket,state.target).expect("actual Kabuto pilot owners");
-            state.target=Some(observation.target);
-            state.accepted |= observation.accepted;
-            let dx=observation.destination[0]-observation.position[0];
-            let dy=observation.destination[1]-observation.position[1];
-            let error=(dx.atan2(-dy).to_degrees()-observation.heading+180.).rem_euclid(360.)-180.;
+            // Before this ticket's first source step no reference query exists.
+            // Steer by roster eligibility alone; visual acceptance is read once
+            // an actual step has produced it.
+            let target=world.resource::<crate::mission_runtime::Runtime>()
+                .kabuto_attack_target(ticket,state.target,state.number>0).expect("actual Kabuto pilot owners");
+            state.target=Some(target.target);
+            state.accepted |= target.accepted==Some(true);
+            let dx=target.destination[0]-target.position[0];
+            let dy=target.destination[1]-target.position[1];
+            let error=(dx.atan2(-dy).to_degrees()-target.heading+180.).rem_euclid(360.)-180.;
             let turn=if state.hit.is_some() {0} else {error.clamp(-32.,32.) as i8};
             let forward=if state.hit.is_none() && error.abs()<25. && dx*dx+dy*dy>400. {32} else {0};
             let buttons=if state.hit.is_none() && state.accepted && dx*dx+dy*dy<900. {4} else {0};
@@ -77,14 +80,14 @@ pub(crate) fn update(world: &mut World) {
             state.remainder-=step;
             let runtime=world.resource::<crate::mission_runtime::Runtime>();
             assert!(runtime.startup().is_err(),"source pilot must not earn native admission");
-            let observation=runtime.kabuto_attack_observation(ticket,state.target).unwrap();
-            if observation.damage.is_some_and(|(damage,limit)|damage>=limit) {
+            let contact=runtime.kabuto_attack_contact(ticket,target.target).expect("actual Kabuto pilot contact owners");
+            if contact.damage.is_some_and(|(damage,limit)|damage>=limit) {
                 if state.hit.is_none() {
-                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_bodies={} supplied_commands=true os_input=false",state.number,observation.target,observation.damage,observation.score,observation.counter,observation.death_bodies);
+                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_bodies={} supplied_commands=true os_input=false",state.number,target.target,contact.damage,contact.score,contact.counter,contact.death_bodies);
                     state.hit=Some(state.number);
                 }
-                assert_eq!((observation.score,observation.counter),(40,0));
-                assert!(observation.death_bodies>1,"actual shared death children required");
+                assert_eq!((contact.score,contact.counter),(40,0));
+                assert!(contact.death_bodies>1,"actual shared death children required");
             }
             assert!(state.number<3600,"real approach/contact did not reach its endpoint");
             if state.hit.is_some_and(|at|state.number>=at+36) {

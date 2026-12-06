@@ -335,12 +335,20 @@ impl Camera {
     }
 }
 
-pub(crate) struct AttackObservation {
+/// Actual roster and pose facts read by the explicit command-only graphical
+/// pilot before a source step. They supply no pose, target relationship or
+/// completion phase.
+pub(crate) struct AttackTarget {
     pub target: super::ActorId,
     pub position: [f32; 3],
     pub heading: f32,
     pub destination: [f32; 3],
-    pub accepted: bool,
+    /// `None` until a real source step of this ticket has produced its
+    /// reference query. That absent producer is not reported as a rejection.
+    pub accepted: Option<bool>,
+}
+/// Actual contact results, read only after a source step.
+pub(crate) struct AttackContact {
     pub damage: Option<(f32, f32)>,
     pub score: u32,
     pub counter: u32,
@@ -348,13 +356,15 @@ pub(crate) struct AttackObservation {
 }
 
 impl Runtime {
-    /// Read actual owners for the explicit command-only graphical pilot. This
-    /// observation supplies no pose, target relationship or completion phase.
-    pub(crate) fn kabuto_attack_observation(
+    /// Read actual owners for the explicit command-only graphical pilot.
+    /// `queried` states that this ticket already advanced a source step, so its
+    /// reference-query producer may be read.
+    pub(crate) fn kabuto_attack_target(
         &self,
         ticket: u64,
         selected: Option<super::ActorId>,
-    ) -> Result<AttackObservation, String> {
+        queried: bool,
+    ) -> Result<AttackTarget, String> {
         let active = self
             .active
             .as_ref()
@@ -396,6 +406,30 @@ impl Runtime {
             .and_then(|a| a.construction_fields.as_ref())
             .ok_or("Kabuto graphical pilot target retired")?
             .position;
+        Ok(AttackTarget {
+            target,
+            position: fields.position,
+            heading: fields.angles[0],
+            destination,
+            accepted: queried
+                .then(|| session.kabuto_query_target_state(owner))
+                .transpose()?
+                .map(|state| state.accepted.is_some()),
+        })
+    }
+    /// Read the actual recipient and shared death owners for the explicit
+    /// command-only graphical pilot, after one of its source steps.
+    pub(crate) fn kabuto_attack_contact(
+        &self,
+        ticket: u64,
+        target: super::ActorId,
+    ) -> Result<AttackContact, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto attack observation ticket absent")?;
+        let session = &active.resident_states;
         let progress = active
             .kabuto_resources
             .as_ref()
@@ -412,12 +446,7 @@ impl Runtime {
             .map_err(Clone::clone)?
             .as_ref()
             .ok_or("Kabuto graphical pilot Ripper owners absent")?;
-        Ok(AttackObservation {
-            target,
-            position: fields.position,
-            heading: fields.angles[0],
-            destination,
-            accepted: session.kabuto_query_target_state(owner)?.accepted.is_some(),
+        Ok(AttackContact {
             damage: session.state23_combat(target).map(|s| (s.damage, s.limit)),
             score: progress.hit_score(),
             counter: progress.counter,
