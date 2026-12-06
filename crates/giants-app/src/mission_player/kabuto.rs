@@ -284,7 +284,7 @@ pub(super) fn update(world: &mut World) {
                 }
                 input.mouse-=Vec2::new(counters[0] as f32,counters[1] as f32);
                 let command=input.channels.assemble(channels::Frame {
-                    axes:[0;4],buttons:u32::from(jump)*0x1000|u32::from(attack)*4,movement,
+                    axes:[0;4],buttons:(u32::from(jump)*0x1000)|(u32::from(attack)*4),movement,
                     mouse:channels::Mouse::from_raw(if focused { channels::MouseGate::Enabled } else { channels::MouseGate::Blocked },
                         counters,controls.1,[1,4,0],[false,!controls.2,false])?,
                 }).map_err(str::to_owned)?;
@@ -392,6 +392,23 @@ mod tests {
         press.sample_edge(true, true);
         press.clear(); // Menu/mission cancellation.
         assert!(!press.take(false));
+    }
+    #[test]
+    fn attack_uses_kabuto_profile_binding() {
+        let mut options = ControlOptions::default();
+        let row = control_layout::KABUTO
+            .iter()
+            .position(|v| v.0 == "InpAttack")
+            .unwrap();
+        options.bind(2, row, "KeyK");
+        let keys = ButtonInput::default();
+        let mut mouse = ButtonInput::default();
+        mouse.press(MouseButton::Left);
+        assert!(!held(&options, "InpAttack", &keys, &mouse));
+        mouse.clear();
+        let mut keys = ButtonInput::default();
+        keys.press(KeyCode::KeyK);
+        assert!(held(&options, "InpAttack", &keys, &mouse));
     }
     #[test]
     fn movement_uses_kabuto_profile_without_mecc_binding_aliases() {

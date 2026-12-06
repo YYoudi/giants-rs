@@ -422,6 +422,20 @@ impl Runtime {
                 .map(|state| state.accepted.is_some()),
         })
     }
+    /// Whether the ordinary input's source step currently retains a pending
+    /// attack target for the explicit input fixture.
+    pub(crate) fn kabuto_attack_pending(&self, ticket: u64) -> bool {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|active| {
+                active
+                    .player_owner()
+                    .ok()
+                    .and_then(|owner| active.resident_states.kabuto_action_target(owner).ok())
+            })
+            .is_some_and(|target| target.is_some())
+    }
     /// Read the actual recipient and shared death owners for the explicit
     /// command-only graphical pilot, after one of its source steps.
     pub(crate) fn kabuto_attack_contact(
