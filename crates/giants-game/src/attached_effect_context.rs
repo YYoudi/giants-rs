@@ -27,6 +27,20 @@ pub struct Immediate<K> {
     pub reference: u32,
     pub own_reference: u32,
 }
+/// Persistent source56 reference pair. This is not the temporary immediate
+/// wrapper: the child remains attached to its actual guide after construction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Paired<K> {
+    pub parent: K,
+    pub parent_reference: u32,
+    pub child_reference: u32,
+}
+pub struct PairedInput<K> {
+    pub binding: Paired<K>,
+    pub position: [f32; 3],
+    pub object_flags: u32,
+    pub render_flags: u32,
+}
 pub struct ImmediateInput<K> {
     pub binding: Immediate<K>,
     pub position: [f32; 3],
@@ -46,6 +60,7 @@ pub struct Context<K> {
     retained_smoke: Option<RetainedSmoke>,
     parent_lost: bool,
     immediate: Option<Immediate<K>>,
+    paired: Option<Paired<K>>,
     inherited_matrix: Option<crate::procedural_aim::Matrix>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -147,6 +162,9 @@ impl<K> Context<K> {
     }
 }
 impl<K: Copy> Context<K> {
+    pub fn paired(&self) -> Option<Paired<K>> {
+        (!self.parent_lost).then_some(self.paired).flatten()
+    }
     pub fn immediate(&self) -> Option<Immediate<K>> {
         self.immediate
     }
@@ -160,6 +178,9 @@ impl<K: Copy> Context<K> {
     /// Historical recipient identity for ownership/stop validation. After
     /// invalidation it must never be used as a current attachment reference.
     pub fn origin_recipient(&self) -> Option<K> {
+        if let Some(pair) = self.paired {
+            return Some(pair.parent);
+        }
         match self.binding {
             Binding::Attached { recipient, .. } => Some(recipient),
             Binding::Position(_) => None,
@@ -466,6 +487,9 @@ impl Pool<crate::resident_states::CinematicSupport> {
     }
 }
 impl<K: Copy + Eq> Pool<K> {
+    pub fn ticket(&self) -> u64 {
+        self.ticket
+    }
     /// Transfer a source-marked positional descendant only after all fallible
     /// construction and canonical owner checks, without creating a parent ID.
     pub fn activate_cinematic_timed_positioned(
@@ -1014,6 +1038,7 @@ impl<K: Copy + Eq> Pool<K> {
             retained_smoke: None,
             parent_lost: false,
             immediate: None,
+            paired: None,
             inherited_matrix: None,
         };
         self.insert(context)
@@ -1069,6 +1094,7 @@ impl<K: Copy + Eq> Pool<K> {
             retained_smoke: None,
             parent_lost: false,
             immediate: None,
+            paired: None,
             inherited_matrix: None,
         })?;
         *random = staged;
@@ -1155,6 +1181,31 @@ impl<K: Copy + Eq> Pool<K> {
         }
         Ok(result)
     }
+    /// Source56 mode38 preparation followed by the actual persistent-reference
+    /// packet stores. This does not execute the active VM or admit a child.
+    pub fn prepare_paired_offset_invariant(
+        &mut self,
+        offset: u32,
+        input: PairedInput<K>,
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<(Creation, Vec<crate::effect_initialization::Interval>), String> {
+        if input.binding.child_reference > 65535 || input.binding.parent_reference > 65535 {
+            return Err("paired references outside acquired bounded profile".into());
+        }
+        let result = self.prepare_retirement_offset_invariant(
+            Some(offset),
+            input.position,
+            input.object_flags,
+            input.render_flags,
+            random,
+        )?;
+        if let Creation::Prepared(id) = result.0 {
+            let context = self.slots[id.slot].context.as_mut().unwrap();
+            context.flags |= 1;
+            context.paired = Some(input.binding);
+        }
+        Ok(result)
+    }
     /// Immediate child with the actual positional wrapper's inherited basis.
     /// Fixed own/parent references remain distinct; neither is a random range.
     pub fn prepare_immediate_inherited_offset_invariant(
@@ -1236,6 +1287,7 @@ impl<K: Copy + Eq> Pool<K> {
             retained_smoke: None,
             parent_lost: false,
             immediate: None,
+            paired: None,
             inherited_matrix: None,
         })?;
         *random = staged;
@@ -1337,6 +1389,7 @@ impl<K: Copy + Eq> Pool<K> {
             retained_smoke: None,
             parent_lost: false,
             immediate: None,
+            paired: None,
             inherited_matrix: None,
         })?;
         *random = staged;
@@ -1468,6 +1521,7 @@ impl<K: Copy + Eq> Pool<K> {
             retained_smoke: None,
             parent_lost: false,
             immediate: None,
+            paired: None,
             inherited_matrix: None,
         })?;
         *random = staged;

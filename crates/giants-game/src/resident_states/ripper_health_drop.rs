@@ -2,7 +2,9 @@
 //! No item update, player healing or effect readiness follows from construction.
 use super::*;
 use crate::{attached_effect_context::Creation, ripper_health_drop::Owned};
+mod cleanup;
 mod collection;
+pub use cleanup::{check_dead_health_item_retirement, cleanup_dead_health_item};
 #[cfg(test)]
 mod collection_tests;
 
@@ -332,6 +334,8 @@ impl Session {
             primary_step: None,
             primary_recipient: None,
             exclusion_owner: None,
+            retirement_attempt: 0,
+            retirement_failure: false,
         });
         actor.acquired_construction = true;
         self.publish_staged(staged, id)

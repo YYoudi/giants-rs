@@ -10,6 +10,7 @@ mod contacts;
 mod death;
 pub(in crate::mission_runtime) use death::WorldFrame as DeathWorldFrame;
 mod draw;
+mod health;
 mod hurt;
 mod kabuto;
 pub(super) use hurt::Hit as PistolHit;
@@ -42,6 +43,9 @@ pub(super) struct State {
     last_pistol_hit: Option<(Id, u32, u64)>,
     last_unsupported_lethal: Option<(Id, u32, u64)>,
     health_factory: Result<giants_game::ripper_health_drop::Factory, String>,
+    health_definition: Result<giants_game::ripper_health_drop::PickupDefinition, String>,
+    notice_catalog: Result<giants_formats::gtext::Catalog, String>,
+    health: health::Items,
     death_effects: Vec<death::Effect>,
     last_death: Option<(Id, u32, u64)>,
     marker_factory: giants_game::primary_surface_marker::Factory<'static>,
@@ -62,6 +66,27 @@ pub(super) struct View {
 impl State {
     pub(super) fn variant_attack_range_for_probe(&self) -> Result<f32, String> {
         self.globals.scalar(0x118).map_err(|e| e.to_string())
+    }
+    /// Nearest live dropped health item, and the first collection if any.
+    pub(in crate::mission_runtime) fn health_for_probe(
+        &self,
+        session: &Session,
+        from: [f32; 3],
+    ) -> health::Probe {
+        let item = session
+            .list(0)
+            .into_iter()
+            .filter(|&id| session.ripper_health_drop(id).is_some())
+            .filter_map(|id| {
+                let fields = session.get(id)?.construction_fields.as_ref()?;
+                (fields.object_flags & 0x8000 == 0).then_some((id, fields.position))
+            })
+            .min_by(|a, b| {
+                (a.1[0] - from[0])
+                    .hypot(a.1[1] - from[1])
+                    .total_cmp(&(b.1[0] - from[0]).hypot(b.1[1] - from[1]))
+            });
+        (item, self.health.collected)
     }
     pub(super) fn player_contact_for_probe(
         &self,
@@ -156,6 +181,18 @@ impl State {
             last_pistol_hit: None,
             last_unsupported_lethal: None,
             health_factory,
+            health_definition: giants_formats::weapons::parse_with_profile(
+                &std::fs::read(root.join("Bin/weapondefs.bin")).map_err(|e| e.to_string())?,
+                giants_formats::weapons::Profile::Debug,
+            )
+            .map_err(|e| e.to_string())
+            .and_then(|catalog| giants_game::ripper_health_drop::PickupDefinition::load(&catalog)),
+            notice_catalog: std::fs::read(root.join("Bin/GTextEnglish.bin"))
+                .map_err(|e| e.to_string())
+                .and_then(|data| {
+                    giants_formats::gtext::Catalog::parse(&data).map_err(|e| e.to_string())
+                }),
+            health: Default::default(),
             death_effects: vec![],
             last_death: None,
             controlled_contact_resources: None,

@@ -76,6 +76,12 @@ pub struct Step {
     pub phase: f32,
     pub request: Option<Selected>,
 }
+
+#[derive(Debug)]
+pub enum Error<E> {
+    Clock(&'static str),
+    Consumer(E),
+}
 impl Mode {
     /// Only this range belongs to the guide's model. In paired mode the first
     /// range belongs to the child and must not be resolved on the parent.
@@ -107,6 +113,41 @@ impl Mode {
     }
 }
 impl Channel {
+    /// Stream one source request before resetting this channel's timer. A late
+    /// consumer failure retains the subtracted clock and consumed selector RNG;
+    /// the owning callback must quarantine rather than replay the request.
+    pub fn emit_with<E>(
+        &mut self,
+        dt: f32,
+        random: &mut crate::audio_parameters::Random,
+        emit: impl FnOnce(Selected, &mut crate::audio_parameters::Random) -> Result<(), E>,
+    ) -> Result<Option<Selected>, Error<E>> {
+        self.mode.validate().map_err(Error::Clock)?;
+        if !dt.is_finite()
+            || dt < 0.
+            || !self.remaining.is_finite()
+            || !self.interval.is_finite()
+            || self.interval <= 0.
+        {
+            return Err(Error::Clock(
+                "reference channel outside finite nonnegative-time profile",
+            ));
+        }
+        self.remaining = (f64::from(self.remaining) - f64::from(dt)) as f32;
+        if !self.remaining.is_finite() {
+            return Err(Error::Clock("reference channel clock overflow"));
+        }
+        if self.remaining < 0. {
+            let selected = self.mode.select(&mut random.0);
+            emit(selected, random).map_err(Error::Consumer)?;
+            // Source56 emits once and discards overdue time only after the
+            // actual context consumer returns. This is not Periodic catch-up.
+            self.remaining = self.interval;
+            Ok(Some(selected))
+        } else {
+            Ok(None)
+        }
+    }
     /// The checked source factory initializes an unbounded channel at zero.
     /// Position-only selectors and expiry/ownership variants stay separate.
     pub fn new(config: &EmissionConfiguration) -> Result<Self, &'static str> {

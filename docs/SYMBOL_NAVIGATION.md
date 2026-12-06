@@ -619,6 +619,12 @@ The shared [`smoke_particle_draw::Geometry`](../crates/giants-game/src/smoke_par
 consumes that same prepared body's UV/vertical-alpha inputs. Construction alone
 does not admit drawing, and this wiring does not establish native queue/pixel
 fidelity or a prototype signature/layout correspondence.
+The same draw view now admits a persistent source3 paired child through the
+acquired attachment writer; a source24 birth keeps its zero mask and owns no
+draw. This adds no native identity. The health item's ground wrapper at PC
+debug-1.1 0x00458970 (delegating 0x00458510) was matched by disassembly
+structure to the routine behind `terrain_queries::StaticTerrainQuery`; that
+identity is **inferred**, with no separate native control.
 The related `unlit_material::prepare_with_vertical_alpha` path uses a separately
 pinned debug renderer module, SHA256
 `ae000c1aa2e90a321b89c38833dd1e0c933689425a92f9b089691f4d92399318`.
@@ -984,3 +990,18 @@ dispatcher control establishes the implemented PC routes and publication only: i
 confirms neither these prototype correspondences, a signature/layout, device
 rendering nor fidelity. The central reconstruction method pins both binary
 identities; detailed records stay private and no prototype ABI is imported.
+The literal prototype PS2 `TextGetPtr` and `chat_insert` are **unknown** navigation
+routes for the PC health-pickup text getter and common message writer. Follow
+[`ripper_health_drop::PickupNotice`](../crates/giants-game/src/ripper_health_drop.rs)
+and [`mission_messages`](../crates/giants-game/src/mission_messages.rs). Historical
+`Statistic` / `statistic` identifiers remain aliases only: this caller posts
+localized route1 text, not a counter increment. Complete supplied-world CPU
+controls do not establish ordinary item/glow/collection or native HUD fidelity.
+
+Health guide/glow constructor stages and source56 ownership are in
+[`ripper_health_fx`](../crates/giants-game/src/ripper_health_fx.rs), sharing
+[`effect_reference_emission`](../crates/giants-game/src/effect_reference_emission.rs).
+Prototype PS2 `fx_logic` / `fx_processOpCodes` remain **unknown** attribution
+routes. A persistent paired context is distinct from the temporary immediate
+wrapper; constructor/request-prefix comparisons do not provide Session callback,
+reference/world, rendered pickup or retirement availability.

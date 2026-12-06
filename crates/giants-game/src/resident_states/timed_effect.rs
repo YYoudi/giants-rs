@@ -15,10 +15,13 @@ pub use preparation::{
     Header as OrdinaryHeader, Input as Preparation, Services as PreparationServices,
     SourceInput as SourcePreparation,
 };
+#[derive(Clone, Copy, PartialEq)]
 enum PositionedParticle {
     Smoke,
     Mixed,
     Vertical,
+    /// Persistent paired child released with its source parent; no timer.
+    AttachedMixed,
 }
 
 #[derive(Debug)]
@@ -34,6 +37,7 @@ pub(super) struct Metadata {
     ground_started: bool,
     particle_contact_done: bool,
     fixed_emission_done: bool,
+    reference_emission_done: bool,
     ordinary: OrdinaryHeader,
     cinematic_scope: Option<CinematicScope>,
     immediate: Option<crate::attached_effect_context::Immediate<Parent>>,
@@ -97,6 +101,9 @@ pub trait Services {
         _: &crate::effect_ground_emission::Source,
     ) -> Result<(), String> {
         Err("ground effect requires its real contact and child services".into())
+    }
+    fn reference_emission(&mut self, _: &mut Session, _: Id, _: f32) -> Result<(), String> {
+        Err("actual paired-reference context consumer unavailable".into())
     }
     fn fixed_emission(&mut self, _: &mut Session, _: Id, _: f32) -> Result<(), String> {
         Err("fixed emission requires its actual owned channel/context consumer".into())
@@ -321,11 +328,59 @@ impl Session {
             ground_started: false,
             particle_contact_done: false,
             fixed_emission_done: false,
+            reference_emission_done: false,
             ordinary: OrdinaryHeader::allocated(),
             cinematic_scope,
             immediate,
         });
         self.publish_staged(staged, id)
+    }
+    /// Last affine cache an attachment support published. The source binds an
+    /// attached effect to the parent's prepared cache even when the parent's
+    /// later primary motion has already moved its pose words.
+    pub(crate) fn timed_attached_cache(
+        &self,
+        id: Id,
+    ) -> Result<(crate::actor_affine::Cache, f32), String> {
+        let actor = self.get(id).ok_or("attached support absent or foreign")?;
+        let fields = actor
+            .construction_fields
+            .as_ref()
+            .ok_or("attached support fields absent")?;
+        let cache = actor
+            .affine_cache
+            .as_ref()
+            .ok_or("attached support affine not prepared")?;
+        Ok((cache.value, fields.scale))
+    }
+    /// Actual persistent attachment of an ordinary timed body: its parent and
+    /// the parent/child reference indices. This is ownership, not a pose.
+    pub(crate) fn timed_attached_binding(&self, id: Id) -> Option<(Id, u32, u32)> {
+        match self.get(id)?.timed_effect.as_ref()?.placement {
+            Placement::Attached {
+                recipient: Parent::Actor(parent),
+                tag,
+                reference,
+                ..
+            } => Some((parent, tag, reference)),
+            _ => None,
+        }
+    }
+    /// Whether any timed body still names this actor as its attachment parent.
+    pub(crate) fn has_timed_attached_children(&self, id: Id) -> bool {
+        self.residents.values().any(|other| {
+            other.timed_effect.as_ref().is_some_and(|timed| {
+                timed.immediate.is_some_and(
+                    |binding| matches!(binding.parent, Parent::Actor(parent) if parent == id),
+                ) || matches!(
+                    timed.placement,
+                    Placement::Attached {
+                        recipient: Parent::Actor(parent),
+                        ..
+                    } if parent == id
+                )
+            })
+        })
     }
     pub fn timed_effect_origin(&self, id: Id) -> Option<crate::attached_effect_context::Id> {
         Some(self.get(id)?.timed_effect.as_ref()?.origin)
@@ -664,12 +719,24 @@ impl Session {
     ) -> Result<crate::timed_effect_object::Destruction, String> {
         self.destroy_expired_positioned_particle(id, contexts, PositionedParticle::Vertical)
     }
+    /// Teardown of a persistent paired child whose source parent is being
+    /// released. The body owns no timer; the composing owner retires the parent.
+    /// Its retired origin, idle callback and independent cleanup profile are
+    /// still required, as for an expired particle.
+    pub fn destroy_attached_mixed_particle(
+        &mut self,
+        id: Id,
+        contexts: &crate::attached_effect_context::Pool<Id>,
+    ) -> Result<crate::timed_effect_object::Destruction, String> {
+        self.destroy_expired_positioned_particle(id, contexts, PositionedParticle::AttachedMixed)
+    }
     fn destroy_expired_positioned_particle(
         &mut self,
         id: Id,
         contexts: &crate::attached_effect_context::Pool<Id>,
         kind: PositionedParticle,
     ) -> Result<crate::timed_effect_object::Destruction, String> {
+        let attached = kind == PositionedParticle::AttachedMixed;
         let actor = self
             .get(id)
             .ok_or("expired particle actor absent or foreign")?;
@@ -704,25 +771,31 @@ impl Session {
                 PositionedParticle::Smoke => m.runtime.expired_smoke(),
                 PositionedParticle::Mixed => m.runtime.expired_mixed(),
                 PositionedParticle::Vertical => m.runtime.expired_vertical(),
+                PositionedParticle::AttachedMixed => false,
             })
             || m.cinematic_scope.is_some()
             || m.immediate.is_some()
             || m.ordinary.preparing()
             || m.ordinary.footprint.is_some()
-            || !matches!(m.placement, Placement::Position(_))
+            || if attached {
+                !matches!(m.placement, Placement::Attached { .. })
+            } else {
+                !matches!(m.placement, Placement::Position(_))
+            }
             || !contexts.retired(m.origin)
             || !contexts.uses_image(&m.runtime.source)
             || actor.seed.storage.profile() != Profile::Debug
             || actor.seed.storage.state() != 78
             || data.len() != 268
             || data[0xf8..0x10c].iter().any(|v| *v != 0)
-            || fields.object_flags & 0x8000 == 0
+            || !attached && fields.object_flags & 0x8000 == 0
             || fields.control_flags & 0x20 != 0
             || fields.configuration[14] & 0x20 != 0
             || fields.shadow.is_some()
             || fields.action != 0
             || actor.attachment.is_some()
-            || actor.presentation_parent.is_some()
+            // An attached body keeps its source parent as presentation parent.
+            || !attached && actor.presentation_parent.is_some()
             || lists != expected
             || !self.specifications.contains_key(&id.serial)
             || !self.state_resources.contains_key(&id.serial)
@@ -876,6 +949,53 @@ impl Session {
         }
         result
     }
+    /// Execute only the current source56 bank inside its pending canonical
+    /// callback. Required consumer calls precede the next channel's RNG draws.
+    pub fn emit_timed_references(
+        &mut self,
+        id: Id,
+        seconds: f32,
+        random: &mut crate::audio_parameters::Random,
+        mut consume: impl FnMut(
+            &mut Session,
+            &Image,
+            &crate::effect_scene::EmissionConfiguration,
+            crate::effect_reference_emission::Selected,
+            &mut crate::audio_parameters::Random,
+        ) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let m = self
+            .get(id)
+            .and_then(|a| a.timed_effect.as_ref())
+            .ok_or("reference emitter absent or foreign")?;
+        if m.reference_emission_done || !m.runtime.reference_emission_pending() {
+            return Err("reference bank is not pending or was already consumed".into());
+        }
+        let source = m.runtime.source.clone();
+        let m = self
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .timed_effect
+            .as_mut()
+            .unwrap();
+        m.reference_emission_done = true;
+        let mut bank = m
+            .runtime
+            .reference_emission
+            .take()
+            .ok_or("reference bank owner absent")?;
+        let result = bank.emit(seconds, random, |_, configuration, selected, random| {
+            consume(self, &source, configuration, selected, random)
+        });
+        self.residents
+            .get_mut(&id.serial)
+            .and_then(|a| a.timed_effect.as_mut())
+            .ok_or("reference emitter removed during its consumer")?
+            .runtime
+            .reference_emission = Some(bank);
+        result
+    }
     pub fn advance_timed_effect(
         &mut self,
         id: Id,
@@ -912,6 +1032,7 @@ impl Session {
                 m.ground_started = false;
                 m.particle_contact_done = false;
                 m.fixed_emission_done = false;
+                m.reference_emission_done = false;
             }
             boundary
         };
@@ -975,10 +1096,9 @@ impl Session {
                 .unwrap()
                 .timed_effect
                 .as_ref()
-                .unwrap()
-                .runtime
-                .fixed_emission
-                .is_some()
+                .is_some_and(|m| {
+                    m.runtime.fixed_emission.is_some() || m.runtime.reference_emission.is_some()
+                })
         {
             let needed = {
                 let actor = self.residents.get_mut(&id.serial).unwrap();
@@ -989,17 +1109,40 @@ impl Session {
             result = match needed {
                 Ok(true) => {
                     self.refresh_timed_cache(id)?;
-                    let response = services.fixed_emission(self, id, seconds);
+                    let reference = self
+                        .get(id)
+                        .unwrap()
+                        .timed_effect
+                        .as_ref()
+                        .unwrap()
+                        .runtime
+                        .reference_emission
+                        .is_some();
+                    let response = if reference {
+                        services.reference_emission(self, id, seconds)
+                    } else {
+                        services.fixed_emission(self, id, seconds)
+                    };
                     if response.is_ok()
                         && !self
                             .get(id)
                             .ok_or("emitter removed during service")?
                             .timed_effect
                             .as_ref()
-                            .unwrap()
-                            .fixed_emission_done
+                            .is_some_and(|m| {
+                                if reference {
+                                    m.reference_emission_done
+                                } else {
+                                    m.fixed_emission_done
+                                }
+                            })
                     {
-                        Err("fixed emission consumer did not execute its owned channel".into())
+                        Err(if reference {
+                            "reference emission consumer did not execute its owned bank"
+                        } else {
+                            "fixed emission consumer did not execute its owned channel"
+                        }
+                        .into())
                     } else {
                         response
                     }

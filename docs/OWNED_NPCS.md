@@ -119,6 +119,56 @@ or prototype PS2 attribution is introduced by this validation. The reviewed
 medium death display copy is pinned in the dashboard gallery with the exact
 executable identity and these limits.
 
+### Health pickup text correction: source dependency, not gameplay delivery
+
+The health collection tail's earlier `Statistic` / `statistic` reconstruction
+names were semantically wrong. The exact PC caller resolves the keys
+`InstantHealthMed` / `InstantHealthLarge` through the ordinary text getter and
+posts the returned text to the common message queue with route1. It does not
+increment a statistic. `PickupNotice` / `pickup_notice` now express that contract;
+the old identifiers remain forwarding/navigation aliases for earlier evidence.
+The real queue submission reuses Session, the caller's actual language catalog and the
+existing native missing-key fallback, retaining the supplied clock and original
+control bytes. No separate message store, fake counter or HUD acknowledgement
+is introduced.
+
+Eight private original-PC controls now execute the complete health-only primary,
+actual text getter and message writer, including the same-update expiry case.
+They supply an already loaded C-locale table, outer heap, plane ground,
+selected-player bit, player/item poses, damage, clocks and cold managers. Exact
+full queue snapshots, translation bytes, route1 and timestamps agree with Rust.
+Cue/controller/notice late-failure controls retain their committed prefixes and
+refuse replay. This extends the earlier control that stopped before the lookup;
+it does not establish ordinary terrain/obstruction, audio playback or GPU pickup.
+Prototype PS2 `TextGetPtr` and `chat_insert` remain unknown PC attribution routes.
+
+The health FX constructor stages now retain the two actual mode4 guide
+variants, their three source56 registrations and persistent source3 glow
+bindings. Eight original-PC constructor comparisons match 94 header, 67 payload
+and 17 affine words each, with source/context/bank pointers represented as typed
+ownership. Six child cases supply already selected references and an actual
+constructed class785 parent boundary; they do not prove a complete lethal-world
+birth or live reference scheduling. The paired binding remains distinct from
+the temporary immediate-particle wrapper, including parent-context cleanup.
+
+The owned three-channel bank takes the caller's clock and shared RNG. Sixteen
+original request-kernel controls match selector draws, request order and complete
+or interrupted clock prefixes; the intercepted factory supplies returned packet
+storage but constructs no native child. The real consumer executes before the
+next channel selects references, and a failure retains its subtracted clock and
+consumed draws without replay. A separate interleaving control checks a supplied
+factory RNG draw between channels. The 1,171 portable workspace tests pass, with
+355 installed controls ignored; the scoped eight-constructor and sixteen-prefix
+comparisons and strict Clippy pass. These are source dependencies, not canonical
+Session callbacks, an active health population or rendered pickup availability.
+
+The ordinary health item is still not available: its required world and expiry
+consumers and its actual attached health/glow/emission population must be bound,
+then collection and cleanup verified on an identified rendered build. The hidden
+class785 constructor's generic weapon model is not a health pickup display; do
+not render it as a substitute for the actual attached effect. The playable main
+receipt above remains unchanged by this source dependency.
+
 ### Ordinary large-Ripper death effects, 5 December 2026
 
 The ordinary lethal callback now retains each death graph in the common mixed
@@ -1756,10 +1806,11 @@ Collection consumes the normal controlled-Mecc contact packet, the retained
 pre-movement item bounds and the actual item36 eligibility declaration. A real
 overlap requests local cue1596, subtracts the source integer quantity from
 canonical damage (clamped to zero), copies the same health through the common
-controller response contract, marks the item and requests its named statistic.
+controller response contract, marks the item and requests its localized pickup
+notice.
 It changes neither shield nor velocity. The creating Ripper identity is distinct
 from the source birth's null exclusion owner. An expiry mark does not suppress
-collection later in that same original primary. Late cue/controller/stat failures
+collection later in that same original primary. Late cue/controller/notice failures
 retain their exact prefix and invalidate the response scope; no default provider
 or counter success is supplied. Marking is separate from FX/owner retirement.
 
@@ -1768,10 +1819,11 @@ owned Rust prefix. Air controls supply a plane-Z0 height return, and do not
 establish ordinary terrain or triangle collision. Eight original collection
 cases cover healthy, injured, far, medium/large and same-update expiry; actual
 source sound/destroy helpers execute, but the control stops before the missing
-named-stat lookup. Cold class2 alone is not selected-player initialization; that
+then-unresolved text lookup (formerly misidentified as a statistic). Cold class2
+alone is not selected-player initialization; that
 native control supplies the already acquired selected-player header bit. Rust
-uses the actual cold player factory and ordinary contact producer. Test cue/stat
-consumers remain explicit supplied boundaries, not device/counter readiness.
+uses the actual cold player factory and ordinary contact producer. Test cue/notice
+consumers remain explicit supplied boundaries, not device/message readiness.
 
 After merging main's concurrent building/Kabuto work, this NPC branch passes
 1,118 portable Rust tests (264 ignored), all six installed health controls,
@@ -1780,7 +1832,7 @@ results, not a new executable, rendered death or publication receipt. The
 common `.14.2` download remains the independently tested living baseline.
 
 These services remain isolated from the ordinary lethal callback. Next bind the
-actual runtime world/cue/controller/stat consumers, active health glows, death
+actual runtime world/cue/controller/notice consumers, active health glows, death
 effects and source target/marker/group/corpse retirement, then validate the full
 ordinary encounter/death/menu/re-entry on its exact combined executable. The
 prototype PS2 item/pickup attribution remains unknown; no ABI/layout is imported.
@@ -4603,3 +4655,74 @@ and ANM ordering, actual input/contact/damage producers, resource ownership and
 cancellation/re-entry. A rendered diagnostic animal is insufficient to establish
 interactive NPC behavior. Future handoffs must retain these boundaries and the
 next required native-name lookup.
+
+## Ordinary Ripper health pickup - 6 December 2026
+
+A classic or large Ripper killed by the ordinary pistol callback now leaves its
+source health item in the ordinary mission. The class785/state37 item keeps its
+hidden generic constructor model; what the player sees are the three persistent
+paired glow children of its attached guide, exactly as the source programs
+declare (`fx_ripper_{medium,large}_health`: one mode4 source24 guide and three
+source56 channels of 100 seconds on parent references 1..3, so each item owns
+three children for its whole life).
+
+Engine owners, all in the common Session:
+
+- The source24 guide keeps its zero constructor mask and owns no draw. The
+  paired children reach the acquired mixed-body draw view through the shared
+  attachment writer, the same parent-reference binding the cinematic attached
+  objects use. No new native draw routine is claimed: `object_render` remains an
+  unknown prototype route.
+- `ripper_health_fx::cohort::Cohort` owns one item's guide and children across
+  host frames: guide callback and reference emission first, then children in
+  common-list order. Teardown releases every child, then the guide, through the
+  acquired state78 destructor guards.
+- The item's ground wrapper (`FUN_00458970`, delegating `0x00458510`) was read by
+  disassembly of the identified reference: it samples only the static terrain
+  block, builds the subtriangle plane and returns its height with the -61.1
+  floor. That is the routine `terrain_queries::StaticTerrainQuery` already
+  ports; the identity is inferred from structure and constants, not from a new
+  native control. Obstruction is the projectile query over the current ordinary
+  scene. Expiry marks the item and notifies only a network session owner, which
+  single player does not have.
+- Collection needs a damaged Mecc inside the item bounds: a healthy Mecc
+  standing on the kit is not collected. The committed response subtracts the
+  source amount through the ordinary Mecc controller, the localized
+  `InstantHealthMed`/`InstantHealthLarge` text is queued on the common message
+  route and the item cue is requested on its recipient.
+
+Installed control (requires `GIANTS_NPC_ROOT`):
+`canonical_health_cohort_binds_draws_and_releases_its_attached_children`
+constructs the real guide and its three class815 children on The Wife
+resources, observes guide-less draw, child draw states at the item, no further
+birth before the interval, and a complete release back to the pre-adoption
+counts.
+
+Runtime, on an identified local GNU build from source `37e90f99`
+(`30192ac7214a8277e17a1cdf8c99c788a99deaaa99b747033b01d156754189d3`), offscreen
+and muted with supplied commands only: a The Wife entry observed the pistol
+death, the dropped kit, the supplied pilot walking to it, a Ripper hit on the
+Mecc (damage 20), then the ordinary collection: damage 20 to 10 with the class
+785 source, one drawn message label, release of the attached owners and the
+item core, mission-menu return and a fresh entry whose second kit expired after
+its 30 seconds with the same clean release. Further entries on Story2 mission 0
+and Story1 mission 0 reached only the expiry path. No item was quarantined
+after the attachment fix.
+
+A second identified lane build (source `7f65c3c5`) collected in both The Wife
+entries (damage 18.9 to 8.9, then 12.5 to 2.5) with the drawn notice and clean
+cycle release. A later lane build (source `c68fd140`) saved one diagnostic
+offscreen world frame at 8.98 units from the live kit: the three overlapping
+glow children read as one orange sphere resting on the terrain beside the Mecc.
+That frame is a reviewed private capture, not a published asset.
+
+On the same `c68fd140` build a The Wife collection (damage 20 to 10) loaded cue
+1596 on demand, queued it and started it on the real audio sink, owned by the
+Mecc recipient; the capture is muted, so this is routing and sink start, not
+audible playback.
+
+Not established: audible playback, a large-Ripper kit, collection on a map other
+than The Wife, whether the three children should overlap into one sphere as the
+source renderer does, interactive Windows input, native queue/pixel fidelity and
+a separate native control for the ground wrapper identity. Held-parent melee and
+the complete source/world scope below remain open.

@@ -1358,6 +1358,10 @@ fn launch(arguments: Vec<std::ffi::OsString>) -> Result<(), Box<dyn std::error::
             .run_if(mecc_session::capture_allowed)
             .run_if(frontend_scene::mission_capture_allowed),
     )
+    .add_systems(
+        PostUpdate,
+        health_frame_capture.after(capture_readiness::sample_expected),
+    )
     .add_systems(Update, cinematic_camera::update_title);
     if silent_capture {
         // Frontend/Mecc systems still own and retire their audio assets in a
@@ -2103,6 +2107,25 @@ struct CaptureExtras<'w, 's> {
     rigid_materials: Option<Res<'w, Assets<rigid_attachment_scene::Material>>>,
     fx_isolation: Option<Res<'w, rigid_attachment_scene::capture::EffectIsolation>>,
 }
+/// Diagnostic frame requested by the supplied health pilot. This saves the
+/// current offscreen image once and does not end the mission.
+fn health_frame_capture(
+    mut commands: Commands,
+    output: Option<Res<offscreen::Output>>,
+    pipelines: Res<PipelinesReady>,
+) {
+    if !pipelines.0 {
+        return;
+    }
+    let (Some(output), Some(path)) = (output, mission_player::ripper_probe::take_health_frame())
+    else {
+        return;
+    };
+    commands
+        .spawn(Screenshot::image(output.0.clone()))
+        .observe(save_to_disk(path));
+}
+
 fn capture_frame(
     mut commands: Commands,
     mut capture: ResMut<Capture>,

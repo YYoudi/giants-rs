@@ -15,7 +15,7 @@ impl Session {
         &self,
         id: Id,
     ) -> Result<Option<crate::smoke_particle_draw::State>, String> {
-        self.detached_particle_draw_state(id, false)
+        self.canonical_particle_draw_state(id, false)
     }
     /// Completed ordinary detached vertical callback, using the same actual
     /// header, route gates and preparation guards as the mixed draw consumer.
@@ -23,9 +23,9 @@ impl Session {
         &self,
         id: Id,
     ) -> Result<Option<crate::smoke_particle_draw::State>, String> {
-        self.detached_particle_draw_state(id, true)
+        self.canonical_particle_draw_state(id, true)
     }
-    fn detached_particle_draw_state(
+    fn canonical_particle_draw_state(
         &self,
         id: Id,
         vertical: bool,
@@ -35,25 +35,47 @@ impl Session {
             .timed_effect
             .as_ref()
             .ok_or("mixed draw owner absent")?;
+        let attached = !vertical && matches!(m.placement, Placement::Attached { .. });
         if !(if vertical {
             m.runtime.vertical_particle()
         } else {
             m.runtime.mixed_draw()
         }) || m.cinematic_scope.is_some()
-            || !matches!(m.placement, Placement::Position(_))
         {
+            return Err("mixed draw outside acquired ordinary canonical profile".into());
+        }
+        // A persistent paired child (source3, no opcode24 operand) is bound by
+        // the same attachment writer as the cinematic attached objects; its
+        // world matrix is that acquired parent-reference binding. A source24
+        // birth keeps its zero mask and owns no draw.
+        if attached {
+            if matches!(
+                m.placement,
+                Placement::Attached {
+                    opaque: Some(_),
+                    ..
+                }
+            ) {
+                return Ok(None);
+            }
+        } else if !matches!(m.placement, Placement::Position(_)) {
             return Err("mixed draw outside acquired ordinary canonical profile".into());
         }
         if m.runtime.failure.is_some() || !m.runtime.idle() || m.ordinary.preparing() {
             return Err("mixed draw callback/preparation pending or quarantined".into());
         }
-        if !m.ordinary.prepared || m.immediate.is_some() || m.runtime.hidden {
-            return Ok(None);
-        }
         let f = actor
             .construction_fields
             .as_ref()
             .ok_or("mixed draw fields absent")?;
+        let prepared = if attached {
+            actor.affine_cache.is_some()
+        } else {
+            m.ordinary.prepared
+        };
+        if !prepared || m.immediate.is_some() || m.runtime.hidden {
+            return Ok(None);
+        }
         if !f.scale.is_finite()
             || f.scale <= 0.
             || actor.seed.storage.state() != 78

@@ -865,9 +865,26 @@ Run the ignored game tests `native_health_primary_grounded_prefix`,
 `native_health_air_prefix` and `native_health_collection` with `GIANTS_NPC_ROOT`.
 They exercise actual source births, owned ANM/clock/affine, motion/timers,
 normal-controller contact production and canonical health response. Plane,
-selected-player native fields and cue/stat consumers have explicit supplied
-boundaries; native collection stops before the missing statistic lookup. These
+selected-player native fields and cue/controller consumers have explicit supplied
+boundaries. The extended eight-case controls run the real text getter/message
+writer and compare the complete Session queue; the historical statistic label
+was incorrect. These
 controls neither enable the feature nor establish an ordinary kill/rendered drop.
+
+Health guide/glow constructor and reference-bank controls use
+`GIANTS_NPC_ROOT`, private `GIANTS_RIPPER_HEALTH_FX_CONTROLS` and private
+`GIANTS_RIPPER_HEALTH_REFERENCE_CONTROLS`. Run only their scoped tests:
+
+```powershell
+cargo test --locked -p giants-game --lib --target x86_64-pc-windows-gnu ripper_health_fx::tests -- --include-ignored --test-threads=1
+```
+
+These compare eight original constructor snapshots and sixteen request-kernel
+RNG/clock prefixes, with supplied parent/reference boundaries and an intercepted
+factory. They neither activate NPCs nor establish active health FX, ordinary
+collection, rendering or live-world cadence. Keep the private controls outside
+Git and follow OWNED_NPCS.md before extending their runtime consumer.
+
 
 ```powershell
 $env:GIANTS_BUILDING_ROOT='path/to/your/compatible/installation'
@@ -1311,6 +1328,19 @@ not a hit. For two menu/re-entry cycles, also select its explicit
 `GIANTS_MISSION_RIPPER_CAPTURE_DEATH=1` and `GIANTS_MISSION_RIPPER_CYCLES=2`;
 the lifecycle admission guard requires that existing death selector. Neither
 selector activates NPCs in ordinary play or supplies health/availability.
+
+`GIANTS_MISSION_RIPPER_CAPTURE_HEALTH=1` adds the supplied pickup pilot: once a
+dropped health item exists and no living Ripper is within 90 units, it walks the
+ordinary Mecc to the actual item without firing. Its endpoint is the first
+ordinary collection plus 240 steps, so the cue and notice reach their consumers.
+`GIANTS_MISSION_RIPPER_CAPTURE_HEALTH=glow` instead ends when the player is
+within 7 units of the live item. With
+`GIANTS_MISSION_RIPPER_HEALTH_FRAME=<png>` the pilot requests one diagnostic
+offscreen frame at 9 units; play continues. A healthy Mecc is never collected,
+so an undamaged run only reaches the 30-second expiry. The pilot supplies
+movement, look and fire commands only; it never supplies health, contact,
+collection or item state. Both selectors require the existing death selector
+and two cycles.
 
 The guarded ordinary Ripper diagnostic also admits authored Story2 scenario
 indices 0 through 4 with the existing normal Mecc controller. This changes only

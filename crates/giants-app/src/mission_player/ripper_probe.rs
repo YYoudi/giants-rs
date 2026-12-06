@@ -1,6 +1,28 @@
 //! Guarded supplied-input GPU diagnostic. Ordinary Ripper admission, AI,
 //! projectile simulation and rendering never depend on this flag.
 use super::*;
+/// Diagnostic world frame of a live dropped health item. The supplied pilot
+/// requests it once; the offscreen capture owner saves it and play continues.
+static HEALTH_FRAME: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+static HEALTH_FRAME_REQUESTED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+pub(crate) fn request_health_frame() -> bool {
+    let mut slot = HEALTH_FRAME.lock().unwrap();
+    if HEALTH_FRAME_REQUESTED.load(std::sync::atomic::Ordering::Relaxed) || slot.is_some() {
+        return false;
+    }
+    HEALTH_FRAME_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
+    match std::env::var_os("GIANTS_MISSION_RIPPER_HEALTH_FRAME") {
+        Some(path) => {
+            *slot = Some(path.into());
+            true
+        }
+        None => false,
+    }
+}
+pub(crate) fn take_health_frame() -> Option<std::path::PathBuf> {
+    HEALTH_FRAME.lock().unwrap().take()
+}
 pub(crate) fn enabled() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_PROBE").as_deref() == Ok("1")
 }
@@ -401,6 +423,14 @@ pub(super) fn input(
     let death_fx = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX").as_deref() == Ok("1");
     let death =
         death_fx || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
+    // Supplied pickup pilot: walk to the actual dropped item, no shot at it.
+    let health = matches!(
+        std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HEALTH").as_deref(),
+        Ok("1" | "glow")
+    );
+    // "glow" saves the frame while the dropped item is still alive and seen.
+    let glow = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HEALTH").as_deref() == Ok("glow");
+    let death = death || health;
     let pistol = pistol || lethal_boundary || death || held_combat || held_hit;
     let routed = retreat || close || hit || pistol;
     let chase =
@@ -540,6 +570,15 @@ pub(super) fn input(
             snapshot.death.is_some_and(|(_, at, _, failed, retired)| {
                 !failed && !retired && u64::from(step) >= at + 6
             })
+        } else if glow {
+            snapshot.health_item.is_some_and(|(_, point)| {
+                (point[0] - position[0]).hypot(point[1] - position[1]) < 7.
+            })
+        } else if health {
+            // Linger so the queued cue and notice reach their consumers.
+            snapshot
+                .health_collected
+                .is_some_and(|(_, at)| u64::from(step) >= at + 240)
         } else if death {
             snapshot
                 .death
@@ -647,7 +686,7 @@ pub(super) fn input(
         let distance = dx.hypot(dy);
         input.fire = pistol
             && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
-            && !(death && snapshot.death.is_some())
+            && !(death && !health && snapshot.death.is_some())
             && if held_combat || held_hit {
                 (held_combat && snapshot.player_held)
                     || (navigation.held_source.is_none()
@@ -883,6 +922,56 @@ pub(super) fn input(
         if step.is_multiple_of(240) || marked || failed {
             println!(
                 "mission_ripper_death_observed ticket={ticket} step={step} owner={id:?} lethal_step={at} corpse_marked={marked} actor_failed={failed} source=ordinary_partial_pistol supplied_player_commands=true forced_actor_pose=false core_retirement_completed={retired} full_death_fx_complete=false"
+            );
+        }
+    }
+    // Supplied pickup pilot: ordinary look/walk commands toward the actual
+    // dropped item. No item, health, contact or collection state is supplied.
+    if health && let Some((item, point)) = snapshot.health_item {
+        // A living Ripper in reach keeps the ordinary combat pilot: the walk to
+        // the item resumes once no close source blocks it.
+        let threatened = snapshot
+            .target_position
+            .zip(snapshot.target_health)
+            .is_some_and(|(source, (damage, limit))| {
+                damage < limit && (source[0] - position[0]).hypot(source[1] - position[1]) < 90.
+            });
+        let camera = state.subjective_inputs().0;
+        let desired = (point[0] - camera.position[0]).atan2(-(point[1] - camera.position[1]));
+        let horizontal = (point[0] - camera.position[0]).hypot(point[1] - camera.position[1]);
+        let pitch = (camera.position[2] - point[2]).atan2(horizontal.max(1.));
+        state.mission_look(
+            Vec2::new(
+                (camera.angles[0].to_radians() - desired + std::f32::consts::PI)
+                    .rem_euclid(std::f32::consts::TAU)
+                    - std::f32::consts::PI,
+                pitch + camera.angles[1].to_radians(),
+            ),
+            false,
+        );
+        let distance = (point[0] - position[0]).hypot(point[1] - position[1]);
+        let fuel = state.mission_snapshot().1;
+        let damage = snapshot.mecc_damage;
+        if glow && distance < 9. && request_health_frame() {
+            println!(
+                "mission_ripper_health_frame_requested ticket={ticket} step={step} item={item:?} distance={distance} supplied_commands=true forced_pose=false"
+            );
+        }
+        if threatened {
+            if step.is_multiple_of(240) {
+                println!(
+                    "mission_ripper_health_approach_held ticket={ticket} step={step} item={item:?} distance={distance} close_living_source=true supplied_commands=true forced_pose=false"
+                );
+            }
+            return Ok(input);
+        }
+        input.fire = false;
+        input.axes = if distance > 6. { Vec2::Y } else { Vec2::ZERO };
+        input.thrust = distance > 200. && fuel > 30.;
+        input.boost = false;
+        if step.is_multiple_of(240) {
+            println!(
+                "mission_ripper_health_approach_input ticket={ticket} step={step} item={item:?} distance={distance} player_damage={damage:?} position={position:?} item_point={point:?} supplied_commands=true forced_pose=false",
             );
         }
     }
