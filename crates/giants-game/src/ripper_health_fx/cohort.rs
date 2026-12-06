@@ -135,20 +135,11 @@ impl TimedEffectServices for Persistent {
         Err("persistent health glow has no source expiry request".into())
     }
 }
-/// Shared attachment support: the parent's current affine times its selected
-/// reference, with the parent's own scale. No reference is invented.
+/// Shared attachment support: the parent's last published affine times its
+/// selected reference, with the parent's own scale. No reference is invented.
 fn support(session: &Session, parent: Actor, tag: u32) -> Result<(Matrix, f32), String> {
-    // An ordinary actor supplies its current contact affine; a timed guide
-    // supplies the cache its completed parented preparation just published.
-    let (cached, scale) = if session.timed_attached_binding(parent).is_some() {
-        session.timed_attached_cache(parent)?
-    } else {
-        let fields = session
-            .get(parent)
-            .and_then(|a| a.construction_fields.as_ref())
-            .ok_or("attached support fields absent")?;
-        (session.actor_current_affine(parent)?, fields.scale)
-    };
+    // The item and the guide both bind through their prepared affine cache.
+    let (cached, scale) = session.timed_attached_cache(parent)?;
     let mut anchor = Matrix {
         flags: cached.flags,
         values: cached.matrix,

@@ -67,6 +67,30 @@ impl State {
     pub(super) fn variant_attack_range_for_probe(&self) -> Result<f32, String> {
         self.globals.scalar(0x118).map_err(|e| e.to_string())
     }
+    /// Nearest live dropped health item, and the first collection if any.
+    pub(in crate::mission_runtime) fn health_for_probe(
+        &self,
+        session: &Session,
+        from: [f32; 3],
+    ) -> (
+        Option<(Id, [f32; 3])>,
+        Option<(giants_game::resident_states::Id, u64)>,
+    ) {
+        let item = session
+            .list(0)
+            .into_iter()
+            .filter(|&id| session.ripper_health_drop(id).is_some())
+            .filter_map(|id| {
+                let fields = session.get(id)?.construction_fields.as_ref()?;
+                (fields.object_flags & 0x8000 == 0).then(|| (id, fields.position))
+            })
+            .min_by(|a, b| {
+                (a.1[0] - from[0])
+                    .hypot(a.1[1] - from[1])
+                    .total_cmp(&(b.1[0] - from[0]).hypot(b.1[1] - from[1]))
+            });
+        (item, self.health.collected)
+    }
     pub(super) fn player_contact_for_probe(
         &self,
     ) -> Option<&giants_game::controlled_mecc_contacts::Snapshot> {

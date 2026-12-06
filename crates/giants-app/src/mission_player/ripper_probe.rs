@@ -401,6 +401,9 @@ pub(super) fn input(
     let death_fx = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX").as_deref() == Ok("1");
     let death =
         death_fx || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
+    // Supplied pickup pilot: walk to the actual dropped item, no shot at it.
+    let health = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HEALTH").as_deref() == Ok("1");
+    let death = death || health;
     let pistol = pistol || lethal_boundary || death || held_combat || held_hit;
     let routed = retreat || close || hit || pistol;
     let chase =
@@ -540,6 +543,8 @@ pub(super) fn input(
             snapshot.death.is_some_and(|(_, at, _, failed, retired)| {
                 !failed && !retired && u64::from(step) >= at + 6
             })
+        } else if health {
+            snapshot.health_collected.is_some()
         } else if death {
             snapshot
                 .death
@@ -883,6 +888,35 @@ pub(super) fn input(
         if step.is_multiple_of(240) || marked || failed {
             println!(
                 "mission_ripper_death_observed ticket={ticket} step={step} owner={id:?} lethal_step={at} corpse_marked={marked} actor_failed={failed} source=ordinary_partial_pistol supplied_player_commands=true forced_actor_pose=false core_retirement_completed={retired} full_death_fx_complete=false"
+            );
+        }
+    }
+    // Supplied pickup pilot: ordinary look/walk commands toward the actual
+    // dropped item. No item, health, contact or collection state is supplied.
+    if health && let Some((item, point)) = snapshot.health_item {
+        let camera = state.subjective_inputs().0;
+        let desired = (point[0] - camera.position[0]).atan2(-(point[1] - camera.position[1]));
+        let horizontal = (point[0] - camera.position[0]).hypot(point[1] - camera.position[1]);
+        let pitch = (camera.position[2] - point[2]).atan2(horizontal.max(1.));
+        state.mission_look(
+            Vec2::new(
+                (camera.angles[0].to_radians() - desired + std::f32::consts::PI)
+                    .rem_euclid(std::f32::consts::TAU)
+                    - std::f32::consts::PI,
+                pitch + camera.angles[1].to_radians(),
+            ),
+            false,
+        );
+        let distance = (point[0] - position[0]).hypot(point[1] - position[1]);
+        let fuel = state.mission_snapshot().1;
+        input.fire = false;
+        input.axes = if distance > 6. { Vec2::Y } else { Vec2::ZERO };
+        input.thrust = distance > 200. && fuel > 30.;
+        input.boost = false;
+        if step.is_multiple_of(240) {
+            println!(
+                "mission_ripper_health_approach_input ticket={ticket} step={step} item={item:?} distance={distance} player_damage={:?} supplied_commands=true forced_pose=false",
+                snapshot.mecc_damage
             );
         }
     }

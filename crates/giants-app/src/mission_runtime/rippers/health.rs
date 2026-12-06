@@ -21,6 +21,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct Items {
     cohorts: BTreeMap<Id, Cohort>,
     failed: BTreeSet<Id>,
+    /// First ordinary collection of this mission entry.
+    pub(super) collected: Option<(Id, u64)>,
 }
 struct Primary<'a> {
     terrain: &'a StaticTerrainQuery<'a>,
@@ -279,6 +281,7 @@ impl State {
                 )? == CollectionOutcome::Collected
                 {
                     collected = true;
+                    self.health.collected.get_or_insert((item, frame.step));
                     println!(
                         "mission_mecc_health_collected ticket={} step={} item={item:?} recipient={:?} amount={} hud_notice_queued=true",
                         frame.ticket,

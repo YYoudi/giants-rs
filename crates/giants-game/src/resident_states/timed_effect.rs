@@ -327,24 +327,22 @@ impl Session {
         });
         self.publish_staged(staged, id)
     }
-    /// Cache published by this attached body's last completed parented
-    /// preparation, while it still matches the body's current pose words.
+    /// Last affine cache an attachment support published. The source binds an
+    /// attached effect to the parent's prepared cache even when the parent's
+    /// later primary motion has already moved its pose words.
     pub(crate) fn timed_attached_cache(
         &self,
         id: Id,
     ) -> Result<(crate::actor_affine::Cache, f32), String> {
-        let actor = self
-            .get(id)
-            .ok_or("attached timed body absent or foreign")?;
+        let actor = self.get(id).ok_or("attached support absent or foreign")?;
         let fields = actor
             .construction_fields
             .as_ref()
-            .ok_or("attached timed fields absent")?;
+            .ok_or("attached support fields absent")?;
         let cache = actor
             .affine_cache
             .as_ref()
-            .filter(|cache| cache.pose == affine_pose_words(fields))
-            .ok_or("attached timed affine not prepared or stale")?;
+            .ok_or("attached support affine not prepared")?;
         Ok((cache.value, fields.scale))
     }
     /// Actual persistent attachment of an ordinary timed body: its parent and

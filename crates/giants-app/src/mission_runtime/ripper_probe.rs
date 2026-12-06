@@ -32,6 +32,8 @@ pub(crate) struct RipperInputSnapshot {
     pub blood_quads: usize,
     pub unsupported_lethal: Option<(giants_game::resident_states::Id, u32, u64, Option<u64>)>,
     pub death: Option<(giants_game::resident_states::Id, u64, bool, bool, bool)>,
+    pub health_item: Option<(giants_game::resident_states::Id, [f32; 3])>,
+    pub health_collected: Option<(giants_game::resident_states::Id, u64)>,
 }
 impl Runtime {
     /// Read-only threat selection for exclusive supplied mission-objective pilots.
@@ -154,6 +156,7 @@ impl Runtime {
             .map(|owner| session.mecc_health(owner))
             .transpose()?;
         let pistol = component.and_then(|c| c.pistol_hit_snapshot());
+        let pickup = component.map(|c| c.health_for_probe(session, position));
         let pistol_hit = pistol.map(|(id, serial, step, _)| (id, serial, step));
         Ok(RipperInputSnapshot {
             target_attack_range: component
@@ -191,6 +194,8 @@ impl Runtime {
                             .is_some_and(|launch| Some(launch.source) == target_actor)
                 })
             }),
+            health_item: pickup.as_ref().and_then(|h| h.0),
+            health_collected: pickup.as_ref().and_then(|h| h.1),
             death: component
                 .and_then(|c| c.death_snapshot())
                 .map(|(id, _, step)| {
