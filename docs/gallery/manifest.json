@@ -3706,6 +3706,7 @@
     }
   ],
   "images": {
+    "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp": "35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa",
     "media/27b887b54f35db46486a42be395256937970c53699907f4373ce1cb79440971c.webp": "27b887b54f35db46486a42be395256937970c53699907f4373ce1cb79440971c",
     "media/8bdab617deca8f5d8de8994e8f848c6df64fb8e328f8783aaff648d000307737.webp": "8bdab617deca8f5d8de8994e8f848c6df64fb8e328f8783aaff648d000307737",
     "media/dc46d1bc48ed0ac4905532a88e190655cdbb13cd20d561d4ea5df85b46e48d94.webp": "dc46d1bc48ed0ac4905532a88e190655cdbb13cd20d561d4ea5df85b46e48d94",
@@ -4265,6 +4266,24 @@
     "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp": "0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632",
     "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp": "fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2",
     "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp": "f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e",
+    "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp": "b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a",
+    "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e",
+    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a",
+    "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp": "a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b",
+    "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp": "a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942",
+    "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp": "d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb",
+    "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
+    "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd",
+    "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
+    "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp": "56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728",
+    "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
+    "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
+    "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp": "36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262",
+    "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp": "fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c",
+    "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp": "4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77",
+    "media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp": "953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2",
+    "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp": "db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0",
+    "media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp": "afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0",
     "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp": "ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f",
     "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp": "d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893",
     "media/c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281.webp": "c89e623061dc6043e16e9a905259d1e0ade4d6526a09cba00cc8c7ebead84281",
@@ -4279,57 +4298,51 @@
     "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp": "1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f",
     "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp": "ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74",
     "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp": "0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe",
-    "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp": "35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa",
-    "media/b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a.webp": "b0fd482362e840ba9003e7a24c28b19fc29946bae18ce2c1544034ea9a15c80a",
-    "media/54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e.webp": "54a9846cbe37c5331b8366631766009131c17e6c6341d62ef04d11108abc108e",
-    "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp": "1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a",
-    "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp": "a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b",
-    "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp": "a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942",
-    "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp": "d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb",
-    "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp": "85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64",
-    "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp": "f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd",
-    "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp": "4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894",
-    "media/24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b.webp": "24ab78579b295bce8096e81fc07bca6888099fc255f82237a7a8b8610377a33b",
-    "media/6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08.webp": "6139a4be6abc7abad04ea40a0bc57f4e0c1766cf65768e204fee34c592813d08",
     "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp": "a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea",
     "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp": "7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca"
   },
   "screenshots": [
     {
-      "title": "Delphi: shared clock and frontend menu lifecycle",
-      "image": "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp",
-      "commit": "1e6372e09090d679e99f2f0c02e8010c7d7ab0c3",
-      "caption": "Actual common-renderer endpoint from Yan after the supplied-command jump/slide/effect cleanup control. A separate two-entry control retains the same live clock through actual frontend gate pops, clean menu returns and fresh entry. The inspected image remains a partial water/back view, without clear dust, ordinary targeted dash or native pixel fidelity. Windows movement input remains unverified; manual automation was interrupted. Exact local source executable SHA256: 70da5b8bd087f55fadd2ee164c38e35f70ff1c98e075e35072600b761631fe9c. This source build is separate from the public preview download."
+      "title": "Kabuto camera repair retained with current main services",
+      "image": "media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp",
+      "commit": "40aca0f06e80785c9be81e65bb672ef9750cf8ae",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source combines main 3c8d51ec with Kabuto and retains corrected screen-side bindings and terrain camera uploads. First entry leaves zero entities/audio owners before re-entry. Key/mouse resources and offscreen focus are supplied; sustained Windows input remains unverified. Separate CPU contacts consume actual common Ripper death-child geometry; this image is not rendered combat evidence. Lower-leg cropping remains visible. Combat input, feeding, growth, full initialization and fidelity remain open. Source build only; no new public download. Exact executable SHA256: 9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db."
     },
     {
-      "title": "Delphi camera publication on the combined source build",
-      "image": "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp",
-      "commit": "be347370dc84494766547402510e3fd25f9f8fe2",
-      "caption": "Actual shared-renderer endpoint of the supplied-command slide and cleanup control. This partial water/back image is after effect retirement; it does not prove clear dust, target drawing or dash admission. The exact binary separately passes two live-descendant cancellation/re-entry cycles and the preceding-camera reader checks. Windows menu navigation, opening skip and an Alt jump were observed separately; sustained controls and complete Windows-input acceptance remain unverified. Poses, materials, campaign and native fidelity remain incomplete. This source build includes main 3de136fe and does not replace the downloadable preview. Exact executable SHA256: 6cd01232ee506539c33d930d4e670fa481220ca2fc6bdd007557727798f6cf8c."
+      "title": "Kabuto terrain camera synchronization repair",
+      "image": "media/4eccf2a2fe8392dc6639bced227572bc69bcca84abe2eadf752c9cd004e0ce77.webp",
+      "commit": "6f60783ad52193e4b2cd86acaa97af4c421fa3d8",
+      "caption": "Actual common-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source fixes reversed side bindings and terrain retaining its entry camera while objects moved. Actual terrain clip and both UV uploads match the published camera throughout both sessions. First entry retires all entities/audio owners before re-entry. Key/mouse resources and offscreen focus are supplied; sustained Windows input remains unverified. Lower-leg cropping remains visible. Combat, feeding, growth, full initialization and fidelity remain open. Source build only; no new public download. Exact executable SHA256: 8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201."
     },
     {
-      "title": "Kabuto menu movement and camera on the actual-target source build",
-      "image": "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp",
-      "commit": "866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6",
-      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release; the first entry tests a standing jump and leaves zero entities/audio owners on menu return. Key/mouse resources and offscreen focus are supplied, not Windows events. Separate installed CPU/ECS controls exercise actual raw/accepted targets for 3,600 frames per entry; this image does not show that encounter. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. No new preview download. Exact executable SHA256: 78712ee0e532cfcf5f0dc3a7c0770e6b7f6e197e2169c2d96184e383571488fb."
+      "title": "Kabuto menu movement with current main contacts retained",
+      "image": "media/fc1449ffd8beaa7510b9c158770e7c86415b1b41df54bdf76a8b1f1ea78ed27c.webp",
+      "commit": "697fd8bc5c71b053bc0f765e70c807b153061295",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. This source combines main 7784017c with Kabuto; the first standing-jump entry returns with zero entities/audio owners and no pending audio. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump remain unverified. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4."
     },
     {
-      "title": "Kabuto after menu-owned standing and running jump controls",
-      "image": "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp",
-      "commit": "b21a505500de0b76e62d4f36289d608ed033f3de",
-      "caption": "Actual common-renderer endpoint after two menu-owned movement, mouse-camera, standing/running jump, natural landing/recovery and release sessions. Intervening cancellation frees entities/audio assets before fresh entry. The image is after recovery, not airborne. Key/mouse resources and offscreen focus are supplied; Windows events, native/campaign admission and full fidelity remain unverified. Combat, feeding and growth remain incomplete; distant scenery omissions and lower-leg cropping are visible. No new preview download. Exact executable SHA256: 2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62."
+      "title": "The Wife: ordinary Ripper death and blood trails",
+      "image": "media/953bfe3b5bf6e04caac54fa3b111846048fdb50cda3b2c71ed12c92e812593c2.webp",
+      "commit": "9b6f020184f739f208b8ae55d2dd1dafb6c23fd3",
+      "caption": "Actual Bevy capture just after the large Ripper pistol-death callback. Six source effect bodies enter the common Session; blood trails are visible. Pieces overlap the retained corpse, and model shading/deformation, native timing and pixel fidelity remain incomplete. The same executable passes two deaths, effect/core retirement, menu return and fresh entry; all menu entities/audio assets reach zero. Supplied ordinary commands, not Windows input. Main/local source build only: this image is not from the older .12.05.1 download. Exact executable SHA256: 9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646."
     },
     {
-      "title": "Delphi slide debris at the bank",
-      "image": "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp",
-      "caption": "The supplied-command Rstory1 route reaches the opposite bank, jumps and selects the source slide. A small rubble fragment is visible left of Delphi's legs in this side view. This older visual build starts an actual muted sink; it predates the premature-voice-retirement fix and is not sustained-audio evidence. Later voice continuity/cancellation and both particle retirements are verified separately. Clear dust feedback remains visually unverified. Actual terrain/body/camera, automated ordinary controller commands; Windows input, native materials and full fidelity remain unverified. Local source candidate outside the published preview.",
-      "commit": "6798db5779d395345893ac932b8a31858876844e"
+      "title": "The Wife: classic Ripper reciprocal hit and death",
+      "image": "media/db93c0702010650f62a4ea6bcee3b2e965aa2565c63726a13707bc48e33574f0.webp",
+      "commit": "9b6f020184f739f208b8ae55d2dd1dafb6c23fd3",
+      "caption": "Actual Bevy frame after declared class73 actor164 shoots Mecc, applies 12.319277 damage and recoil, then dies from ordinary partial-pistol hits. Scattered pieces and blood are visible at the left; the nearby projectile effect and Mecc jet are separate. A distinct two-entry control observes classic/large horizontal movement, two classic deaths, core/FX retirement and clean entity/audio menu releases. Supplied ordinary commands, not Windows input. Camera proximity to terrain, shading/deformation and native fidelity remain incomplete. Exact tested local/main executable SHA256: 9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646. This capture is not from the older .12.05.1 download."
     },
     {
-      "title": "Delphi walks at shore with boost still requested",
-      "image": "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp",
-      "caption": "After 54 actual boost frames, Delphi continues ordinary ground movement for 32 consecutive physical frames while the supplied boost request stays held. The looping boost voice stops and the held-object visibility flag is restored. The avatar remains at the shallow shoreline in this image. Actual mission terrain, normal camera/body and source-start path; automated commands. Windows input, held attachment pose, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
-      "commit": "cac290bc381e2bf3943ab4e83559c996be0ab688"
+      "title": "Kabuto movement and camera on the combined main build",
+      "image": "media/36aa118de720d21ee8fd027b844415097910ef2664469bd7ac70a6357f396262.webp",
+      "commit": "0035ccd93128565592b98b89b34300f646174570",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release, on the build combining current main NPC work with Kabuto. The first entry exercises a standing jump and leaves zero entities/audio owners and no pending audio on menu return. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump acceptance is separate. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a."
+    },
+    {
+      "title": "Kabuto normal-menu movement, camera and retained jump input",
+      "image": "media/56d961f06468bf73598eca139da140b2b493b927836db1ba8b8d4351ec14b728.webp",
+      "commit": "7a7052eaa2a727866ce01c3b10d270f87cf070bd",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release. The first entry exercises a standing jump and returns with zero entities/audio owners and no pending audio. Key/mouse resources and offscreen focus are supplied; sustained Windows walking/jump acceptance is separate. This build retains a brief configured jump press until its next simulation step. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. Source build only; no new preview download. Exact executable SHA256: 2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d."
     },
     {
       "title": "Ripper encounter with ordinary house impact reactions",
@@ -4344,6 +4357,34 @@
       "caption": "Actual A Boy Called Timmy encounter after authored path motion, normal attack transitions and a partial-pistol hit: 12 actual damage and 38 blood births. The large Ripper and nearby classic Rippers are drawn. Supplied ordinary movement/look/fire commands, not Windows input; no NPC pose or health injection. This run does not establish reciprocal injury, NPC death or re-entry. Declared-contact projectile reactions remain incomplete; model deformation, materials and scenery clipping remain visibly imperfect. Local/source build only, not the older downloadable preview. Exact executable SHA256: 3e47628e9c41968ebb3ba0f80d1d9c55161adb626cd3a827c36a1df375e31260."
     },
     {
+      "title": "Kabuto menu movement and camera on the actual-target source build",
+      "image": "media/4765a84a40bb64bc98bffa47328ef94f7ed4bd2e9010c29eac27adc9ff99b894.webp",
+      "commit": "866f4ccd8e9a7b4d1f1c2669340a5cd88fd175f6",
+      "caption": "Actual shared-renderer second entry after movement, mouse-camera, running jump, natural landing/recovery and release; the first entry tests a standing jump and leaves zero entities/audio owners on menu return. Key/mouse resources and offscreen focus are supplied, not Windows events. Separate installed CPU/ECS controls exercise actual raw/accepted targets for 3,600 frames per entry; this image does not show that encounter. Combat, feeding, growth, full initialization and fidelity remain open. Floating distant scenery and lower-leg cropping remain visible. No new preview download. Exact executable SHA256: 78712ee0e532cfcf5f0dc3a7c0770e6b7f6e197e2169c2d96184e383571488fb."
+    },
+    {
+      "title": "Kabuto after menu-owned standing and running jump controls",
+      "image": "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp",
+      "commit": "b21a505500de0b76e62d4f36289d608ed033f3de",
+      "caption": "Actual common-renderer endpoint after two menu-owned movement, mouse-camera, standing/running jump, natural landing/recovery and release sessions. Intervening cancellation frees entities/audio assets before fresh entry. The image is after recovery, not airborne. Key/mouse resources and offscreen focus are supplied; Windows events, native/campaign admission and full fidelity remain unverified. Combat, feeding and growth remain incomplete; distant scenery omissions and lower-leg cropping are visible. No new preview download. Exact executable SHA256: 2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62."
+    },
+    {
+      "title": "One High Village barracks destroyed: objective 1/5",
+      "image": "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp",
+      "caption": "Actual ordinary pistol damage retires one authored marked barracks and consumes its death objective once. The rendered HUD remains at 1/5 and the mission stays incomplete; all 198 emitted effect owners expire on the real mission clock. Supplied movement/look/fire commands on the downloadable executable, without health, pose or objective injection. Windows held input and complete native fidelity remain unverified.",
+      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
+      "preview_tag": "preview-2026.12.05.1",
+      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
+      "title": "Five High Village objectives reach Grandpa Borjoyzee",
+      "image": "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp",
+      "caption": "Actual ordinary Grandpa Borjoyzee entry after the five unique High Village barracks death credits, drawn source notice and real profile write. High Village declares no completion film. The request-bound outgoing Mecc pose is consumed exactly, but the next scene constructs fresh owners; complete native world/health/inventory continuity and Grandpa completion remain open. Supplied ordinary commands on the downloadable executable.",
+      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
+      "preview_tag": "preview-2026.12.05.1",
+      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+    },
+    {
       "title": "RoadHome return enters High Village at 0/5",
       "image": "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp",
       "caption": "Actual carried-wife return and natural source completion film enter ordinary High Village with five remaining marked-building objectives. This image shows the new mission at 0/5; the complete five-target control is a separate receipt on this same executable. Supplied ordinary commands, real profile write and old-ticket cleanup; Windows held input and native fidelity remain unverified.",
@@ -4352,64 +4393,46 @@
       "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
     },
     {
-      "title": "Delphi swimming boost",
-      "image": "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp",
-      "caption": "The source-controlled player reaches the sustained boost animation after 48 actual boost frames. The normal camera and body follow, and the actual owner-bound boost sound starts and follows through the real audio plugin at zero volume. Commands/time are supplied after the real mission start and opening skip; no Windows input or native-fidelity claim. Local source candidate outside the published preview.",
-      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+      "title": "The Wife: ordinary large Ripper pistol contact",
+      "image": "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp",
+      "caption": "Actual nonlethal pistol contact on the free class230 Ripper, with the player, living target and blood quads visible in the common renderer. Exact combined-main runtime 78c69d7; supplied ordinary movement/look/fire commands, no actor pose, health or death injection. The same executable separately passes two large-Ripper deaths, corpse cleanup and menu/re-entry. This image itself is not a death or cleanup receipt. Pose, materials, blood placement/scale and full native fidelity remain incomplete; Windows input is unverified. This source/local build is separate from preview .12.05.1. Executable SHA256: 97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb.",
+      "commit": "78c69d78b6f42dad13014d53cf933bd8c92dec3d"
     },
     {
-      "title": "Delphi swimming boost released",
-      "image": "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp",
-      "caption": "The first released command selects ordinary forward swimming and stops the actual looping owner voice. The body is still blending from its boost animation in this image. Same executable, actual terrain, supplied commands/time and real muted sinks. Holding boost into shore, terrestrial dash/energy, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
-      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+      "title": "Ripper explosion and melee damage in Story1",
+      "image": "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp",
+      "commit": "4e287ef43b3f563a329f0e5b44eaaf143bf649b0",
+      "caption": "An enemy explosion removes 11.04 health with recoil; three subsequent melee hits leave Mecc at 14 health. Six ground reactions finish with projectile retirement. Actual ordinary runtime and supplied player commands. The nearby Ripper is cropped and poses/camera remain imperfect. Full combat, other recipients, Windows input and native fidelity remain unverified. This source build is separate from the older downloadable preview."
     },
     {
-      "title": "Delphi menu after two active-boost cancellations",
-      "image": "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp",
-      "caption": "The ordinary mission selector after two actual source-start, swimming-boost, cancellation and fresh-entry cycles. Both cancellations occur with the boost and owner voices active. Each return has zero owned mission entities, particle objects, active voices and remaining audio assets. Supplied commands/menu requests; the first splash had already expired before cancellation. Local source candidate outside the published preview.",
-      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
+      "title": "Kabuto movement and camera after menu re-entry",
+      "image": "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp",
+      "commit": "2763ed530176ad6cfd79261102c4da3ada191aa9",
+      "caption": "Actual common-renderer output after two menu-owned movement, mouse-camera and release controls, with cancellation and a fresh actor between them. The diagnostic supplies key/mouse resources and offscreen device focus; opening skip uses the real input consumer. This is not Windows keyboard/mouse acceptance, native/campaign admission or a new downloadable preview. Character actions and full fidelity remain incomplete; distant scenery still has visible omissions."
     },
     {
-      "title": "Delphi swimming jump and water re-entry",
-      "image": "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp",
-      "caption": "After 32 actual wet frames, a supplied ordinary jump exits the water for 60 frames, then resumes swimming and creates this second animated splash. The common application retains the same player, normal camera and body, retires the first splash and starts two actual muted owner voices. Commands/time are supplied after the real mission start and opening skip; Windows input, turbo/combat, washed-out materials, full scheduling and native fidelity remain unverified. Local source build outside the published preview.",
-      "commit": "781014cf2b06abb61b997aea3202261881e7a2d8"
+      "title": "Guard barracks health geometry after 21 ordinary hits",
+      "caption": "Close view from actual player contact on the Story4 mission2 guard barracks. After 21 pistol hits, source health fraction 0.75 remains visible and collidable. Supplied ordinary commands on the downloadable executable; partial native fidelity.",
+      "image": "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp",
+      "preview_tag": "preview-2026.12.04.1",
+      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
     },
     {
-      "title": "Delphi source water-entry splash",
-      "image": "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp",
-      "caption": "A real source-start jump into water creates the canonical animated splash, drawn with its vertical alpha gradient; its actual muted owner voice starts and follows Delphi. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
-      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
+      "title": "Guard barracks retired after ordinary pistol damage",
+      "caption": "Gordon & Bennett's Dilemma after actual player contact, 84 pistol hits, source health stages, retirement and expiry of all 60 effects. Neighboring scenery remains visible. Supplied gameplay commands with rendering and real muted sinks; native fidelity remains partial.",
+      "image": "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp",
+      "preview_tag": "preview-2026.12.04.1",
+      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
     },
     {
-      "title": "Delphi first dry contact after a source water-entry splash",
-      "image": "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp",
-      "caption": "After 215 wet source frames the splash has expired and the physical contact first becomes dry; the swimming-to-land blend is still in progress. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
-      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
-    },
-    {
-      "title": "Delphi ordinary swimming source candidate",
-      "image": "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp",
-      "caption": "After slow shoreline entry and 32 actual wet frames, the same source-owned Delphi uses the swimming animation and retained normal camera. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
-      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
-    },
-    {
-      "title": "Delphi first dry contact after swimming",
-      "image": "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp",
-      "caption": "After 235 actual wet frames the source contact becomes dry and submits the owned held reset and positional stop. This near-shore image captures the first dry-contact frame, with the animation blend still in progress. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
-      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
-    },
-    {
-      "title": "Delphi in the combined runtime",
-      "image": "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp",
-      "caption": "Delphi visible in Yan, the Samurai Smartie after combining the recent Mecc, NPC, Kabuto and dashboard work. Scripted scene inspection on this exact local build; Windows menu rendering was observed, but window activation prevented a new ordinary-input check. Earlier jump/input evidence keeps its own build identity. Water, turbo, combat, held equipment and native materials remain incomplete. This capture does not update the published download. Local executable SHA256: 540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583.",
-      "commit": "62581bd3884ba8702a0ee7503b072d70f9b3c639"
-    },
-    {
-      "title": "Delphi jumping through the common mission preview",
-      "image": "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp",
-      "caption": "Actual Windows menu entry and Alt jump in Yan, the Samurai Smartie, on runtime source 5a2e158. Brief forward/right inputs, mouse camera response, ground return and two entry/cleanup cycles were checked on the same local build. Sustained held input, water, turbo, combat, effect/audio transport and complete mission admission remain unverified or unavailable. Materials and native fidelity remain incomplete. This local source capture does not update the published download.",
-      "commit": "5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc"
+      "title": "Mission selector restored after two live-effect cancellations",
+      "caption": "The same executable returns to the ordinary Story4 mission selector after two destruction, cancellation and fresh-entry cycles. Both old tickets release all owned entities and draw owners. This image shows the final menu, with lifecycle behavior established by the matching runtime reports.",
+      "image": "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp",
+      "preview_tag": "preview-2026.12.04.1",
+      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
+      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
     },
     {
       "title": "Kabuto with the mission entry camera",
@@ -4776,76 +4799,88 @@
       "commit": "1799a5106c50c78aa9c2e7a9cffd38d87b61647a"
     },
     {
-      "title": "Guard barracks health geometry after 21 ordinary hits",
-      "caption": "Close view from actual player contact on the Story4 mission2 guard barracks. After 21 pistol hits, source health fraction 0.75 remains visible and collidable. Supplied ordinary commands on the downloadable executable; partial native fidelity.",
-      "image": "media/0135ca832344aee782b3c31a85b450cb73d702f3fdbd9180a63edafd6010f632.webp",
-      "preview_tag": "preview-2026.12.04.1",
-      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
-      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+      "title": "Delphi: shared clock and frontend menu lifecycle",
+      "image": "media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp",
+      "commit": "1e6372e09090d679e99f2f0c02e8010c7d7ab0c3",
+      "caption": "Actual common-renderer endpoint from Yan after the supplied-command jump/slide/effect cleanup control. A separate two-entry control retains the same live clock through actual frontend gate pops, clean menu returns and fresh entry. The inspected image remains a partial water/back view, without clear dust, ordinary targeted dash or native pixel fidelity. Windows movement input remains unverified; manual automation was interrupted. Exact local source executable SHA256: 70da5b8bd087f55fadd2ee164c38e35f70ff1c98e075e35072600b761631fe9c. This source build is separate from the public preview download."
     },
     {
-      "title": "Guard barracks retired after ordinary pistol damage",
-      "caption": "Gordon & Bennett's Dilemma after actual player contact, 84 pistol hits, source health stages, retirement and expiry of all 60 effects. Neighboring scenery remains visible. Supplied gameplay commands with rendering and real muted sinks; native fidelity remains partial.",
-      "image": "media/fdf926a4c377bb3f9618fb252d9d45167b663653e8aa3f86eee4ac7e475fc1c2.webp",
-      "preview_tag": "preview-2026.12.04.1",
-      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
-      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+      "title": "Delphi camera publication on the combined source build",
+      "image": "media/a2db5e69bbeb2c59c14d99acfd87adc22acfecfd7b3b536717df377effa6caea.webp",
+      "commit": "be347370dc84494766547402510e3fd25f9f8fe2",
+      "caption": "Actual shared-renderer endpoint of the supplied-command slide and cleanup control. This partial water/back image is after effect retirement; it does not prove clear dust, target drawing or dash admission. The exact binary separately passes two live-descendant cancellation/re-entry cycles and the preceding-camera reader checks. Windows menu navigation, opening skip and an Alt jump were observed separately; sustained controls and complete Windows-input acceptance remain unverified. Poses, materials, campaign and native fidelity remain incomplete. This source build includes main 3de136fe and does not replace the downloadable preview. Exact executable SHA256: 6cd01232ee506539c33d930d4e670fa481220ca2fc6bdd007557727798f6cf8c."
     },
     {
-      "title": "Mission selector restored after two live-effect cancellations",
-      "caption": "The same executable returns to the ordinary Story4 mission selector after two destruction, cancellation and fresh-entry cycles. Both old tickets release all owned entities and draw owners. This image shows the final menu, with lifecycle behavior established by the matching runtime reports.",
-      "image": "media/f9cace32c5f4a6d1f4f0d9716b8edaedc67709919b54c9f46c2d43f37884415e.webp",
-      "preview_tag": "preview-2026.12.04.1",
-      "commit": "012bd7ebeead04050822d0e0debe7f696543aff0",
-      "executable_sha256": "f3d8d41da08a4b8ea4fcf1d0b511c860ace338a3824b5902f02c551f492005d4"
+      "title": "Delphi slide debris at the bank",
+      "image": "media/0b879091911ded6bb275f76d7e385bd0a20b9341be567f53748f03bc072435fe.webp",
+      "caption": "The supplied-command Rstory1 route reaches the opposite bank, jumps and selects the source slide. A small rubble fragment is visible left of Delphi's legs in this side view. This older visual build starts an actual muted sink; it predates the premature-voice-retirement fix and is not sustained-audio evidence. Later voice continuity/cancellation and both particle retirements are verified separately. Clear dust feedback remains visually unverified. Actual terrain/body/camera, automated ordinary controller commands; Windows input, native materials and full fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6798db5779d395345893ac932b8a31858876844e"
     },
     {
-      "title": "Kabuto after menu-owned standing and running jump controls",
-      "image": "media/35a51080b2ac34d2dc549a3f0ab4f7cb6a2796092e90c89cae39d4afbe7aa4fa.webp",
-      "commit": "b21a505500de0b76e62d4f36289d608ed033f3de",
-      "caption": "Actual common-renderer endpoint after two menu-owned movement, mouse-camera, standing/running jump, natural landing/recovery and release sessions. Intervening cancellation frees entities/audio assets before fresh entry. The image is after recovery, not airborne. Key/mouse resources and offscreen focus are supplied; Windows events, native/campaign admission and full fidelity remain unverified. Combat, feeding and growth remain incomplete; distant scenery omissions and lower-leg cropping are visible. No new preview download. Exact executable SHA256: 2c8ae66a778d8634dad5f4789d95aa460dd50b00c1c657020a40fa2e37606f62."
+      "title": "Delphi walks at shore with boost still requested",
+      "image": "media/ad9f32386ac3f018c9a3cd9714a9a38c67acc577c57ccfafe29c68db79614c74.webp",
+      "caption": "After 54 actual boost frames, Delphi continues ordinary ground movement for 32 consecutive physical frames while the supplied boost request stays held. The looping boost voice stops and the held-object visibility flag is restored. The avatar remains at the shallow shoreline in this image. Actual mission terrain, normal camera/body and source-start path; automated commands. Windows input, held attachment pose, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "cac290bc381e2bf3943ab4e83559c996be0ab688"
     },
     {
-      "title": "One High Village barracks destroyed: objective 1/5",
-      "image": "media/d3fda69a080d2528723b341d93f9c765bc1ac85311d0850bceed1fced955d8cb.webp",
-      "caption": "Actual ordinary pistol damage retires one authored marked barracks and consumes its death objective once. The rendered HUD remains at 1/5 and the mission stays incomplete; all 198 emitted effect owners expire on the real mission clock. Supplied movement/look/fire commands on the downloadable executable, without health, pose or objective injection. Windows held input and complete native fidelity remain unverified.",
-      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
-      "preview_tag": "preview-2026.12.05.1",
-      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+      "title": "Delphi swimming boost",
+      "image": "media/ad2acad3728feaf31727d8897a9b00008d03a4a0cab43273f34b83fa9a54db97.webp",
+      "caption": "The source-controlled player reaches the sustained boost animation after 48 actual boost frames. The normal camera and body follow, and the actual owner-bound boost sound starts and follows through the real audio plugin at zero volume. Commands/time are supplied after the real mission start and opening skip; no Windows input or native-fidelity claim. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
     },
     {
-      "title": "Five High Village objectives reach Grandpa Borjoyzee",
-      "image": "media/a0a4bda0e21748cb351a72ecfdf981c61acbbc1a176bc3372b5209fb5f4cd942.webp",
-      "caption": "Actual ordinary Grandpa Borjoyzee entry after the five unique High Village barracks death credits, drawn source notice and real profile write. High Village declares no completion film. The request-bound outgoing Mecc pose is consumed exactly, but the next scene constructs fresh owners; complete native world/health/inventory continuity and Grandpa completion remain open. Supplied ordinary commands on the downloadable executable.",
-      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
-      "preview_tag": "preview-2026.12.05.1",
-      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+      "title": "Delphi swimming boost released",
+      "image": "media/e5af7de93aa608ac6d08a840cbaba31699f30d9b9afca916f5e64c6ae66bc80a.webp",
+      "caption": "The first released command selects ordinary forward swimming and stops the actual looping owner voice. The body is still blending from its boost animation in this image. Same executable, actual terrain, supplied commands/time and real muted sinks. Holding boost into shore, terrestrial dash/energy, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
     },
     {
-      "title": "RoadHome return enters High Village at 0/5",
-      "image": "media/a7332dc5f59f75d06f2c65014d789f7459436ae510aa19e5132fe0bff90ab81b.webp",
-      "caption": "Actual carried-wife return and natural source completion film enter ordinary High Village with five remaining marked-building objectives. This image shows the new mission at 0/5; the complete five-target control is a separate receipt on this same executable. Supplied ordinary commands, real profile write and old-ticket cleanup; Windows held input and native fidelity remain unverified.",
-      "commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
-      "preview_tag": "preview-2026.12.05.1",
-      "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8"
+      "title": "Delphi menu after two active-boost cancellations",
+      "image": "media/1e66bd066a570559184d3c3d46044f8482aa12baf5948ed7d0a291aa2e491f0f.webp",
+      "caption": "The ordinary mission selector after two actual source-start, swimming-boost, cancellation and fresh-entry cycles. Both cancellations occur with the boost and owner voices active. Each return has zero owned mission entities, particle objects, active voices and remaining audio assets. Supplied commands/menu requests; the first splash had already expired before cancellation. Local source candidate outside the published preview.",
+      "commit": "5f2f40878e61229747ca4dd6fbb9d5d8147ac87d"
     },
     {
-      "title": "The Wife: ordinary large Ripper pistol contact",
-      "image": "media/f6f6273f3cdc05ea6284de44a25805e9927d839af864c5e6c87932927fbb97dd.webp",
-      "caption": "Actual nonlethal pistol contact on the free class230 Ripper, with the player, living target and blood quads visible in the common renderer. Exact combined-main runtime 78c69d7; supplied ordinary movement/look/fire commands, no actor pose, health or death injection. The same executable separately passes two large-Ripper deaths, corpse cleanup and menu/re-entry. This image itself is not a death or cleanup receipt. Pose, materials, blood placement/scale and full native fidelity remain incomplete; Windows input is unverified. This source/local build is separate from preview .12.05.1. Executable SHA256: 97d1f0e4cdefc38161df9177a389e13d1150030aeb0865f8da06fd3f18efe2eb.",
-      "commit": "78c69d78b6f42dad13014d53cf933bd8c92dec3d"
+      "title": "Delphi swimming jump and water re-entry",
+      "image": "media/d3e54626350b45e1b426b59853668e4752f66fda25ad3a3ec87f326ea1feb55c.webp",
+      "caption": "After 32 actual wet frames, a supplied ordinary jump exits the water for 60 frames, then resumes swimming and creates this second animated splash. The common application retains the same player, normal camera and body, retires the first splash and starts two actual muted owner voices. Commands/time are supplied after the real mission start and opening skip; Windows input, turbo/combat, washed-out materials, full scheduling and native fidelity remain unverified. Local source build outside the published preview.",
+      "commit": "781014cf2b06abb61b997aea3202261881e7a2d8"
     },
     {
-      "title": "Ripper explosion and melee damage in Story1",
-      "image": "media/85a256b6bb24874ec00521575221e757a416cac091df10bff194dcd323ecaa64.webp",
-      "commit": "4e287ef43b3f563a329f0e5b44eaaf143bf649b0",
-      "caption": "An enemy explosion removes 11.04 health with recoil; three subsequent melee hits leave Mecc at 14 health. Six ground reactions finish with projectile retirement. Actual ordinary runtime and supplied player commands. The nearby Ripper is cropped and poses/camera remain imperfect. Full combat, other recipients, Windows input and native fidelity remain unverified. This source build is separate from the older downloadable preview."
+      "title": "Delphi source water-entry splash",
+      "image": "media/cbf6a0d8776a917ff5d5c3f69ac0e5fdaaa95e91e23954def249889be4936702.webp",
+      "caption": "A real source-start jump into water creates the canonical animated splash, drawn with its vertical alpha gradient; its actual muted owner voice starts and follows Delphi. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
     },
     {
-      "title": "Kabuto movement and camera after menu re-entry",
-      "image": "media/1fedd631ad9ad9ce7f30c257c620c08afcdc958cb70c13d27be38841d75d604a.webp",
-      "commit": "2763ed530176ad6cfd79261102c4da3ada191aa9",
-      "caption": "Actual common-renderer output after two menu-owned movement, mouse-camera and release controls, with cancellation and a fresh actor between them. The diagnostic supplies key/mouse resources and offscreen device focus; opening skip uses the real input consumer. This is not Windows keyboard/mouse acceptance, native/campaign admission or a new downloadable preview. Character actions and full fidelity remain incomplete; distant scenery still has visible omissions."
+      "title": "Delphi first dry contact after a source water-entry splash",
+      "image": "media/4f615f83e26d35e4fd4dbe160c8c507074c90ca3b511d0df1db1c018f122c147.webp",
+      "caption": "After 215 wet source frames the splash has expired and the physical contact first becomes dry; the swimming-to-land blend is still in progress. Same common-application build, source mission start, opening skipped, supplied commands/time and actual terrain. Real audio plugin at zero volume. Windows input, live-effect menu cleanup, water jump, turbo, combat, materials and complete native fidelity remain unverified. Local source candidate outside the published preview.",
+      "commit": "6dc2a59531a7be0a5dded4dcdebf82acaf2425fb"
+    },
+    {
+      "title": "Delphi ordinary swimming source candidate",
+      "image": "media/2fb714a013e93abcb86a9622255953d3ae80c10f733c7e27aa6545cbff9ee0b9.webp",
+      "caption": "After slow shoreline entry and 32 actual wet frames, the same source-owned Delphi uses the swimming animation and retained normal camera. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
+      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
+    },
+    {
+      "title": "Delphi first dry contact after swimming",
+      "image": "media/d991de9cd84669c464087258c443a7a50df107c040f42a3152d047acb44b7f53.webp",
+      "caption": "After 235 actual wet frames the source contact becomes dry and submits the owned held reset and positional stop. This near-shore image captures the first dry-contact frame, with the animation blend still in progress. Rendered in the common application with supplied commands/time and actual Rstory1 terrain, opening skip, body uploads and ticket-owned audio consumer. Splash, turbo, combat, materials and complete native fidelity remain unfinished. This local source build is outside the published preview; it is not OS-input evidence. Local executable SHA256: 1459782a161382b88a55364f78020b1faaa3d114107c2e5dc72c00be4ee95911. Rechecked after combining the latest guard-barracks main source; original display receipts remain separate.",
+      "commit": "6bc36c2b1b513a0d85a3a913e7fa99146697121d"
+    },
+    {
+      "title": "Delphi in the combined runtime",
+      "image": "media/d5f16ca67093ff7dcb5b7fd94d2f85ba24a0d8a41954ffd1793b86a15217f893.webp",
+      "caption": "Delphi visible in Yan, the Samurai Smartie after combining the recent Mecc, NPC, Kabuto and dashboard work. Scripted scene inspection on this exact local build; Windows menu rendering was observed, but window activation prevented a new ordinary-input check. Earlier jump/input evidence keeps its own build identity. Water, turbo, combat, held equipment and native materials remain incomplete. This capture does not update the published download. Local executable SHA256: 540710914423b7a1878be22f7498ce6c1a93d828266d424433cf1646e30bf583.",
+      "commit": "62581bd3884ba8702a0ee7503b072d70f9b3c639"
+    },
+    {
+      "title": "Delphi jumping through the common mission preview",
+      "image": "media/ff14b46d2426e189957a18106d1061f63f5822275b4bd0ff258016945f69112f.webp",
+      "caption": "Actual Windows menu entry and Alt jump in Yan, the Samurai Smartie, on runtime source 5a2e158. Brief forward/right inputs, mouse camera response, ground return and two entry/cleanup cycles were checked on the same local build. Sustained held input, water, turbo, combat, effect/audio transport and complete mission admission remain unverified or unavailable. Materials and native fidelity remain incomplete. This local source capture does not update the published download.",
+      "commit": "5a2e158e033112a1b80c9f5c3c50e5f5aa2dc5dc"
     }
   ],
   "featured_comparisons": [

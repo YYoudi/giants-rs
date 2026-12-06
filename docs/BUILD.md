@@ -153,6 +153,76 @@ requests one jump after 32 observed wet frames and requires actual dry frames,
 The same normal player/body/camera/world-effect/audio consumers run. It is not
 Windows input, full primary scheduling or a native fidelity claim. Use a fresh
 process/environment for ordinary launch; OWNED_DELPHI.md pins the checked build.
+Parsed-counter ownership has a separate installed control:
+
+```powershell
+cargo test --locked -p giants-game installed_parsed_counter --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+It uses `GIANTS_KABUTO_ROOT` for the supplied installation and checks real Mecc
+and Kabuto records, request identity and retained supplied post-parse writes.
+It admits no unported predicate or completion. The menu controls also reject
+missing launch configuration/counter owners and foreign tickets before using
+the actual process guards at an earned contact. The installed close-contact
+control now completes the first real Ripper death, independent world score and
+released continuation twice; ordinary combat and rendered death remain unverified.
+
+The private first-hit helper comparison uses `GIANTS_KABUTO_HIT_CONTROL`:
+
+```powershell
+cargo test --locked -p giants-game kabuto_hit --target x86_64-pc-windows-gnu -- --include-ignored --test-threads=1
+```
+
+It compares the ordered helper against complete original offline controls with
+supplied downstream entries; portable checks retain partial-birth failure and
+current-point reload order. The installed close-attack App control below now
+constructs three real source impact families after its earned pending sample,
+then executes the bounded real Ripper callback/wrapper. It checks target lifetime,
+one-shot score, released continuation and whole-scope retirement across two
+fresh entries. Applied CPU damage does not establish graphical combat, actual
+playback or ordinary Windows attack input.
+
+Private positive-attack arithmetic controls use
+`GIANTS_KABUTO_ATTACK_SAMPLE_CONTROL` and `GIANTS_KABUTO_ATTACK_RANGE_CONTROL`:
+
+```powershell
+cargo test --locked -p giants-game kabuto_attack_ --target x86_64-pc-windows-gnu -- --include-ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_positive_attack --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-game source_kabuto_retained_node_shares_reference_epoch_cache --target x86_64-pc-windows-gnu -- --ignored
+```
+
+The original-PC controls supply already-retained ANM nodes and current field
+inputs, then execute the complete sample and selector with their actual math
+callees. They check sample order and wide-versus-stored minimum arithmetic, not
+cache preparation or live combat. The App control uses the installed Kabuto roots
+and presses button4 after a genuine raw-only or accepted target. Its actual prefix
+consumes the shared ANM epoch/cache, real fields and bounds, and gameplay-stream
+side-mask draw. Raw-only and accepted targets outside melee reach now complete
+normally with ten released frames and clean retirement/re-entry. The closer
+held-input control commits its declared attack animation and actual typed target,
+then runs retained animation-window samples and real contact impacts until the
+missing common hit wrapper. Rejected
+replay and whole-scope retirement must preserve that boundary. These are CPU/ECS
+controls, not hits, GPU or Windows input. The installed reference control checks raw-node cache reuse across
+changed ticks and epochs without publishing another current reference pose.
+
+The private complete pending-sampler comparison uses `GIANTS_KABUTO_PENDING_CONTROL`
+and `cargo test --locked -p giants-game installed_pending_sampler_matches_original --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies retained cache-hit nodes, affine/motion/bounds fields and animation
+intervals; trigger/state/sample-order agreement does not establish a hit.
+The portable `brief_configured_jump` App regression covers a released configured
+press across zero-step updates, one-time consumption and focus/menu cancellation.
+
+The separate original-PC mask-prefix control uses private
+`GIANTS_KABUTO_FLAG8_MASK_CONTROL` text and
+`cargo test --locked -p giants-game installed_flag8_mask_matches_original_prefix --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies existing TLS state and does not prove complete CRT initialization.
+
+The separate parent range-decision comparison uses private
+`GIANTS_KABUTO_RANGE_DECISION_CONTROL` and
+`cargo test --locked -p giants-game installed_flag8_decision_matches_original_parent --target x86_64-pc-windows-gnu -- --ignored`.
+It supplies local resource bounds, initialized selector outputs and caller words;
+it does not execute target construction or the following action/hit consumers.
 
 The actual menu-owned target-roster/navigation controls use
 `GIANTS_KABUTO_ROOT` and `GIANTS_KABUTO_EXECUTABLE`:
@@ -486,6 +556,31 @@ does not run a continuous controller, a render device or ordinary input.
 
 ## Build and launch the ordinary menu
 
+For a receipt-bound Kabuto source build, launch the same application with your
+installation and a separate writable profile directory:
+
+```powershell
+./tools/play_kabuto.ps1 -BuildDirectory '<build-folder>' -DataRoot '<game-folder>' -UserDataRoot '<profile-folder>' -CheckOnly
+./tools/play_kabuto.ps1 -BuildDirectory '<build-folder>' -DataRoot '<game-folder>' -UserDataRoot '<profile-folder>'
+```
+
+The build folder must contain `giants-rs.exe` and its `build-receipt.json`.
+`-MetadataExecutable '<compatible-PC-executable>'` overrides the read-only
+`Giants.exe` metadata input, which defaults to the supplied game folder.
+The launcher verifies the executable digest, clears inherited diagnostic input
+and replay flags during execution, uses muted audio and restores the shell's
+environment on exit. `-CheckOnly` verifies inputs without opening a window.
+
+Choose **Preview tools -> Browse all missions -> Kabuto first world -> Attack
+of the Evil Smarties**, then skip the partial opening. The source controller
+uses the saved Kabuto bindings: default physical **WASD** (**ZQSD** on AZERTY), **mouse** for turn/look,
+**Left Alt** for jump and **Escape** for the menu. F7 is unnecessary.
+This connected movement/camera/jump path has rendered supplied-input evidence;
+Windows device interaction remains unverified. Complete native initialization,
+campaign admission, combat, feeding and growth remain open. See
+[OWNED_KABUTO.md](OWNED_KABUTO.md) for the exact tested source and binary;
+this source launcher does not update an older downloaded preview.
+
 Start with the common application and a user-supplied compatible game folder.
 From the repository root, with Rust's GNU Windows toolchain and MinGW available:
 
@@ -674,6 +769,43 @@ or rendering is certified. `native_ripper_death_root_preparation_preserves_rng_a
 also requires private `GIANTS_RIPPER_DEATH_NULL_CONTROLS`; it compares eight
 original-PC named-mode8/null-interpreter outcomes. Active FX remain separate.
 
+`installed_ripper_death_child_skip_matches_original_rng_states` additionally
+requires `GIANTS_NPC_ROOT` and private `GIANTS_RIPPER_DEATH_CHILD_SKIP_CONTROLS`.
+Run it with `cargo test -p giants-game installed_ripper_death_child_skip_matches_original_rng_states -- --ignored`.
+It checks twenty-four real source-program preparations against original-PC final
+RNG states, plus atomic refusal of an unknown late command. It does not compare
+sampled float results, active constructors, emitters, callbacks or graphics.
+Keep the control corpus outside Git.
+
+The ignored controls `installed_death_pieces_match_original_header_payload_emission_and_rng`
+and `installed_death_spray_constructor_matches_original_without_skipping_other_children`
+require `GIANTS_NPC_ROOT` plus private `GIANTS_RIPPER_PIECE_CONTROLS` and
+`GIANTS_RIPPER_SPRAY_CONTROLS`, respectively. With both corpora supplied, run
+`cargo test -p giants-game --target x86_64-pc-windows-gnu installed_death_ -- --ignored`.
+They compare twenty-eight piece and eight spray selected constructor snapshots
+and RNG states, using supplied parent/entry-state boundaries. They certify no
+live emission, relative-reference placement, full death graph, callbacks or GPU.
+The local runtime now connects those consumers through canonical mixed populations;
+rendered acceptance and native whole-world fidelity remain separate.
+
+`installed_death_population_uses_actual_emission_geometry_and_retirement` uses
+`GIANTS_NPC_ROOT` and real Wife terrain/resources over supplied clocks/RNG and the
+explicit existing physical-progress policy. It checks both graphs, real fixed
+trail requests, CPU geometry, expiry and cancellation. The untimed carrier has
+no invented expiry. `original_fixed_emission_consumer_stops_retain_exact_clock_prefixes`
+requires private `GIANTS_FIXED_EMISSION_PREFIX_CONTROLS`; its twelve native
+request-kernel controls intercept the factory and establish no child construction.
+`installed_death_trail_constructor_matches_original` requires `GIANTS_NPC_ROOT`
+and private `GIANTS_RIPPER_TRAIL_CONTROLS`, comparing eight native selected
+constructor/RNG outcomes. Keep all control inputs private.
+
+`GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX=1` is an exclusive internal capture
+endpoint for the normal Ripper input probe, without cycles or a grab endpoint.
+It waits for an actual pistol death callback and six real player steps, before
+corpse retirement. It writes no damage, pose, clock, RNG or FX availability.
+Inspect the saved frame; this endpoint alone is not proof of rendered pieces.
+Ordinary death effects do not require this selector or any activation variable.
+
 The NPC branch additionally provides the ignored game control
 `source_ripper_health_drop_birth_preserves_real_prefix_and_failed_scope` with
 `GIANTS_NPC_ROOT` set to the compatible user installation. It constructs the
@@ -797,6 +929,14 @@ an actual matching controller health decrease visible after rounding, and 240
 following ordinary fixed steps for HUD publication and attack continuation. A pursuit capture, a Session-only
 mutation or a refused controller response is not injury acceptance. Ordinary
 admission and attacks require none of these diagnostic variables.
+
+The exclusive `GIANTS_MISSION_RIPPER_CAPTURE_MELEE_HIT=1` diagnostic uses the
+existing muted ordinary Ripper pilot with `GIANTS_MISSION_RIPPER_TARGET_CLASS=73`.
+It releases jet commands near the real target and captures only after a positive
+class73 body response has actually been validated and copied into the controlled
+Mecc. A projectile hit is insufficient. Death/pistol/grab/cycle endpoints cannot
+be combined with it. This supplies player commands only; it enables no NPCs or
+attacks, and the saved frame is not a death/menu/reentry or Windows-input witness.
 
 The classic mode42 helper comparison is `cargo test --locked -p giants-game
 native_classic_melee_controls --target x86_64-pc-windows-gnu -- --ignored`, with

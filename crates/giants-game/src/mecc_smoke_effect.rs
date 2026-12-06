@@ -59,6 +59,32 @@ impl Emission {
             source,
         })
     }
+    /// Shared fixed-position registration descriptor. This retains the real
+    /// source and initial channel data, not a callback or emission receipt.
+    pub(crate) fn fixed(
+        source: Arc<Image>,
+        record: giants_formats::effect_program::Record,
+    ) -> Result<Self, String> {
+        let configuration = Service {
+            kind: ServiceKind::FixedEmission,
+            record,
+            random_sample: None,
+        }
+        .emission_configuration()?;
+        let entry_offset = source
+            .find(&configuration.effect)
+            .ok_or("fixed emission descendant program absent")?
+            .1
+            .offset;
+        source
+            .program_tail(entry_offset)
+            .map_err(|e| e.to_string())?;
+        Ok(Self {
+            configuration,
+            entry_offset,
+            source,
+        })
+    }
     pub(crate) fn source(&self) -> &Image {
         &self.source
     }

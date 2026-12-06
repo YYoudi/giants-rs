@@ -15,8 +15,8 @@ use giants_game::{
 };
 pub(super) struct Effects {
     population: Population,
-    world: giants_game::cinematic_timed::world::Prepared,
-    platforms: giants_game::declared_platform_scene::Prepared,
+    pub(super) world: giants_game::cinematic_timed::world::Prepared,
+    pub(super) platforms: giants_game::declared_platform_scene::Prepared,
     awaiting_geometry: bool,
     pub(super) last_retired: Option<Id>,
     pub(super) last_expired: Option<Id>,
@@ -26,7 +26,7 @@ pub(super) struct Effects {
 /// Keep cached platform geometry exact while binding non-platform contacts to
 /// their actual current ordinary owner. No empty scene or guessed footprint is
 /// substituted, and source list order is retained among platform candidates.
-fn same_static_platform_projection(
+pub(super) fn same_static_platform_projection(
     initial: &[giants_game::actor_environment::Collider],
     current: &[giants_game::actor_environment::Collider],
     owned_pubs: &[u32],
@@ -96,6 +96,14 @@ fn same_static_platform_projection(
 }
 
 impl Effects {
+    pub(super) fn world_inputs(
+        &self,
+    ) -> (
+        &[giants_game::actor_environment::Collider],
+        &giants_game::declared_platform_scene::Prepared,
+    ) {
+        (&self.world.objects, &self.platforms)
+    }
     pub(super) fn load(
         ticket: u64,
         plan: &Plan,
@@ -234,9 +242,11 @@ impl<D: giants_game::actor_retirement::Services> giants_game::actor_retirement::
 }
 impl State {
     pub(in crate::mission_runtime) fn impact_geometry_pending(&self) -> bool {
-        self.effects
-            .as_ref()
-            .is_some_and(|effects| effects.awaiting_geometry)
+        self.death_geometry_pending()
+            || self
+                .effects
+                .as_ref()
+                .is_some_and(|effects| effects.awaiting_geometry)
     }
     pub(in crate::mission_runtime) fn impact_snapshot(&self) -> Option<([f32; 3], u64)> {
         self.effects.as_ref()?.last_impact
@@ -431,6 +441,7 @@ impl State {
         &mut self,
         session: &mut Session,
     ) -> Result<(), String> {
+        self.finish_death_geometry(session);
         let Some(effects) = self.effects.as_mut() else {
             return Ok(());
         };

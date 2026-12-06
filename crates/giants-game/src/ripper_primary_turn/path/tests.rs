@@ -85,7 +85,7 @@ fn path_primary_matches_original_prefix_aiming_and_volley_control() {
                             state: 2,
                             control: 0,
                             position: [0.; 3],
-                            motion: [0.; 2],
+                            motion: Some([0.; 2]),
                         }),
                         delta: f64::from(f32::from_bits(w[9])),
                     },

@@ -1259,5 +1259,16 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # Exact normalized Git blob at this sole path; no corpus or ABI.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('80dd1c5cc34079b513e05edea2d9767614745161e5448300a2a111e63fca23a9')
 
+# Reviewed lists retained from the origin/main merge: exact revisions
+# already reviewed on main, unchanged here.
+
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).add('0938e5946dea9af283425f23b4b5eb7cda10eecb3982e6b078da28eb9698fc94')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).add('19d680d14705b4ba06806b77db2177e985ff30ae1aab3bd217af58dfe8265b3f')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('20d80027b1c77d298bf3d6327fdaee63d20b1e35b4a901558b4dcba6332cb4b1')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/SYMBOL_NAVIGATION.md', set()).add('4922f5873b6794a117a3d168891ed0f9744142b361c1d58e26f4cd1082bb687f')
+# Reviewed merge union of that document: the forced-view section above over the
+# exact main revision already pinned. Sole path, no corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('52cd8bebd4a36e095790489ca9211f6634d65f75a54b85638e55610369060753')
+
 if __name__ == '__main__':
     main()

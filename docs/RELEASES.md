@@ -179,6 +179,108 @@ controls use actual shared fields and supplied camera/command mutations; they
 are not ordinary forced-camera input or a new rendered receipt.
 
 
+## Local combined-main Ripper regression - 6 December 2026
+
+Combined source `a668fd21db532c6f2ea0426f54e40375420eb273`, GNU executable
+`dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`, is rebuilt
+and installed behind the common local main launcher. Two rendered The Wife
+entries pass large/classic movement, enemy shots, an actual classic projectile
+hit with Mecc damage/recoil, two pistol deaths, effect/core retirement and empty
+entity/audio-asset scopes on both menu returns. OWNED_NPCS.md retains the exact
+supplied-command, pending-audio and fidelity boundaries. This is NPC validation
+on combined main, not a new preview download or a Kabuto gameplay regression.
+The .12.05.1 download remains older and health pickup remains unavailable.
+
+## Kabuto with common main death services - source build, 6 December 2026
+
+Source `40aca0f06e80785c9be81e65bb672ef9750cf8ae` includes main `3c8d51ec`.
+GNU executable SHA256:
+`9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db`.
+Two rendered supplied-input movement/camera/jump/landing/recovery/release entries
+pass with clean intervening retirement and actual terrain clip/UV upload checks.
+Separate installed contacts reach the main's actual Ripper death children and
+common geometry consumers. They do not establish rendered combat or ordinary
+attack availability. Native initialization, further attack profiles, core corpse
+retirement, capture, feeding, growth and fidelity remain open. The movement
+capture has its own receipt; the public Windows download is unchanged.
+
+## Kabuto keyboard and terrain camera repair - source build, 5 December 2026
+
+Source `6f60783ad52193e4b2cd86acaa97af4c421fa3d8`, GNU executable SHA256
+`8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201`, fixes
+reversed named side movement and the terrain retaining its entry camera while
+objects moved. Two rendered menu entries pass supplied movement/look/jump/
+landing/recovery/release with clean intervening retirement and actual terrain
+clip/UV upload checks. Sustained Windows input remains separate. Ordinary
+attacks, feeding, growth, full native initialization and fidelity remain open.
+The existing public preview download is unchanged.
+## Ordinary Ripper death FX and The Wife regression - 5 December 2026
+
+The same executable now also passes two The Wife classic-Ripper movement,
+pistol-death, effect/core-retirement and clean menu/reentry encounters. A separate
+inspected medium death frame observes that actor's actual projectile hit, Mecc
+damage/recoil and subsequent pistol death with visible pieces/blood. Large and
+classic actors move on both entries. These supplied-command controls extend
+the exact local/main receipt; they do not prove Windows input or change the
+older downloadable preview. See OWNED_NPCS.md for the two distinct endpoints.
+
+Runtime `9b6f020184f739f208b8ae55d2dd1dafb6c23fd3`, GNU executable SHA256
+`9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`,
+connects source pieces and blood trails to canonical world preparation, emission,
+geometry and retirement. The inspected death frame and two separate The Wife
+combat/death/core-FX-retirement/menu/reentry cycles pass with supplied commands.
+Both returns clear entity/audio owners, without pending audio. The pinned gallery
+image shows blood trails; piece/corpse overlap, shading/deformation and native
+fidelity remain incomplete. OWNED_NPCS.md records the exact bounds, CPU controls,
+unknown prototype PS2 attribution and remaining NPC/item/map/input work.
+No competing preview ZIP is published; the .12.05.1 download remains older.
+
+
+## Kabuto with current main state0 contacts retained - 5 December 2026
+
+Source `697fd8bc5c71b053bc0f765e70c807b153061295` includes main `7784017c`.
+GNU executable SHA256:
+`c1488061d8a64e5cd6ac376eed08a527a37acc6e28dec51c98d26f02ece5a0c4`.
+Two rendered supplied-input Kabuto movement/camera/jump/recovery/release entries,
+clean intervening retirement and fresh entry pass on this exact build. Its
+inspected post-recovery capture is pinned in the gallery. OWNED_KABUTO.md records
+the latest portable/installed checks and separate earlier seventeen-control
+receipt. Sustained Windows controls, native initialization, combat/feed/growth
+and fidelity remain open. This source milestone creates no preview download.
+
+## Combined-source Kabuto menu regression - 5 December 2026
+
+Source `0035ccd93128565592b98b89b34300f646174570`, including main `81f8040c`,
+GNU executable SHA256
+`b7af359215d5f6e8e81dcad4851cfd0ba590d391c35d53be8dec62284aae649a`,
+passes two common-menu movement/camera/jump/recovery/release sessions with clean
+intervening retirement and fresh entry. The final gallery image is after
+recovery. Key/mouse resources and offscreen focus are supplied; sustained Windows
+walking/jump and native fidelity remain unverified. Combined synthetic, strict
+Clippy, installed Kabuto and shared Mecc/Delphi/NPC checks pass; OWNED_KABUTO.md
+records their exact scope. Positive attacks remain gated before the missing hit
+consumer. This source receipt creates no new preview download.
+
+## Kabuto normal-menu input follow-up - 5 December 2026
+
+Source `7a7052eaa2a727866ce01c3b10d270f87cf070bd`, GNU executable SHA256
+`2d680ea729178f30fe61bb16a161c69bde1dd5a060cc83bf00670bd418c2742d`,
+passes two common-menu graphical movement/mouse-camera/jump/recovery/release
+sessions. Standing jump is followed by clean menu retirement and a fresh running-
+jump entry. The final image is after recovery and is pinned in the gallery.
+Key/mouse resources and offscreen focus are supplied, not Windows events.
+The normal source adapter now retains a brief configured jump press across
+zero-step updates and cancels it on focus/menu loss. A real Windows menu/entry/
+opening-skip/mouse-camera/return/re-entry check succeeds on the earlier movement
+build; sustained Windows walking and jump/landing remain unverified.
+
+The same source retains the in-progress attack sampler behind explicit missing
+hit/wrapped-caller refusals; ordinary attack input remains disabled. Validation
+passes 1,161 portable Rust tests, strict workspace/all-target Clippy and 45 Python
+checks; seventeen installed Kabuto controls pass on the same runtime before the
+host-only input-latch change. Native initialization, full campaign, combat,
+feeding, growth, visible scenery omissions and body framing remain open. This
+branch/source-build receipt neither updates main nor creates a preview download.
 ## Actual held-player parent in Ripper projectile scenes - 5 December 2026
 
 Runtime `c60f7d91ba4351df7fadbaa6d9c4bfcb810d34a7`, GNU executable SHA256
