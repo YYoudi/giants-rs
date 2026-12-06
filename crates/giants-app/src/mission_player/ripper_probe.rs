@@ -569,10 +569,13 @@ pub(super) fn input(
             })
         } else if glow {
             snapshot.health_item.is_some_and(|(_, point)| {
-                (point[0] - position[0]).hypot(point[1] - position[1]) < 60.
+                (point[0] - position[0]).hypot(point[1] - position[1]) < 12.
             })
         } else if health {
-            snapshot.health_collected.is_some()
+            // Linger so the queued cue and notice reach their consumers.
+            snapshot
+                .health_collected
+                .is_some_and(|(_, at)| u64::from(step) >= at + 240)
         } else if death {
             snapshot
                 .death
