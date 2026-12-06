@@ -5,6 +5,10 @@ use super::*;
 pub(crate) fn requested() -> bool {
     std::env::var("GIANTS_MISSION_KABUTO_INPUT").as_deref() == Ok("attack")
 }
+/// Released source cycles observed after the earned hit, then ordinary
+/// backward steps that uncover the death place for the final capture.
+const RELEASED: u64 = 36;
+const RETREAT: u64 = 120;
 #[derive(Resource, Default)]
 pub(crate) struct State {
     ticket: Option<u64>,
@@ -60,41 +64,52 @@ pub(crate) fn update(world: &mut World) {
         state.remainder += world.resource::<Time>().delta_secs_f64().min(0.1);
         let step=1./120.;
         while state.remainder+f64::EPSILON>=step && !state.complete {
-            // Before this ticket's first source step no reference query exists.
-            // Steer by roster eligibility alone; visual acceptance is read once
-            // an actual step has produced it.
-            let target=world.resource::<crate::mission_runtime::Runtime>()
-                .kabuto_attack_target(ticket,state.target,state.number>0).expect("actual Kabuto pilot owners");
-            state.target=Some(target.target);
-            state.accepted |= target.accepted==Some(true);
-            let dx=target.destination[0]-target.position[0];
-            let dy=target.destination[1]-target.position[1];
-            let error=(dx.atan2(-dy).to_degrees()-target.heading+180.).rem_euclid(360.)-180.;
-            let turn=if state.hit.is_some() {0} else {error.clamp(-32.,32.) as i8};
-            let forward=if state.hit.is_none() && error.abs()<25. && dx*dx+dy*dy>400. {32} else {0};
-            let buttons=if state.hit.is_none() && state.accepted && dx*dx+dy*dy<900. {4} else {0};
+            // Thirty-six released cycles follow the earned hit. The pilot then
+            // walks Kabuto backwards through ordinary commands, so the following
+            // source camera uncovers the actual death place for the capture.
+            let retreat=state.hit.is_some_and(|at|state.number>=at+RELEASED);
+            let mut buttons=0;
+            let axes=if retreat {[0,0,-32,0]} else {
+                // Before this ticket's first source step no reference query exists.
+                // Steer by roster eligibility alone; visual acceptance is read once
+                // an actual step has produced it.
+                let target=world.resource::<crate::mission_runtime::Runtime>()
+                    .kabuto_attack_target(ticket,state.target,state.number>0).expect("actual Kabuto pilot owners");
+                state.target=Some(target.target);
+                state.accepted |= target.accepted==Some(true);
+                let dx=target.destination[0]-target.position[0];
+                let dy=target.destination[1]-target.position[1];
+                let error=(dx.atan2(-dy).to_degrees()-target.heading+180.).rem_euclid(360.)-180.;
+                let turn=error.clamp(-32.,32.) as i8;
+                let forward=if error.abs()<25. && dx*dx+dy*dy>400. {32} else {0};
+                buttons=if state.accepted && dx*dx+dy*dy<900. {4} else {0};
+                [turn,0,forward,0]
+            };
             super::super::advance_source(world,ticket,owner,state.profile.as_ref().unwrap(),
-                giants_game::player_input_channels::Commands { axes:[turn,0,forward,0],buttons },step as f32)
+                giants_game::player_input_channels::Commands { axes,buttons },step as f32)
                 .unwrap_or_else(|e|panic!("Kabuto graphical attack frame{} refused: {e}",state.number+1));
             state.number+=1;
             state.remainder-=step;
             let runtime=world.resource::<crate::mission_runtime::Runtime>();
             assert!(runtime.startup().is_err(),"source pilot must not earn native admission");
-            let contact=runtime.kabuto_attack_contact(ticket,target.target).expect("actual Kabuto pilot contact owners");
+            let contact=runtime.kabuto_attack_contact(ticket,state.target.unwrap()).expect("actual Kabuto pilot contact owners");
             if contact.damage.is_some_and(|(damage,limit)|damage>=limit) {
                 if state.hit.is_none() {
-                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_bodies={} supplied_commands=true os_input=false",state.number,target.target,contact.damage,contact.score,contact.counter,contact.death_bodies);
+                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_bodies={} supplied_commands=true os_input=false",state.number,state.target,contact.damage,contact.score,contact.counter,contact.death_bodies);
                     state.hit=Some(state.number);
                 }
-                assert_eq!((contact.score,contact.counter),(40,0));
                 assert!(contact.death_bodies>1,"actual shared death children required");
             }
-            assert!(state.number<3600,"real approach/contact did not reach its endpoint");
-            if state.hit.is_some_and(|at|state.number>=at+36) {
-                state.complete=true;
-                world.resource_mut::<InputProbe>().complete=true;
-                println!("kabuto_graphical_attack_finished ticket={ticket} frames={} released_cycles=36 actual_hit=true target_injected=false pose_injected=false native_ready=false supplied_commands=true os_input=false",state.number);
+            if let Some(at)=state.hit {
+                // Released continuation and the later retreat never replay credit.
+                assert_eq!((contact.score,contact.counter),(40,0));
+                if state.number>=at+RELEASED+RETREAT {
+                    state.complete=true;
+                    world.resource_mut::<InputProbe>().complete=true;
+                    println!("kabuto_graphical_attack_finished ticket={ticket} frames={} released_cycles={RELEASED} retreat_cycles={RETREAT} actual_hit=true hit_score={} objective_counter={} target_injected=false pose_injected=false native_ready=false supplied_commands=true os_input=false",state.number,contact.score,contact.counter);
+                }
             }
+            assert!(state.number<3600,"real approach/contact did not reach its endpoint");
         }
         super::super::publish_camera(world);
         assert_world_camera(world);
