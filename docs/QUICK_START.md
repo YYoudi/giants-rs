@@ -9,7 +9,7 @@ do not establish complete playable missions or fidelity.
 
 1. Obtain your own legal PC installation of Giants: Citizen Kabuto.
 2. Download the Windows x64 ZIP from
-   [preview .12.06.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.06.1).
+   [preview .12.07.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.07.1).
    Use this explicit prerelease link to get the executable described below.
 3. Extract the ZIP and keep its bundled notices. Move **giants-rs.exe** beside
    the original **Giants.exe**, in the game folder containing `Bin`. The different
@@ -62,7 +62,9 @@ partial opening. WASD (ZQSD on AZERTY) moves, the mouse turns and looks, Left Al
 jumps and Left Mouse attacks a creature in reach. Contact can kill a Ripper, with
 death pieces and blood. Adrenaline, grabbing, feeding, growth and the rest of the
 campaign are not playable yet. Kabuto reads animation data from the original
-**Giants.exe** in the selected installation; nothing is written there.
+**Giants.exe** in the selected installation and needs the debug-enabled reference
+executable; with another layout the mission explains that its preview is
+unavailable. Nothing is written to the installation.
 
 **Delphi.** Choose **Delphi first world -> Yan, the Samurai Smartie**. Escape
 skips the partial opening. WASD (ZQSD) moves, Alt jumps, the mouse looks and the

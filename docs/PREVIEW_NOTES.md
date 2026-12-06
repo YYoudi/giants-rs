@@ -1,6 +1,6 @@
 # Windows preview — combined lanes: Mecc shops and aiming, Kabuto, Delphi, Rippers
 
-Preview tag: `preview-2026.12.06.1`.
+Preview tag: `preview-2026.12.07.1`.
 Runtime source: `__SOURCE__`.
 Executable SHA256: `__EXE__`.
 
@@ -27,16 +27,19 @@ objective.
 installed terrain; left/right direction and terrain/water camera upload are
 repaired. The ordinary left mouse button now reaches the attack input. A contact
 can kill a Ripper: death pieces and blood reach the common effect renderer, the
-world score is awarded and attack cries play. This preview's Kabuto work was
-recorded by its own lane on its own builds; it was not re-accepted in ordinary
-Windows play on this executable.
+world score is awarded and attack cries play. Kabuto reads animation data from
+the original **Giants.exe** and needs the debug-enabled reference executable; with
+another layout the mission explains that its preview is unavailable. This
+preview's Kabuto work was recorded by its own lane on its own builds; it was not
+re-accepted in ordinary Windows play on this executable.
 
 **Delphi.** One process clock shared by menus and gameplay; the heading camera
 reads the actual preceding view and viewport; authored camera views are published
 through the common renderer instead of being refused; dialog-stack input context
 and Delphi item access are owned at startup, preserving mission transitions.
-Movement, swimming and the water jump/boost remain available. Delphi work was
-recorded by its own lane on its own builds.
+Movement, swimming and the water jump/boost remain available, and inverted side
+keys and left/right mouse rotation are corrected. Delphi work was recorded by its
+own lane on its own builds.
 
 **Rippers.** Classic body attacks against a free Mecc, state0 projectile
 contacts, death pieces and blood trails through shared world owners, and dropped
