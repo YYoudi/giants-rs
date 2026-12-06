@@ -635,6 +635,14 @@ following ordinary fixed steps for HUD publication and attack continuation. A pu
 mutation or a refused controller response is not injury acceptance. Ordinary
 admission and attacks require none of these diagnostic variables.
 
+The exclusive `GIANTS_MISSION_RIPPER_CAPTURE_MELEE_HIT=1` diagnostic uses the
+existing muted ordinary Ripper pilot with `GIANTS_MISSION_RIPPER_TARGET_CLASS=73`.
+It releases jet commands near the real target and captures only after a positive
+class73 body response has actually been validated and copied into the controlled
+Mecc. A projectile hit is insufficient. Death/pistol/grab/cycle endpoints cannot
+be combined with it. This supplies player commands only; it enables no NPCs or
+attacks, and the saved frame is not a death/menu/reentry or Windows-input witness.
+
 The classic mode42 helper comparison is `cargo test --locked -p giants-game
 native_classic_melee_controls --target x86_64-pc-windows-gnu -- --ignored`, with
 private `GIANTS_RIPPER_CLASSIC_MELEE_CONTROLS` set. Contact cases stop before
