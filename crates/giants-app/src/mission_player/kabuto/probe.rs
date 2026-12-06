@@ -1,9 +1,13 @@
 //! Explicit graphical control of the real menu-mounted source owner. Supplied
 //! commands are not OS input; native Pending and frontend admission stay real.
 use bevy::prelude::*;
+pub(crate) mod combat;
 
 pub(crate) fn input_requested() -> bool {
-    std::env::var("GIANTS_MISSION_KABUTO_INPUT").as_deref() == Ok("1")
+    matches!(
+        std::env::var("GIANTS_MISSION_KABUTO_INPUT").as_deref(),
+        Ok("1" | "attack")
+    )
 }
 #[derive(Resource, Default)]
 pub(crate) struct InputProbe {
@@ -19,7 +23,7 @@ pub(crate) struct InputProbe {
 /// Explicit physical-resource fixture. Uses the normal menu capability and real
 /// input system; it neither calls advance_source nor supplies Windows events.
 pub(crate) fn inject_input(world: &mut World) {
-    if !input_requested() {
+    if !input_requested() || combat::requested() {
         return;
     }
     world

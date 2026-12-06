@@ -190,6 +190,10 @@ pub(super) fn advance_source(
     })
 }
 pub(super) fn update(world: &mut World) {
+    if probe::combat::requested() {
+        probe::combat::update(world);
+        return;
+    }
     if crate::frontend_scene::kabuto_motion_probe() {
         probe::update(world);
         return;

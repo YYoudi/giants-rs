@@ -453,7 +453,6 @@ impl State {
             .iter()
             .any(|e| e.population.actors().any(|actor| actor == id))
     }
-    #[cfg(test)]
     pub(in crate::mission_runtime) fn death_effect_observation(
         &self,
     ) -> Result<(usize, usize, bool), String> {

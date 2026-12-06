@@ -1,0 +1,92 @@
+//! Explicit command-only graphical pilot through the common source driver.
+//! It never sets actor state, readiness, target relationships or damage.
+use super::*;
+
+pub(crate) fn requested() -> bool {
+    std::env::var("GIANTS_MISSION_KABUTO_INPUT").as_deref() == Ok("attack")
+}
+#[derive(Resource, Default)]
+pub(crate) struct State {
+    ticket: Option<u64>,
+    target: Option<giants_game::resident_states::Id>,
+    profile: Option<giants_game::kabuto_step_draw::Profile>,
+    number: u64,
+    remainder: f64,
+    hit: Option<u64>,
+    accepted: bool,
+    complete: bool,
+}
+pub(crate) fn update(world: &mut World) {
+    let Some((ticket, owner, executable)) = world
+        .resource::<crate::mission_runtime::Runtime>()
+        .kabuto_input_source()
+    else {
+        return;
+    };
+    let front = world.resource::<crate::frontend_scene::Scene>();
+    if front.flow.ticket != ticket
+        || !crate::mission_showcase::kabuto_preview(world)
+        || world.contains_resource::<crate::cinematic_camera::Cinematic>()
+        || !world
+            .resource::<crate::mission_environment::State>()
+            .presentation_ready()
+        || !world.resource::<crate::PipelinesReady>().0
+        || !world.contains_resource::<crate::world_scene::Scene>()
+        || !world
+            .query::<&super::super::super::DrawnPlayer>()
+            .iter(world)
+            .any(|p| p.ticket == ticket)
+    {
+        return;
+    }
+    world.resource_scope(|world, mut state: Mut<State>| {
+        if state.ticket != Some(ticket) {
+            *state = State { ticket: Some(ticket), profile: Some(
+                giants_game::kabuto_step_draw::Profile::read(&executable).expect("actual Kabuto event profile")
+            ), ..Default::default() };
+            let mut probe=world.resource_mut::<InputProbe>();
+            let entries=probe.entries+1;
+            *probe=InputProbe {ticket: Some(ticket), entries, ..Default::default()};
+        }
+        if state.complete { super::super::publish_camera(world); return; }
+        state.remainder += world.resource::<Time>().delta_secs_f64().min(0.1);
+        let step=1./120.;
+        while state.remainder+f64::EPSILON>=step && !state.complete {
+            let observation=world.resource::<crate::mission_runtime::Runtime>()
+                .kabuto_attack_observation(ticket,state.target).expect("actual Kabuto pilot owners");
+            state.target=Some(observation.target);
+            state.accepted |= observation.accepted;
+            let dx=observation.destination[0]-observation.position[0];
+            let dy=observation.destination[1]-observation.position[1];
+            let error=(dx.atan2(-dy).to_degrees()-observation.heading+180.).rem_euclid(360.)-180.;
+            let turn=if state.hit.is_some() {0} else {error.clamp(-32.,32.) as i8};
+            let forward=if state.hit.is_none() && error.abs()<25. && dx*dx+dy*dy>400. {32} else {0};
+            let buttons=if state.hit.is_none() && state.accepted && dx*dx+dy*dy<900. {4} else {0};
+            super::super::advance_source(world,ticket,owner,state.profile.as_ref().unwrap(),
+                giants_game::player_input_channels::Commands { axes:[turn,0,forward,0],buttons },step as f32)
+                .unwrap_or_else(|e|panic!("Kabuto graphical attack frame{} refused: {e}",state.number+1));
+            state.number+=1;
+            state.remainder-=step;
+            let runtime=world.resource::<crate::mission_runtime::Runtime>();
+            assert!(runtime.startup().is_err(),"source pilot must not earn native admission");
+            let observation=runtime.kabuto_attack_observation(ticket,state.target).unwrap();
+            if observation.damage.is_some_and(|(damage,limit)|damage>=limit) {
+                if state.hit.is_none() {
+                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_bodies={} supplied_commands=true os_input=false",state.number,observation.target,observation.damage,observation.score,observation.counter,observation.death_bodies);
+                    state.hit=Some(state.number);
+                }
+                assert_eq!((observation.score,observation.counter),(40,0));
+                assert!(observation.death_bodies>1,"actual shared death children required");
+            }
+            assert!(state.number<3600,"real approach/contact did not reach its endpoint");
+            if state.hit.is_some_and(|at|state.number>=at+36) {
+                state.complete=true;
+                world.resource_mut::<InputProbe>().complete=true;
+                println!("kabuto_graphical_attack_finished ticket={ticket} frames={} released_cycles=36 actual_hit=true target_injected=false pose_injected=false native_ready=false supplied_commands=true os_input=false",state.number);
+            }
+        }
+        super::super::publish_camera(world);
+        assert_world_camera(world);
+        world.resource_mut::<crate::world_scene::Scene>().cinematic_capture_ready=false;
+    });
+}

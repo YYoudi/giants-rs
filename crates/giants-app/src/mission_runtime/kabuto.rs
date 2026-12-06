@@ -335,7 +335,95 @@ impl Camera {
     }
 }
 
+pub(crate) struct AttackObservation {
+    pub target: super::ActorId,
+    pub position: [f32; 3],
+    pub heading: f32,
+    pub destination: [f32; 3],
+    pub accepted: bool,
+    pub damage: Option<(f32, f32)>,
+    pub score: u32,
+    pub counter: u32,
+    pub death_bodies: usize,
+}
+
 impl Runtime {
+    /// Read actual owners for the explicit command-only graphical pilot. This
+    /// observation supplies no pose, target relationship or completion phase.
+    pub(crate) fn kabuto_attack_observation(
+        &self,
+        ticket: u64,
+        selected: Option<super::ActorId>,
+    ) -> Result<AttackObservation, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto attack observation ticket absent")?;
+        let session = &active.resident_states;
+        let owner = active.player_owner()?;
+        let fields = session
+            .get(owner)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Kabuto attack observation fields absent")?;
+        let target = match selected {
+            Some(target) => target,
+            None => {
+                let mut candidates = Vec::new();
+                for id in session.list(0).into_iter().filter(|&id| id != owner) {
+                    if session.kabuto_target_status(owner, Some(id), 2)? {
+                        let p = session
+                            .get(id)
+                            .and_then(|a| a.construction_fields.as_ref())
+                            .ok_or("Eligible Kabuto target fields absent")?
+                            .position;
+                        candidates.push((
+                            id,
+                            (p[0] - fields.position[0]).powi(2)
+                                + (p[1] - fields.position[1]).powi(2),
+                        ));
+                    }
+                }
+                candidates
+                    .into_iter()
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|v| v.0)
+                    .ok_or("Kabuto graphical pilot has no real eligible target")?
+            }
+        };
+        let destination = session
+            .get(target)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Kabuto graphical pilot target retired")?
+            .position;
+        let progress = active
+            .kabuto_resources
+            .as_ref()
+            .ok_or("Kabuto resources absent")?
+            .as_ref()
+            .map_err(Clone::clone)?
+            .progress
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let rippers = active
+            .payload
+            .rippers
+            .as_ref()
+            .map_err(Clone::clone)?
+            .as_ref()
+            .ok_or("Kabuto graphical pilot Ripper owners absent")?;
+        Ok(AttackObservation {
+            target,
+            position: fields.position,
+            heading: fields.angles[0],
+            destination,
+            accepted: session.kabuto_query_target_state(owner)?.accepted.is_some(),
+            damage: session.state23_combat(target).map(|s| (s.damage, s.limit)),
+            score: progress.hit_score(),
+            counter: progress.counter,
+            death_bodies: rippers.death_effect_observation()?.1,
+        })
+    }
     /// Read-only current source state for the explicit menu/input diagnostic.
     /// No history, phase completion or native admission is supplied here.
     pub(crate) fn kabuto_jump_observation(

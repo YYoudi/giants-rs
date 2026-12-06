@@ -31,6 +31,7 @@ impl bevy::app::Plugin for Plugin {
             .init_resource::<kabuto::Input>()
             .init_resource::<kabuto::probe::State>()
             .init_resource::<kabuto::probe::InputProbe>()
+            .init_resource::<kabuto::probe::combat::State>()
             .init_resource::<kabuto_steps::State>()
             .add_systems(
                 Update,
