@@ -1348,5 +1348,17 @@ REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/ri
 REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/rippers/health.rs', set()).add('6886f0202d715909ce2a6d0e0f25d5f7571abada89150ac7cdf8935037283e94')
 REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/rippers/health.rs', set()).add('25a63f656480c74fcd418341203b06b8627a2f2164f53409aa1bcfe814c7c6d6')
 
+
+# Reviewed combined-lane integration, 6 December: each blob is the line-for-line
+# union of its two reviewed parent versions (verified: no added line, no lost
+# common line). Existing aliases and unknown routes only; no new label or path.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '204dde07ae0df65222af597a3ded8df381ab51facff65df4c46280ffc1ad012c',
+    'af4b8096a1113c9216cd0361649d4f40742a5d84d00a78b9838f6690c4295483',
+    '9791447b239afd234dc6650c3ecb009f5a94f086673b7cb91072e5ac5d7b0254',
+    '0d597628bf27b158577ce1f47c73a96f98ca08709575690a1ca7dbaa77d879a1',
+})
+
+
 if __name__ == '__main__':
     main()
