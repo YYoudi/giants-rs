@@ -23,6 +23,14 @@ pub(crate) fn update(world: &mut World) {
     else {
         return;
     };
+    // The common preview admission reads the ordinary input owner before it
+    // grants source camera control. Prepare that owner without sampling input;
+    // otherwise this pilot waits for a preview mode that can never be entered.
+    world.resource_scope(|world, mut input: Mut<super::super::Input>| {
+        if input.ticket != ticket {
+            super::super::adopt_ticket(world, &mut input, ticket, &executable);
+        }
+    });
     let front = world.resource::<crate::frontend_scene::Scene>();
     if front.flow.ticket != ticket
         || !crate::mission_showcase::kabuto_preview(world)

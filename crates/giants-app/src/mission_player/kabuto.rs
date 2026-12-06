@@ -29,6 +29,18 @@ fn release_cursor(world: &mut World, input: &mut Input) {
         input.cursor_owned = false;
     }
 }
+/// Bind the ordinary input owner to a new mission ticket and read its event
+/// profile from the actual reference executable. The common preview admission
+/// (`mission_showcase::finish_preview` -> `resident`) reads this owner, so the
+/// explicit command-only pilots prepare it too without sampling any input.
+fn adopt_ticket(world: &mut World, input: &mut Input, ticket: u64, executable: &std::path::Path) {
+    release_cursor(world, input);
+    *input = Input {
+        ticket,
+        profile: Some(giants_game::kabuto_step_draw::Profile::read(executable)),
+        ..Default::default()
+    };
+}
 fn held(
     options: &ControlOptions,
     name: &str,
@@ -220,8 +232,7 @@ pub(super) fn update(world: &mut World) {
             return;
         };
         if input.ticket!=ticket {
-            release_cursor(world,&mut input);
-            *input=Input { ticket, profile:Some(giants_game::kabuto_step_draw::Profile::read(&executable)), ..Default::default() };
+            adopt_ticket(world,&mut input,ticket,&executable);
         }
         if !enabled || input.failure.is_some() {
             release_cursor(world,&mut input);
