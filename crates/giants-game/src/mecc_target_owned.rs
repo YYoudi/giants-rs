@@ -20,12 +20,33 @@ impl Headers for OwnedHeaders {
         session.mecc_target_header(root)
     }
 }
-pub struct Input<'a> {
+/// Selectors whose original static target record names the same scan predicate
+/// as the normal pistol. This is a cold-table observation plus a bounded control
+/// of the selector helper; dynamic table writes are not proven absent. Other
+/// selectors keep refusing: their predicates, and the separate selector-4
+/// search, are not acquired.
+pub const COMMON_PREDICATE_SELECTORS: [i32; 3] = [6, 16, 17];
+/// Current weapon of the scanning Mecc: its projectile selector and the
+/// declaration range word (0x2c) that clips the query and the reticle decision.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Declaration {
+    pub selector: i32,
+    pub range: f32,
+}
+impl From<&crate::projectile_definition::Definition> for Declaration {
+    fn from(definition: &crate::projectile_definition::Definition) -> Self {
+        Self {
+            selector: definition.id,
+            range: f32::from_bits(definition.word(0x2c).expect("numeric declaration field")),
+        }
+    }
+}
+pub struct Input {
     pub source: Id,
     pub camera: Camera,
     pub viewport_origin: [f32; 3],
     pub viewport_forward: [f32; 3],
-    pub definition: &'a crate::projectile_definition::Definition,
+    pub declaration: Declaration,
     pub vertex_epoch: u32,
     pub force_vertices: bool,
 }
@@ -159,7 +180,7 @@ impl<'a> GeometryServices<'a> {
 pub(crate) fn run<H: Headers>(
     session: &mut Session,
     source: &SceneResources,
-    input: Input<'_>,
+    input: Input,
     terrain: &crate::terrain_queries::StaticTerrainQuery<'_>,
     headers: &mut H,
 ) -> Result<Output, String> {
@@ -169,11 +190,13 @@ pub(crate) fn run<H: Headers>(
     if owner.class != 2
         || owner.seed.storage.state() != 2
         || owner.attachment.is_some()
-        || input.definition.id != 17
+        || !COMMON_PREDICATE_SELECTORS.contains(&input.declaration.selector)
+        || !input.declaration.range.is_finite()
+        || input.declaration.range <= 0.
         || input.vertex_epoch == 0
     {
         return Err(
-            "owned local targeting requires its normal Mecc/pistol and explicit vertex epoch"
+            "owned local targeting requires its normal Mecc, an admitted common-predicate weapon and explicit vertex epoch"
                 .into(),
         );
     }
@@ -204,7 +227,7 @@ pub(crate) fn run<H: Headers>(
             predicate: query::Predicate::OfflinePistol,
             origin: input.viewport_origin,
             direction: input.viewport_forward,
-            range: f32::from_bits(input.definition.word(0x2c)?),
+            range: input.declaration.range,
         },
         input.camera,
         terrain,

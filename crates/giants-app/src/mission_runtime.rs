@@ -46,6 +46,7 @@ mod shops;
 mod signals;
 mod weapons;
 pub(crate) use shops::ShopEntry;
+pub(crate) use weapons::ReticleView;
 mod smarties;
 pub(crate) use npc::{Draw as NpcDraw, DrawOwner as NpcDrawOwner, RigidProfile as NpcRigidProfile};
 #[path = "mission_runtime/owned.rs"]
@@ -3182,6 +3183,19 @@ fn spawn(
                 println!(
                     "mission_mecc_special ticket={ticket} owner={id:?} children={:?} classes=84,85,781 constructor_mask=2 context=0 equipment_controlled={} cold_phase=true player_fields=true blending=enabled projection_reset_pending=true activation_complete=false child_callbacks=false child_rendering=false ready=false",
                     initialized.children, initialized.controlled
+                );
+                // Acquired game-team player setup: the local player's context
+                // is its team byte plus one (zero-initialized table, slot 0).
+                let cold_context = resident_states
+                    .get(id)
+                    .unwrap()
+                    .construction_fields
+                    .as_ref()
+                    .unwrap()
+                    .dispatch_context;
+                resident_states.setup_mecc_player_team(id, 0)?;
+                println!(
+                    "mission_mecc_player_team ticket={ticket} owner={id:?} game_team=0 slot_team=0 cold_context={cold_context} context=1 team_table=zero_initialized dispatcher_cases=3 list_registrations=false spawn_selection=false ready=false"
                 );
                 let fields = resident_states
                     .get(id)

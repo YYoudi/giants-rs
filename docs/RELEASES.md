@@ -1,5 +1,16 @@
 # Preview releases and milestone integration
 
+## Mecc reticle and game-team player context - unreleased source, 6 December 2026
+
+The ordinary High Village mission now runs the acquired local reticle prepass
+and shows the neutral, red lock or red in-range crosshair from the supplied art.
+A muted supplied-command route buys the RPG and records the red lock on the aimed
+barracks at zero shots on one GNU development executable. The acquired game-team
+player context and the ordinary affine writer on target candidates are now owned
+Session producers. Occlusion by actors, the complete arsenal and publication
+acceptance stay open; no new download is claimed.
+
+
 ## Mecc weapon selection - unreleased source, 6 December 2026
 
 Configured next/previous commands now select canonical owned slots and request

@@ -503,3 +503,39 @@ or damage is injected. Menu/cancel/re-entry and the combined full arsenal/reticl
 acceptance remain open. The same source passes 1,168 GNU workspace synthetic
 tests with 347 ignored, strict all-target Clippy and 45 Python checks. The public
 download remains unchanged.
+
+## Owned reticle and game-team player context - 6 December 2026
+
+The controlled Mecc now runs the acquired local prepass each physical step for
+its selected shop weapon and the shared HUD shows exactly one of the supplied
+crosshair states: neutral, the red lock on an eligible aimed target strictly
+within the declared range, or the red in-range ring when the aimed terrain is
+nearer than that range. The icon-to-texture binding follows the supplied names and
+shapes; the loader binding itself is not acquired. A captured overlay runs no
+prepass and resets both flags, so the reticle stays neutral. The hide-bit input
+action and the yellow `st_xhair_on` trigger remain open.
+
+A muted development window on GNU executable SHA256
+`26cfd13f36785108f0b6275b97cd0f30d21c0c6e3e8e1926efa9ed6f3339e791` reaches the
+High Village shop, buys the RPG through the pointer row, selects it and records
+the red lock on the aimed barracks with zero shots and 25 ammunition; the inspected
+same-build capture shows the lock brackets centered on the wall with the RPG slot
+selected. No lock occurs on the whole approach before the barracks, where the
+probe reports no target at ray distances beyond the 700 declaration range; the
+state returns to neutral or the in-range ring when the aim leaves it. The same
+route without the capture endpoint still destroys the barracks with ten direct
+hits and objective 1/5. Movement, look and pointer levels are supplied; this does
+not replace the deferred Windows keyboard test. No inventory, pose, health or
+damage is injected.
+
+The lock required the game-team player context: the cold player constructor
+leaves context zero, equal to ordinary mission objects, so the acquired predicate
+admitted nothing. See [OWNED_TARGETING.md](OWNED_TARGETING.md) for the dispatch,
+the store and their private controls. `Session::prepare_mecc_target_candidates`
+runs the acquired ordinary affine writer on admissible candidates that have no
+current affine, as the original query reads current matrices. The list
+registrations and spawn-point selection of the setup routine are not executed.
+Occlusion by other actors, the complete arsenal, menu/cancel/re-entry and the
+combined publication acceptance remain open. The public download is unchanged.
+The same source passes 1,171 GNU workspace synthetic tests with 347 ignored,
+strict all-target Clippy and 45 Python checks.

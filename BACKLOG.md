@@ -17,6 +17,16 @@ consumer has a separately retained original control; it does not supply scene
 targets. See SHOPS_AND_ARSENAL.md for the failed input-handoff run and its diagnostic
 timeout fix. This remains unreleased and does not finish the active objective.
 
+Source checkpoint, 6 December (later): the acquired reticle prepass and the three
+supplied crosshair states run in the ordinary mission; a supplied-command window
+records the red lock on the aimed High Village barracks at zero shots, with no lock
+during the approach. The acquired game-team player context (team byte plus one)
+and the ordinary affine writer on target candidates are owned producers. Remaining
+for this objective: actor occlusion control, shop refusals/repeated purchases,
+limits and consumption, overlay cancel/exit/re-entry, grenades/mines/backpack
+items, then the origin/main merge, preview and dashboard.
+
+
 Before further mission completion, deliver an ordinary menu-to-mission path:
 enter a declared Mecc shop, obtain an available weapon through its real purchase
 rules, see owned weapon slots and ammunition, select the weapon and damage an

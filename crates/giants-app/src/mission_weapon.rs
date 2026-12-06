@@ -1,5 +1,7 @@
 //! Mission-owned projectile diagnostics and HUD with supplied interface art.
 //! Artwork and inventory display do not establish native firing or targeting.
+//! The reticle follows the Session's advisory prepass flags; it never decides
+//! them from the rendered image, a hover or a distance of its own.
 use bevy::{asset::RenderAssetUsages, prelude::*};
 mod art;
 
@@ -20,6 +22,7 @@ struct Mounted {
     active: usize,
     artwork: art::Artwork,
     inventory_view: art::View,
+    reticle: Option<art::Reticle>,
 }
 #[derive(Resource)]
 struct HudPalette {
@@ -202,9 +205,11 @@ fn mount(world: &mut World, ticket: u64) -> Result<(), String> {
     let inventory_view = artwork.mount(world, ticket, camera, font);
     let inventory_root = inventory_view.root;
     let crosshair = inventory_view.crosshair;
+    let lock = inventory_view.lock;
+    let range = inventory_view.range;
     world.resource_mut::<State>().mounted = Some(Mounted {
         ticket,
-        entities: vec![draw, root, camera, crosshair, inventory_root],
+        entities: vec![draw, root, camera, crosshair, lock, range, inventory_root],
         label,
         gauges,
         mesh,
@@ -214,9 +219,10 @@ fn mount(world: &mut World, ticket: u64) -> Result<(), String> {
         active: 0,
         artwork,
         inventory_view,
+        reticle: None,
     });
     println!(
-        "mission_weapon_mounted ticket={ticket} projectile_assets=3 hud_images={hud_images} borrowed_font=true hud=health_fuel_owned_slots source_art=true neutral_reticle=true target_range_bound=false effects=diagnostic"
+        "mission_weapon_mounted ticket={ticket} projectile_assets=3 hud_images={hud_images} borrowed_font=true hud=health_fuel_owned_slots source_art=true reticle=neutral_lock_range flags=acquired_local_prepass native_layout=false effects=diagnostic"
     );
     Ok(())
 }
@@ -290,6 +296,15 @@ fn update(world: &mut World) {
             return;
         }
     };
+    // An unrun or refused prepass leaves the reticle neutral. The flags come
+    // only from the Session publication of the controlled Mecc.
+    let reticle = world
+        .resource::<crate::mission_runtime::Runtime>()
+        .controlled_reticle(ticket)
+        .unwrap_or(None)
+        .map_or(art::Reticle::Neutral, |(target, terrain)| {
+            art::Reticle::state(target, terrain)
+        });
     if world.resource::<State>().mounted.is_none()
         && let Err(error) = mount(world, ticket)
     {
@@ -314,6 +329,9 @@ fn update(world: &mut World) {
         mounted
             .artwork
             .write_inventory(world, &mounted.inventory_view, &hud, mounted.label);
+        mounted
+            .artwork
+            .write_reticle(world, &mounted.inventory_view, reticle);
     });
     // Existing functional health/fuel gauges retain their actual controller values.
     for (index, ((label, fill), (name, value))) in gauges
@@ -338,4 +356,8 @@ fn update(world: &mut World) {
     let m = state.mounted.as_mut().unwrap();
     m.fired = fired;
     m.active = active;
+    if m.reticle != Some(reticle) {
+        println!("mission_reticle_state ticket={ticket} state={reticle:?}");
+        m.reticle = Some(reticle);
+    }
 }

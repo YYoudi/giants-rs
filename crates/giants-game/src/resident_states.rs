@@ -486,6 +486,8 @@ pub struct Resident {
     delphi_physics_present: bool,
     delphi_physical: Option<crate::delphi_physical::Owned>,
     mecc_special_child: Option<crate::mecc_special::Child>,
+    /// Team byte of the applied game-team player setup, when it ran.
+    mecc_player_team: Option<u8>,
     wield_binding: Option<crate::mecc_wield::Binding>,
     wield_failure: Option<String>,
     mecc_shot_failure: Option<String>,
@@ -795,6 +797,7 @@ impl Session {
                 delphi_physics_present: false,
                 delphi_physical: None,
                 mecc_special_child: None,
+                mecc_player_team: None,
                 wield_binding: None,
                 wield_failure: None,
                 mecc_shot_failure: None,
@@ -4006,7 +4009,7 @@ impl Session {
     pub fn query_mecc_local_target(
         &mut self,
         source: &crate::scene_resources::SceneResources,
-        input: crate::mecc_target_owned::Input<'_>,
+        input: crate::mecc_target_owned::Input,
         terrain: &crate::terrain_queries::StaticTerrainQuery<'_>,
         headers: &mut impl crate::mecc_target_owned::Headers,
     ) -> Result<crate::mecc_target_owned::Output, String> {
@@ -4024,7 +4027,7 @@ impl Session {
     pub fn scan_mecc_local_target(
         &mut self,
         resources: &crate::scene_resources::SceneResources,
-        input: crate::mecc_target_owned::Input<'_>,
+        input: crate::mecc_target_owned::Input,
         terrain: &crate::terrain_queries::StaticTerrainQuery<'_>,
         headers: &mut impl crate::mecc_target_owned::Headers,
     ) -> Result<crate::mecc_target_owned::Output, String> {
@@ -4040,6 +4043,39 @@ impl Session {
             output.near_terrain,
         )?;
         Ok(output)
+    }
+    /// Original local-player prepass followed by its reticle decision. Both
+    /// advisory flags start cleared for this owner, as in the source callback.
+    /// A refused scan leaves them neutral; it never invents a target. This does
+    /// not run the fire callback or admit wield and shot phases.
+    pub fn scan_mecc_reticle(
+        &mut self,
+        resources: &crate::scene_resources::SceneResources,
+        input: crate::mecc_target_owned::Input,
+        terrain: &crate::terrain_queries::StaticTerrainQuery<'_>,
+        headers: &mut impl crate::mecc_target_owned::Headers,
+    ) -> Result<crate::mecc_target_owned::Output, String> {
+        let source = input.source;
+        let origin = input.viewport_origin;
+        let range = input.declaration.range;
+        self.reset_mecc_reticle(source)?;
+        let output = self.scan_mecc_local_target(resources, input, terrain, headers)?;
+        let within = output.target.is_none()
+            || crate::mecc_fire_primary::within_range(origin, output.point, range)?;
+        let in_range = crate::mecc_fire_primary::reticle_in_range(self, output.target, within)?;
+        self.publish_mecc_target_range(source, in_range)?;
+        Ok(output)
+    }
+    /// Clear both advisory flags of this owner without touching its published
+    /// links or aim point. The source callback clears them before every prepass,
+    /// including frames whose prepass does not run.
+    pub fn reset_mecc_reticle(&mut self, source: Id) -> Result<(), String> {
+        if let Some(actor) = self.residents.get_mut(&source.serial)
+            && let Some(published) = actor.mecc_local_target.as_mut()
+        {
+            published.near_terrain = false;
+        }
+        self.publish_mecc_target_range(source, false)
     }
     pub fn mecc_local_target(&self, source: Id) -> Option<crate::mecc_target_owned::Published> {
         self.get(source)?.mecc_local_target
@@ -4122,6 +4158,32 @@ impl Session {
         self.mecc_reticle_owner = Some(source);
         self.mecc_target_range = Some((source, false));
         Ok(())
+    }
+    /// Run the acquired ordinary affine writer on every unparented list-0
+    /// candidate that passes the common personality/flag filters and has no
+    /// current affine. The original query reads each candidate's current
+    /// matrix; this only produces it, it does not decide a target.
+    pub fn prepare_mecc_target_candidates(&mut self, current: Id) -> Result<usize, String> {
+        let mut prepared = 0;
+        for id in self.list(0) {
+            let candidate = self.get(id).ok_or("target candidate absent or foreign")?;
+            let Some(fields) = candidate.construction_fields.as_ref() else {
+                continue;
+            };
+            if id == current
+                || fields.object_flags & (0x8000 | 0x20) != 0
+                || fields.configuration[14] & 0x20000 == 0
+                || fields.object_flags & 0x4000c000 != 0
+                || self.specification(id).is_none()
+                || candidate.attachment.is_some()
+                || candidate.presentation_parent.is_some()
+            {
+                continue;
+            }
+            self.prepare_actor_affine(id)?;
+            prepared += 1;
+        }
+        Ok(prepared)
     }
     pub(crate) fn check_target_geometry(&self, id: Id) -> Result<(), String> {
         let actor = self.get(id).ok_or("target actor absent or foreign")?;
@@ -4301,6 +4363,26 @@ impl Session {
         fields.response_flags |= 0x20;
         Ok(())
     }
+    /// Acquired game-team player setup context store: the local player's
+    /// context becomes its zero-extended team byte plus one. The routine's
+    /// list registrations and spawn-point selection are not executed here.
+    /// The same cold unparented player profile is required, before any wield.
+    pub fn setup_mecc_player_team(&mut self, id: Id, team: u8) -> Result<(), String> {
+        if self.get(id).is_none_or(|a| a.wield_binding.is_some()) {
+            return Err("game-team player setup requires an unwielded present Mecc".into());
+        }
+        self.check_wield_owner(id)?;
+        let actor = self.residents.get_mut(&id.serial).unwrap();
+        actor.mecc_player_team = Some(team);
+        actor.construction_fields.as_mut().unwrap().dispatch_context = u32::from(team) + 1;
+        Ok(())
+    }
+    /// Team byte of the applied game-team player setup, if it ran.
+    pub fn mecc_player_team(&self, id: Id) -> Result<Option<u8>, String> {
+        self.get(id)
+            .map(|a| a.mecc_player_team)
+            .ok_or_else(|| "game-team player absent or foreign".into())
+    }
     pub(crate) fn check_wield_owner(&self, id: Id) -> Result<(), String> {
         let actor = self.get(id).ok_or("held-object owner absent or foreign")?;
         let fields = actor
@@ -4310,12 +4392,16 @@ impl Session {
         if actor.wield_failure.is_some() {
             return Err("held-object owner quarantined; cancellation required".into());
         }
+        let acquired_context = match actor.mecc_player_team {
+            None => 0,
+            Some(team) => u32::from(team) + 1,
+        };
         if !actor.acquired_construction
             || actor.class != 2
             || actor.seed.storage.profile() != Profile::Debug
             || actor.seed.storage.state() != 2
             || !actor.mecc_special.is_some_and(|s| s.player_fields)
-            || fields.dispatch_context != 0
+            || fields.dispatch_context != acquired_context
             || actor.attachment.is_some()
             || actor.presentation_parent.is_some()
             || fields.object_flags & 0x8000 != 0
@@ -4325,10 +4411,14 @@ impl Session {
                 .chain([fields.angles[0]])
                 .all(f32::is_finite)
         {
-            return Err("held-object owner requires acquired cold unparented Mecc context0".into());
+            return Err(
+                "held-object owner requires the acquired cold or game-team unparented Mecc context"
+                    .into(),
+            );
         }
-        // The acquired cold player constructor supplies context0. Arbitrary
-        // live context/type changes are not represented by this producer.
+        // The acquired cold player constructor supplies context0; the acquired
+        // game-team setup then supplies team+1. Arbitrary live context/type
+        // changes are not represented by these producers.
         self.check_wield_footprint(id)
     }
     pub(crate) fn wield_list(&self) -> Result<Vec<crate::mecc_wield::Child<Id>>, String> {
@@ -12202,6 +12292,64 @@ mod tests {
         assert_eq!(session.mecc_local_target(owner), state);
     }
     #[test]
+    fn reticle_reset_clears_both_flags_and_keeps_published_links_and_point() {
+        let mut session = Session::new(924);
+        let owner = fixture_actor(&mut session, 2, 2);
+        let target = fixture_actor(&mut session, 73, 23);
+        session
+            .publish_mecc_target(owner, 3, Some(target), [1., 2., 3.], true)
+            .unwrap();
+        session.publish_mecc_target_range(owner, true).unwrap();
+        assert_eq!(session.mecc_local_target_in_range(), Some((owner, true)));
+        assert_eq!(session.mecc_local_reticle(), Some((owner, true)));
+        let bytes = session
+            .get(owner)
+            .unwrap()
+            .seed
+            .storage
+            .data()
+            .unwrap()
+            .to_vec();
+        session.reset_mecc_reticle(owner).unwrap();
+        assert_eq!(session.mecc_local_target_in_range(), Some((owner, false)));
+        assert_eq!(session.mecc_local_reticle(), Some((owner, false)));
+        assert_eq!(
+            session.mecc_local_target(owner).unwrap().links,
+            [Some(target); 3]
+        );
+        assert_eq!(
+            session.mecc_local_target(owner).unwrap().point,
+            [1., 2., 3.]
+        );
+        assert_eq!(
+            session.get(owner).unwrap().seed.storage.data().unwrap(),
+            bytes
+        );
+        // An owner without any prepass exposes no publication of its own.
+        let fresh = fixture_actor(&mut session, 2, 2);
+        session.reset_mecc_reticle(fresh).unwrap();
+        assert_eq!(session.mecc_local_target(fresh), None);
+        assert_eq!(session.mecc_local_target_in_range(), Some((fresh, false)));
+        let foreign = fixture_actor(&mut Session::new(925), 2, 2);
+        assert!(session.reset_mecc_reticle(foreign).is_err());
+    }
+    #[test]
+    fn reticle_range_needs_a_selected_present_actor_inside_the_declaration_range() {
+        let mut session = Session::new(926);
+        let target = fixture_actor(&mut session, 73, 23);
+        let absent = fixture_actor(&mut Session::new(927), 73, 23);
+        let decide = |session: &Session, selected, within| {
+            crate::mecc_fire_primary::reticle_in_range(session, selected, within).unwrap()
+        };
+        assert!(!decide(&session, None, true));
+        assert!(!decide(&session, Some(target), false));
+        assert!(decide(&session, Some(target), true));
+        assert!(!decide(&session, Some(absent), true));
+        // A state-0 actor is not an in-range target either.
+        let gone = fixture_actor(&mut session, 73, 0);
+        assert!(!decide(&session, Some(gone), true));
+    }
+    #[test]
     fn current_affine_requires_preparation_rejects_stale_pose_and_preserves_failure_state() {
         let mut session = Session::new(95);
         let id = session
@@ -12856,6 +13004,47 @@ mod tests {
         assert_eq!(f.previous, old_fields.current);
         assert_eq!(f.current, old_fields.position);
         assert_eq!(f.configuration[14], old_fields.configuration[14] | 1);
+        // Acquired game-team player setup: context is the team byte plus one,
+        // replacing the cold zero; the cold context no longer passes.
+        assert_eq!(
+            (f.dispatch_context, session.mecc_player_team(owner).unwrap()),
+            (0, None)
+        );
+        assert!(session.check_wield_owner(owner).is_ok());
+        assert!(session.setup_mecc_player_team(owner, 255).is_ok());
+        let f = session
+            .get(owner)
+            .unwrap()
+            .construction_fields
+            .as_ref()
+            .unwrap();
+        assert_eq!(
+            (f.dispatch_context, session.mecc_player_team(owner).unwrap()),
+            (256, Some(255))
+        );
+        assert!(session.check_wield_owner(owner).is_ok());
+        session.setup_mecc_player_team(owner, 0).unwrap();
+        assert_eq!(
+            session
+                .get(owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .dispatch_context,
+            1
+        );
+        assert!(
+            session
+                .setup_mecc_player_team(
+                    Id {
+                        ticket: 1,
+                        serial: 9999
+                    },
+                    0
+                )
+                .is_err()
+        );
         let stale = session.perception_subset(&[owner]).unwrap();
         let context = MeccDamageContext {
             globally_disabled: false,

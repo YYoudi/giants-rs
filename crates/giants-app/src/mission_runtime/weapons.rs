@@ -3,6 +3,138 @@
 use super::Runtime;
 use giants_game::{audio_parameters::Random, mecc_pistol::Frame, object_time};
 
+/// Controlled Mecc view handed to the acquired local-player prepass. The
+/// terrain ray uses the camera; the actor query uses the viewport origin and
+/// forward. The partial controller supplies its single camera-center ray.
+pub(crate) struct ReticleView {
+    pub camera: giants_game::first_person::Camera,
+    pub viewport_origin: [f32; 3],
+    pub viewport_forward: [f32; 3],
+}
+
+impl Runtime {
+    /// Original local-player prepass and reticle decision for the controlled
+    /// Mecc's selected weapon. Missing headers, current poses or collision
+    /// meshes refuse the whole prepass; nothing is substituted for them.
+    pub(crate) fn update_controlled_reticle(
+        &mut self,
+        ticket: u64,
+        view: ReticleView,
+        declaration: giants_game::mecc_target_owned::Declaration,
+        epoch: u32,
+        terrain: &giants_game::terrain_queries::StaticTerrainQuery<'_>,
+    ) -> Result<giants_game::mecc_target_owned::Output, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("reticle ticket absent")?;
+        let owner = active.player_owner()?;
+        if active.owned_mecc.is_some() || active.controlled_mecc_owner != Some(owner) {
+            return Err("reticle requires its ordinary controlled Mecc owner".into());
+        }
+        let resources = active.payload.plan.resources();
+        active
+            .resident_states
+            .prepare_mecc_target_candidates(owner)?;
+        active.resident_states.scan_mecc_reticle(
+            resources,
+            giants_game::mecc_target_owned::Input {
+                source: owner,
+                camera: view.camera,
+                viewport_origin: view.viewport_origin,
+                viewport_forward: view.viewport_forward,
+                declaration,
+                vertex_epoch: epoch,
+                force_vertices: false,
+            },
+            terrain,
+            &mut giants_game::mecc_target_owned::OwnedHeaders,
+        )
+    }
+    /// Explicit diagnostic text for the reticle prepass of actors of one class.
+    /// It is never ordinary output and changes no state.
+    pub(crate) fn reticle_diagnostics(
+        &self,
+        ticket: u64,
+        scan: &giants_game::mecc_target_owned::Output,
+        class: i32,
+    ) -> Result<String, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("reticle ticket absent")?;
+        let owner = active.player_owner()?;
+        let session = &active.resident_states;
+        let player = session.mecc_target_header(owner);
+        let mut actors = Vec::new();
+        for id in session.list(0) {
+            let Some(actor) = session.get(id) else {
+                continue;
+            };
+            if actor.class != class {
+                continue;
+            }
+            let fields = actor.construction_fields.as_ref();
+            actors.push(format!(
+                "{:?}:state={}:flags={:#x}:personality={:#x}:context={:?}:position={:?}:model={}:affine={}:channels={}",
+                id,
+                actor.seed.storage.state(),
+                fields.map_or(0, |f| f.object_flags),
+                fields.map_or(0, |f| f.configuration[14]),
+                fields.map(|f| f.dispatch_context),
+                fields.map(|f| f.position),
+                session.specification(id).is_some(),
+                session.actor_current_affine(id).is_ok(),
+                actor.channels.is_some(),
+            ));
+        }
+        Ok(format!(
+            "selector={} selected={:?} point={:?} near_terrain={} ray_point={:?} ray_distance={} ray_queries={} geometry_visits={} mesh_visits={} player_header={:?} class_actors=[{}]",
+            scan.target.is_some(),
+            scan.target,
+            scan.point,
+            scan.near_terrain,
+            scan.ray.point,
+            scan.ray.distance,
+            scan.ray.queries,
+            scan.geometry_visits.len(),
+            scan.mesh_visits.len(),
+            player.as_ref().map(|h| h.context).map_err(Clone::clone),
+            actors.join(", ")
+        ))
+    }
+    /// Clear both advisory reticle flags of the controlled Mecc without a scan.
+    pub(crate) fn reset_controlled_reticle(&mut self, ticket: u64) -> Result<(), String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("reticle ticket absent")?;
+        let owner = active.player_owner()?;
+        active.resident_states.reset_mecc_reticle(owner)
+    }
+    /// Both advisory reticle flags of the controlled Mecc: an eligible target
+    /// actually aimed at within the selected weapon's declared range, and
+    /// terrain closer than that range along the aim ray. None before the first
+    /// prepass of the current ticket.
+    pub(crate) fn controlled_reticle(&self, ticket: u64) -> Result<Option<(bool, bool)>, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("reticle ticket absent")?;
+        let owner = active.player_owner()?;
+        let session = &active.resident_states;
+        Ok(session
+            .mecc_local_target_in_range()
+            .filter(|(id, _)| *id == owner)
+            .zip(session.mecc_local_reticle().filter(|(id, _)| *id == owner))
+            .map(|((_, target), (_, terrain))| (target, terrain)))
+    }
+}
+
 impl Runtime {
     pub(crate) fn step_controlled_weapon(
         &mut self,

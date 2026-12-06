@@ -415,7 +415,7 @@
       "title": "Character HUDs, maps and objectives",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Local source-art weapon slots read actual Session selection/ammunition, including a purchased Machine Gun decreasing from 800 to 795 after five partial emissions. The source reticle remains neutral until actual targeting/range/visibility is connected. Other character HUDs, map, resources, score and complete layout/fidelity remain open; no new public preview is claimed."
+      "detail": "Local source-art weapon slots read actual Session selection/ammunition, including a purchased Machine Gun decreasing from 800 to 795 after five partial emissions. The supplied neutral, red lock and red in-range crosshairs now follow the acquired local reticle prepass; a muted supplied-command High Village route records the red lock on the aimed barracks at zero shots, after the acquired game-team player context. Actor occlusion and the complete arsenal remain open. Other character HUDs, map, resources, score and complete layout/fidelity remain open; no new public preview is claimed."
     },
     {
       "id": "rendering",

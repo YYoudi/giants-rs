@@ -154,3 +154,37 @@ class loader
 These identify static analysis, not execution. Original instruction listings,
 artifacts, paths and controlled-run inputs remain private and are not exported
 with the source or dashboard. This is technical evidence, not rights clearance.
+
+## Game-team player context and reticle producer — 6 December 2026
+
+The Mecc fire callback runs a per-step local prepass for the selected weapon and
+publishes two advisory flags: an eligible aimed target strictly within the
+declaration range, and aimed terrain nearer than that range. A private control of
+the original in-range span agrees with the Rust rule on 480 cases for the
+selectors sharing the pistol scan predicate (6, 16, 17); selector 4 takes a
+separate unacquired branch and is not admitted. The HUD callback's state-2 rule
+shows exactly one of the neutral, lock and in-range icons. The icon-to-texture
+binding is inferred from the supplied names and shapes, not proven by a loader.
+
+With equal contexts the predicate admitted no mission actor, so the lock never
+appeared. Static inspection of the exact PC reference located the missing
+producer. The header context word is the registered team identity: the console
+variables `GameTeam`, `PlayerTeam` and `DamageTeammates` are registered beside it
+in name. The level-start player setup dispatches on the game team into one of
+three routines; each sets the player personality bit 0 and stores
+`team[slot] + 1` into the context word, reading a zero-initialized per-slot byte
+table. The default game team is zero. The game state test in the predicate's
+first branch is the application state counter, not a mode. A private control of
+the dispatcher and the three store spans agrees on 180 dispatch cases and 144
+stores with no substitution. The binary contains no comparison of that word
+against zero. Prototype PS2 `base_which_team` and `teammecc_enemy_valid` show the
+same one-based team rule at a different layout; attribution remains unknown.
+
+`Session::setup_mecc_player_team` now owns that store and `check_wield_owner`
+accepts the cold context zero or the acquired team context. The routine's list
+registrations and spawn-point selection are not executed, and its single-player
+mission execution is inferred from the level-start call sites, not observed.
+Class catalogs of the mission world declare context 9 only for a few bird and
+Vimp classes, so ordinary mission objects keep zero and differ from the player.
+This does not establish complete mission mutation coverage, network team
+assignment, the class805 special header or rendered acceptance on its own.

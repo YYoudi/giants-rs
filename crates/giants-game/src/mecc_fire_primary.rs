@@ -71,7 +71,7 @@ pub fn advance_local<H: crate::mecc_target_owned::Headers>(
                 camera: local.camera,
                 viewport_origin: local.viewport_origin,
                 viewport_forward: local.viewport_forward,
-                definition: factory.definition(),
+                declaration: factory.definition().into(),
                 vertex_epoch: local.vertex_epoch,
                 force_vertices: local.force_vertices,
             },
@@ -171,9 +171,6 @@ fn advance_inner(
         };
         let mut reset_auxiliary = true;
         let target_in_range = if let Some(target) = &target {
-            let active = target
-                .target
-                .is_some_and(|id| session.get(id).is_some_and(|a| a.seed.storage.state() != 0));
             let within = target.target.is_none()
                 || within_range(
                     input.camera_origin,
@@ -181,7 +178,7 @@ fn advance_inner(
                     f32::from_bits(factory.definition().word(0x2c)?),
                 )?;
             reset_auxiliary = within;
-            let in_range = active && within;
+            let in_range = reticle_in_range(session, target.target, within)?;
             session.publish_mecc_target_range(input.source, in_range)?;
             Some(in_range)
         } else {
@@ -271,7 +268,21 @@ fn advance_inner(
     }
     result
 }
-fn within_range(origin: [f32; 3], point: [f32; 3], range: f32) -> Result<bool, String> {
+/// Original reticle decision of the local-player prepass: the actually selected
+/// actor must have nonzero state and its aim point must already have passed the
+/// strict declaration-range test from the viewport origin. Advisory reticle
+/// flag only; it is not a firing gate.
+pub(crate) fn reticle_in_range(
+    session: &Session,
+    selected: Option<Id>,
+    within_range: bool,
+) -> Result<bool, String> {
+    let Some(id) = selected else {
+        return Ok(false);
+    };
+    Ok(within_range && session.get(id).is_some_and(|a| a.seed.storage.state() != 0))
+}
+pub(crate) fn within_range(origin: [f32; 3], point: [f32; 3], range: f32) -> Result<bool, String> {
     if !origin
         .into_iter()
         .chain(point)

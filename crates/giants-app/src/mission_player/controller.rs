@@ -96,6 +96,9 @@ pub(crate) struct Controller {
     subjective_last_slot: Option<u8>,
     subjective_updates: u32,
     subjective_draw_visible: Option<bool>,
+    reticle_error: Option<String>,
+    reticle_probe_fire: u32,
+    reticle_capture_scheduled: bool,
 }
 impl Controller {
     pub(crate) fn equipment_ticket(&self) -> u64 {
@@ -223,6 +226,90 @@ impl Controller {
             self.normal_jet_frames.as_slice()
         };
         (!frames.is_empty()).then_some((self.ticket, u64::from(self.steps), frames))
+    }
+    /// Explicit diagnostic endpoint: stop the replay once the purchased shop
+    /// weapon's reticle first reaches the requested advisory state.
+    fn reticle_capture() -> Option<&'static str> {
+        match std::env::var("GIANTS_MISSION_RETICLE_CAPTURE")
+            .ok()
+            .as_deref()
+        {
+            Some("lock") => Some("lock"),
+            Some("range") => Some("range"),
+            _ => None,
+        }
+    }
+    /// Acquired local-player prepass for the reticle of the selected weapon.
+    /// The view is this controller's own camera-center aim, the ray its shots
+    /// follow. A refusal keeps the reticle neutral and is reported once per
+    /// distinct cause; no header, pose or collision mesh is ever substituted.
+    fn update_reticle(
+        &mut self,
+        runtime: &mut crate::mission_runtime::Runtime,
+        terrain: Option<&giants_game::terrain_queries::StaticTerrainQuery<'_>>,
+    ) {
+        let ticket = self.ticket;
+        let step = u64::from(self.steps) + 1;
+        let probe = Controller::reticle_capture().is_some()
+            && (self.steps.is_multiple_of(600) || self.reticle_probe_fire > 0);
+        let result = match (terrain, self.pistol()) {
+            (Some(terrain), Some(pistol)) => {
+                let (camera, _, _) = self.state.subjective_inputs();
+                match giants_game::mecc_aim::direction(camera.angles) {
+                    Ok(forward) => runtime.update_controlled_reticle(
+                        ticket,
+                        crate::mission_runtime::ReticleView {
+                            camera,
+                            viewport_origin: camera.position,
+                            viewport_forward: forward,
+                        },
+                        giants_game::mecc_target_owned::Declaration {
+                            selector: pistol.definition.id,
+                            range: pistol.definition.range,
+                        },
+                        // Supplied per-step collision-vertex epoch: it lets the
+                        // shared buffer re-check animation time. It is not an
+                        // inferred simulation frame.
+                        u32::try_from(step).unwrap_or(u32::MAX).max(1),
+                        terrain,
+                    ),
+                    Err(error) => Err(error.to_owned()),
+                }
+            }
+            _ => Err("reticle requires its terrain query and prepared weapon".to_owned()),
+        };
+        match result {
+            Ok(scan) => {
+                self.reticle_error = None;
+                if self.reticle_probe_fire > 0 {
+                    self.reticle_probe_fire -= 1;
+                }
+                if probe
+                    && let Ok(text) = runtime.reticle_diagnostics(
+                        ticket,
+                        &scan,
+                        std::env::var("GIANTS_MISSION_BUILDING_CLASS")
+                            .ok()
+                            .and_then(|class| class.parse().ok())
+                            .unwrap_or(-1),
+                    )
+                {
+                    println!(
+                        "mission_reticle_probe ticket={ticket} step={step} range={} firing={} {text}",
+                        self.pistol().map_or(0., |pistol| pistol.definition.range),
+                        self.reticle_probe_fire > 0
+                    );
+                }
+            }
+            Err(error) => {
+                if self.reticle_error.as_deref() != Some(error.as_str()) {
+                    self.reticle_error = Some(error.clone());
+                    eprintln!(
+                        "mission_reticle_refused ticket={ticket} step={step} reason={error:?} neutral=true"
+                    );
+                }
+            }
+        }
     }
     fn update_normal_jet(&mut self, runtime: &mut crate::mission_runtime::Runtime) {
         if self.owned_motion_failed {
@@ -417,6 +504,9 @@ impl Controller {
             next_weapon_press: Default::default(),
             previous_weapon_press: Default::default(),
             steps: 0,
+            reticle_error: None,
+            reticle_probe_fire: 0,
+            reticle_capture_scheduled: false,
             input_handoff: false,
             replay: matches!(
                 std::env::var("GIANTS_MISSION_REPLAY").ok().as_deref(),
@@ -634,6 +724,17 @@ pub(super) fn update(
             controller.next_weapon_press.clear();
             controller.previous_weapon_press.clear();
             controller.boost_press.clear();
+            // The source callback clears both advisory flags before each
+            // prepass; a captured overlay runs none, so the reticle stays neutral.
+            if let Err(error) = runtime.reset_controlled_reticle(controller.ticket)
+                && controller.reticle_error.as_deref() != Some(error.as_str())
+            {
+                controller.reticle_error = Some(error.clone());
+                eprintln!(
+                    "mission_reticle_reset_refused ticket={} reason={error:?}",
+                    controller.ticket
+                );
+            }
             if shop_probe()
                 && !shop_fire_probe()
                 && shops.probe_complete
@@ -897,6 +998,13 @@ pub(super) fn update(
         } else {
             f64::from(time.delta_secs().min(0.1))
         };
+        let reticle_terrain = (!controller.owned_backend).then(|| {
+            giants_game::terrain_queries::StaticTerrainQuery::new(
+                &scene.asset.terrain,
+                1. / scene.asset.terrain.spacing,
+                giants_game::arithmetic::Precision::Double53,
+            )
+        });
         let flight_before = controller.steps;
         let mut owned_advanced_seconds = 0.;
         while (if controller.owned_backend {
@@ -1398,6 +1506,9 @@ pub(super) fn update(
                         axes = -Vec2::Y;
                     } else if !controller.building_probe_terminal {
                         building_fire = true;
+                        if Controller::reticle_capture().is_some() {
+                            controller.reticle_probe_fire = controller.reticle_probe_fire.max(5);
+                        }
                     }
                     if tick % 600 == 0 {
                         println!(
@@ -1747,6 +1858,34 @@ pub(super) fn update(
                 controller.ticket,
                 u64::from(controller.steps) + 1,
             );
+            controller.update_reticle(
+                &mut runtime,
+                reticle_terrain
+                    .as_ref()
+                    .and_then(|query| query.as_ref().ok()),
+            );
+            if replay_running
+                && shop_building_probe()
+                && shops.probe_complete
+                && !controller.building_probe_terminal
+                && controller.pistol().is_some_and(|pistol| pistol.fired == 0)
+                && let Some(wanted) = Controller::reticle_capture()
+                && let Ok(Some((target, terrain))) = runtime.controlled_reticle(controller.ticket)
+                && (if wanted == "lock" {
+                    target
+                } else {
+                    !target && terrain
+                })
+            {
+                controller.building_probe_terminal = true;
+                controller.reticle_capture_scheduled = true;
+                // Physics steps, a few after the first observed state.
+                controller.finish_step = controller.steps + 3;
+                println!(
+                    "mission_reticle_capture_scheduled ticket={} step={} state={wanted} target={target} terrain={terrain} shots=0 selected_shop_weapon=true",
+                    controller.ticket, controller.steps
+                );
+            }
             if !controller.owned_motion_failed && !controller.npc_failed {
                 match runtime.collect_normal_meat(
                     frontend.data_root(),
@@ -2272,7 +2411,33 @@ pub(super) fn update(
                 } else if controller.fire_replay {
                     let pistol = controller.pistol().unwrap();
                     let expected = if controller.finish_step == 64 { 1 } else { 4 };
-                    if crate::frontend_scene::building_interaction_probe() {
+                    if let Some(wanted) = Controller::reticle_capture()
+                        .filter(|_| controller.reticle_capture_scheduled)
+                    {
+                        // Diagnostic endpoint before any shot: the purchase and
+                        // the advisory flags are the only accepted results.
+                        let hud = runtime
+                            .weapon_hud(controller.ticket)
+                            .expect("reticle capture endpoint HUD");
+                        assert_eq!(hud.slots.icons[hud.slots.selected], 3);
+                        assert_eq!(pistol.definition.id, 6);
+                        assert_eq!(pistol.fired, 0);
+                        let (target, terrain) = runtime
+                            .controlled_reticle(controller.ticket)
+                            .expect("reticle capture endpoint flags")
+                            .expect("published reticle flags");
+                        // The supplied aim may drift during the settle delay;
+                        // the flags at the capture step are recorded, not forced.
+                        let held = if wanted == "lock" {
+                            target
+                        } else {
+                            !target && terrain
+                        };
+                        println!(
+                            "mission_reticle_capture_observed ticket={} state={wanted} held_at_capture={held} target={target} terrain={terrain} shots=0 ammo={} ordinary_purchase=true supplied_commands=true os_input=false",
+                            controller.ticket, hud.amounts[hud.slots.selected]
+                        );
+                    } else if crate::frontend_scene::building_interaction_probe() {
                         if shop_building_probe() {
                             let hud = runtime
                                 .weapon_hud(controller.ticket)

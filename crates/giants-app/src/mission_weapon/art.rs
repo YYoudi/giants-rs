@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 const NAMES: &[&str] = &[
     "st_xhair_off.tga",
     "st_xhair_range.tga",
+    "st_xhair_lock.tga",
     "st_mec_weapon.tga",
     "st_mec_machine.tga",
     "st_mec_launcher.tga",
@@ -29,7 +30,30 @@ pub(super) struct Slot {
 pub(super) struct View {
     pub root: Entity,
     pub crosshair: Entity,
+    pub lock: Entity,
+    pub range: Entity,
     slots: [Slot; 4],
+}
+/// One of the source HUD callback's three mutually exclusive reticle states.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Reticle {
+    Neutral,
+    Lock,
+    Range,
+}
+impl Reticle {
+    /// State-2 visibility rule of the original callback: a target in range
+    /// shows the lock image, otherwise near terrain shows the range image,
+    /// otherwise the neutral one. The source's hide bit is not yet bound.
+    pub fn state(target: bool, terrain: bool) -> Self {
+        if target {
+            Self::Lock
+        } else if terrain {
+            Self::Range
+        } else {
+            Self::Neutral
+        }
+    }
 }
 impl Artwork {
     pub fn load(world: &mut World) -> Result<Self, String> {
@@ -236,11 +260,68 @@ impl Artwork {
                 },
             ));
         }
+        // The supplied lock and range images are 32-pixel quarters; the same
+        // four-corner composition is scaled to the neutral reticle's box.
+        let mut state = |texture: &'static str| {
+            let root = world
+                .spawn((
+                    MissionOwned(ticket),
+                    UiTargetCamera(camera),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: percent(50.),
+                        top: percent(50.),
+                        width: px(64.),
+                        height: px(64.),
+                        margin: UiRect {
+                            left: px(-32.),
+                            top: px(-32.),
+                            ..default()
+                        },
+                        ..default()
+                    },
+                    Visibility::Hidden,
+                ))
+                .id();
+            for corner in 0..4 {
+                world.spawn((
+                    ChildOf(root),
+                    self.image(texture),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        width: px(64.),
+                        height: px(64.),
+                        ..default()
+                    },
+                    UiTransform {
+                        rotation: Rot2::radians(corner as f32 * std::f32::consts::FRAC_PI_2),
+                        ..default()
+                    },
+                ));
+            }
+            root
+        };
+        let lock = state("st_xhair_lock.tga");
+        let range = state("st_xhair_range.tga");
         View {
             root,
             crosshair,
+            lock,
+            range,
             slots,
         }
+    }
+    pub fn write_reticle(&self, world: &mut World, view: &View, state: Reticle) {
+        let mut shown = |entity: Entity, visible: bool| {
+            *world.get_mut::<Visibility>(entity).unwrap() = if visible {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+        };
+        shown(view.crosshair, state == Reticle::Neutral);
+        shown(view.lock, state == Reticle::Lock);
+        shown(view.range, state == Reticle::Range);
     }
     pub fn write_inventory(
         &self,
@@ -298,5 +379,17 @@ impl Artwork {
                 Display::None
             };
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Reticle;
+    #[test]
+    fn reticle_follows_the_source_state_two_visibility_rule() {
+        assert_eq!(Reticle::state(false, false), Reticle::Neutral);
+        assert_eq!(Reticle::state(true, false), Reticle::Lock);
+        assert_eq!(Reticle::state(true, true), Reticle::Lock);
+        assert_eq!(Reticle::state(false, true), Reticle::Range);
     }
 }

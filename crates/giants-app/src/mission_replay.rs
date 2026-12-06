@@ -136,6 +136,18 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
             "building capture phase requires its explicit probe and a supported phase".into(),
         );
     }
+    if let Ok(wanted) = std::env::var("GIANTS_MISSION_RETICLE_CAPTURE")
+        && (!matches!(wanted.as_str(), "lock" | "range")
+            || !crate::frontend_scene::building_interaction_probe()
+            || std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
+            || !crate::mission_audio::muted())
+    {
+        return Err(
+            "reticle capture requires its explicit muted shop/fire building fixture".into(),
+        );
+    }
     if std::env::var_os("GIANTS_MISSION_WEAPON_CYCLE_PROBE").is_some()
         && (std::env::var("GIANTS_MISSION_WEAPON_CYCLE_PROBE").as_deref() != Ok("1")
             || std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1")
