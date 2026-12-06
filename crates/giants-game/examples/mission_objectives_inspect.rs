@@ -28,6 +28,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let packet = mission_loading::prepare(&root, menu.request(&world, index)?)?;
     let plan = packet.instance_plan(&root, "English")?;
     let mission = packet.mission.as_ref().ok_or("mission absent")?;
+    let scenario = packet.scenario_index.ok_or("scenario identity absent")?;
+    let record = packet
+        .world
+        .as_ref()
+        .ok_or("world absent")?
+        .scenarios
+        .get(scenario)
+        .ok_or("scenario record absent")?;
+    println!(
+        "scenario={scenario} kind={} required={} mission_slot={}",
+        record.kind,
+        record.parameter as i32,
+        giants_game::mission_slot::index(
+            packet.world.as_ref().unwrap(),
+            &packet.request.mission_name
+        )?
+    );
+    match giants_game::mission_objectives::Program::prepare(&packet, &plan) {
+        Ok(program) => println!(
+            "program=acquired proximity={} passive={} death={} quota={:?}",
+            program.targets.len(),
+            program.passive_targets.len(),
+            program.death_targets.len(),
+            program.quota
+        ),
+        Err(reason) => {
+            println!("program=unavailable reason={reason}; no producer or completion inferred")
+        }
+    }
     for mark in &mission.objective_marks {
         println!("mark={mark:?}");
         if let giants_formats::mission::ObjectRef::Placement(i) = mark.object {

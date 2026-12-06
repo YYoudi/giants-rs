@@ -239,7 +239,7 @@ mod tests {
                     state: 2,
                     control: 0,
                     position: [f(9), f(10), f(11)],
-                    motion: [0.; 2],
+                    motion: Some([0.; 2]),
                 }),
                 delta: f(8) as f64,
             };

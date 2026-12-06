@@ -1,5 +1,9 @@
 //! Local pickup notice request, separate from inventory and actor construction.
 //! Callers supply real mission state and gates; no trigger or clock is invented.
+mod loaded;
+pub use loaded::Loaded;
+#[cfg(test)]
+mod loaded_tests;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct State {
     pub pending: u32,

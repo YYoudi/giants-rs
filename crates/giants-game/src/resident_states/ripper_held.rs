@@ -86,6 +86,11 @@ impl Owned {
             matrix: None,
         }
     }
+    pub(super) fn fixture_lock(mut self, step: u64, affine: crate::actor_affine::Cache) -> Self {
+        self.pose_step = Some(step);
+        self.affine = Some(affine);
+        self
+    }
 }
 #[derive(Clone, Copy, Debug)]
 pub struct HoldStart {

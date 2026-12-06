@@ -104,8 +104,12 @@ impl ActionPress {
         mouse: &ButtonInput<MouseButton>,
         enabled: bool,
     ) {
+        self.sample_edge(pressed(options, action, keys, mouse, true), enabled);
+    }
+    /// Share the host press latch with character-specific binding maps.
+    pub(crate) fn sample_edge(&mut self, just_pressed: bool, enabled: bool) {
         if enabled {
-            self.0 |= pressed(options, action, keys, mouse, true);
+            self.0 |= just_pressed;
         } else {
             self.clear();
         }

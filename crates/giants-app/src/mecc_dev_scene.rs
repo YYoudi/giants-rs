@@ -70,6 +70,12 @@ pub struct State {
     positions: Vec<[f32; 3]>,
     owned_pose: Option<giants_game::mecc_presentation::Frame>,
     ripper_held: Option<giants_game::resident_states::HeldPlayer>,
+    classic_melee_observation: Option<(giants_game::resident_states::Id, u64)>,
+    held_melee_observation: Option<(
+        giants_game::resident_states::Id,
+        giants_game::resident_states::Id,
+        u64,
+    )>,
     animation_rate: f64,
     pub(crate) scale: f32,
     pub(crate) start: Motion,
@@ -251,6 +257,23 @@ impl State {
     }
     pub(crate) fn ripper_held_source(&self) -> Option<giants_game::resident_states::Id> {
         self.ripper_held.map(|held| held.source())
+    }
+    /// Historical observation of a validated controller copy, not permission to
+    /// replay damage or acknowledgement of the remaining callback/owners.
+    pub(crate) fn held_melee_observation(
+        &self,
+    ) -> Option<(
+        giants_game::resident_states::Id,
+        giants_game::resident_states::Id,
+        u64,
+    )> {
+        self.held_melee_observation
+    }
+    /// Recorded only after the actual class73 hit response changes controller health.
+    pub(crate) fn classic_melee_observation(
+        &self,
+    ) -> Option<(giants_game::resident_states::Id, u64)> {
+        self.classic_melee_observation
     }
     #[cfg(test)]
     pub(crate) fn mission_fire_step(
@@ -927,6 +950,8 @@ impl State {
             positions,
             owned_pose: None,
             ripper_held: None,
+            classic_melee_observation: None,
+            held_melee_observation: None,
             animation_rate: 1.,
             scale,
             start,

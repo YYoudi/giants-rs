@@ -13,6 +13,9 @@ use crate::{
     timed_effect_object::{Destruction, Step},
 };
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(test)]
+mod death_tests;
+mod emission;
 
 struct Running {
     execution: Execution,
@@ -48,6 +51,7 @@ pub struct Prepared {
 pub struct Population {
     ticket: u64,
     running: Vec<Running>,
+    pending: Vec<Id>,
     actors: BTreeMap<Actor, Id>,
     expired: BTreeSet<Actor>,
     last_frame: Option<u64>,
@@ -59,6 +63,7 @@ impl Population {
         Self {
             ticket,
             running: Vec::new(),
+            pending: Vec::new(),
             actors: BTreeMap::new(),
             expired: BTreeSet::new(),
             last_frame: None,
@@ -75,6 +80,7 @@ impl Population {
     pub fn settled(&self) -> bool {
         self.failure.is_none()
             && !self.awaiting_cleanup
+            && self.pending.is_empty()
             && self.running.is_empty()
             && self.actors.is_empty()
     }
@@ -85,6 +91,31 @@ impl Population {
         if let Some(error) = &self.failure {
             return Err(error.clone());
         }
+        Ok(())
+    }
+    /// Adopt an actual context prepared by its source callback. This is not a
+    /// constructor or draw receipt; the next context phase must execute it.
+    pub fn adopt_prepared(
+        &mut self,
+        session: &Session,
+        pool: &Pool<Actor>,
+        context: Id,
+    ) -> Result<(), String> {
+        self.check(session, pool)?;
+        if self.awaiting_cleanup
+            || pool.get(context).is_none()
+            || self.pending.contains(&context)
+            || self
+                .running
+                .iter()
+                .any(|r| r.execution.context() == context)
+        {
+            return Err("mixed prepared context absent, duplicate or cleanup pending".into());
+        }
+        self.running.push(Running {
+            execution: Execution::new(context),
+            observed: 0,
+        });
         Ok(())
     }
     /// Real named mode8 preparation, retained for the next effect phase. No
@@ -156,6 +187,12 @@ impl Population {
         update: Update<'_, impl TimedEffectPreparationServices>,
     ) -> Result<Prepared, String> {
         let mut prepared = Prepared::default();
+        for context in self.pending.drain(..) {
+            self.running.push(Running {
+                execution: Execution::new(context),
+                observed: 0,
+            });
+        }
         for running in &mut self.running {
             let result = if !running.execution.complete() {
                 // The acquired positional wrapper queries global time with
@@ -221,6 +258,12 @@ impl Population {
                 frame.areas,
             ) as f32;
             session.begin_timed_positioned_frame(actor)?;
+            let mut consumer = emission::World {
+                inner: update.world,
+                pool: update.pool,
+                random: update.random,
+                pending: &mut self.pending,
+            };
             let step = session.prepare_timed_positioned_source(
                 actor,
                 TimedEffectSourcePreparation {
@@ -234,7 +277,7 @@ impl Population {
                     pc_argument: frame.pc_argument,
                 },
                 update.stamp,
-                update.world,
+                &mut consumer,
             )?;
             prepared.callbacks.push((actor, step));
             if step == Step::Marked {

@@ -70,9 +70,14 @@ impl Session {
             return Err("declared contact outside acquired positive unparented enemy shot".into());
         }
         let recipient = services.target(target)?;
-        if recipient.fields.configuration[20] != 61 || recipient.fields.object_flags & 0x400 != 0 {
+        let target_profile = match recipient.fields.configuration[20] {
+            61 => recipient.health.is_some(),
+            0 => recipient.health.is_none(),
+            _ => false,
+        };
+        if !target_profile || recipient.fields.object_flags & 0x400 != 0 {
             return Err(
-                "declared contact requires an actual non-objective static house owner".into(),
+                "declared contact requires an actual static house or state0 no-shot owner".into(),
             );
         }
         let immune = recipient.fields.configuration[15] & 0x4000000 != 0;

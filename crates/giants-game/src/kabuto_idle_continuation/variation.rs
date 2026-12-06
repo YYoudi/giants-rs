@@ -7,6 +7,7 @@ pub enum Request {
     Sound(u32),
     SessionMode,
     Ground([f32; 3]),
+    TargetBounds(crate::resident_states::Id),
 }
 #[derive(Clone, Copy, Debug)]
 pub enum Response {
@@ -14,6 +15,7 @@ pub enum Response {
     Done,
     SessionMode(u32),
     Height(f32),
+    Bounds([f32; 6]),
 }
 pub type Services<'a> = dyn FnMut(
         &crate::resident_states::Session,
@@ -193,6 +195,9 @@ mod tests {
                 std::array::from_fn(|i| f32::from_bits(w[i + 5])),
                 |request| {
                     Ok(match request {
+                        Request::TargetBounds(_) => {
+                            panic!("idle variation must not sample an attack target")
+                        }
                         Request::Random(upper) => {
                             let a = answers.pop_front().unwrap();
                             actual_trace.extend([1, upper, a]);

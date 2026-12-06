@@ -190,7 +190,106 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
-Current NPC delivery `3698af3` connects enemy declared-house impacts to the
+Ordinary classic melee now has a separate rendered The Wife witness on local
+runtime `8201ae34` / GNU executable
+`592e41e74faa928c623bc844bc3e79655c7a7319ac88b7152c47c27be9f2efed`:
+an actual class73 body attack applies 25 damage to a free Mecc, with canonical/
+controller health 75 and an inspected close-contact frame. This sample has no
+velocity delta or death/menu endpoint. The observation and supplied grounded
+approach do not change ordinary attacks or require gameplay activation flags.
+All 1,174 portable tests and strict Clippy pass. Keep held-parent melee, health
+pickup and the complete source/world/fidelity scope open; preserve the distinct
+main/preview and lifecycle receipts in OWNED_NPCS.md.
+
+The 6 December local main rebuild now uses combined source `a668fd21` / GNU
+executable `dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`.
+Two rendered The Wife entries pass actual large/classic movement, eleven enemy
+shots, classic projectile damage/recoil, two pistol deaths and core/effect
+retirement with empty entity/audio-asset scopes on both menu returns. The final
+menu is inspected. Commands are supplied, not Windows input; the second audio
+owner has a pending request immediately before its destruction. OWNED_NPCS.md
+records that boundary. The installed common launcher uses this exact executable;
+the older public preview is unchanged. Keep ordinary main delivery ahead of the
+separate unfinished health-effect acquisition; no health pickup availability is
+claimed. Full Ripper and campaign acceptance below remains open.
+
+Local death runtime now connects the canonical piece/emission/geometry/retirement
+owners. The installed 400-sample source-world composition passes for both death
+graphs, retaining only their source untimed carrier. Twelve original kernel
+request/clock-prefix controls pass; those native collectors do not construct
+children. Runtime `9b6f0201` / GNU executable `9b2f52b3a0569765a1ba806f70722b157ac0a16fc5632a312794eae8c8245646`
+now passes an inspected large-Ripper death frame and two The Wife death/effect-
+retirement/menu/reentry cycles. Blood trails are visible; pieces still overlap
+the corpse and shading/deformation remain incomplete. Each entry retires 125
+finite FX bodies and both menu returns have zero entities/audio assets with no
+pending audio. The untimed carrier is released by cancellation. OWNED_NPCS.md
+retains exact receipts and the supplied-command/Windows-input distinction.
+The same executable now passes a separate 254.000-second The Wife control with
+class73 as the selected actor: both entries observe real class73 and class230
+horizontal movement, class73 pistol death/core retirement, 94 finite FX-body
+retirements and clean entity/audio menu releases. Ten enemy shots launch; one
+large-Ripper projectile inflicts twenty damage and controller recoil. The final
+mission menu was inspected. This supplies the previously missing The Wife
+movement evidence, but is not a class73 attack-hit or visible medium death-frame
+witness. A separate 132.078-second inspected capture on the same executable
+observes the actual class73 projectile hit (12.319277 damage plus controller
+recoil), then its pistol death and visible scattered pieces/blood. That capture
+is not a second menu/reentry control and does not establish melee or full visual
+fidelity. See OWNED_NPCS.md for source/build and command/input boundaries.
+Keep health-item primary/rendering, held-melee evidence, other maps/recipients,
+medium-Ripper melee and full native fidelity open. No competing
+preview download is introduced; .12.05.1 remains a separately identified build.
+
+
+Earlier constructor acquisition `d90ccf64` compared twenty-eight selected
+head/arm field/channel/RNG snapshots and eight spray constructors. The preceding
+`ca54b3c5` null-pass milestone passed two Wife death/core-retirement/menu cycles
+but still stopped at the head's active constructor. Keep these older receipts
+separate from the local runtime connection above and its pending rendered build.
+
+Local NPC work-in-progress: the acquired held-parent kind3 receiver is connected
+on `codex/npc-ripper-held-melee`, with twenty exact-PC controls and the combined
+1,168-test workspace passing. The new held-melee branch remains rendered-
+unverified. Preserve the failed/non-covering attempts and obtain a real positive
+controller response with its actual parent before claiming this path delivered.
+The ordinary-input held-hit endpoint is a measurement only; never supply damage,
+pose, actor mode, clock, RNG or availability to make it pass. Keep the existing
+main build/captures and full NPC/FX/item/map scope authoritative below.
+Candidate `779b9800` separately passes two The Wife death/core-retirement/menu
+cycles in rendered supplied-input testing; it observes no horizontal Ripper
+movement or held-melee injury. This regression does not close the pending case.
+
+Current NPC delivery `c60f7d9` retains the actual held Mecc parent and current
+world-lock pose in ordinary enemy projectile scenes. Eight supplied native
+candidate-branch controls and 1,163 synthetic checks pass; exact GNU and rendered
+receipts are in OWNED_NPCS.md. Story1 observes projectiles advancing during a real
+hold, same-large-Ripper throw injury25, pistol death, core retirement and one clean
+entity menu return. Its full verdict is false: another classic Ripper's held-Mecc
+kind3 adapter and one actual NPC target ownership profile remain refused. Acquire
+the actual parent/field/receiver contracts before relaxing either guard. The Wife
+passes two deaths/core retirements/menu cycles without actor quarantine on the
+same executable; no Mecc injury is observed in this particular regression. Its
+audio assets reach zero, but both releases report pending=true. Preserve these
+limits and the older reciprocal-injury receipts separately. Full death FX skip,
+health-item primary/rendering, other maps/recipients, Windows input and native
+fidelity remain open. No mission flow or competing preview download is introduced.
+
+Earlier candidate `50fe19e` connects the actual state0 no-shot surface owner
+to the same positive enemy-shot contact path, with no invented health/FX. Exact
+GNU receipt and failed rendered controls are in OWNED_NPCS.md. Story1 observes
+four previously refused state0 contacts, zero projectile quarantines and actual
+20-point large-Ripper projectile injury. The complete combat verdict remains
+false at the real fragmented Mecc death consumer, not at a missing static owner.
+A separate held-combat run has one reciprocal large-Ripper death/core retirement
+and clean menu cycle, then actual player death during the second entry. Preserve
+both failures; do not broaden NPC work into unrelated dependencies to claim a
+pass. The same executable passes two reciprocal The Wife death/core-retirement/menu
+cycles with clean entity/audio retirement. Full death
+FX/items, other maps/recipients, Windows input and native fidelity remain open.
+Keep collision declaration indices distinct from drawing byte offsets, retain
+the existing main mission flow and publish no competing preview download.
+
+Earlier delivered NPC build `3698af3` connects enemy declared-house impacts to the
 existing house damage/FX/audio and common projectile retirement. The exact
 GNU receipt is in OWNED_NPCS.md. Story1 now observes 41 completed house contacts,
 source health geometry/effect retirement, two moving large-Ripper deaths/core
@@ -507,6 +606,140 @@ damage below. Concurrent Kabuto dependency notes retain their separate source
 and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
+
+Owner-reported ordinary input/rendering defects take priority: the Kabuto host
+now resolves left/right to their actual screen directions and publishes the
+camera to terrain clip/UV, sky, underside and water materials, alongside the
+existing object view. The directional regression covers saved bindings and five
+headings; the graphical control checks actual terrain uploads. Exact replacement
+build and rendered acceptance are recorded in OWNED_KABUTO.md.
+
+The earned first Ripper hit now completes its bounded CPU/runtime path: actual
+strength50/limit40, death mode94, shared impact/death-context/audio requests,
+independent one-shot world score40 and unchanged objective counter0. Two fresh
+menu-owned entries pass the contact, 241 post-hit samples, real corpse callbacks until expiry, released continuation and clean
+retirement/re-entry. The callback reuses common Ripper services with the actual
+state1 source, not a Mecc projectile or supplied completed AI. Native controls
+retain their supplied effect/callback boundaries; see OWNED_KABUTO.md.
+Corpse perception, animation and world finalization now use the shared services;
+the native hidden-body flag remains intact. The branch now includes main 3c8d51ec
+shared pieces, spray, emission and geometry cleanup; the installed two-entry
+contact requires actual child geometry. GPU combat feedback, further ordinary
+attack profiles and individual corpse retirement remain open.
+Next connect and inspect the actual death-effect feedback and remaining
+ordinary attack profiles, then validate real controls before enabling combat.
+Marked mission completion, capture, feeding and growth remain open. The existing
+graphical movement build and download receipt are unchanged.
+
+The earlier source checkpoint retains the parsed mission counter independently of an
+unavailable predicate program, then obtains the actual persistent process
+guards and shared owned-actor hit route. Missing/foreign counter and configuration
+owners refuse lazily at the reached contact. The source declaration's marked
+class1207/state61 owner is distinct from the real unmarked Ripper struck by the
+pilot; neither a Ripper hit nor mesh removal supplies its mission credit.
+That checkpoint preceded actual Ripper damage/blood/audio/death and the
+wrapper accounting described above. Ordinary attack remains disabled; this does not
+replace the graphical movement build or published preview receipt.
+
+The earlier basic-action dependency targeted the ordinary mission's
+real Ripper. Its source-only CPU wiring advanced the retained contact
+through the hit helper and three actual shared impact families, then refuses
+the missing common wrapper/recipient. Two fresh entries preserve the real target,
+all completed effects and replay quarantine with clean whole-scope retirement.
+The helper has a 140-case original offline comparison. Its material dependency
+is a descriptor lookup without playback in this acquired PC profile, not a
+missing positional-audio acknowledgment. Bind the real wrapper context, Ripper
+health/blood/audio/death and accounting before enabling ordinary attacks; reuse
+the common services rather than the Mecc pistol owner. See OWNED_KABUTO.md for
+the CPU boundaries. The graphical movement receipt/download below is unchanged.
+
+Latest combined source `697fd8bc` also retains main `7784017c` state0 projectile
+contacts. Its exact build repeats both graphical Kabuto movement/camera/jump/
+recovery/release entries with clean intervening retirement. Seven normal-menu
+Kabuto controls and six shared installed checks pass alongside 1,166 portable
+tests and strict Clippy. The preceding full seventeen-Kabuto receipt below is
+kept separate from this NPC-only update. OWNED_KABUTO.md pins both builds and
+the current inspected source capture; sustained Windows input and full native
+admission remain unverified, ordinary attack remains disabled.
+
+Combined source `0035ccd9` includes current main `81f8040c`, preserving its NPC
+path and declared-house-contact services. Exact-build supplied-input graphical
+Kabuto movement/mouse-camera/standing-and-running-jump/recovery/release and fresh
+entry pass twice. Seventeen installed Kabuto and four shared Mecc/Delphi/NPC/
+house controls pass, alongside 1,165 portable tests, strict Clippy and 45 Python
+checks. OWNED_KABUTO.md pins the receipt and inspected recovery capture. Keep
+sustained Windows input, native initialization, combat/feed/growth and the
+existing separate download boundaries explicit. The first-hit and unsupported
+wrapped-caller refusals remain required; no attack is enabled by this merge.
+
+Current owner-facing delivery remains Kabuto movement/camera/jump through the
+common menu with the supplied installation. The source adapter now retains a
+brief configured jump press across zero-step updates, without repeating it on
+substeps; focus/menu loss cancels it. A rebound-key regression covers this host
+input gap. Fresh real Windows menu selection, opening skip, visible Kabuto,
+mouse-camera interaction and menu return succeed on movement build `866f4ccd`.
+Short key taps do not establish sustained Windows walking or jump/landing.
+Retain the separate supplied-input graphical evidence and slow-opening/scenery/
+body-framing limitations. Do not divert this delivery into unrelated native work.
+
+The receipt-checked `tools/play_kabuto.ps1` source launcher takes a build folder,
+user-supplied installation and separate profile. It opens the common menu with
+muted audio and no inherited diagnostic input/replay flags. BUILD.md documents
+the exact Kabuto mission route and configured movement/mouse/jump controls.
+This launch aid does not upgrade the existing rendered supplied-input evidence
+to Windows-device acceptance or change the published preview.
+
+Earlier attack frontier, before the range-decision extension: after actual
+menu-owned navigation accepts its real
+Ripper, a button4 request at source frame1856 reaches the required Flag8 action
+continuation. Two fresh entries preserve that refusal, completed prefix effects,
+quarantined replay and full scope retirement without inventing a completed frame.
+The flagged policy now correctly consumes the raw query identity, separately
+from visual acceptance. A second two-entry control reaches the same explicit
+requirement at frame823 with a genuine raw target and no accepted target or
+selection indication; the former accepted-only adapter incorrectly suppressed it.
+The ordered attack-range selector and sample arithmetic are now ported as CPU
+dependencies, reusing the shared matrix transform: 256 complete original-PC
+sample comparisons and 32 full selectors agree, including 2,144 ordered sample
+inputs. These controls supply already-retained nodes, affine/motion/bounds fields
+and math context; they do not prove ANM cache production or delivered attacks.
+
+The actual Flag8 prefix now draws its side mask from the existing executable
+gameplay stream and invokes that selector with the source actor's shared retained
+ANM cache/epoch, current affine/velocity, target finalization/model rates and the
+common current-pose bounds producer. The raw-only and accepted-target controls
+each pass both fresh entries through this prefix without supplied masks, targets,
+poses or rates. That prefix's former `Flag8RangeDecision` boundary is now
+extended through the actual local-resource dimensions, wide threshold and typed
+target/action stores. Raw-only and visually accepted requests outside melee
+range complete normally, then release ten frames and retire cleanly. A held
+request with closer movement selects its real definition39/clip114 at frame2052
+on both fresh entries, commits the ANM and retains the actual target. The next
+tick explicitly refuses the still-unported following caller with target
+relationships; replay preserves its completed effects and stays quarantined.
+Three supplied-command CPU/ECS controls establish these paths, not GPU pixels,
+Windows input, a successful hit or delivered combat. The parent threshold and
+side flags separately agree with 384 original-PC contexts on supplied bounds,
+selector outputs and scratch, including primary/animation resource selection.
+The installed ANM control checks 61 nodes, unchanged epochs and 55 changed-epoch
+matrices; 1,024 varied-seed original-PC mask-prefix contexts match. TLS state is
+supplied in that native control; complete CRT startup is not established.
+
+The reached following caller's pending-target sampler is now connected to the
+actual retained target, ANM clocks, shared cache/epoch, fields and world bounds.
+Both fresh close-attack controls reach the explicit missing hit-consumer boundary
+at frame2123, after the real frame2052 selection. One hundred complete original-PC
+calls agree with 881 ordered samples and 33 triggers on supplied retained cache-
+hit nodes/fields. This is a CPU/ECS dependency, not ordinary attack availability.
+
+Next acquire the selected animation's actual hit consumer. The existing typed charge
+target is authoritative, including its reaction-class reader; normalized pointer
+storage must not make it appear absent. Keep explicit hit and unsupported wrapped-
+caller refusals until their required consumers are acquired. Local resource dimensions stay separate from
+world sample bounds. Preserve same-epoch cache reuse; never
+substitute missing nodes, fresh poses or default actor velocities. Other target
+families without owned finalization/motion remain explicit boundaries. Ordinary
+attack input remains disabled and the full gameplay objective stays open.
 
 Current movement dependency: actual menu-owned Rippers exposed an incorrect
 target adapter (actor class/personality were used in place of state/category).

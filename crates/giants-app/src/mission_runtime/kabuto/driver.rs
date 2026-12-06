@@ -39,8 +39,13 @@ pub(super) struct Frame<'a> {
     pub slow_areas: &'a [giants_game::object_time::SlowArea],
     pub sensitivity: f32,
     pub global_request: bool,
+    pub hit_context: &'a Result<giants_game::hit_routing::Context, String>,
+    pub receiver: &'a mut giants_game::kabuto_hit::Receiver<'a>,
 }
 impl Driver {
+    pub(super) fn number(&self) -> u64 {
+        self.number
+    }
     pub(super) fn landing_effects_initialized(&self) -> bool {
         self.landing_impacts.is_some() && self.failure.is_none()
     }
@@ -196,6 +201,7 @@ impl Driver {
             global_request: frame.global_request,
             protocol_error: None,
             sound,
+            receiver: frame.receiver,
         };
         factory.advance_resources(session, owner, number, &mut services)?;
         let ray = camera.query_ray(session, services.world)?;
@@ -248,6 +254,8 @@ impl Driver {
                         parameters: factory.contact_impact_parameters()?,
                         resources: plan.resources(),
                         epoch: stamp,
+                        random,
+                        hit_context: frame.hit_context,
                     },
                 )?;
                 match policy.next {
@@ -275,13 +283,27 @@ impl Driver {
         };
         let continuation = if continuation == kabuto_action_select::Continuation::HeldReferences {
             factory.advance_captured_held_references(session, owner, number, &mut services)?;
-            factory.continue_held_actions_with_idle(
+            let policy = std::cell::RefCell::new(services::Policy {
+                services: &mut services,
+                effects: &mut self.landing_impacts,
+                parameters: factory.contact_impact_parameters()?,
+                resources: plan.resources(),
+                epoch: stamp,
+                random,
+                hit_context: frame.hit_context,
+            });
+            factory.continue_held_actions_with_hit(
                 session,
                 owner,
                 number,
                 &mut |session, owner, request| {
-                    services::idle(&mut services, random, terrain, session, owner, request)
+                    let mut policy = policy.borrow_mut();
+                    let services::Policy {
+                        services, random, ..
+                    } = &mut *policy;
+                    services::idle(services, random, terrain, session, owner, request)
                 },
+                &mut |session, view| policy.borrow_mut().pending_hit(session, view),
             )?
         } else {
             continuation
@@ -628,6 +650,8 @@ mod tests {
                             slow_areas: &[],
                             sensitivity: 1.,
                             global_request: false,
+                            hit_context: &Err("standalone source control has no process guard owner".into()),
+                            receiver: &mut |_,_,_,_,_|Err("standalone source control has no hit recipient".into()),
                         },
                         &mut random,
                         &mut stamp,
@@ -643,7 +667,7 @@ mod tests {
                     assert!(factory.captured_completed_frame(&session,owner,step).is_err());
                     let before_retry = (random.0, stamp.0, camera.output.view, driver.number);
                     let replay = driver.advance(&factory,&mut session,owner,&plan,&asset.terrain,&mut world,&mut camera,
-                        Frame { commands:[0;8],seconds:1./120.,areas:&[],slow_areas:&[],sensitivity:1.,global_request:false },
+                        Frame { commands:[0;8],seconds:1./120.,areas:&[],slow_areas:&[],sensitivity:1.,global_request:false,hit_context:&Err("standalone source control has no process guard owner".into()),receiver:&mut |_,_,_,_,_|Err("standalone source control has no hit recipient".into()) },
                         &mut random,&mut stamp,&mut sound,&mut monitored).err().expect("quarantined frame must refuse");
                     assert!(replay.starts_with("Kabuto source driver quarantined:"));
                     assert_eq!((random.0,stamp.0,camera.output.view,driver.number),before_retry);

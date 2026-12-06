@@ -17,7 +17,9 @@ pub struct Player {
     pub state: u32,
     pub control: u32,
     pub position: [f32; 3],
-    pub motion: [f32; 2],
+    /// Only the retained moving-Mecc branch reads these payload rates. Other
+    /// actual player states require no invented Mecc payload/provider.
+    pub motion: Option<[f32; 2]>,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct State {
@@ -102,9 +104,12 @@ pub(crate) fn retained_prefix(
         ])
         .all(f32::is_finite)
         || !context.delta.is_finite()
-        || context
-            .player
-            .is_some_and(|p| !p.position.into_iter().chain(p.motion).all(f32::is_finite))
+        || context.player.is_some_and(|p| {
+            !p.position
+                .into_iter()
+                .chain(p.motion.into_iter().flatten())
+                .all(f32::is_finite)
+        })
     {
         return Err("non-finite state23 entry input");
     }
@@ -113,7 +118,10 @@ pub(crate) fn retained_prefix(
     output.retained_timer = if remaining < 0. { 0. } else { remaining as f32 };
     match context.player {
         Some(p) if p.state == 2 && p.control & 0x0200_0000 != 0 => {
-            if p.motion.into_iter().any(|v| v != 0.) {
+            let motion = p
+                .motion
+                .ok_or("moving Mecc retention requires its actual model rates")?;
+            if motion.into_iter().any(|v| v != 0.) {
                 let delta = std::array::from_fn::<_, 3, _>(|i| {
                     f64::from(output.position[i]) - f64::from(p.position[i])
                 });
@@ -160,6 +168,37 @@ pub fn plan(state: State, context: Context) -> Result<Plan, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn actual_non_mecc_player_needs_no_mecc_rates_but_moving_mecc_does() {
+        let mut source = state();
+        source.retained_timer = 3.;
+        let mut ctx = Context {
+            player: Some(Player {
+                state: 1,
+                control: 0x0200_0000,
+                position: [0.; 3],
+                motion: None,
+            }),
+            ..context()
+        };
+        assert_eq!(
+            retained_prefix(source, ctx)
+                .unwrap()
+                .unwrap()
+                .retained_timer,
+            0.
+        );
+        ctx.player.as_mut().unwrap().state = 2;
+        assert!(retained_prefix(source, ctx).is_err());
+        ctx.player.as_mut().unwrap().control = 0;
+        assert_eq!(
+            retained_prefix(source, ctx)
+                .unwrap()
+                .unwrap()
+                .retained_timer,
+            0.
+        );
+    }
     fn state() -> State {
         State {
             class: 73,
@@ -244,7 +283,7 @@ mod tests {
                     state: 2,
                     control: 0x0200_0000,
                     position: [0., 0., z],
-                    motion: [1., 0.],
+                    motion: Some([1., 0.]),
                 }),
                 ..context()
             };

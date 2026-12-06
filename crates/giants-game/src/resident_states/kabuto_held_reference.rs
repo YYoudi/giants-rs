@@ -228,6 +228,22 @@ impl Session {
         number: u64,
         services: &mut crate::kabuto_idle_continuation::Services<'_>,
     ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        self.continue_kabuto_held_actions_with_hit(
+            owner,
+            resources,
+            number,
+            services,
+            &mut |_, _| Err("Kabuto pending target hit consumer not connected".into()),
+        )
+    }
+    pub(crate) fn continue_kabuto_held_actions_with_hit(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        services: &mut crate::kabuto_idle_continuation::Services<'_>,
+        hit: &mut crate::kabuto_hit::PendingServices<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
         use crate::{kabuto_action_select as select, kabuto_idle_continuation as idle};
         self.check_kabuto_reference_owner(owner, resources, number)?;
         let g = self.kabuto_group(owner).unwrap();
@@ -275,36 +291,98 @@ impl Session {
                         || refs.held.into_iter().any(|id| id.is_some())
                         || word(p, 8) != 0
                         || word(p, 0x5c) != 0
-                        || g.charge.target.is_some()
                     {
                         return Err(
                             "Kabuto following caller with target relationships not acquired".into(),
                         );
                     }
-                    let cache = g
-                        .cold_animation_cache
-                        .as_ref()
-                        .filter(|c| Arc::ptr_eq(c.specification(), &resources.specification))
-                        .ok_or("Kabuto idle definition owner absent or foreign")?;
-                    idle::advance(
-                        &mut scratch,
-                        idle::Input {
-                            previous_slot: captured.slot,
-                            previous_definition: captured.previous_selection as i32,
-                            earlier_behavior: captured.initial_mode,
-                            wrapped: captured.wrapped,
-                            channel_flags: a.construction_fields.as_ref().unwrap().channels[0][8],
-                            activity: captured.activity,
-                            delay: f32::from_bits(word(p, 4)),
-                        },
-                        |index| {
-                            cache
-                                .entries()
-                                .get(index as usize)
-                                .map(|e| (u32::from(e.definition.animation), e.definition.flags))
-                                .ok_or("Kabuto following definition outside acquired cache".into())
-                        },
-                    )?
+                    if self.kabuto_action_target(owner)?.is_some() {
+                        let trigger = self.sample_kabuto_pending_target(
+                            owner,
+                            resources,
+                            number,
+                            |session, target| match services(
+                                session,
+                                owner,
+                                idle::Request::TargetBounds(target),
+                            )? {
+                                idle::Response::Bounds(b) => {
+                                    Ok(crate::kabuto_reference_target::Bounds {
+                                        lower: b[..3].try_into().unwrap(),
+                                        upper: b[3..].try_into().unwrap(),
+                                    })
+                                }
+                                _ => Err("Kabuto pending target bounds response absent".into()),
+                            },
+                        )?;
+                        if trigger {
+                            let pending = self
+                                .kabuto_pending_observation(owner)
+                                .ok_or("Kabuto hit requires its completed current sample")?;
+                            hit(self, pending)?;
+                            self.check_kabuto_reference_owner(owner, resources, number)?;
+                            // A completed recipient may already have retired
+                            // and cleared its incoming relationship. Never
+                            // require a dead recipient to remain resident.
+                            if self
+                                .kabuto_group(owner)
+                                .unwrap()
+                                .charge
+                                .target
+                                .is_some_and(|target| target != pending.target)
+                            {
+                                return Err(
+                                    "Kabuto hit consumer changed the canonical pending target"
+                                        .into(),
+                                );
+                            }
+                            self.residents
+                                .get_mut(&owner.serial)
+                                .unwrap()
+                                .kabuto_group
+                                .as_mut()
+                                .unwrap()
+                                .charge
+                                .target = None;
+                        }
+                        if captured.wrapped {
+                            return Err(
+                                "Kabuto pending target wrapped caller continuation not acquired"
+                                    .into(),
+                            );
+                        }
+                        idle::Exit::Selection(select::Next::CheckSelection)
+                    } else {
+                        let cache = g
+                            .cold_animation_cache
+                            .as_ref()
+                            .filter(|c| Arc::ptr_eq(c.specification(), &resources.specification))
+                            .ok_or("Kabuto idle definition owner absent or foreign")?;
+                        idle::advance(
+                            &mut scratch,
+                            idle::Input {
+                                previous_slot: captured.slot,
+                                previous_definition: captured.previous_selection as i32,
+                                earlier_behavior: captured.initial_mode,
+                                wrapped: captured.wrapped,
+                                channel_flags: a.construction_fields.as_ref().unwrap().channels[0]
+                                    [8],
+                                activity: captured.activity,
+                                delay: f32::from_bits(word(p, 4)),
+                            },
+                            |index| {
+                                cache
+                                    .entries()
+                                    .get(index as usize)
+                                    .map(|e| {
+                                        (u32::from(e.definition.animation), e.definition.flags)
+                                    })
+                                    .ok_or(
+                                        "Kabuto following definition outside acquired cache".into(),
+                                    )
+                            },
+                        )?
+                    }
                 }
             };
             match exit {

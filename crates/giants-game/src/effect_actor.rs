@@ -59,6 +59,8 @@ pub struct Configured<K> {
     pub(crate) forward_only: bool,
     pub(crate) particle_contact: bool,
     pub(crate) mixed_draw: bool,
+    pub(crate) angular_velocity: Option<[f32; 3]>,
+    pub(crate) fixed_emission: Option<crate::ripper_death_piece::Fixed>,
 }
 fn object_values<const N: usize>(
     object: &[giants_formats::effect_program::Record],
@@ -191,7 +193,7 @@ impl<K> Initial<K> {
         self.matrix = matrix;
         Ok(())
     }
-    fn timed(
+    pub(crate) fn timed(
         mut self,
         configuration: crate::effect_visual::Configuration,
         source: Arc<giants_formats::effect_image::Image>,
@@ -225,6 +227,8 @@ impl<K> Initial<K> {
             forward_only: false,
             particle_contact: false,
             mixed_draw: false,
+            angular_velocity: None,
+            fixed_emission: None,
         })
     }
     /// A view of the actual owned payload, never a second physical allocation.
@@ -739,9 +743,14 @@ impl Template {
                 .iter()
                 .zip(&program.records)
                 .any(|(a, b)| a.offset != b.offset || a.opcode != b.opcode || a.bytes != b.bytes)
-            || actual.records.iter().map(|r| r.opcode).collect::<Vec<_>>()
-                != [3, 6, 0x1c, 0x0e, 0x12, 5, 0x13, 0x19, 7, 2]
         {
+            return Err("immediate particle program differs from active image".into());
+        }
+        let ops = actual.records.iter().map(|r| r.opcode).collect::<Vec<_>>();
+        if ops == [3, 6, 0x11, 4, 0x37, 7, 2] {
+            return self.immediate_ripper_spray(origin, context, &actual.records, random);
+        }
+        if ops != [3, 6, 0x1c, 0x0e, 0x12, 5, 0x13, 0x19, 7, 2] {
             return Err("immediate particle outside acquired complete source frame".into());
         }
         let initial = self.immediate_positioned(origin, context)?;
@@ -783,6 +792,50 @@ impl Template {
         configured.mixed_draw = true;
         Ok(configured)
     }
+    /// Complete acquired death-spray child. No emitter is requested by this
+    /// frame; the preceding head/arm children still require their real emitters.
+    fn immediate_ripper_spray<K: Copy>(
+        &self,
+        origin: Id,
+        context: &Context<K>,
+        records: &[giants_formats::effect_program::Record],
+        random: &mut crate::audio_parameters::Random,
+    ) -> Result<Configured<K>, String> {
+        let initial = self.immediate_positioned(origin, context)?;
+        let speed = object_values::<1>(records, 2)?[0];
+        let life = object_values::<3>(records, 3)?;
+        let ranges = object_values::<4>(records, 4)?;
+        let mut staged = *random;
+        let size = [
+            crate::timed_effect::sample(&mut staged.0, [ranges[0], ranges[1]]),
+            crate::timed_effect::sample(&mut staged.0, [ranges[2], ranges[3]]),
+        ];
+        let mut actor = initial.actor;
+        actor.fields.control_flags |= 0x80;
+        actor.seed.storage.data_mut().unwrap()[0x1c..0x20].copy_from_slice(&speed.to_le_bytes());
+        actor.size(size, false)?;
+        if size[0] != size[1] {
+            actor.fields.control_flags |= 0x100000;
+        }
+        let visual = crate::effect_visual::Configuration {
+            lifetime: life[0],
+            fade_in: life[1],
+            fade_out_start: life[2],
+            start_size: size[0],
+            end_size: size[1],
+        };
+        let mut configured = actor.timed(visual, context.source_image())?;
+        configured.visual = crate::effect_visual::Visual::with_size_curve(
+            visual,
+            crate::effect_visual::SizeCurve::EaseOut,
+        )?;
+        configured.immediate = Some(initial.binding);
+        configured.forward_only = true;
+        configured.mixed_draw = true;
+        *random = staged;
+        Ok(configured)
+    }
+
     /// One acquired source3 root, including an intentionally hidden carrier.
     /// Children remain mandatory work for the composing VM; this creates only
     /// the parent prefix and never consumes the shared context or advances waits.
@@ -796,6 +849,37 @@ impl Template {
     ) -> Result<Configured<K>, String> {
         let (object, image) = self.checked_positioned_object(context, offset)?;
         let ops = object.iter().map(|r| r.opcode).collect::<Vec<_>>();
+        if ops == [3, 6, 0x1c, 4, 0x0e, 7] {
+            let mut initial = self.initial(
+                origin,
+                Placement::Position(context.position().unwrap()),
+                context.flags(),
+                false,
+            )?;
+            let range = object_values::<2>(&object, 2)?;
+            let life = object_values::<3>(&object, 3)?;
+            let mass = object_values::<1>(&object, 4)?[0];
+            let mut staged = *random;
+            let size = crate::timed_effect::sample(&mut staged.0, range);
+            initial.size([size; 2], false)?;
+            initial.fields.object_flags &= !0x10;
+            initial.fields.control_flags |= 0x80;
+            initial.seed.storage.data_mut().unwrap()[0xa4..0xa8]
+                .copy_from_slice(&mass.to_le_bytes());
+            let mut configured = initial.timed(
+                crate::effect_visual::Configuration {
+                    lifetime: life[0],
+                    fade_in: life[1],
+                    fade_out_start: life[2],
+                    start_size: size,
+                    end_size: size,
+                },
+                image,
+            )?;
+            configured.mixed_draw = true;
+            *random = staged;
+            return Ok(configured);
+        }
         if ops == [3, 6, 8, 0x46, 0x40, 4, 7] {
             return self.scrolling_vertical_object(origin, context, offset);
         }
@@ -832,6 +916,8 @@ impl Template {
                 forward_only: false,
                 particle_contact: false,
                 mixed_draw: true,
+                angular_velocity: None,
+                fixed_emission: None,
             });
         }
         let fixed = ops == [3, 6, 0x17, 8, 4, 7];
@@ -1220,6 +1306,157 @@ impl Template {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "Requires GIANTS_NPC_ROOT and private GIANTS_RIPPER_TRAIL_CONTROLS; original named/null/active selected trail constructor fields and RNG, supplied point, no native world/GPU"]
+    fn installed_death_trail_constructor_matches_original() {
+        use crate::attached_effect_context::{Creation, Pool};
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+        let resources = SceneResources::load(&root, "w_Story2.bin", "English").unwrap();
+        let controls =
+            std::fs::read_to_string(std::env::var_os("GIANTS_RIPPER_TRAIL_CONTROLS").unwrap())
+                .unwrap();
+        let mut count = 0;
+        for line in controls.lines() {
+            let words = line.split_whitespace().collect::<Vec<_>>();
+            let expected = words[1..]
+                .iter()
+                .map(|s| u32::from_str_radix(s, 16).unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(expected.len(), 26);
+            let mut random = crate::audio_parameters::Random(expected[0]);
+            let mut pool = Pool::<u32>::from_active_resources(134, &resources);
+            let (Creation::Prepared(id), _) = pool
+                .prepare_positional_invariant(words[0], [1.25, -2.5, 3.75], &mut random)
+                .unwrap()
+            else {
+                panic!("source trail absent")
+            };
+            assert_eq!(random.0, expected[1]);
+            let owned = crate::timed_effect_object::Timed::mixed_root_object(
+                &resources,
+                id,
+                pool.get(id).unwrap(),
+                0,
+                &mut random,
+            )
+            .unwrap();
+            let f = &owned.initial.fields;
+            let data = owned.initial.seed.storage.data().unwrap();
+            let mut actual = vec![
+                f.class as u32,
+                f.object_flags,
+                f.response_flags,
+                f.control_flags,
+                owned.initial.render_flags,
+                f.scale.to_bits(),
+            ];
+            actual.extend(f.position.into_iter().chain(f.angles).map(f32::to_bits));
+            actual.extend(
+                [4, 8, 0x10, 0x14, 0x1c, 0x30, 0x34, 0x38, 0xa4, 0xac, 0xb0]
+                    .map(|at| u32::from_le_bytes(data[at..at + 4].try_into().unwrap())),
+            );
+            assert_eq!(actual, expected[3..], "{} case {count}", words[0]);
+            assert_eq!(random.0, expected[2]);
+            count += 1;
+        }
+        assert_eq!(count, 8);
+    }
+    #[test]
+    #[ignore = "Requires GIANTS_NPC_ROOT and private GIANTS_RIPPER_SPRAY_CONTROLS; original active constructor header/payload/RNG, supplied parent boundary, no callbacks or graphics"]
+    fn installed_death_spray_constructor_matches_original_without_skipping_other_children() {
+        use crate::attached_effect_context::{Creation, Immediate, ImmediateInput, Pool};
+        let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+        let resources = SceneResources::load(&root, "w_Story2.bin", "English").unwrap();
+        let controls =
+            std::fs::read_to_string(std::env::var_os("GIANTS_RIPPER_SPRAY_CONTROLS").unwrap())
+                .unwrap();
+        let mut cases = 0;
+        for line in controls.lines() {
+            let words = line.split_whitespace().collect::<Vec<_>>();
+            assert_eq!(words.len(), 27);
+            let expected = words[1..]
+                .iter()
+                .map(|s| u32::from_str_radix(s, 16).unwrap())
+                .collect::<Vec<_>>();
+            let mut pool = Pool::from_active_resources(133, &resources);
+            let mut random = crate::audio_parameters::Random(expected[0]);
+            let image = resources
+                .classes
+                .models
+                .effects
+                .last()
+                .unwrap()
+                .image
+                .clone();
+            let offset = image.find(words[0]).unwrap().1.offset;
+            // Supplied already-constructed parent boundary, not a complete
+            // death graph. Earlier head/arm consumers remain mandatory.
+            let (Creation::Prepared(context), _) = pool
+                .prepare_immediate_offset_invariant(
+                    offset,
+                    ImmediateInput {
+                        binding: Immediate {
+                            parent: 17u32,
+                            reference: 0,
+                            own_reference: 0,
+                        },
+                        position: [1.25, -2.5, 3.75],
+                        object_flags: 0x40010030,
+                        render_flags: 0x10000,
+                    },
+                    &mut random,
+                )
+                .unwrap()
+            else {
+                panic!("source spray context absent")
+            };
+            assert_eq!(random.0, expected[1]);
+            let before = random;
+            let template = Template::load(&resources, 915).unwrap();
+            let configured = template
+                .immediate_particle_object(context, pool.get(context).unwrap(), &mut random)
+                .unwrap();
+            let f = &configured.initial.fields;
+            let data = configured.initial.seed.storage.data().unwrap();
+            let mut actual = vec![
+                f.class as u32,
+                f.object_flags,
+                f.response_flags,
+                f.control_flags,
+                configured.initial.render_flags,
+                f.scale.to_bits(),
+            ];
+            actual.extend(f.position.into_iter().chain(f.angles).map(f32::to_bits));
+            actual.extend(
+                [4, 8, 0x10, 0x14, 0x1c, 0x30, 0x34, 0x38, 0xa4, 0xac, 0xb0]
+                    .map(|at| u32::from_le_bytes(data[at..at + 4].try_into().unwrap())),
+            );
+            assert_eq!(actual, expected[3..], "{} case {cases}", words[0]);
+            assert_eq!(random.0, expected[2]);
+            assert!(configured.forward_only);
+            assert!(!configured.particle_contact);
+            assert!(configured.immediate.is_some());
+            assert_eq!(
+                configured.visual.size_curve(),
+                crate::effect_visual::SizeCurve::EaseOut
+            );
+            // The ordinary typed owner must admit this exact construction;
+            // this does not execute its later callback or resolve a parent.
+            let mut replay = before;
+            let owned = crate::timed_effect_object::Timed::immediate_particle_object(
+                &resources,
+                context,
+                pool.get(context).unwrap(),
+                &mut replay,
+            )
+            .unwrap();
+            assert_eq!(owned.initial.fields.class, 915);
+            assert_eq!(replay.0, random.0);
+            cases += 1;
+        }
+        assert_eq!(cases, 8);
+    }
+
     #[test]
     #[ignore = "requires GIANTS_NPC_ROOT; actual death root/child constructor resources with supplied selection, position and angle; no active FX graph, placement or GPU"]
     fn source_death_angle_basis_is_payload_inheritance_not_birth_rotation() {

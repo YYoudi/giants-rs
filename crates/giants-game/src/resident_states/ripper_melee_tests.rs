@@ -3,6 +3,35 @@
 fn canonical_melee_fixture(session: &mut Session) -> (Id, Id, Random) {
     canonical_melee_fixture_for_class(session, 230)
 }
+#[test]
+fn projectile_parent_requires_current_owned_world_lock_and_retains_marked_parent_until_release() {
+    let mut session = Session::new(1981);
+    let (source, target, _) = canonical_melee_fixture(&mut session);
+    assert_eq!(session.enemy_projectile_scene_parent(target).unwrap(), None);
+    session.residents.get_mut(&source.serial).unwrap().ripper_primary_epoch = 1;
+    let actor = session.residents.get_mut(&target.serial).unwrap();
+    actor.presentation_parent = Some(source);
+    assert!(session.enemy_projectile_scene_parent(target).is_err());
+    let held = ripper_held::Owned::fixture(source, 1, 1);
+    session.residents.get_mut(&target.serial).unwrap().ripper_held = Some(held);
+    assert!(session.enemy_projectile_scene_parent(target).is_err());
+    // Supplied lock cache, not a native pose-producer claim. The ordinary
+    // rendered encounter must exercise that producer before a delivery claim.
+    let cache = crate::actor_affine::Cache {
+        flags: 1,
+        matrix: [1., 0., 0., 8., 0., 1., 0., 10., 0., 0., 1., 4., 0., 0., 0., 1.],
+    };
+    session.residents.get_mut(&target.serial).unwrap().ripper_held = Some(held.fixture_lock(1, cache));
+    assert_eq!(session.enemy_projectile_scene_parent(target).unwrap(), Some(source));
+    session.residents.get_mut(&source.serial).unwrap().construction_fields.as_mut().unwrap().object_flags |= 0x8000;
+    assert_eq!(session.enemy_projectile_scene_parent(target).unwrap(), Some(source));
+    session.residents.get_mut(&target.serial).unwrap().controlled_motion.as_mut().unwrap().step = 2;
+    assert!(session.enemy_projectile_scene_parent(target).is_err());
+    session.residents.get_mut(&target.serial).unwrap().controlled_motion.as_mut().unwrap().step = 1;
+    session.residents.get_mut(&target.serial).unwrap().presentation_parent = None;
+    assert!(session.enemy_projectile_scene_parent(target).is_err());
+    assert!(session.enemy_projectile_scene_parent(Id { ticket: 1982, serial: target.serial }).is_err());
+}
 fn canonical_melee_fixture_for_class(session: &mut Session, class: i32) -> (Id, Id, Random) {
     let (_, target, random) = controlled_fixture(session);
     let source = fixture_actor(session, class, 23);
@@ -354,6 +383,44 @@ fn canonical_classic_melee_reaches_shared_receiver_after_orbit_and_retains_refus
             );
         }
         assert!(session.enemy_projectile(source).is_none());
+    }
+}
+#[test]
+fn canonical_kind3_hurts_owned_held_mecc_without_detaching_and_keeps_shared_recoil() {
+    for class in [73, 230] {
+        let mut baseline = Session::new(1983);
+        let (source, target, mut random) = canonical_melee_fixture_for_class(&mut baseline, class);
+        let mut host = CanonicalMeleeHost { local: Some(local_melee_state(&baseline, target)), ..Default::default() };
+        run_canonical_melee(&mut baseline, source, target, &mut random, &mut host).unwrap();
+        let expected = host.local.unwrap();
+        for preceding in [false, true] {
+            let mut session = Session::new(1983);
+            let (source, target, mut random) = canonical_melee_fixture_for_class(&mut session, class);
+            let parent = fixture_actor(&mut session, 230, 23);
+            session.residents.get_mut(&parent.serial).unwrap().ripper_primary_epoch = 1;
+            let cache = crate::actor_affine::Cache {
+                flags: 1,
+                matrix: [1., 0., 0., 8., 0., 1., 0., 10., 0., 0., 1., 4., 0., 0., 0., 1.],
+            };
+            // Supplied lock boundary, not a native hold/pose-constructor proof.
+            let held = ripper_held::Owned::fixture(parent, 1, 0)
+                .fixture_lock(u64::from(!preceding), cache);
+            let actor = session.residents.get_mut(&target.serial).unwrap();
+            actor.presentation_parent = Some(parent);
+            actor.ripper_held = Some(held);
+            if preceding {
+                actor.controlled_motion.as_mut().unwrap().frame.before = [8., 10., 4.];
+            }
+            let before = local_melee_state(&session, target);
+            let mut host = CanonicalMeleeHost { local: Some(before), ..Default::default() };
+            let outcome = run_canonical_melee(&mut session, source, target, &mut random, &mut host);
+            assert!(outcome.is_ok(), "{class} preceding={preceding}: {outcome:?}");
+            assert_eq!(host.local.unwrap().health.damage, before.health.damage + 35.);
+            assert!(host.local.unwrap().same_bits(expected));
+            assert_eq!(session.get(target).unwrap().presentation_parent, Some(parent));
+            assert_eq!(session.ripper_held_player(target), Some(parent));
+            assert!(run_canonical_melee(&mut session, source, target, &mut random, &mut host).is_err());
+        }
     }
 }
 fn local_melee_state(session: &Session, target: Id) -> crate::controlled_mecc::HitState {

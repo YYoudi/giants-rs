@@ -60,7 +60,9 @@ pub use house_targets::Publication as HouseTargetPublication;
 pub use ripper_path::SourcePath as RipperSourcePath;
 mod ripper_damage;
 mod ripper_health_drop;
-pub use ripper_damage::{PartialPistolContact, PartialPistolDeathServices, PartialPistolServices};
+pub use ripper_damage::{
+    PartialPistolContact, PartialPistolDeathServices, PartialPistolServices, RipperDeathServices,
+};
 mod ripper_melee;
 pub use ripper_melee::Services as RipperMeleeServices;
 mod ripper_contacts;
@@ -500,6 +502,13 @@ pub struct Resident {
     /// Acquired cold generic constructor clears both header relationships.
     /// Registration and unrelated type changes do not supply this proof.
     mecc_hit_relations_cleared: bool,
+    /// Actual class1 cold constructor clears the source-owner header link.
+    /// Distinct from attachment/presentation parents. Future writers must
+    /// invalidate this projection rather than treating an absent link as zero.
+    kabuto_hit_owner_cleared: bool,
+    /// Acquired cold class1 header damage, independent of its state payload.
+    /// Registration supplies no value; no live Kabuto hurt writer is implied.
+    kabuto_damage: Option<f32>,
     mecc_death: Option<mecc_death::Attempt>,
     /// Generic header damage retained from acquired state0/state48 construction.
     /// Historical private name: state0_damage. Registration supplies no value;
@@ -788,6 +797,8 @@ impl Session {
                 ripper_retirement: Default::default(),
                 mecc_special: None,
                 mecc_hit_relations_cleared: false,
+                kabuto_hit_owner_cleared: false,
+                kabuto_damage: None,
                 mecc_death: None,
                 delphi_special: None,
                 delphi_copy_source: None,
@@ -2713,6 +2724,19 @@ impl Session {
                 health.limit,
                 actor.presentation_parent.is_some(),
             )
+        } else if actor.class == 1 && actor.seed.storage.state() == 1 {
+            let damage = actor
+                .kabuto_damage
+                .ok_or("Kabuto header damage owner absent")?;
+            let limit = f32::from_bits(fields.configuration[12]);
+            if !damage.is_finite() || !limit.is_finite() || limit <= 0. {
+                return Err("Kabuto perception health outside actual finite header profile".into());
+            }
+            (
+                damage,
+                limit,
+                actor.presentation_parent.is_some() || actor.attachment.is_some(),
+            )
         } else {
             let combat = self.state23_snapshot(id)?;
             (
@@ -2828,6 +2852,16 @@ impl Session {
         {
             return Err("initial primary requires a fresh admitted owned class73/230 frame".into());
         }
+        self.ripper_primary_constructor_state(id)
+    }
+    fn ripper_primary_constructor_state<E>(
+        &self,
+        id: Id,
+    ) -> Result<crate::ripper_primary_turn::State<Id, E>, String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        if actor.state23_combat.is_some() || actor.surface_link.is_some() {
+            return Err("primary constructor fields already changed by live callbacks".into());
+        }
         let combat = self.state23_snapshot(id)?;
         let f = actor
             .construction_fields
@@ -2935,6 +2969,27 @@ impl Session {
             return Err("resident primary already prepared".into());
         }
         let state = self.initial_ripper_primary(id)?;
+        self.residents.get_mut(&id.serial).unwrap().ripper_primary =
+            Some(crate::ripper_primary_turn::Machine::new(state));
+        Ok(())
+    }
+    /// Preserve real constructor-owned primary fields before a damage callback.
+    /// This begins no history, motion, primary, animation or world frame.
+    pub fn prepare_cold_ripper_primary(&mut self, id: Id) -> Result<(), String> {
+        let actor = self.ordinary_frame_actor(id)?;
+        let motion = self.actor_motion(id)?;
+        if actor.ripper_primary.is_some()
+            || actor.ripper_primary_epoch != 0
+            || motion.awaiting_motion()
+            || motion.commands() != [0; 8]
+            || motion.rates() != [0.; 4]
+            || motion.previous_rates() != [0.; 4]
+            || motion.look_pitch() != 0.
+            || self.actor_finalization(id)?.phase() != crate::resident_finalization::Phase::Idle
+        {
+            return Err("cold primary requires unchanged acquired constructor owners".into());
+        }
+        let state = self.ripper_primary_constructor_state(id)?;
         self.residents.get_mut(&id.serial).unwrap().ripper_primary =
             Some(crate::ripper_primary_turn::Machine::new(state));
         Ok(())
@@ -8689,28 +8744,53 @@ impl Session {
                         .construction_fields
                         .as_ref()
                         .ok_or("projectile scene actor fields absent")?;
-                    let parent = resident
-                        .attachment
-                        .map(|a| {
+                    let parent = session
+                        .enemy_projectile_scene_parent(actor)?
+                        .map(|parent| {
                             scene
                                 .keys
-                                .get(&Target::Actor(a.parent))
+                                .get(&Target::Actor(parent))
                                 .copied()
                                 .ok_or("projectile scene actor parent absent")
                         })
                         .transpose()?
                         .unwrap_or(0);
-                    if resident.presentation_parent.is_some()
-                        || parent != object.parent
+                    if parent != object.parent
                         || fields.object_flags != object.active
                         || fields.configuration[14] != object.personality
                     {
-                        return Err("projectile scene actor fields or parent changed".into());
+                        return Err(format!(
+                            "projectile scene actor fields or parent changed: actor={actor:?} class={} parent={parent}/{} active={:#x}/{:#x} personality={:#x}/{:#x} presentation_parent={:?}",
+                            resident.class,
+                            object.parent,
+                            fields.object_flags,
+                            object.active,
+                            fields.configuration[14],
+                            object.personality,
+                            resident.presentation_parent,
+                        ));
                     }
                 }
             }
             Ok((u32::MAX, owner, scene.objects, scene.identities))
         })
+    }
+    /// Project the real parent into the query-local scene. A held Mecc must have
+    /// the actual current world-lock affine; an arbitrary presentation link is
+    /// not a collision binding. Unknown, stale and dual parent owners refuse.
+    pub fn enemy_projectile_scene_parent(&self, id: Id) -> Result<Option<Id>, String> {
+        let actor = self.get(id).ok_or("projectile scene parent actor absent")?;
+        if actor.presentation_parent.is_some() {
+            if actor.class != 2 || actor.attachment.is_some() {
+                return Err("projectile scene parent requires its acquired held Mecc owner".into());
+            }
+            self.current_ripper_held_affine(id)?;
+            return Ok(actor.presentation_parent);
+        }
+        if self.ripper_held_player(id).is_some() {
+            return Err("projectile scene active hold has no actual parent".into());
+        }
+        Ok(actor.attachment.map(|a| a.parent))
     }
     fn advance_enemy_projectile_query(
         &mut self,
@@ -10127,6 +10207,18 @@ impl Session {
             .mesh_contacts = Some(result.clone());
         Ok(result)
     }
+    /// Resolve the common prefix over actual constructed actor/parent fields.
+    /// No recipient, damage, accounting or finalizer is acknowledged here.
+    pub fn hit_route(
+        &self,
+        target: Id,
+        kind: u32,
+        context: crate::hit_routing::Context,
+    ) -> Result<crate::hit_routing::Route<Id>, String> {
+        crate::hit_routing::resolve(self.hit_actor(target)?, kind, context, |id| {
+            self.hit_actor(id)
+        })
+    }
     fn hit_actor(&self, id: Id) -> Result<crate::hit_routing::Actor<Id>, String> {
         let actor = self.get(id).ok_or("hit actor absent or foreign")?;
         let fields = actor
@@ -10543,6 +10635,10 @@ impl Session {
         }
         let actor = staged.residents.get_mut(&id.serial).expect("staged actor");
         actor.acquired_construction = true;
+        if actor.class == 1 && actor.seed.storage.state() == 1 {
+            actor.kabuto_hit_owner_cleared = true;
+            actor.kabuto_damage = Some(0.);
+        }
         if actor.seed.storage.state() == 0 || (actor.class == 53 && actor.seed.storage.state() == 7)
         {
             // Actual pool construction clears this independent header word;
