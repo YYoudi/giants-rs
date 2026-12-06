@@ -4,11 +4,14 @@ use super::*;
 /// Diagnostic world frame of a live dropped health item. The supplied pilot
 /// requests it once; the offscreen capture owner saves it and play continues.
 static HEALTH_FRAME: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+static HEALTH_FRAME_REQUESTED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
 pub(crate) fn request_health_frame() -> bool {
     let mut slot = HEALTH_FRAME.lock().unwrap();
-    if slot.is_some() {
+    if HEALTH_FRAME_REQUESTED.load(std::sync::atomic::Ordering::Relaxed) || slot.is_some() {
         return false;
     }
+    HEALTH_FRAME_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
     match std::env::var_os("GIANTS_MISSION_RIPPER_HEALTH_FRAME") {
         Some(path) => {
             *slot = Some(path.into());
@@ -569,7 +572,7 @@ pub(super) fn input(
             })
         } else if glow {
             snapshot.health_item.is_some_and(|(_, point)| {
-                (point[0] - position[0]).hypot(point[1] - position[1]) < 12.
+                (point[0] - position[0]).hypot(point[1] - position[1]) < 7.
             })
         } else if health {
             // Linger so the queued cue and notice reach their consumers.
@@ -949,7 +952,7 @@ pub(super) fn input(
         let distance = (point[0] - position[0]).hypot(point[1] - position[1]);
         let fuel = state.mission_snapshot().1;
         let damage = snapshot.mecc_damage;
-        if glow && distance < 30. && request_health_frame() {
+        if glow && distance < 9. && request_health_frame() {
             println!(
                 "mission_ripper_health_frame_requested ticket={ticket} step={step} item={item:?} distance={distance} supplied_commands=true forced_pose=false"
             );

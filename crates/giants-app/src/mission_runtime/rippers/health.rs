@@ -30,8 +30,8 @@ struct Primary<'a> {
     scene: Option<&'a enemy_projectile_scene::Scene>,
 }
 impl PrimaryServices for Primary<'_> {
-    /// FUN_00458970 reads only the static terrain block: the acquired static
-    /// height query, never a platform, object or supplied plane.
+    /// The item ground wrapper (PC debug-1.1 0x00458970) reads only the static
+    /// terrain block: the acquired height query, never a platform or plane.
     fn ground(&mut self, _: &Session, _: Id, position: [f32; 3]) -> Result<f32, String> {
         Ok(self.terrain.sample([position[0], position[1]])?.height)
     }
@@ -123,6 +123,9 @@ impl<D: giants_game::actor_retirement::Services> giants_game::actor_retirement::
     }
 }
 
+/// Nearest live dropped item and the first collection, for the supplied pilot.
+pub(in crate::mission_runtime) type Probe = (Option<(Id, [f32; 3])>, Option<(Id, u64)>);
+
 /// Outcome of one item frame for the diagnostic line.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Outcome {
@@ -131,6 +134,19 @@ enum Outcome {
     Ended,
 }
 
+/// Cold owners moved out of the component for one frame.
+struct Owners {
+    factory: Result<giants_game::ripper_health_drop::Factory, String>,
+    definition: Result<PickupDefinition, String>,
+    catalog: Result<giants_formats::gtext::Catalog, String>,
+}
+/// One frame's resolved owners, shared by every item.
+struct Services<'a> {
+    factory: &'a giants_game::ripper_health_drop::Factory,
+    definition: &'a PickupDefinition,
+    catalog: &'a giants_formats::gtext::Catalog,
+    primary: Primary<'a>,
+}
 impl State {
     pub(super) fn advance_health(
         &mut self,
@@ -141,39 +157,27 @@ impl State {
         device: &mut impl combat::Services,
     ) -> Result<(), String> {
         // Move the cold owners out for this frame; nothing else runs meanwhile.
-        let factory = std::mem::replace(&mut self.health_factory, Err(String::new()));
-        let definition = std::mem::replace(&mut self.health_definition, Err(String::new()));
-        let catalog = std::mem::replace(&mut self.notice_catalog, Err(String::new()));
-        let result = self.advance_health_owners(
-            session,
-            frame,
-            random,
-            sounds,
-            device,
-            &factory,
-            &definition,
-            &catalog,
-        );
-        self.health_factory = factory;
-        self.health_definition = definition;
-        self.notice_catalog = catalog;
+        let owners = Owners {
+            factory: std::mem::replace(&mut self.health_factory, Err(String::new())),
+            definition: std::mem::replace(&mut self.health_definition, Err(String::new())),
+            catalog: std::mem::replace(&mut self.notice_catalog, Err(String::new())),
+        };
+        let result = self.advance_health_items(session, frame, random, sounds, device, &owners);
+        self.health_factory = owners.factory;
+        self.health_definition = owners.definition;
+        self.notice_catalog = owners.catalog;
         result
     }
 
-    fn advance_health_owners(
+    fn advance_health_items(
         &mut self,
         session: &mut Session,
         frame: &live::Frame<'_>,
         random: &mut Random,
         sounds: &mut Vec<crate::mission_audio::Event>,
         device: &mut impl combat::Services,
-        factory: &Result<giants_game::ripper_health_drop::Factory, String>,
-        definition: &Result<PickupDefinition, String>,
-        catalog: &Result<giants_formats::gtext::Catalog, String>,
+        owners: &Owners,
     ) -> Result<(), String> {
-        let (Ok(factory), Ok(definition), Ok(catalog)) = (factory, definition, catalog) else {
-            return Ok(());
-        };
         let items: Vec<Id> = session
             .list(0)
             .into_iter()
@@ -182,6 +186,11 @@ impl State {
         if items.is_empty() {
             return Ok(());
         }
+        let (Ok(factory), Ok(definition), Ok(catalog)) =
+            (&owners.factory, &owners.definition, &owners.catalog)
+        else {
+            return Ok(());
+        };
         let terrain = StaticTerrainQuery::new(
             &frame.world.terrain,
             1. / frame.world.terrain.spacing,
@@ -194,9 +203,21 @@ impl State {
                 .zip(session.ripper_health_drop(id))
                 .is_some_and(|(f, d)| f.object_flags & 0x8000 == 0 && f.position[2] > d.floor + 3.)
         });
-        let scene = airborne
-            .then(|| self.health_obstruction_scene(session, frame))
-            .transpose()?;
+        let scene = if airborne {
+            Some(self.health_obstruction_scene(session, frame)?)
+        } else {
+            None
+        };
+        let mut services = Services {
+            factory,
+            definition,
+            catalog,
+            primary: Primary {
+                terrain: &terrain,
+                areas: frame.areas,
+                scene: scene.as_ref(),
+            },
+        };
         for item in items {
             if self.health.failed.contains(&item) {
                 continue;
@@ -207,15 +228,8 @@ impl State {
                 random,
                 sounds,
                 device,
-                factory,
-                definition,
-                catalog,
-                &mut Primary {
-                    terrain: &terrain,
-                    areas: frame.areas,
-                    scene: scene.as_ref(),
-                },
                 item,
+                &mut services,
             );
             match outcome {
                 Ok(Outcome::Live) => {}
@@ -241,6 +255,7 @@ impl State {
         Ok(())
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn advance_health_item(
         &mut self,
         session: &mut Session,
@@ -248,11 +263,8 @@ impl State {
         random: &mut Random,
         sounds: &mut Vec<crate::mission_audio::Event>,
         device: &mut impl combat::Services,
-        factory: &giants_game::ripper_health_drop::Factory,
-        definition: &PickupDefinition,
-        catalog: &giants_formats::gtext::Catalog,
-        primary: &mut Primary<'_>,
         item: Id,
+        services: &mut Services<'_>,
     ) -> Result<Outcome, String> {
         let marked = |session: &Session| {
             session
@@ -263,17 +275,17 @@ impl State {
         let mut collected = false;
         if !marked(session) {
             // The item's own animation/affine precedes any attachment binding.
-            let pending = match factory.advance_primary_prefix(
+            let pending = match services.factory.advance_primary_prefix(
                 session,
                 item,
                 PrimaryInput {
                     step: frame.step,
                     global_seconds: frame.seconds,
-                    areas: primary.areas,
+                    areas: services.primary.areas,
                     paused: false,
                     force_ground: false,
                 },
-                primary,
+                &mut services.primary,
             )? {
                 PrimaryPrefix::Collection(pending) => Some(pending),
                 PrimaryPrefix::Paused => None,
@@ -284,15 +296,15 @@ impl State {
                     .as_ref()
                     .filter(|c| c.owner == frame.controlled && c.step == frame.step)
                     .ok_or("health collection requires the current normal Mecc contact packet")?;
-                if factory.finish_collection(
+                if services.factory.finish_collection(
                     session,
                     &pending,
                     player,
-                    *definition,
+                    *services.definition,
                     &mut Collect {
                         device,
                         sounds,
-                        catalog,
+                        catalog: services.catalog,
                         now: frame.elapsed_seconds,
                     },
                 )? == CollectionOutcome::Collected
@@ -317,13 +329,15 @@ impl State {
             .as_mut()
             .ok_or("health context owner absent")?;
         if !marked(session) {
-            if !self.health.cohorts.contains_key(&item) {
+            if let std::collections::btree_map::Entry::Vacant(entry) =
+                self.health.cohorts.entry(item)
+            {
                 let Some(origin) = session.ripper_health_drop(item).and_then(|d| d.context) else {
                     return Ok(Outcome::Live);
                 };
                 let cohort = Cohort::adopt(session, contexts, frame.resources, item, origin)
                     .map_err(|e| format!("guide adoption: {e}"))?;
-                self.health.cohorts.insert(item, cohort);
+                entry.insert(cohort);
             }
             let areas = frame.areas;
             if let Some(cohort) = self.health.cohorts.get_mut(&item) {
@@ -356,7 +370,7 @@ impl State {
         let counts = giants_game::resident_states::cleanup_dead_health_item(
             session,
             item,
-            factory.body(),
+            services.factory.body(),
             &mut Release { contexts, device },
         )
         .map_err(|e| format!("item release: {e}"))?;

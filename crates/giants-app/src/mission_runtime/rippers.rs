@@ -72,17 +72,14 @@ impl State {
         &self,
         session: &Session,
         from: [f32; 3],
-    ) -> (
-        Option<(Id, [f32; 3])>,
-        Option<(giants_game::resident_states::Id, u64)>,
-    ) {
+    ) -> health::Probe {
         let item = session
             .list(0)
             .into_iter()
             .filter(|&id| session.ripper_health_drop(id).is_some())
             .filter_map(|id| {
                 let fields = session.get(id)?.construction_fields.as_ref()?;
-                (fields.object_flags & 0x8000 == 0).then(|| (id, fields.position))
+                (fields.object_flags & 0x8000 == 0).then_some((id, fields.position))
             })
             .min_by(|a, b| {
                 (a.1[0] - from[0])
