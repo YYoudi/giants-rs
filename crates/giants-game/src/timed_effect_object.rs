@@ -109,6 +109,7 @@ pub(crate) struct Runtime {
     forward_speed: Option<u32>,
     angular_velocity: Option<[f32; 3]>,
     pub(crate) fixed_emission: Option<crate::ripper_death_piece::Fixed>,
+    pub(crate) reference_emission: Option<crate::ripper_health_fx::Bank>,
     shape_prepared: bool,
 
     pub epoch: u32,
@@ -183,6 +184,34 @@ impl<K> Timed<K> {
     }
 }
 impl<K: Copy> Timed<K> {
+    /// Source mode4 health guide with its actual owned source56 channels.
+    /// Callbacks still require the real reference-context consumer.
+    pub fn health_guide(
+        resources: &crate::scene_resources::SceneResources,
+        origin: crate::attached_effect_context::Id,
+        context: &crate::attached_effect_context::Context<K>,
+    ) -> Result<Self, String> {
+        let staged = crate::ripper_health_fx::Root::attached(resources, origin, context)?;
+        let bank = crate::ripper_health_fx::Bank::new(staged.emissions)?;
+        let configured = crate::ripper_health_fx::configured(
+            staged.initial,
+            context.source_image(),
+            Some(bank),
+        )?;
+        Self::new(staged.template, configured)
+    }
+    /// Persistent source3 paired glow; its parent/reference world binding is
+    /// supplied only by the actual canonical ordinary preparation.
+    pub fn health_glow(
+        resources: &crate::scene_resources::SceneResources,
+        origin: crate::attached_effect_context::Id,
+        context: &crate::attached_effect_context::Context<K>,
+    ) -> Result<Self, String> {
+        let staged = crate::ripper_health_fx::Glow::paired(resources, origin, context)?;
+        let configured =
+            crate::ripper_health_fx::configured(staged.initial, context.source_image(), None)?;
+        Self::new(staged.template, configured)
+    }
     /// Complete acquired construction with a canonical fixed-emission owner.
     /// Callbacks still require real emission and physical/reference services.
     pub fn immediate_death_piece(
@@ -460,7 +489,7 @@ impl Timed<crate::resident_states::CinematicSupport> {
     }
 }
 
-fn source_scope<K>(
+pub(crate) fn source_scope<K>(
     resources: &crate::scene_resources::SceneResources,
     context: &crate::attached_effect_context::Context<K>,
 ) -> Result<(), String> {
@@ -479,6 +508,9 @@ fn source_scope<K>(
 
 impl<K: Copy> Timed<K> {
     fn new(template: Template, configured: Configured<K>) -> Result<Self, String> {
+        if configured.fixed_emission.is_some() && configured.reference_emission.is_some() {
+            return Err("mixed fixed/reference bank needs its actual combined owner".into());
+        }
         let initial = &configured.initial;
         if initial.fields.class != template.fields.class
             || !template
@@ -528,8 +560,13 @@ impl<K: Copy> Timed<K> {
             durations[usize::from(slot)] = Some(d.template.duration);
         }
         let constructor_mask = match configured.initial.placement {
-            crate::effect_actor::Placement::Attached { .. } => 0,
-            crate::effect_actor::Placement::Position(_) => crate::object_lists::membership(
+            crate::effect_actor::Placement::Attached {
+                opaque: Some(_), ..
+            } => 0,
+            // Source3 still calls the automatic constructor before publishing
+            // its persistent pair; source24 has a separate zero-mask birth.
+            crate::effect_actor::Placement::Attached { opaque: None, .. }
+            | crate::effect_actor::Placement::Position(_) => crate::object_lists::membership(
                 template.fields.class,
                 u32::from(template.seed.storage.state()),
                 crate::object_lists::DirectFlags {
@@ -568,6 +605,7 @@ impl<K: Copy> Timed<K> {
                 forward_speed,
                 angular_velocity: configured.angular_velocity,
                 fixed_emission: configured.fixed_emission,
+                reference_emission: configured.reference_emission,
                 shape_prepared: false,
                 epoch: 0,
                 failure: None,
@@ -860,7 +898,7 @@ impl Runtime {
             } else {
                 0
             }
-            | if self.fixed_emission.is_some() {
+            | if self.fixed_emission.is_some() || self.reference_emission.is_some() {
                 0x2000
             } else {
                 0
@@ -883,7 +921,8 @@ impl Runtime {
                     || [0x30, 0x34, 0x38].map(|at| word(data, at)) != rates.map(f32::to_bits)
             })
             || (b.fields.control_flags & 0x40000 != 0) != self.angular_velocity.is_some()
-            || (b.fields.control_flags & 0x2000 != 0) != self.fixed_emission.is_some()
+            || (b.fields.control_flags & 0x2000 != 0)
+                != (self.fixed_emission.is_some() || self.reference_emission.is_some())
             || (b.fields.control_flags & 2 != 0) != self.visual.lifetime_enabled()
             || (b.fields.control_flags & 0x80 != 0) != physical
             || (physical && !matches!(b.placement, crate::effect_actor::Placement::Position(_)))
@@ -1032,6 +1071,14 @@ impl Runtime {
         }
         result
     }
+    pub(crate) fn reference_emission_pending(&self) -> bool {
+        self.failure.is_none()
+            && self.shape_prepared
+            && self
+                .pending
+                .is_some_and(|(next, _)| next == VisualStep::VisibleState)
+            && self.reference_emission.is_some()
+    }
     pub(crate) fn fixed_emission_pending(&self) -> bool {
         self.failure.is_none()
             && self.shape_prepared
@@ -1049,7 +1096,8 @@ impl Runtime {
             .pending
             .ok_or("timed shape requires its pending callback")?;
         self.prepare_shape_for(b, seconds, next)?;
-        Ok(next == VisualStep::VisibleState && self.fixed_emission.is_some())
+        Ok(next == VisualStep::VisibleState
+            && (self.fixed_emission.is_some() || self.reference_emission.is_some()))
     }
     fn prepare_shape_for<K>(
         &mut self,

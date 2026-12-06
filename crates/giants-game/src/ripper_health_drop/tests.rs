@@ -6,6 +6,42 @@ use crate::{
     state23_damage::{self, Service},
 };
 
+#[test]
+fn pickup_notice_uses_localized_common_queue_and_source_route() {
+    let catalog = giants_formats::gtext::Catalog::from_table(
+        [(
+            b"InstantHealthMed".to_vec(),
+            b"\x0bhealth restored".to_vec(),
+        )]
+        .into(),
+    )
+    .unwrap();
+    let mut session = Session::new(9851);
+    PickupNotice::Medium
+        .post(&mut session, &catalog, 3.25)
+        .unwrap();
+    assert_eq!(
+        session.messages().line(0),
+        Some((&b"\x0bhealth restored"[..], 1))
+    );
+    // Missing keys retain the native getter's key; no mission-notice suppression
+    // or fabricated statistic is substituted for this unconditional post.
+    PickupNotice::Large
+        .post(&mut session, &catalog, 4.)
+        .unwrap();
+    assert_eq!(
+        session.messages().line(1),
+        Some((&b"InstantHealthLarge"[..], 1))
+    );
+    let before = session.messages().snapshot();
+    assert!(
+        PickupNotice::Medium
+            .post(&mut session, &catalog, f32::NAN)
+            .is_err()
+    );
+    assert_eq!(session.messages().snapshot(), before);
+}
+
 pub(crate) fn birth_fixture(
     resources: &SceneResources,
     factory: &Factory,
@@ -309,6 +345,11 @@ pub(crate) struct Attach {
     pool: crate::attached_effect_context::Pool<Id>,
     fail: bool,
     observed: Option<Id>,
+}
+impl Attach {
+    pub(crate) fn into_pool(self) -> crate::attached_effect_context::Pool<Id> {
+        self.pool
+    }
 }
 impl Effects for Attach {
     fn attach(

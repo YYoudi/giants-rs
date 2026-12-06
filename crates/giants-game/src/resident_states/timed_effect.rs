@@ -29,6 +29,7 @@ pub(super) struct Metadata {
     ground_started: bool,
     particle_contact_done: bool,
     fixed_emission_done: bool,
+    reference_emission_done: bool,
     ordinary: OrdinaryHeader,
     cinematic_scope: Option<CinematicScope>,
     immediate: Option<crate::attached_effect_context::Immediate<Parent>>,
@@ -92,6 +93,9 @@ pub trait Services {
         _: &crate::effect_ground_emission::Source,
     ) -> Result<(), String> {
         Err("ground effect requires its real contact and child services".into())
+    }
+    fn reference_emission(&mut self, _: &mut Session, _: Id, _: f32) -> Result<(), String> {
+        Err("actual paired-reference context consumer unavailable".into())
     }
     fn fixed_emission(&mut self, _: &mut Session, _: Id, _: f32) -> Result<(), String> {
         Err("fixed emission requires its actual owned channel/context consumer".into())
@@ -316,6 +320,7 @@ impl Session {
             ground_started: false,
             particle_contact_done: false,
             fixed_emission_done: false,
+            reference_emission_done: false,
             ordinary: OrdinaryHeader::allocated(),
             cinematic_scope,
             immediate,
@@ -851,6 +856,53 @@ impl Session {
         }
         result
     }
+    /// Execute only the current source56 bank inside its pending canonical
+    /// callback. Required consumer calls precede the next channel's RNG draws.
+    pub fn emit_timed_references(
+        &mut self,
+        id: Id,
+        seconds: f32,
+        random: &mut crate::audio_parameters::Random,
+        mut consume: impl FnMut(
+            &mut Session,
+            &Image,
+            &crate::effect_scene::EmissionConfiguration,
+            crate::effect_reference_emission::Selected,
+            &mut crate::audio_parameters::Random,
+        ) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let m = self
+            .get(id)
+            .and_then(|a| a.timed_effect.as_ref())
+            .ok_or("reference emitter absent or foreign")?;
+        if m.reference_emission_done || !m.runtime.reference_emission_pending() {
+            return Err("reference bank is not pending or was already consumed".into());
+        }
+        let source = m.runtime.source.clone();
+        let m = self
+            .residents
+            .get_mut(&id.serial)
+            .unwrap()
+            .timed_effect
+            .as_mut()
+            .unwrap();
+        m.reference_emission_done = true;
+        let mut bank = m
+            .runtime
+            .reference_emission
+            .take()
+            .ok_or("reference bank owner absent")?;
+        let result = bank.emit(seconds, random, |_, configuration, selected, random| {
+            consume(self, &source, configuration, selected, random)
+        });
+        self.residents
+            .get_mut(&id.serial)
+            .and_then(|a| a.timed_effect.as_mut())
+            .ok_or("reference emitter removed during its consumer")?
+            .runtime
+            .reference_emission = Some(bank);
+        result
+    }
     pub fn advance_timed_effect(
         &mut self,
         id: Id,
@@ -887,6 +939,7 @@ impl Session {
                 m.ground_started = false;
                 m.particle_contact_done = false;
                 m.fixed_emission_done = false;
+                m.reference_emission_done = false;
             }
             boundary
         };
@@ -950,10 +1003,9 @@ impl Session {
                 .unwrap()
                 .timed_effect
                 .as_ref()
-                .unwrap()
-                .runtime
-                .fixed_emission
-                .is_some()
+                .is_some_and(|m| {
+                    m.runtime.fixed_emission.is_some() || m.runtime.reference_emission.is_some()
+                })
         {
             let needed = {
                 let actor = self.residents.get_mut(&id.serial).unwrap();
@@ -964,17 +1016,40 @@ impl Session {
             result = match needed {
                 Ok(true) => {
                     self.refresh_timed_cache(id)?;
-                    let response = services.fixed_emission(self, id, seconds);
+                    let reference = self
+                        .get(id)
+                        .unwrap()
+                        .timed_effect
+                        .as_ref()
+                        .unwrap()
+                        .runtime
+                        .reference_emission
+                        .is_some();
+                    let response = if reference {
+                        services.reference_emission(self, id, seconds)
+                    } else {
+                        services.fixed_emission(self, id, seconds)
+                    };
                     if response.is_ok()
                         && !self
                             .get(id)
                             .ok_or("emitter removed during service")?
                             .timed_effect
                             .as_ref()
-                            .unwrap()
-                            .fixed_emission_done
+                            .is_some_and(|m| {
+                                if reference {
+                                    m.reference_emission_done
+                                } else {
+                                    m.fixed_emission_done
+                                }
+                            })
                     {
-                        Err("fixed emission consumer did not execute its owned channel".into())
+                        Err(if reference {
+                            "reference emission consumer did not execute its owned bank"
+                        } else {
+                            "fixed emission consumer did not execute its owned channel"
+                        }
+                        .into())
                     } else {
                         response
                     }

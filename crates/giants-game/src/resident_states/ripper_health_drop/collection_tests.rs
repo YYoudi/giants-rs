@@ -1,5 +1,5 @@
 //! Installed owned-prefix controls. Damage/pose/lifetime, notification and
-//! cue/stat consumers are explicit test inputs, not ordinary gameplay proof.
+//! cue/notice consumers are explicit test inputs, not ordinary gameplay proof.
 use super::*;
 use crate::{
     controlled_mecc::{Frame, HitPose, HitResponse, HitState},
@@ -28,6 +28,7 @@ struct Consumer {
     events: Vec<&'static str>,
     names: Vec<&'static str>,
     fail: Option<&'static str>,
+    catalog: Option<giants_formats::gtext::Catalog>,
 }
 impl CollectionServices for Consumer {
     fn local_cue(
@@ -63,11 +64,11 @@ impl CollectionServices for Consumer {
         self.controller = after;
         Ok(())
     }
-    fn statistic(
+    fn pickup_notice(
         &mut self,
-        session: &Session,
+        session: &mut Session,
         recipient: Id,
-        kind: Statistic,
+        kind: PickupNotice,
     ) -> Result<(), String> {
         assert_eq!(recipient, self.player);
         assert_ne!(
@@ -81,12 +82,15 @@ impl CollectionServices for Consumer {
                 & 0x8000,
             0
         );
-        self.events.push("stat");
-        if self.fail == Some("stat") {
-            return Err("supplied named-stat failure".into());
+        self.events.push("notice");
+        if self.fail == Some("notice") {
+            return Err("supplied pickup-notice failure".into());
+        }
+        if let Some(catalog) = &self.catalog {
+            kind.post(session, catalog, 0.5)?;
         }
         self.names.push(kind.source_name());
-        Ok(()) // Supplied counter consumer; native control stops before lookup.
+        Ok(()) // Supplied notice boundary; complete queue control is checked separately.
     }
 }
 fn player_fixture(
@@ -187,12 +191,13 @@ fn player_fixture(
         events: vec![],
         names: vec![],
         fail: None,
+        catalog: None,
     };
     (packet, consumer)
 }
 
 #[test]
-#[ignore = "Requires GIANTS_NPC_ROOT/GIANTS_RIPPER_HEALTH_COLLECTION_CONTROLS; actual birth, controller packet and canonical health copy, supplied cue/stat consumers, no GPU/gameplay acceptance"]
+#[ignore = "Requires GIANTS_NPC_ROOT/GIANTS_RIPPER_HEALTH_COLLECTION_CONTROLS; actual birth, controller packet and canonical health copy, supplied cue/notice consumers, no GPU/gameplay acceptance"]
 fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefixes() {
     let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
     let resources =
@@ -211,19 +216,32 @@ fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefix
         std::env::var_os("GIANTS_RIPPER_HEALTH_COLLECTION_CONTROLS").unwrap(),
     )
     .unwrap();
+    let catalog = giants_formats::gtext::Catalog::parse(
+        &std::fs::read(root.join("Bin/GTextEnglish.bin")).unwrap(),
+    )
+    .unwrap();
+    let mut queues = 0;
     let mut cases = 0;
     for line in text.lines() {
-        let w: Vec<u32> = line
-            .split_whitespace()
+        let columns: Vec<_> = line.split_whitespace().collect();
+        assert!(matches!(columns.len(), 7 | 8));
+        let w: Vec<u32> = columns[..7]
+            .iter()
             .map(|s| u32::from_str_radix(s, 16).unwrap())
             .collect();
-        assert_eq!(w.len(), 7);
+        let expected_queue = columns.get(7).map(|hex| {
+            assert_eq!(hex.len(), 6600 * 2);
+            (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect::<Vec<_>>()
+        });
         let large = w[0] != 0;
         let damage = f32::from_bits(w[1]);
         let far = w[2] != 0;
         let lifetime = f32::from_bits(w[3]);
         let failures: &[Option<&str>] = if damage == 10. && !large && !far {
-            &[None, Some("cue"), Some("copy"), Some("stat")]
+            &[None, Some("cue"), Some("copy"), Some("notice")]
         } else {
             &[None]
         };
@@ -241,6 +259,9 @@ fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefix
             let (mut packet, mut consumer) = player_fixture(&mut session, &resources, damage);
             consumer.item = item;
             consumer.fail = fail;
+            if expected_queue.is_some() {
+                consumer.catalog = Some(catalog.clone());
+            }
             let PrimaryPrefix::Collection(pending) = factory
                 .advance_primary_prefix(
                     &mut session,
@@ -297,7 +318,7 @@ fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefix
                     expected
                 );
                 assert!(consumer.names.is_empty());
-                let marked = lifetime <= 0.5 || fail == Some("stat");
+                let marked = lifetime <= 0.5 || fail == Some("notice");
                 let flags = session
                     .get(item)
                     .unwrap()
@@ -332,7 +353,7 @@ fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefix
                     w[6]
                 );
                 if collected {
-                    assert_eq!(consumer.events, ["cue", "copy", "stat"]);
+                    assert_eq!(consumer.events, ["cue", "copy", "notice"]);
                     assert_eq!(
                         consumer.names,
                         [if large {
@@ -344,6 +365,12 @@ fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefix
                 } else {
                     assert!(consumer.events.is_empty());
                 }
+            }
+            if fail.is_none()
+                && let Some(expected) = &expected_queue
+            {
+                assert_eq!(&session.messages().snapshot(), expected);
+                queues += 1;
             }
             let count = consumer.events.len();
             assert!(
@@ -368,7 +395,8 @@ fn native_health_collection_matches_owned_contacts_and_keeps_late_failure_prefix
         cases += 1;
     }
     assert_eq!(cases, 8);
+    assert!(queues == 0 || queues == 8);
     println!(
-        "health_collection_native_match cases={cases} failure_variants=4 real_contact_packet=true native_stat_lookup_stopped=true runtime_acknowledged=false"
+        "health_collection_native_match cases={cases} failure_variants=4 real_contact_packet=true native_queue_comparisons={queues} runtime_acknowledged=false"
     );
 }

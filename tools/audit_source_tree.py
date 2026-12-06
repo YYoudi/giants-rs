@@ -971,5 +971,11 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # sole path; this admits no other image, corpus or executable.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp'] = '7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca'
 
+# Reviewed exact merge of this lane's health prose with public main: both parents
+# were already pinned; the merged documents add no PC alias, listing, corpus,
+# private path or attribution change. Exact Git blobs at these sole paths.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('2807307c2c7ac6ac2e43fb18cc4321eb8390445a0e73de19bd6c3be43bdfd2b3')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('848a8e671b96c667b3caf47ff30f4d1fc4a2d08ba1f754b099e9874dc8850996')
+
 if __name__ == '__main__':
     main()
