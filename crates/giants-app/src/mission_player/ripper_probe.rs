@@ -1,6 +1,25 @@
 //! Guarded supplied-input GPU diagnostic. Ordinary Ripper admission, AI,
 //! projectile simulation and rendering never depend on this flag.
 use super::*;
+/// Diagnostic world frame of a live dropped health item. The supplied pilot
+/// requests it once; the offscreen capture owner saves it and play continues.
+static HEALTH_FRAME: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+pub(crate) fn request_health_frame() -> bool {
+    let mut slot = HEALTH_FRAME.lock().unwrap();
+    if slot.is_some() {
+        return false;
+    }
+    match std::env::var_os("GIANTS_MISSION_RIPPER_HEALTH_FRAME") {
+        Some(path) => {
+            *slot = Some(path.into());
+            true
+        }
+        None => false,
+    }
+}
+pub(crate) fn take_health_frame() -> Option<std::path::PathBuf> {
+    HEALTH_FRAME.lock().unwrap().take()
+}
 pub(crate) fn enabled() -> bool {
     std::env::var("GIANTS_MISSION_RIPPER_PROBE").as_deref() == Ok("1")
 }
@@ -927,6 +946,11 @@ pub(super) fn input(
         let distance = (point[0] - position[0]).hypot(point[1] - position[1]);
         let fuel = state.mission_snapshot().1;
         let damage = snapshot.mecc_damage;
+        if glow && distance < 30. && request_health_frame() {
+            println!(
+                "mission_ripper_health_frame_requested ticket={ticket} step={step} item={item:?} distance={distance} supplied_commands=true forced_pose=false"
+            );
+        }
         if threatened {
             if step.is_multiple_of(240) {
                 println!(
