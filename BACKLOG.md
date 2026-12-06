@@ -71,6 +71,17 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+Ordinary classic melee now has a separate rendered The Wife witness on local
+runtime `8201ae34` / GNU executable
+`592e41e74faa928c623bc844bc3e79655c7a7319ac88b7152c47c27be9f2efed`:
+an actual class73 body attack applies 25 damage to a free Mecc, with canonical/
+controller health 75 and an inspected close-contact frame. This sample has no
+velocity delta or death/menu endpoint. The observation and supplied grounded
+approach do not change ordinary attacks or require gameplay activation flags.
+All 1,174 portable tests and strict Clippy pass. Keep held-parent melee, health
+pickup and the complete source/world/fidelity scope open; preserve the distinct
+main/preview and lifecycle receipts in OWNED_NPCS.md.
+
 The 6 December local main rebuild now uses combined source `a668fd21` / GNU
 executable `dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`.
 Two rendered The Wife entries pass actual large/classic movement, eleven enemy

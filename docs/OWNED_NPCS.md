@@ -9,6 +9,33 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Ordinary classic melee against a free Mecc, 6 December 2026
+
+Local GNU runtime `8201ae340392d03214b28dbdc2db4a8eb5271532`, executable SHA256
+`592e41e74faa928c623bc844bc3e79655c7a7319ac88b7152c47c27be9f2efed`,
+now has a separate 177.579-second rendered The Wife contact witness. The actual
+declared class73 actor164 applies 25 damage at step11268 to the free controlled
+Mecc: canonical and controller health both become 75, with no grab parent. The
+controller accepts the active body attack's identity/epoch/receiver proof; a
+class90 projectile or another actor cannot satisfy this capture. The actual
+velocity is unchanged in this sample, so it is not an added recoil witness.
+
+The inspected frame follows six player steps later and shows the close classic/
+Mecc overlap and HUD 75. Camera proximity and overlapping/extended limbs limit
+pose assessment; native deformation, phase and pixel fidelity are not established.
+The probe supplies ordinary route/look/movement commands and releases the jet
+near the actor. It supplies no NPC position, state, damage, RNG, clock or
+availability and uses no Windows input. The existing ordinary attack is
+unchanged: only a successful controller-response observation and an exclusive
+capture endpoint are added. Normal menu gameplay needs no diagnostic flag.
+
+All 1,174 portable workspace tests pass with 355 installed controls ignored, and
+strict all-target Clippy and formatting pass. The dedicated contact capture has
+no death/menu/reentry endpoint; retain the independently identified cleanup
+controls below. Positive held-player melee, health items, other maps/recipients
+and complete native fidelity remain open. No new prototype PS2 attribution or
+competing preview download is introduced.
+
 ### Combined main rebuild and ordinary Wife regression, 6 December 2026
 
 The local main launcher now uses a fresh GNU build of combined main

@@ -7,6 +7,9 @@ pub(crate) fn enabled() -> bool {
 pub(crate) fn failure_probe() -> Option<String> {
     std::env::var("GIANTS_MISSION_RIPPER_FAILURE_PROBE").ok()
 }
+fn classic_melee_hit() -> bool {
+    std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_MELEE_HIT").as_deref() == Ok("1")
+}
 fn flights() -> Result<u64, String> {
     std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_FLIGHTS").map_or(Ok(80), |s| {
         s.parse()
@@ -80,6 +83,24 @@ pub(crate) fn validate(app: &App) -> Result<(), String> {
             || std::env::var_os("GIANTS_MISSION_RIPPER_CYCLES").is_some())
     {
         return Err("failure probe requires its exclusive actual player-death diagnostic and menu or retry-quit endpoint".into());
+    }
+    if std::env::var_os("GIANTS_MISSION_RIPPER_CAPTURE_MELEE_HIT").is_some()
+        && (!classic_melee_hit()
+            || !enabled()
+            || target_class()? != Some(73)
+            || [
+                "GIANTS_MISSION_RIPPER_CAPTURE_GRAB",
+                "GIANTS_MISSION_RIPPER_CAPTURE_DEATH",
+                "GIANTS_MISSION_RIPPER_CAPTURE_DEATH_FX",
+                "GIANTS_MISSION_RIPPER_CAPTURE_PISTOL",
+                "GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH",
+                "GIANTS_MISSION_RIPPER_CAPTURE_CLASSIC_CLOSE",
+                "GIANTS_MISSION_RIPPER_CYCLES",
+            ]
+            .iter()
+            .any(|key| std::env::var_os(key).is_some()))
+    {
+        return Err("classic melee capture requires its exclusive class73 approach and actual controller hit, without supplied death or cycles".into());
     }
     if !enabled() {
         return Ok(());
@@ -343,6 +364,7 @@ pub(super) fn input(
         runtime.ripper_input_snapshot(ticket, position, target_class()?, target_action()?)?;
     let inspect_navigation =
         std::env::var("GIANTS_MISSION_RIPPER_INSPECT_NAVIGATION").as_deref() == Ok("1");
+    let melee_hit = classic_melee_hit();
     let grab_mode = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_GRAB").ok();
     let held_combat = grab_mode.as_deref() == Some("held-combat");
     let held_hit = grab_mode.as_deref() == Some("held-hit");
@@ -370,6 +392,7 @@ pub(super) fn input(
     let player_death =
         std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PLAYER_DEATH").as_deref() == Ok("1");
     let hit = grab
+        || melee_hit
         || player_death
         || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HIT").as_deref() == Ok("1");
     let pistol = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_PISTOL").as_deref() == Ok("1");
@@ -493,6 +516,15 @@ pub(super) fn input(
                         .mecc_remaining
                         .is_some_and(|v| v > 0. && v == state.remaining_health())
             }
+        } else if melee_hit {
+            // Validated controller health copy from the selected class73 body,
+            // not damage from its class90 projectile or another nearby actor.
+            state
+                .classic_melee_observation()
+                .is_some_and(|(source, at)| {
+                    Some(source) == snapshot.target_actor && u64::from(step) >= at + 6
+                })
+                && matching_injury
         } else if player_death && failure_probe().is_some() {
             false // The real sourced failure menu, not a supplied flag, ends this control.
         } else if player_death {
@@ -567,6 +599,14 @@ pub(super) fn input(
         flight_revision: snapshot.flight_revision,
         impact_step: snapshot.impact.map(|(_, at)| at),
     };
+    if melee_hit && input.capture {
+        println!(
+            "mission_ripper_classic_melee_capture_requested ticket={ticket} step={step} observation={:?} canonical_damage={:?} controller_remaining={} supplied_input_only=true supplied_damage=false os_input=false",
+            state.classic_melee_observation(),
+            snapshot.mecc_damage,
+            state.remaining_health()
+        );
+    }
     if death_fx && input.capture && !navigation.death_fx_reported {
         navigation.death_fx_reported = true;
         println!(
@@ -777,6 +817,12 @@ pub(super) fn input(
         } else {
             input.thrust = navigation.thrust(distance, clearance, fuel);
             input.boost = input.thrust && step.is_multiple_of(360);
+        }
+        if melee_hit && waypoint.is_none() && distance < 200. {
+            // Let the real controller land and walk into melee reach. No jet
+            // avoidance, fire, NPC position, attack mode or health is supplied.
+            input.thrust = false;
+            input.boost = false;
         }
         if grab
             && distance < 150.
