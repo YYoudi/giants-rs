@@ -212,6 +212,18 @@ fn delphi_entry(
     }
 }
 
+/// Physical movement actions in the order the shared channel writer expects.
+/// The acquired source camera looks along the object's -Y with the object's +X
+/// on the screen's left, so a positive side axis moves toward that left. Resolve
+/// physical actions at this host boundary, as the Kabuto driver does; the shared
+/// native channel, force and rotation kernels keep their contracts.
+const DELPHI_MOVEMENT: [&str; 4] = ["InpRunFwd", "InpRunBkwd", "InpSideLeft", "InpSideRight"];
+/// A rising heading turns that same view left. Device counters that increase to
+/// the right therefore enter the heading channel negated; look is unchanged.
+fn delphi_mouse(delta: Vec2) -> Vec2 {
+    Vec2::new(-delta.x, delta.y)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn delphi_motion(
     mut runtime: ResMut<Runtime>,
@@ -301,18 +313,14 @@ fn delphi_motion(
         let mut commands = crate::mecc_input::owned_commands(
             Some(options),
             &mut input.1,
-            delta.delta,
+            delphi_mouse(delta.delta),
             true,
             Vec2::new(0., 0.),
             false,
             false,
         )?;
-        let [forward, side] = giants_game::player_input_channels::movement_commands([
-            held("InpRunFwd"),
-            held("InpRunBkwd"),
-            held("InpSideRight"),
-            held("InpSideLeft"),
-        ]);
+        let [forward, side] =
+            giants_game::player_input_channels::movement_commands(DELPHI_MOVEMENT.map(held));
         commands.axes[2] = forward;
         commands.axes[3] = side;
         commands.buttons = if held("InpJump") { 0x200 } else { 0 };
@@ -1017,6 +1025,97 @@ mod delphi_entry_tests {
     fn delphi_entry_system_borrows_shared_buffers_once() {
         let mut world = world();
         world.run_system_once(delphi_entry).unwrap();
+    }
+
+    #[test]
+    fn delphi_side_actions_and_mouse_keep_their_named_screen_sides() {
+        use giants_game::{
+            arithmetic::Precision, mecc_camera_update as camera, mecc_control_target,
+            player_input_channels as channels, player_rotation, uncached_pose,
+        };
+        let profile = camera::Profile::normal(false);
+        let parameters = player_rotation::Parameters {
+            acceleration: 3600.,
+            maximum_rate: 180.,
+            deceleration: 3600.,
+        };
+        for yaw in [0., 45., 90., 180., 270.] {
+            let affine = uncached_pose::matrix(
+                uncached_pose::Pose {
+                    position: [0.; 3],
+                    angles: [yaw, 0., 0.],
+                    scale: 1.,
+                },
+                Precision::Double53,
+            )
+            .unwrap();
+            let mut matrix = [0.; 16];
+            matrix[..12].copy_from_slice(&affine);
+            matrix[15] = 1.;
+            let pose = profile.unclipped_pose([0.; 3], yaw, 0.).unwrap();
+            let view =
+                Mat4::from_cols_array(&camera::view(pose.eye, pose.forward, pose.up).unwrap());
+            for (index, expected) in [(2, -1.), (3, 1.)] {
+                let mut held = [false; 4];
+                held[index] = true;
+                let [_, side] = channels::movement_commands(held);
+                let displacement = mecc_control_target::direct(
+                    matrix,
+                    1.,
+                    [0, side],
+                    [1.; 2],
+                    Precision::Double53,
+                )
+                .unwrap();
+                let screen = view.transform_vector3(Vec3::from_array(displacement)).x;
+                assert!(
+                    screen * expected > 0.99,
+                    "{} yaw={yaw} screen={screen}",
+                    DELPHI_MOVEMENT[index]
+                );
+            }
+            // A sample that increases to the right enters the heading channel
+            // negated, and the resulting heading turns the view to the right.
+            let mut state = channels::State::default();
+            let commands = crate::mecc_input::owned_commands(
+                None,
+                &mut state,
+                delphi_mouse(Vec2::new(2., 0.)),
+                true,
+                Vec2::ZERO,
+                false,
+                false,
+            )
+            .unwrap();
+            assert_eq!(commands.axes, [-2, 0, 0, 0]);
+            let turned = player_rotation::advance(
+                player_rotation::State {
+                    heading: yaw,
+                    look: 0.,
+                    rate: 0.,
+                    previous_rate: 0.,
+                },
+                parameters,
+                player_rotation::Input {
+                    turn: commands.axes[0],
+                    look: commands.axes[1],
+                    seconds: 1. / 60.,
+                    sensitivity: 1.,
+                    local_owner: true,
+                    paused: false,
+                    automatic_heading: false,
+                },
+            )
+            .unwrap();
+            let next = profile.unclipped_pose([0.; 3], turned.heading, 0.).unwrap();
+            let screen_right = Vec3::new(view.x_axis.x, view.y_axis.x, view.z_axis.x);
+            let along = Vec3::from_array(next.forward).dot(screen_right);
+            assert!(
+                along > 0.,
+                "mouse right yaw={yaw} heading={} along={along}",
+                turned.heading
+            );
+        }
     }
 
     #[test]
