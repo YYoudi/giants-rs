@@ -83,14 +83,13 @@ impl<D: combat::Services> CollectionServices for Collect<'_, D> {
     ) -> Result<(), String> {
         // The source starts the item cue on its recipient through the common
         // sound queue; playback remains the audio backend's work.
-        let position = session
+        session
             .get(recipient)
-            .and_then(|a| a.construction_fields.as_ref())
-            .ok_or("health cue recipient absent")?
-            .position;
-        self.sounds.push(crate::mission_audio::Event::NpcPosition {
+            .ok_or("health cue recipient absent")?;
+        self.sounds.push(crate::mission_audio::Event::ActorSound {
+            owner: recipient,
             sound: cue,
-            position,
+            kind: giants_game::actor_sound::Kind::Owner,
         });
         Ok(())
     }

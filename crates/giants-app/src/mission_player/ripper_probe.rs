@@ -402,7 +402,12 @@ pub(super) fn input(
     let death =
         death_fx || std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_DEATH").as_deref() == Ok("1");
     // Supplied pickup pilot: walk to the actual dropped item, no shot at it.
-    let health = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HEALTH").as_deref() == Ok("1");
+    let health = matches!(
+        std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HEALTH").as_deref(),
+        Ok("1" | "glow")
+    );
+    // "glow" saves the frame while the dropped item is still alive and seen.
+    let glow = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_HEALTH").as_deref() == Ok("glow");
     let death = death || health;
     let pistol = pistol || lethal_boundary || death || held_combat || held_hit;
     let routed = retreat || close || hit || pistol;
@@ -542,6 +547,10 @@ pub(super) fn input(
             // acknowledgement; the saved frame still needs visual review.
             snapshot.death.is_some_and(|(_, at, _, failed, retired)| {
                 !failed && !retired && u64::from(step) >= at + 6
+            })
+        } else if glow {
+            snapshot.health_item.is_some_and(|(_, point)| {
+                (point[0] - position[0]).hypot(point[1] - position[1]) < 60.
             })
         } else if health {
             snapshot.health_collected.is_some()
