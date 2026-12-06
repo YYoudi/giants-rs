@@ -652,7 +652,7 @@ pub(super) fn input(
         let distance = dx.hypot(dy);
         input.fire = pistol
             && (!wait_failed_shot() || navigation.failed_shot_seen.is_some())
-            && !(death && snapshot.death.is_some())
+            && !(death && !health && snapshot.death.is_some())
             && if held_combat || held_hit {
                 (held_combat && snapshot.player_held)
                     || (navigation.held_source.is_none()
@@ -894,6 +894,14 @@ pub(super) fn input(
     // Supplied pickup pilot: ordinary look/walk commands toward the actual
     // dropped item. No item, health, contact or collection state is supplied.
     if health && let Some((item, point)) = snapshot.health_item {
+        // A living Ripper in reach keeps the ordinary combat pilot: the walk to
+        // the item resumes once no close source blocks it.
+        let threatened = snapshot
+            .target_position
+            .zip(snapshot.target_health)
+            .is_some_and(|(source, (damage, limit))| {
+                damage < limit && (source[0] - position[0]).hypot(source[1] - position[1]) < 90.
+            });
         let camera = state.subjective_inputs().0;
         let desired = (point[0] - camera.position[0]).atan2(-(point[1] - camera.position[1]));
         let horizontal = (point[0] - camera.position[0]).hypot(point[1] - camera.position[1]);
@@ -909,14 +917,22 @@ pub(super) fn input(
         );
         let distance = (point[0] - position[0]).hypot(point[1] - position[1]);
         let fuel = state.mission_snapshot().1;
+        let damage = snapshot.mecc_damage;
+        if threatened {
+            if step.is_multiple_of(240) {
+                println!(
+                    "mission_ripper_health_approach_held ticket={ticket} step={step} item={item:?} distance={distance} close_living_source=true supplied_commands=true forced_pose=false"
+                );
+            }
+            return Ok(input);
+        }
         input.fire = false;
         input.axes = if distance > 6. { Vec2::Y } else { Vec2::ZERO };
         input.thrust = distance > 200. && fuel > 30.;
         input.boost = false;
         if step.is_multiple_of(240) {
             println!(
-                "mission_ripper_health_approach_input ticket={ticket} step={step} item={item:?} distance={distance} player_damage={:?} supplied_commands=true forced_pose=false",
-                snapshot.mecc_damage
+                "mission_ripper_health_approach_input ticket={ticket} step={step} item={item:?} distance={distance} player_damage={damage:?} position={position:?} item_point={point:?} supplied_commands=true forced_pose=false",
             );
         }
     }
