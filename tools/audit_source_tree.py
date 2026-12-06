@@ -977,5 +977,19 @@ REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/7c5cb86789d04c823eefe82495cc4a1f5
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('2807307c2c7ac6ac2e43fb18cc4321eb8390445a0e73de19bd6c3be43bdfd2b3')
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('848a8e671b96c667b3caf47ff30f4d1fc4a2d08ba1f754b099e9874dc8850996')
 
+
+# Reviewed 6 December: this lane's health prose and the one comment naming the
+# item ground wrapper (later reworded), plus the Delphi forced-view navigation
+# paragraph and its mechanical merge with main. Exact Git blobs at sole paths;
+# no corpus, private path or attribution change.
+REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('d486f8b049f5404f243d19388fc2780df37ba59f3280402d710a0e4bd58dc62d')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('03cfb3da28a301762918a188376b6aed83bccbc8bec1de45c10d52bbad883067')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('52cd8bebd4a36e095790489ca9211f6634d65f75a54b85638e55610369060753')
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('80dd1c5cc34079b513e05edea2d9767614745161e5448300a2a111e63fca23a9')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/rippers/health.rs', set()).add('7b6b58040c4dcbf04dde9cde7aae104073e507d9d08c0b714ed825ca0ae6ce83')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/rippers/health.rs', set()).add('ceb7b898c5e56b93f7375e6ebeefa453540dce78d5946a2c489562548e8cad75')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/rippers/health.rs', set()).add('6886f0202d715909ce2a6d0e0f25d5f7571abada89150ac7cdf8935037283e94')
+REVIEWED_ATTRIBUTION_LABELS.setdefault('crates/giants-app/src/mission_runtime/rippers/health.rs', set()).add('25a63f656480c74fcd418341203b06b8627a2f2164f53409aa1bcfe814c7c6d6')
+
 if __name__ == '__main__':
     main()
