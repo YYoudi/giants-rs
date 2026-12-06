@@ -1,5 +1,55 @@
 # Owned Delphi construction, physical state and animation
 
+## Forced-view publication in the common renderer - 6 December 2026
+
+The common Delphi motion path no longer refuses a forced camera override. Once
+the pre-heading callback has selected an authored matrix, the following camera
+invocation runs the acquired forced branch of the dispatcher instead of the
+ordinary camera: owner selection, profile query, lens, then that matrix. An
+authored lens replaces the profile lens without consuming the transition; the
+forced word itself selects the release branch and withholds input scale. The
+matrix is converted by the acquired publication, which negates its depth axis
+and derives the viewport origin and axis caches, and reaches the same
+view/projection upload resources as an ordinary camera. No pose, chase, floor or
+mesh work belongs to that invocation; the ordinary pose history resumes when the
+override clears.
+
+Motion still requires the actual preceding publication, now either an ordinary
+pose output or the forced view of the override's current selection. A forced
+publication that no longer matches the retained matrix, a forced override
+without any publication and an ordinary publication under a forced override
+refuse before the physical prefix. Scene entry keeps its ordinary sequence: no
+producer can select a forced view before the motion driver exists. The forced
+owner/vector route, reference preparation, camera reset, the unacquired
+special-camera flag, the unforced publication of the alternate mode, shake,
+device publication and rendering remain outside this connection.
+
+A private control executes the complete original PC dispatcher over the forced
+word, mode word and matrix status in 256 supplied programs: 64 reach the ordinary
+camera entry, 96 the forced publication and 96 the owner/vector entry. The
+original lens, projection and forced view/cache math run with a synthetic class-3
+actor and the actual immutable profile; projection and view device calls are
+recording boundaries, and the ordinary and vector camera bodies are skipped at
+their entries. Rust matches the published view and viewport words of all 64
+forced programs it admits, and the projection matrix and lens transition of the
+32 among them without scaled input, which this binding excludes. The conversion
+alone retains its separate 512-case control. The prototype PS2 correspondence of
+the dispatcher, lens and publication remains unknown.
+
+Validation: 1,204 portable Rust tests, strict workspace/all-target Clippy and
+formatting pass. The installed forced-view control checks both lens sources, the
+untouched pose history, resumption of the ordinary camera and refusal of an
+unusable lens, a failed view consumer and a nonfinite authored word. All three
+installed App entry/water/re-entry controls now also hold the authored-view
+input on the real source: the override's matrix is published with its lens,
+uploaded to both view buffers, and the ordinary camera resumes on release. All
+48 Python checks, local dashboard export and JavaScript syntax pass. The
+all-reference source audit flags no revision of this change; its remaining
+findings are other lanes' document revisions. These are source/CPU controls
+over real data with supplied commands. No new executable, rendered receipt,
+ordinary Windows-input acceptance or preview download is certified; the
+published rendered receipt below still identifies the older tested executable.
+
 ## Delphi pre-heading camera ownership - 6 December 2026
 
 The common Delphi motion path now borrows the actual launch-owned frontend

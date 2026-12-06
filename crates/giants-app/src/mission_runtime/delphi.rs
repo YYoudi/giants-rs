@@ -3,8 +3,8 @@ use super::*;
 #[path = "delphi_motion.rs"]
 mod motion;
 use giants_game::{
-    camera_mode, camera_override, camera_profile, camera_projection, mecc_camera_update,
-    player_camera, player_shell,
+    camera_mode, camera_override, camera_profile, camera_projection, camera_view,
+    mecc_camera_update, player_camera, player_shell,
 };
 
 pub(super) trait EntryCamera:
@@ -46,6 +46,7 @@ pub(super) struct State {
     motion_failure: Option<String>,
     audio_view: Option<[f32; 16]>,
     camera_stamp: Option<CameraStamp>,
+    forced_logged: bool,
     catalog: camera_profile::ExecutableCatalog,
     target_parameters: giants_game::delphi_target_camera::Parameters,
     objects: Vec<giants_game::player_world_collision::Object>,
@@ -56,21 +57,59 @@ pub(super) struct State {
     pub pending: bool,
     failure: Option<String>,
 }
+/// View the render sink consumed during one camera invocation.
+#[derive(Clone, Copy)]
+enum Receipt {
+    /// Ordinary camera output, identified by its pose invocation.
+    Normal { owner: ActorId, number: u64 },
+    /// Converted forced view with its viewport components.
+    Forced {
+        owner: ActorId,
+        output: camera_view::Output,
+    },
+}
+impl Receipt {
+    fn owner(self) -> ActorId {
+        match self {
+            Self::Normal { owner, .. } | Self::Forced { owner, .. } => owner,
+        }
+    }
+}
+/// One camera publication admitted after its physical frame.
+#[derive(Clone, Copy)]
+enum Publication {
+    /// Ordinary camera output, identified by its pose invocation.
+    Normal { owner: ActorId, number: u64 },
+    /// Forced authored view and the components that were published.
+    Forced {
+        owner: ActorId,
+        output: camera_view::Output,
+    },
+}
+impl Publication {
+    fn owner(self) -> ActorId {
+        match self {
+            Self::Normal { owner, .. } | Self::Forced { owner, .. } => owner,
+        }
+    }
+}
 #[derive(Clone, Copy)]
 struct CameraStamp {
     physical_number: u64,
-    camera_number: u64,
-    owner: ActorId,
+    publication: Publication,
 }
-/// Actual preceding normal-camera output. This supplies no override selector,
+/// Actual preceding camera publication. This supplies no override selector,
 /// target hit, movement readiness or native global-startup acknowledgment.
 struct TargetCamera {
     selected: ActorId,
     owner: ActorId,
     view_owner: ActorId,
     physical_number: u64,
-    output: mecc_camera_update::Output,
-    fallback: [f32; 3],
+    publication: Publication,
+    /// Viewport origin and forward axis of the actual preceding publication.
+    viewport: ([f32; 3], [f32; 3]),
+    /// Target fallback of an ordinary output; a forced view has none.
+    fallback: Option<[f32; 3]>,
 }
 struct TargetInputs<'a> {
     camera: TargetCamera,
@@ -78,27 +117,45 @@ struct TargetInputs<'a> {
     authored_camera: giants_game::delphi_camera::LiveContext<'a>,
 }
 impl State {
-    fn accept_camera(
-        &mut self,
-        physical_number: u64,
-        receipt: Option<(ActorId, u64)>,
-    ) -> Result<(), String> {
-        let (owner, camera_number) = receipt.ok_or("Delphi camera view was not published")?;
-        let output = self.pose.output().ok_or("Delphi camera output absent")?;
+    fn accept_camera(&mut self, physical_number: u64, receipt: Receipt) -> Result<(), String> {
+        let owner = receipt.owner();
+        let publication = match receipt {
+            Receipt::Normal { number, .. } => {
+                let output = self.pose.output().ok_or("Delphi camera output absent")?;
+                if output.number != number {
+                    return Err("Delphi camera publication differs from its source owner".into());
+                }
+                Publication::Normal { owner, number }
+            }
+            Receipt::Forced { output, .. } => Publication::Forced { owner, output },
+        };
         if self.pose.failure().is_some()
             || self.modes.failure().is_some()
             || self.camera.failure().is_some()
-            || output.number != camera_number
             || self.camera.owner() != Some(owner)
         {
             return Err("Delphi camera publication differs from its source owner".into());
         }
         self.camera_stamp = Some(CameraStamp {
             physical_number,
-            camera_number,
-            owner,
+            publication,
         });
         Ok(())
+    }
+    /// Forced-branch inputs of the acquired dispatcher, or `None` while the
+    /// override is unforced. Its owner/vector route stays unbound.
+    fn forced_view(&self) -> Result<Option<player_camera::Forced>, String> {
+        if !self.camera.enabled {
+            return Ok(None);
+        }
+        let matrix = self
+            .camera
+            .active_view()?
+            .ok_or("Delphi forced camera requires its selected view")?;
+        Ok(Some(player_camera::Forced {
+            view: matrix.values,
+            override_fov: self.camera.vertical_fov,
+        }))
     }
     /// Resolve selection independently of camera ownership. Frame numbers are
     /// explicit host correspondence, not an assumption that both clocks match.
@@ -106,7 +163,8 @@ impl State {
         if self.pending || self.failure.is_some() || self.motion_failure.is_some() {
             return Err("Delphi target camera is pending or quarantined".into());
         }
-        if self.camera.enabled || self.camera.reference()? >= 0 {
+        let forced = self.forced_view()?;
+        if forced.is_none() && self.camera.reference()? >= 0 {
             return Err(
                 "Delphi normal camera requires its unforced negative-reference route".into(),
             );
@@ -119,10 +177,6 @@ impl State {
         let stamp = self
             .camera_stamp
             .ok_or("Delphi target camera publication absent")?;
-        let output = self
-            .pose
-            .output()
-            .ok_or("Delphi target camera output absent")?;
         // Current selection/owner/mode can change before the following view
         // pass. Keep the actual viewport producer distinct from them.
         let owner = self
@@ -134,19 +188,60 @@ impl State {
             || self.pose.failure().is_some()
             || self.modes.failure().is_some()
             || self.camera.failure().is_some()
-            || output.number != stamp.camera_number
             || active.resident_states.get(owner).is_none()
-            || active.resident_states.get(stamp.owner).is_none()
+            || active
+                .resident_states
+                .get(stamp.publication.owner())
+                .is_none()
         {
             return Err("Delphi target camera is stale or has a foreign owner".into());
         }
+        let stale = || "Delphi target camera is stale or has a foreign owner".to_owned();
+        let (publication, viewport, fallback) = match (forced, stamp.publication) {
+            // The preceding publication must be this override's current selection.
+            (Some(forced), publication @ Publication::Forced { output, .. }) => {
+                let view = camera_view::from_authored(
+                    forced.view,
+                    giants_game::arithmetic::Precision::Double53,
+                )
+                .map_err(str::to_owned)?;
+                if view.view != output.view {
+                    return Err(stale());
+                }
+                (publication, (output.origin, output.axes[2]), None)
+            }
+            (Some(_), Publication::Normal { .. }) => {
+                return Err("Delphi forced view has no publication".into());
+            }
+            (None, Publication::Forced { .. }) => {
+                return Err(
+                    "Delphi target camera publication differs from the current override".into(),
+                );
+            }
+            (None, publication @ Publication::Normal { number, .. }) => {
+                let output = self
+                    .pose
+                    .output()
+                    .ok_or("Delphi target camera output absent")?;
+                if output.number != number {
+                    return Err(stale());
+                }
+                let fallback = self.target_parameters.from_camera(output)?;
+                (
+                    publication,
+                    (output.viewport_origin, output.viewport_forward),
+                    Some(fallback),
+                )
+            }
+        };
         Ok(TargetCamera {
             selected,
             owner,
-            view_owner: stamp.owner,
+            view_owner: publication.owner(),
             physical_number: stamp.physical_number,
-            output: output.clone(),
-            fallback: self.target_parameters.from_camera(output)?,
+            publication,
+            viewport,
+            fallback,
         })
     }
     pub fn prepare(
@@ -187,6 +282,7 @@ impl State {
             motion_failure: None,
             audio_view: None,
             camera_stamp: None,
+            forced_logged: false,
             catalog,
             target_parameters,
             objects: prepared.player_objects,
@@ -213,7 +309,7 @@ struct Sink<'a> {
     view: &'a crate::source_view::SourceView,
     buffers: &'a mut Assets<bevy::render::storage::ShaderBuffer>,
     parameters: camera_projection::Parameters,
-    published_view: Option<(ActorId, u64)>,
+    published: Option<Receipt>,
 }
 impl Sink<'_> {
     fn publish(&mut self) -> Result<(), String> {
@@ -270,7 +366,28 @@ impl player_camera::Sink for Sink<'_> {
         self.parameters.depth_reference = output.viewport_origin;
         self.parameters.depth_axis = output.viewport_forward;
         self.publish()?;
-        self.published_view = Some((owner, output.number));
+        self.published = Some(Receipt::Normal {
+            owner,
+            number: output.number,
+        });
+        Ok(())
+    }
+    /// A forced view reaches the same view/projection upload resources as an
+    /// ordinary one. GPU/render acceptance remains separate.
+    fn forced_view(&mut self, owner: ActorId, output: &camera_view::Output) -> Result<(), String> {
+        self.scene
+            .validation_camera
+            .as_mut()
+            .ok_or("Delphi forced-view consumer absent")?
+            .view = output.view;
+        self.scene.camera_origin = Some(output.origin);
+        self.parameters.depth_reference = output.origin;
+        self.parameters.depth_axis = output.axes[2];
+        self.publish()?;
+        self.published = Some(Receipt::Forced {
+            owner,
+            output: *output,
+        });
         Ok(())
     }
 }
@@ -570,12 +687,12 @@ impl Runtime {
                 view,
                 buffers,
                 parameters,
-                published_view: None,
+                published: None,
             };
+            // Acquired dispatcher branch: a forced override publishes its
+            // selected matrix; its owner/vector route has no consumer here.
+            let forced = state.forced_view()?;
             let reference = state.camera.reference()?;
-            if state.camera.enabled {
-                return Err("Delphi normal view requires the forced-view consumer".into());
-            }
             let mut owners = state.camera.borrow_owner()?;
             let mut camera = player_camera::Normal::resume(
                 player_camera::Components {
@@ -597,10 +714,13 @@ impl Runtime {
                     .take()
                     .ok_or("Delphi live camera sequence absent")?,
             );
-            let result = camera.advance(
-                &mut active.resident_states,
-                active.bindings.player.ok_or("Delphi player absent")?,
-            );
+            let player = active.bindings.player.ok_or("Delphi player absent")?;
+            let result = match forced {
+                Some(forced) => camera
+                    .advance_forced(&mut active.resident_states, player, forced)
+                    .map(|_| ()),
+                None => camera.advance(&mut active.resident_states, player),
+            };
             state.sequence = Some(camera.into_sequence());
             drop(owners);
             result?;
@@ -609,8 +729,25 @@ impl Runtime {
                 .delphi_physical(active.player_owner()?)
                 .ok_or("Delphi completed physical owner absent")?
                 .number;
-            state.accept_camera(physical_number, sink.published_view)?;
-            sink.scene.camera_source = "delphi_source_live";
+            state.accept_camera(
+                physical_number,
+                sink.published
+                    .ok_or("Delphi camera view was not published")?,
+            )?;
+            if state.forced_logged != forced.is_some() {
+                state.forced_logged = forced.is_some();
+                println!(
+                    "mission_delphi_view_route ticket={} physical={physical_number} forced={} authored_lens={} render_upload=true gpu_verified=false",
+                    active.ticket,
+                    forced.is_some(),
+                    forced.is_some_and(|forced| forced.override_fov.is_some())
+                );
+            }
+            sink.scene.camera_source = if forced.is_some() {
+                "delphi_source_forced_view"
+            } else {
+                "delphi_source_live"
+            };
             state.audio_view = Some(
                 sink.scene
                     .validation_camera
@@ -703,11 +840,13 @@ impl Runtime {
                 view,
                 buffers,
                 parameters,
-                published_view: None,
+                published: None,
             };
             let reference = state.camera.reference()?;
+            // The generic shell entry runs its own ordinary camera sequence. No
+            // producer can select a forced view before the motion driver exists.
             if state.camera.enabled {
-                return Err("Delphi normal view requires the forced-view consumer".into());
+                return Err("Delphi scene entry requires an unforced camera override".into());
             }
             let mut owners = state.camera.borrow_owner()?;
             let mut camera = player_camera::Normal::resume(
@@ -767,7 +906,11 @@ impl Runtime {
             result?;
             // Explicit pre-physical entry epoch. The reader subsequently
             // requires the actually prepared fresh physical owner at epoch0.
-            state.accept_camera(0, sink.published_view)?;
+            state.accept_camera(
+                0,
+                sink.published
+                    .ok_or("Delphi camera view was not published")?,
+            )?;
             sink.scene.camera_source = "delphi_source_entry_inspection";
             println!(
                 "mission_delphi_scene_entry ticket={} source_view_upload=true source_terrain=true prepared_meshes={} same_owner=true primary=false controls=false ready=false",
@@ -791,9 +934,20 @@ mod tests {
     use super::*;
     use bevy::{ecs::world::CommandQueue, render::storage::ShaderBuffer};
 
+    fn current_entry(runtime: &Runtime) -> &State {
+        runtime
+            .active
+            .as_ref()
+            .unwrap()
+            .payload
+            .delphi_entry
+            .as_ref()
+            .unwrap()
+    }
+    /// Ordinary publication: the retained pose output is the published view.
     fn check_target_camera(runtime: &Runtime, scene: &crate::world_scene::Scene) {
         let active = runtime.active.as_ref().unwrap();
-        let entry = active.payload.delphi_entry.as_ref().unwrap();
+        let entry = current_entry(runtime);
         let sample = entry.target_camera(active).unwrap();
         assert_eq!(sample.selected, active.player_owner().unwrap());
         assert_eq!(Some(sample.owner), entry.camera.owner());
@@ -805,22 +959,46 @@ mod tests {
                 .unwrap()
                 .number
         );
-        assert_eq!(
-            sample.output.view,
-            scene.validation_camera.as_ref().unwrap().view
-        );
-        assert_eq!(Some(sample.output.viewport_origin), scene.camera_origin);
-        assert_eq!(
-            sample.output.viewport_forward,
-            entry.pose.output().unwrap().viewport_forward
-        );
+        let Publication::Normal { owner, number } = sample.publication else {
+            panic!("ordinary publication expected")
+        };
+        let output = entry.pose.output().unwrap();
+        assert_eq!(Some(owner), entry.camera.owner());
+        assert_eq!(number, output.number);
+        assert_eq!(output.view, scene.validation_camera.as_ref().unwrap().view);
+        assert_eq!(Some(sample.viewport.0), scene.camera_origin);
+        assert_eq!(sample.viewport.1, output.viewport_forward);
         assert_eq!(
             sample.fallback,
-            entry
-                .target_parameters
-                .from_camera(entry.pose.output().unwrap())
-                .unwrap()
+            Some(entry.target_parameters.from_camera(output).unwrap())
         );
+    }
+    /// Forced publication of the override's current selection.
+    fn check_forced_camera(runtime: &Runtime, scene: &crate::world_scene::Scene) {
+        let active = runtime.active.as_ref().unwrap();
+        let entry = current_entry(runtime);
+        let sample = entry.target_camera(active).unwrap();
+        assert_eq!(sample.selected, active.player_owner().unwrap());
+        let Publication::Forced { owner, output } = sample.publication else {
+            panic!("forced publication expected")
+        };
+        let matrix = entry.camera.active_view().unwrap().unwrap();
+        let expected = giants_game::camera_view::from_authored(
+            matrix.values,
+            giants_game::arithmetic::Precision::Double53,
+        )
+        .unwrap();
+        // The forced branch still runs the owner selection of its frame.
+        assert_eq!(Some(owner), entry.camera.owner());
+        assert_eq!(owner, sample.selected);
+        assert_eq!(
+            (output.view, output.origin, output.axes),
+            (expected.view, expected.origin, expected.axes)
+        );
+        assert_eq!(output.view, scene.validation_camera.as_ref().unwrap().view);
+        assert_eq!(Some(output.origin), scene.camera_origin);
+        assert_eq!(sample.viewport, (output.origin, output.axes[2]));
+        assert_eq!(sample.fallback, None);
     }
 
     #[test]
@@ -1450,6 +1628,98 @@ mod tests {
                     crate::mission_audio::Event::StopActorSound { owner: actual, sound: 0x34c } if *actual == owner)));
                 }
                 assert!(runtime.take_delphi_sounds(ticket).is_empty());
+            }
+            // Held authored-view input selects the override's matrix. The
+            // dispatcher then publishes that view with its lens instead of a
+            // pose; the ordinary pose history resumes when the input is released.
+            {
+                let pose_number = current_entry(&runtime).pose.output().unwrap().number;
+                let transition = current_entry(&runtime).modes.transition();
+                let idle = |buttons| giants_game::player_input_channels::Commands {
+                    axes: [0; 4],
+                    buttons,
+                };
+                for held in 1..=4u64 {
+                    runtime
+                        .advance_delphi_motion(
+                            idle(0x8000),
+                            1. / 60.,
+                            1.,
+                            &mut scene,
+                            &view,
+                            &mut buffers,
+                        )
+                        .unwrap_or_else(|error| panic!("source forced view held={held}: {error}"));
+                    check_forced_camera(&runtime, &scene);
+                    let state = current_entry(&runtime);
+                    assert_eq!(scene.camera_source, "delphi_source_forced_view");
+                    assert!(state.camera.enabled);
+                    assert!(state.camera.vertical_fov.is_some_and(|angle| angle > 0.));
+                    // A forced invocation runs no pose and keeps the transition.
+                    assert_eq!(state.pose.output().unwrap().number, pose_number);
+                    assert_eq!(state.modes.transition(), transition);
+                    let physical = runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .resident_states
+                        .delphi_physical(owner)
+                        .unwrap()
+                        .number;
+                    // The pre-world display of each frame reads the override
+                    // before that frame's callback writes it.
+                    assert!(
+                        !state
+                            .motion
+                            .as_ref()
+                            .unwrap()
+                            .display
+                            .gate(physical, state.camera.owner(), owner)
+                            .unwrap()
+                    );
+                    assert_eq!(
+                        runtime.delphi_audio_view(ticket),
+                        Some(scene.validation_camera.as_ref().unwrap().view)
+                    );
+                }
+                let clip = scene.validation_camera.as_ref().unwrap().clip_from_bevy();
+                for (handle, expected) in [
+                    (&view.buffer, clip),
+                    (&view.source_buffer, crate::source_view::source_clip(clip)),
+                ] {
+                    let bevy::render::storage::ShaderBufferData::Initialized { data, .. } =
+                        &buffers.get(handle).unwrap().data
+                    else {
+                        panic!("forced camera upload absent")
+                    };
+                    let expected: Vec<u8> = expected
+                        .to_cols_array()
+                        .into_iter()
+                        .flat_map(f32::to_ne_bytes)
+                        .collect();
+                    assert_eq!(data.as_slice(), expected);
+                }
+                for _ in 0..2 {
+                    runtime
+                        .advance_delphi_motion(
+                            idle(0),
+                            1. / 60.,
+                            1.,
+                            &mut scene,
+                            &view,
+                            &mut buffers,
+                        )
+                        .unwrap();
+                    check_target_camera(&runtime, &scene);
+                    assert_eq!(scene.camera_source, "delphi_source_live");
+                    let state = current_entry(&runtime);
+                    assert!(!state.camera.enabled);
+                    assert_eq!(state.camera.vertical_fov, None);
+                }
+                assert_eq!(
+                    current_entry(&runtime).pose.output().unwrap().number,
+                    pose_number + 2
+                );
             }
             // Refuse missing process, stale view and an actual unbound writer
             // before another physical prefix; retain failure without replay.

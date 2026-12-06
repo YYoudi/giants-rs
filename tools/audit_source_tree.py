@@ -1254,5 +1254,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
     '7207344ecc818e148b84468fbfbc79c6a26eb229e8ee68e70ec1bf8666377f33',
 })
 
+# Reviewed forced-view navigation: literal prototype vocabulary routes, existing
+# minimal PC aliases, unknown attribution and explicit control/renderer limits.
+# Exact normalized Git blob at this sole path; no corpus or ABI.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('80dd1c5cc34079b513e05edea2d9767614745161e5448300a2a111e63fca23a9')
+
 if __name__ == '__main__':
     main()

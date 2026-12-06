@@ -884,3 +884,22 @@ These literal names and bounded PC operator controls do not confirm a prototype
 signature/layout, caller identity, complete UI or ordinary dash fidelity. The
 central reconstruction method pins both binary identities; detailed records stay
 private and no prototype ABI is imported.
+
+## Forced-view search routes
+
+| Literal prototype PS2 symbol | PC debug alias / related Rust | Attribution |
+| --- | --- | --- |
+| `XFSetCamera4x4` (`0x001f6658`) | `FUN_0051e4b0`; `camera_view::from_authored` | Unknown |
+| `XFSetCameraComponents__FP4M4X4` (`0x001f6530`) | `FUN_0051e510`; `camera_view::from_view` | Unknown |
+
+These are vocabulary navigation routes only; the central method keeps the PC
+viewport cache without an assigned prototype counterpart. The acquired forced
+branch of the camera dispatcher `FUN_0040d320`, its lens `FUN_0040cf50` and its
+projection publication `FUN_0051e2b0` have no assigned prototype identity either.
+Their Rust consumer is `Normal::advance_forced` in
+[`player_camera`](../crates/giants-game/src/player_camera.rs), publishing through
+[`camera_view`](../crates/giants-game/src/camera_view.rs). A 256-program original
+dispatcher control establishes the implemented PC routes and publication only: it
+confirms neither these prototype correspondences, a signature/layout, device
+rendering nor fidelity. The central reconstruction method pins both binary
+identities; detailed records stay private and no prototype ABI is imported.

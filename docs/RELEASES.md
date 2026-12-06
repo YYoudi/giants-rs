@@ -1,5 +1,29 @@
 # Preview releases and milestone integration
 
+## Delphi forced-view publication - 6 December 2026
+
+The common Delphi motion path now runs the acquired forced branch of the camera
+dispatcher when the pre-heading callback has selected an authored matrix. That
+matrix is published with its lens, through the acquired view conversion and the
+same view/projection upload resources as the ordinary camera, instead of a pose.
+The ordinary pose history is untouched and resumes when the override clears.
+Holding the authored-view input no longer refuses and quarantines motion.
+
+A 256-program original-PC dispatcher control covers the reached routes and the
+admitted publication, including the lens and transition behavior of the forced
+word. The forced owner/vector route, target production under a forced view, the
+remaining primary/dash services, a new executable, a rendered receipt and
+ordinary Windows movement acceptance remain open. The published rendered receipt
+below still identifies the older tested executable; these source changes do not
+replace it or constitute a new preview download.
+
+Validation: 1,204 portable Rust tests, strict workspace/all-target Clippy and
+formatting pass, plus the installed forced-view control and all three installed
+App entry/water/re-entry controls, which now hold the authored-view input on the
+real source. All 48 Python checks, local dashboard export and JavaScript syntax
+pass. These are source/CPU controls over real data with supplied commands, not
+new rendered or ordinary Windows-input acceptance.
+
 ## Delphi pre-heading camera ownership - 6 December 2026
 
 The common Delphi motion path now borrows the actual launch-owned frontend

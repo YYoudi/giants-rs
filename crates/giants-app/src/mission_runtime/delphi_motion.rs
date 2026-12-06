@@ -241,16 +241,21 @@ impl Driver {
             return Err("Delphi target camera does not precede this physical frame".into());
         }
         if number == 1 || number.is_multiple_of(32) {
+            let (origin, forward) = target_camera.viewport;
+            let sample = match target_camera.publication {
+                Publication::Normal { number, .. } => number.to_string(),
+                Publication::Forced { .. } => "forced".to_owned(),
+            };
+            let fallback = target_camera
+                .fallback
+                .map_or_else(|| "none".to_owned(), |value| format!("{value:?}"));
             println!(
-                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={:?} forward={:?} fallback={:?} item_bypass={item_bypass} app_targeting_ready=false",
+                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={origin:?} forward={forward:?} fallback={fallback} item_bypass={item_bypass} app_targeting_ready=false",
                 target_camera.physical_number,
-                target_camera.output.number,
+                sample,
                 target_camera.selected,
                 target_camera.owner,
-                target_camera.view_owner,
-                target_camera.output.viewport_origin,
-                target_camera.output.viewport_forward,
-                target_camera.fallback
+                target_camera.view_owner
             );
         }
         let owner = self.owner;

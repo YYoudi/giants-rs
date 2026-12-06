@@ -4,6 +4,20 @@ The complete scope is retained in PROGRESS.json and the generated README checkli
 No complete game feature is currently marked done. Acquired CPU services are not
 automatically wired into the main menu-to-mission build.
 
+## Delphi source lane - forced-view publication, 6 December 2026
+
+The common Delphi motion path now publishes the override's selected authored
+matrix through the acquired forced branch of the camera dispatcher, with its
+lens, into the same view/projection upload resources as the ordinary camera.
+Holding the authored-view input no longer refuses and quarantines motion;
+releasing it resumes the ordinary pose history. A 256-program original-PC
+dispatcher control covers the reached routes and the admitted publication.
+Still open: the forced owner/vector route, target production under a forced
+view, the remaining primary/dash services, a new executable and rendered
+receipt, and ordinary Windows movement acceptance. The existing rendered
+executable receipt remains separately pinned in OWNED_DELPHI.md. No new preview
+follows from these source controls.
+
 ## Delphi source lane - pre-heading camera, 6 December 2026
 
 The common water/turbo/landing motion path now borrows the real launch dialog
