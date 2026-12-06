@@ -256,6 +256,12 @@ pub(super) fn update(world: &mut World) {
         } else { [false;4] };
         let jump=focused && held(&controls,"InpKbJump",keys,buttons);
         input.jump_press.sample_edge(binding_pressed(&controls,"InpKbJump",keys,buttons,true),focused);
+        // The ordinary input never sends the adrenaline button, so the source
+        // selector ranges over owned base/alternate definitions only. A
+        // positive adrenaline signal would select the paired capture
+        // continuation, whose consumer is still required, and would latch
+        // input refusal.
+        let attack=focused && held(&controls,"InpAttack",keys,buttons);
         if focused {
             input.mouse+=world.resource::<AccumulatedMouseMotion>().delta;
         } else {
@@ -278,7 +284,7 @@ pub(super) fn update(world: &mut World) {
                 }
                 input.mouse-=Vec2::new(counters[0] as f32,counters[1] as f32);
                 let command=input.channels.assemble(channels::Frame {
-                    axes:[0;4],buttons:if jump {0x1000} else {0},movement,
+                    axes:[0;4],buttons:u32::from(jump)*0x1000|u32::from(attack)*4,movement,
                     mouse:channels::Mouse::from_raw(if focused { channels::MouseGate::Enabled } else { channels::MouseGate::Blocked },
                         counters,controls.1,[1,4,0],[false,!controls.2,false])?,
                 }).map_err(str::to_owned)?;

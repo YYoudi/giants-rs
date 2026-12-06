@@ -97,7 +97,9 @@ pub(crate) fn update(world: &mut World) {
                     let dy=target.destination[1]-target.position[1];
                     let turn=error.clamp(-32.,32.) as i8;
                     let forward=if error.abs()<25. && dx*dx+dy*dy>400. {32} else {0};
-                    buttons=if state.accepted && dx*dx+dy*dy<900. {4} else {0};
+                    // Diagnostic: hold the ordinary attack before visual acceptance.
+                    let early=std::env::var_os("GIANTS_KABUTO_COMBAT_EARLY").is_some();
+                    buttons=if (state.accepted||early) && dx*dx+dy*dy<900. {4} else {0};
                     [turn,0,forward,0]
                 }
                 Some(after) if after<RELEASED => [0;4],
