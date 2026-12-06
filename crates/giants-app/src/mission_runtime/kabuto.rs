@@ -335,7 +335,179 @@ impl Camera {
     }
 }
 
+/// Actual roster and pose facts read by the explicit command-only graphical
+/// pilot before a source step. They supply no pose, target relationship or
+/// completion phase.
+pub(crate) struct AttackTarget {
+    pub target: super::ActorId,
+    pub position: [f32; 3],
+    pub heading: f32,
+    pub destination: [f32; 3],
+    /// `None` until a real source step of this ticket has produced its
+    /// reference query. That absent producer is not reported as a rejection.
+    pub accepted: Option<bool>,
+}
+/// Actual contact results, read only after a source step.
+pub(crate) struct AttackContact {
+    pub damage: Option<(f32, f32)>,
+    pub score: u32,
+    pub counter: u32,
+    pub death_effects: usize,
+    pub death_bodies: usize,
+    pub owner_position: Option<[f32; 3]>,
+    pub owner_heading: Option<f32>,
+    pub target_position: Option<[f32; 3]>,
+    pub death_bounds: Option<([f32; 3], [f32; 3])>,
+}
+
 impl Runtime {
+    /// Read actual owners for the explicit command-only graphical pilot.
+    /// `queried` states that this ticket already advanced a source step, so its
+    /// reference-query producer may be read.
+    pub(crate) fn kabuto_attack_target(
+        &self,
+        ticket: u64,
+        selected: Option<super::ActorId>,
+        queried: bool,
+    ) -> Result<AttackTarget, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto attack observation ticket absent")?;
+        let session = &active.resident_states;
+        let owner = active.player_owner()?;
+        let fields = session
+            .get(owner)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Kabuto attack observation fields absent")?;
+        let target = match selected {
+            Some(target) => target,
+            None => {
+                let mut candidates = Vec::new();
+                for id in session.list(0).into_iter().filter(|&id| id != owner) {
+                    if session.kabuto_target_status(owner, Some(id), 2)? {
+                        let p = session
+                            .get(id)
+                            .and_then(|a| a.construction_fields.as_ref())
+                            .ok_or("Eligible Kabuto target fields absent")?
+                            .position;
+                        candidates.push((
+                            id,
+                            (p[0] - fields.position[0]).powi(2)
+                                + (p[1] - fields.position[1]).powi(2),
+                        ));
+                    }
+                }
+                candidates
+                    .into_iter()
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|v| v.0)
+                    .ok_or("Kabuto graphical pilot has no real eligible target")?
+            }
+        };
+        let destination = session
+            .get(target)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("Kabuto graphical pilot target retired")?
+            .position;
+        Ok(AttackTarget {
+            target,
+            position: fields.position,
+            heading: fields.angles[0],
+            destination,
+            accepted: queried
+                .then(|| session.kabuto_query_target_state(owner))
+                .transpose()?
+                .map(|state| state.accepted.is_some()),
+        })
+    }
+    /// Whether the ordinary input's source step currently retains a pending
+    /// attack target for the explicit input fixture.
+    pub(crate) fn kabuto_attack_pending(&self, ticket: u64) -> bool {
+        self.active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .and_then(|active| {
+                active
+                    .player_owner()
+                    .ok()
+                    .and_then(|owner| active.resident_states.kabuto_action_target(owner).ok())
+            })
+            .is_some_and(|target| target.is_some())
+    }
+    /// Read the actual recipient and shared death owners for the explicit
+    /// command-only graphical pilot, after one of its source steps.
+    pub(crate) fn kabuto_attack_contact(
+        &self,
+        ticket: u64,
+        target: super::ActorId,
+    ) -> Result<AttackContact, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("Kabuto attack observation ticket absent")?;
+        let session = &active.resident_states;
+        let progress = active
+            .kabuto_resources
+            .as_ref()
+            .ok_or("Kabuto resources absent")?
+            .as_ref()
+            .map_err(Clone::clone)?
+            .progress
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let rippers = active
+            .payload
+            .rippers
+            .as_ref()
+            .map_err(Clone::clone)?
+            .as_ref()
+            .ok_or("Kabuto graphical pilot Ripper owners absent")?;
+        let (effects, bodies, _) = rippers.death_effect_observation()?;
+        Ok(AttackContact {
+            damage: session.state23_combat(target).map(|s| (s.damage, s.limit)),
+            score: progress.hit_score(),
+            counter: progress.counter,
+            death_bodies: bodies,
+            death_effects: effects,
+            owner_position: active
+                .player_owner()
+                .ok()
+                .and_then(|owner| session.get(owner))
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.position),
+            owner_heading: active
+                .player_owner()
+                .ok()
+                .and_then(|owner| session.get(owner))
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.angles[0]),
+            target_position: session
+                .get(target)
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.position),
+            death_bounds: rippers.death_effect_bounds(session),
+        })
+    }
+    /// How many currently drawn effect objects belong to an actual death
+    /// population. Read-only observation for the common effect renderer.
+    pub(crate) fn death_draw_count(
+        &self,
+        ticket: u64,
+        ids: impl IntoIterator<Item = super::ActorId>,
+    ) -> Result<usize, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("death draw observation ticket absent")?;
+        let rippers = active.payload.rippers.as_ref().map_err(Clone::clone)?;
+        Ok(rippers
+            .as_ref()
+            .map_or(0, |rippers| rippers.death_draw_count(ids)))
+    }
     /// Read-only current source state for the explicit menu/input diagnostic.
     /// No history, phase completion or native admission is supplied here.
     pub(crate) fn kabuto_jump_observation(

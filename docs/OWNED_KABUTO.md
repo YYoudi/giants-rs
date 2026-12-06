@@ -1,5 +1,130 @@
 # Owned cold Kabuto construction
 
+## Ordinary attack input opened - source milestone, 6 December 2026
+
+The configured Kabuto attack binding (default Left Mouse) now sends the source
+attack button through the ordinary input and the same shared driver as the
+graphical contact pilot. Before opening it, the actual definition table and
+selector were read on the installed game: with no adrenaline signal the selector
+masks range only over the owned base and alternate attack definitions. The
+definitions whose consumers remain required are reachable only through a
+positive adrenaline signal, which this input never sends. That reasoning is a
+code observation on the installed table, not a claim about every mission state.
+
+Two observations support the opening:
+
+- The command-only contact pilot, holding the attack within 30 units regardless
+  of visual acceptance, completes 2,326 steps per menu entry with no refusal and
+  earns the same contact as before (step 2210, strength50 against limit40, world
+  score40, unchanged objective counter).
+- The supplied-input graphical fixture holds the ordinary left mouse button
+  through the real input system on two menu entries. No source step is refused
+  and the input is never quarantined, but no attack definition is retained:
+  Kabuto is not in reach of an eligible target on that route.
+
+Scope: a hit earned through the ordinary mouse input is not yet observed by an
+automated control; the same driver earns it only from supplied commands. No OS
+window input, no native initializer acknowledgement. Adrenaline, capture, horn
+storage, feeding, growth and mission rules remain unavailable. Any later
+refusal would quarantine the input for the ticket and is reported as such.
+
+Exact GNU source build
+`4ffc662261f90c4e7ecce0d781c067a37d8c36b9`, executable SHA256
+`4f07e0bbfae6b7b48226f2628d90a2c16a413758192b83b2edf57bda3a17fc79`.
+Workspace 1,177 portable tests (360 external controls ignored), strict GNU
+Clippy, nine installed Kabuto menu controls and 45 Python checks pass. No
+downloadable preview ZIP is created.
+
+## First graphical attack contact - source milestone, 6 December 2026
+
+The command-only graphical contact pilot now runs in the common engine. After
+the real opening skip it enters source camera control, approaches an actual
+Ripper through the ordinary source driver and earns the first hit on two fresh
+menu entries. Each entry reaches strength50 against the Ripper's limit40, death
+mode94, world score40 and an unchanged objective counter0, then keeps that
+credit through the released continuation. Actual positional death sounds start
+on real muted sinks.
+
+Three runtime gaps had blocked that path and are now connected:
+
+- The pilot waited for a preview mode that its own early return prevented, since
+  the admission reads the ordinary input profile. One ticket adoption now serves
+  ordinary input and the pilot; the pilot still samples no device input.
+- Visual acceptance is read only after a source step has produced its reference
+  query. Its absent producer is reported as such, not as rejection.
+- The common mission audio transport follows the acquired owned-start caller
+  for descriptor bit0x80: a live same-sample/same-owner voice is actually
+  stopped before a new voice is constructed. Eleven installed Kabuto attack
+  cries carry 0xa0 and were refused before, which released the bank and refused
+  the next source step. A portable control and a real muted-sink control on the
+  actual installed descriptors (1026 = 0xa0, 1158 = 0x21) pass. Positional and
+  owner-less sounds keep their narrower profile.
+
+Death feedback: at the capture step the common effect renderer submits 33-36
+objects owned by the real death population without error, and the installed
+control observes three 5-8 unit pieces and about thirty faint ground decals at
+that same step. The source camera sits behind and above Kabuto, so his own
+silhouette hides the ground ahead in his heading however far he backs away. The
+pilot therefore turns him 35 degrees aside through ordinary commands, then walks
+him backwards. The inspected final capture shows one dark piece with a pale tip
+on the grass and a trail of red blood drops beside Kabuto.
+
+Scope: supplied commands only, no OS input, no readiness or admission supplied.
+One unmarked Ripper target, one normally selected attack definition and one
+final image per run; the swing itself is not captured, piece shading is unlit
+and native fidelity is unverified. Ordinary attack input was disabled at this
+build and is opened by the section above.
+
+The exact GNU source build is
+`b1b0bd460465835a642eb622200249472d3e88fd`, executable SHA256
+`d28e2f14823c73543c939c882ff4448b4561f066e69c93f5945e9a1e9245034d`.
+Workspace 1,176 portable tests, strict GNU Clippy, nine installed Kabuto menu
+controls and 45 Python checks pass. The launcher and downloadable preview
+receipts are unchanged; no new preview is created.
+
+## Ordinary wrapped miss continuation - source dependency, 6 December 2026
+
+The ordinary pending attack now joins the existing idle policy when its actual
+animation wraps. A miss retains its canonical target; it neither invokes damage
+nor constructs cold recipient combat state. The next frame without a current
+attack definition follows the actual idle policy instead of resampling a missing
+definition. Paired capture and remaining relation/transfer consumers still refuse.
+
+A command-only pilot selects its real attack, turns and retreats through normal
+commands, then observes the wrapped miss and sixty released cycles. Both ordinary
+menu entries pass with no recipient hit, zero score/objective credit and clean
+release/re-entry. This is CPU/runtime evidence, not GPU combat or Windows input.
+Separate original-PC joined controls cover 208 contexts over the actual normal
+definitions and compare the existing idle kernel's incoming/outgoing scratch.
+They supply sampler/hit boundaries; the 1,024 earlier idle controls remain a
+separate retained comparison. Stack reuse for a hit amount is not interpreted
+as a semantic retained-time overwrite. Prototype PS2 attribution remains unknown.
+Ordinary attack input remains disabled until remaining consumers and rendered/input
+acceptance exist. The launcher and downloadable preview receipts are unchanged.
+
+## Definition-driven normal contact strength - source dependency, 6 December 2026
+
+The pending sampler now checks its actual retained animation definition instead
+of requiring clip114. The normal hit consumer and canonical Ripper validator
+share the acquired flag-based base/alternate strength selection. Paired capture
+definitions still refuse at their separate required consumer.
+
+A command-only late-approach pilot independently selects animation205 from its
+real range query, then earns the actual first Ripper hit, death children, common
+geometry and clean release/re-entry. Both entries retain the real strength50,
+limit40, one-shot world score40 and unchanged objective counter0. No definition,
+target, pose, health, RNG or readiness is supplied to make that selection.
+
+Separate original-PC controls execute 180 caller slices over real definition
+rows with supplied sampler/hit boundaries. Forty-two positive-contact requests
+distinguish the two strength fields and the paired-action boundary. They are one
+control family, not independent attribution sources. The existing complete
+sampler controls remain separate evidence. This does not establish a complete
+native parent, device input, playback or GPU combat. Ordinary attack input stays
+disabled pending remaining wrapped-target/combo and recipient services plus
+rendered/input acceptance. The exact launcher/capture below retains its own
+earlier build receipt; no new downloadable preview is created by this dependency.
+
 ## Common main death-effect integration - source dependency, 5 December 2026
 
 The Kabuto branch now includes main `3c8d51ec` and reuses its medium/large

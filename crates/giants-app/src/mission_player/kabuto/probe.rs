@@ -1,9 +1,13 @@
 //! Explicit graphical control of the real menu-mounted source owner. Supplied
 //! commands are not OS input; native Pending and frontend admission stay real.
 use bevy::prelude::*;
+pub(crate) mod combat;
 
 pub(crate) fn input_requested() -> bool {
-    std::env::var("GIANTS_MISSION_KABUTO_INPUT").as_deref() == Ok("1")
+    matches!(
+        std::env::var("GIANTS_MISSION_KABUTO_INPUT").as_deref(),
+        Ok("1" | "attack")
+    )
 }
 #[derive(Resource, Default)]
 pub(crate) struct InputProbe {
@@ -14,12 +18,13 @@ pub(crate) struct InputProbe {
     entries: u32,
     saw_air: bool,
     landed: bool,
+    attacking: bool,
     pub(crate) complete: bool,
 }
 /// Explicit physical-resource fixture. Uses the normal menu capability and real
 /// input system; it neither calls advance_source nor supplies Windows events.
 pub(crate) fn inject_input(world: &mut World) {
-    if !input_requested() {
+    if !input_requested() || combat::requested() {
         return;
     }
     world
@@ -28,6 +33,9 @@ pub(crate) fn inject_input(world: &mut World) {
     world
         .resource_mut::<ButtonInput<KeyCode>>()
         .release(KeyCode::AltLeft);
+    world
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .release(MouseButton::Left);
     if !crate::mission_showcase::kabuto_preview(world)
         || world.contains_resource::<crate::cinematic_camera::Cinematic>()
     {
@@ -42,6 +50,7 @@ pub(crate) fn inject_input(world: &mut World) {
     assert_world_camera(world);
     let eye = candidate.eye;
     let jump = runtime.kabuto_jump_observation(ticket);
+    let pending = runtime.kabuto_attack_pending(ticket);
     let rotation: [f32; 12] = candidate.camera.view[..12].try_into().unwrap();
     let rotation = rotation.map(f32::to_bits);
     let dt = world.resource::<Time>().delta_secs().min(0.1);
@@ -64,6 +73,10 @@ pub(crate) fn inject_input(world: &mut World) {
         } else if (3.5..4.5).contains(&probe.seconds) {
             probe.before_look.get_or_insert(rotation);
             world.resource_mut::<bevy::input::mouse::AccumulatedMouseMotion>().delta = Vec2::new(1.5, 0.5);
+        } else if (4.6..5.8).contains(&probe.seconds) {
+            // Ordinary configured attack through the real input system.
+            world.resource_mut::<ButtonInput<MouseButton>>().press(MouseButton::Left);
+            probe.attacking |= pending;
         } else if probe.seconds >= 6. {
             let (initial, initial_eye) = probe.initial.unwrap();
             assert_ne!(probe.before_look.expect("mouse fixture was not sampled"), rotation, "source camera did not consume mouse input");
@@ -73,7 +86,7 @@ pub(crate) fn inject_input(world: &mut World) {
             assert!(world.resource::<crate::mission_runtime::Runtime>().startup().is_err());
             assert!(probe.saw_air && probe.landed,"normal jump input did not complete actual airborne/ground/effect/recovery path");
             probe.complete = true;
-            println!("kabuto_menu_input_finished ticket={ticket} initial={initial:?} position={position:?} initial_eye={initial_eye:?} eye={eye:?} saved_map_keyboard=true mouse_resource=true jump_airborne_landing=true running_jump={} released=true supplied_input=true os_input=false native_initializer_ack=false ready=false",probe.entries.is_multiple_of(2));
+            println!("kabuto_menu_input_finished ticket={ticket} initial={initial:?} position={position:?} initial_eye={initial_eye:?} eye={eye:?} saved_map_keyboard=true mouse_resource=true jump_airborne_landing=true running_jump={} released=true supplied_input=true attack_resource=true attack_definition_retained={} os_input=false native_initializer_ack=false ready=false",probe.entries.is_multiple_of(2),probe.attacking);
         }
     });
 }

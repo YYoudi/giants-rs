@@ -205,15 +205,19 @@ pub(super) fn pending(
         .and_then(|g| g.cold_animation_cache.as_ref())
         .and_then(|cache| cache.entries().get(view.definition_index))
         .ok_or("Kabuto hit source definition absent")?;
-    if entry.definition.animation != 114 || entry.definition.flags & 0xc0 == 0 {
-        return Err("Kabuto hit caller outside acquired clip114 strength profile".into());
-    }
+    let strength = giants_game::kabuto_attack_pending::strength(entry.definition.flags)?;
     let input = hit::Input {
         source: view.owner,
         target: Some(view.target),
         point: Some(Point::Hit),
         origin: Point::Origin,
-        amount: world.scalar(view.owner, 0x1e0)?,
+        amount: world.scalar(
+            view.owner,
+            match strength {
+                giants_game::kabuto_attack_pending::Strength::Base => 0x1dc,
+                giants_game::kabuto_attack_pending::Strength::Alternate => 0x1e0,
+            },
+        )?,
         flags: 0,
     };
     hit::apply(input, &mut world)?;

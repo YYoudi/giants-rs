@@ -929,6 +929,18 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('722fd1271aa1b64400
 # Inspected combined Kabuto/main camera display copy; exact source-build receipt.
 REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0.webp'] = 'afa8a6798239bf203362c1a1b6fb49686b73f45d81e4a3b1225a2059a412d9f0'
 
+# Exact reviewed normal Kabuto strength navigation: qualified unknown route,
+# bounded caller controls and command-only CPU contact, no new attribution.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('7207344ecc818e148b84468fbfbc79c6a26eb229e8ee68e70ec1bf8666377f33')
+
+# Exact concurrent public clock-navigation addition: qualified unknown route,
+# seven prose lines against the previously reviewed Delphi document.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4da36c4b90df85e2cd228883984df8733b8d55f681c80fff61518655c7e0ece2')
+
+# Reviewed ordinary Kabuto wrapped-miss navigation summary only; no corpus export.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('20d80027b1c77d298bf3d6327fdaee63d20b1e35b4a901558b4dcba6332cb4b1')
+# Visually inspected Delphi Bevy display copy: a single VP8L chunk, no metadata.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp'] = '7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca'
 # Reviewed exact combined-main local NPC receipt; no new native attribution.
 REVIEWED_ATTRIBUTION_LABELS['docs/OWNED_NPCS.md'].add('19d680d14705b4ba06806b77db2177e985ff30ae1aab3bd217af58dfe8265b3f')
 
