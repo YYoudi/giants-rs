@@ -701,6 +701,16 @@ clock and menu-field controls establish narrower PC contracts; they confer no
 prototype ABI/layout, complete native retry or rendered acceptance. Earlier
 aliases remain valid; see [MISSION_PROGRESSION.md](MISSION_PROGRESSION.md).
 
+The literal prototype PS2 routes `mecc_next_weapon`, `mecc_prev_weapon`,
+`WeaponIdCycleToNext` and `mecc_play_weapon_select_snd` lead to
+[`mecc_weapon_inventory`](../crates/giants-game/src/mecc_weapon_inventory.rs),
+[`resident_states::mecc_weapon_selection`](../crates/giants-game/src/resident_states/mecc_weapon_selection.rs)
+and [`mecc_audio`](../crates/giants-game/src/mecc_audio.rs). These are **unknown**
+attributions. Original-PC directional-slot and feedback controls establish bounded
+PC contracts, not PS2 signatures, full primary/wield behavior or input delivery.
+`SelectMeccCrossAim` remains an unknown HUD research route; its name does not
+establish a current scene target or red-reticle integration.
+
 This index publishes only selected names, reviewed navigation relationships and
 attribution status. Binary/ELF inputs, raw tables, listings, matching outputs,
 disassembly and detailed research remain private. The central method pins the

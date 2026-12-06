@@ -544,7 +544,7 @@ fn overlay(world: &mut World) {
             Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
             Mode::Loading => match frontend.flow.phase {
                 Phase::Cinematic => "CINEMATIC",
-                Phase::Gameplay => "MECC - movement / jet / diagnostic pistol",
+                Phase::Gameplay => "MECC - movement / jet / weapons",
                 _ => "LOADING",
             },
         };

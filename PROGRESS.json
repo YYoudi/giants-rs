@@ -91,7 +91,7 @@
       "title": "Complete Mecc weapon arsenal",
       "status": "partial",
       "scope": "Runtime integration",
-      "detail": "Preview .11.4 connects ordinary partial-pistol Vimp contacts and damage/death owners. Later local Windows controls purchase and fire the Machine Gun (800 to 795 ammo) and RPG. A combined RPG shop-to-barracks route destroys an actual marked High Village barracks in ten direct shots, leaving 15 ammunition and objective1/5, with source model/muzzle/impact/destruction effects. This development checkpoint leaves the public download unchanged. RPG radial/deflection/trail/splash, selection, remaining arsenal, machinegun nozzle/audio, canonical projectile scheduling and eligible red targeting remain open."
+      "detail": "Preview .11.4 connects ordinary partial-pistol Vimp contacts and damage/death owners. Later local Windows controls purchase and fire the Machine Gun (800 to 795 ammo) and RPG. A combined RPG shop-to-barracks route destroys an actual marked High Village barracks in ten direct shots, leaving 15 ammunition and objective1/5, with source model/muzzle/impact/destruction effects. This development checkpoint leaves the public download unchanged. Configured Q/Tab source selection now uses canonical slots and source feedback; Windows keyboard acceptance is deferred. RPG radial/deflection/trail/splash, combined selection/equipment acceptance, remaining arsenal, machinegun nozzle/audio, canonical projectile scheduling and eligible red targeting remain open."
     },
     {
       "id": "mecc-inventory",

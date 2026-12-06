@@ -4,6 +4,8 @@ use giants_game::{control_layout, control_options::ControlOptions};
 #[derive(Clone, Copy)]
 pub enum Action {
     Fire,
+    NextWeapon,
+    PreviousWeapon,
     Thrust,
     Boost,
     View,
@@ -16,6 +18,8 @@ impl Action {
     fn name(self) -> &'static str {
         match self {
             Self::Fire => "InpFire",
+            Self::NextWeapon => "InpCycleWeaponFwd",
+            Self::PreviousWeapon => "InpCycleWeaponBkwd",
             Self::Thrust => "InpThrust",
             Self::Boost => "InpNitro",
             Self::View => "InpToggle1stPerson",
@@ -185,7 +189,12 @@ mod tests {
         let mut keys = ButtonInput::default();
         let mouse = ButtonInput::default();
         let mut options = ControlOptions::default();
-        for action in [Action::Fire, Action::Boost] {
+        for action in [
+            Action::Fire,
+            Action::Boost,
+            Action::NextWeapon,
+            Action::PreviousWeapon,
+        ] {
             let row = control_layout::MECC
                 .iter()
                 .position(|v| v.0 == action.name())

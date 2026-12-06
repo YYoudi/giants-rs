@@ -44,6 +44,7 @@ mod mecc_contacts;
 mod mecc_death;
 mod mecc_enemy_hit;
 mod mecc_hit_source;
+mod mecc_weapon_selection;
 pub use mecc_enemy_hit::{Gates as MeccEnemyHitGates, Services as MeccEnemyHitServices};
 mod house_targets;
 mod minishop;
@@ -11981,6 +11982,109 @@ mod tests {
     mod object_contact {
         use super::*;
         include!("resident_states/enemy_object_contact_tests.rs");
+    }
+    #[test]
+    fn weapon_cycle_preserves_reserves_and_refuses_unbound_cleanup_or_foreign_owner() {
+        use crate::mecc_weapon_inventory::Direction;
+        let mut session = Session::new(920);
+        let owner = fixture_actor(&mut session, 2, 2);
+        let actor = session.residents.get_mut(&owner.serial).unwrap();
+        let data = actor.seed.storage.data_mut().unwrap();
+        for (index, icon) in [1i32, 3, -1, 5].into_iter().enumerate() {
+            data[0x180 + 4 * index..0x184 + 4 * index].copy_from_slice(&icon.to_le_bytes());
+        }
+        data[0x64..0x68].copy_from_slice(&0u32.to_le_bytes());
+        data[0x158..0x15c].copy_from_slice(&23i32.to_le_bytes());
+        let before = data.to_vec();
+        let selected = session
+            .cycle_mecc_weapon(owner, Direction::Forward)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (selected.slots.selected, selected.icon, selected.sound),
+            (1, 3, Some(1497))
+        );
+        let selected = session
+            .cycle_mecc_weapon(owner, Direction::Backward)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (selected.slots.selected, selected.icon, selected.sound),
+            (0, 1, Some(1485))
+        );
+        assert_eq!(
+            session.get(owner).unwrap().seed.storage.data().unwrap(),
+            before
+        );
+
+        // A live alternate owner must complete its real cleanup before a store.
+        session
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap()
+            .control_flags = 0x01000000;
+        assert!(
+            session
+                .cycle_mecc_weapon(owner, Direction::Forward)
+                .is_err()
+        );
+        assert_eq!(
+            session.get(owner).unwrap().seed.storage.data().unwrap(),
+            before
+        );
+        session
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap()
+            .control_flags = 0x20000;
+        assert!(
+            session
+                .cycle_mecc_weapon(owner, Direction::Forward)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            session.get(owner).unwrap().seed.storage.data().unwrap(),
+            before
+        );
+        session
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap()
+            .control_flags = 0;
+        session
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .seed
+            .storage
+            .data_mut()
+            .unwrap()[0x11c..0x120]
+            .copy_from_slice(&1u32.to_le_bytes());
+        assert!(
+            session
+                .cycle_mecc_weapon(owner, Direction::Forward)
+                .is_err()
+        );
+        session.clear();
+        assert!(
+            session
+                .cycle_mecc_weapon(owner, Direction::Forward)
+                .is_err()
+        );
+        let mut other = Session::new(921);
+        let fresh = fixture_actor(&mut other, 2, 2);
+        assert!(other.cycle_mecc_weapon(owner, Direction::Forward).is_err());
+        assert!(other.get(fresh).is_some());
     }
     #[test]
     fn local_target_publication_owns_links_preserves_payload_and_replaces_misses() {

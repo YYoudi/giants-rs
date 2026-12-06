@@ -2564,3 +2564,11 @@ Windows input, damage or native callback fidelity. `effect_context_control` is a
 numeric original-PC comparison adapter; keep its supplied source inputs and
 receipts private. Ordinary RPG acceptance and remaining gameplay work are in
 SHOPS_AND_ARSENAL.md and BACKLOG.md.
+
+
+The numeric `mecc_weapon_inventory_control` example also accepts `cycle` and the
+explicit directional mode with a supplied normalized payload. It compares slot
+writes and feedback requests only. The ordinary controller uses the configured
+Mecc next/previous bindings; input, presentation and mission-lifecycle acceptance
+remain separate in SHOPS_AND_ARSENAL.md. Never publish native input payloads or
+private comparison receipts.

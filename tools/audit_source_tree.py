@@ -872,5 +872,10 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('984d1a7cdca9c3fffc
 # PC control scope only; earlier minimal aliases retained. Exact blob/path.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('91043e18895bcee16c860f74eb138f554acfb8a03e3ab69dcbd138cc33b2cfa6')
 
+
+# Reviewed minimal weapon-selection navigation; all attributions unknown,
+# prior aliases unchanged, no native listing or broader path exemption.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('4922f5873b6794a117a3d168891ed0f9744142b361c1d58e26f4cd1082bb687f')
+
 if __name__ == '__main__':
     main()

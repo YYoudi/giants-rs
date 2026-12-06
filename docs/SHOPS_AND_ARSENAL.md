@@ -449,3 +449,57 @@ and once-only lost-root accounting with normal child expiry. Selected staged-sou
 publication-pattern review has no findings; all-reference history and release
 package validation remain separate required work. This is a local development
 checkpoint, not a new preview download or completion of the active arsenal goal.
+
+
+## Weapon selection - source integration, 6 December 2026
+
+The ordinary Mecc controller now consumes the configured next/previous weapon
+bindings (defaults Q and Tab) through the existing retained action edges. It uses
+the canonical four-slot Session inventory, skips exactly empty slots, preserves
+ammunition and feeds actual selection/stop-sound requests to the shared audio
+owner. Both commands in one physical step retain the acquired forward-before-
+backward order. Focus loss and a shop/menu capture cancel pending edges. The
+presentation and firing owners still require the actual selected held model;
+a selection does not grant an item or reset the shot clock.
+
+Private original-PC comparisons agree for 144 directional slot/payload cases and
+14 feedback dispatches. The Session wrapper refuses unacquired held-marker or
+alternate-weapon cleanup before writing inventory and preserves the native
+control-suppression gate. These are bounded component contracts, not acknowledgement
+of the complete primary, native wield scheduling or Windows input delivery.
+Prototype PS2 next/previous/cycle/select-sound names remain unknown attribution
+search routes; no new PC identity has been confirmed.
+
+A muted development window reached an actual RPG pointer purchase and relinquished
+fixture commands to ordinary input. The Windows helper could not reliably activate
+the game; no keyboard/mouse gameplay test was performed. That attempt later failed
+at the diagnostic replay deadline, so it is retained as a failed run. Source now
+relinquishes that deadline together with fixture input, without changing gameplay
+readiness. The owner deferred keyboard testing; it remains open rather than being
+replaced by the component comparisons. No new public preview is claimed.
+
+Reticle acquisition separately distinguishes terrain proximity from an active
+eligible target strictly within the current declared weapon range. A retained
+original-PC control executes 432 normal-Mecc HUD callback contexts without service
+substitutions. This establishes visibility-flag consumption only. Scene targeting,
+resource-state mapping, occlusion and rendered red-reticle acceptance remain open;
+the current ordinary HUD remains neutral.
+
+
+The subsequent graphical logical-command control passes on GNU development
+executable SHA256
+`ae63603ef9483b50939e8877b15626401f29b9cbfef712dde7840121925f113a`.
+It reaches the actual High Village shop, buys the RPG through the pointer row,
+closes the overlay, emits one partial RPG shot, selects the base pistol and then
+returns to the owned RPG. The actual held-model owner releases/prepares the
+corresponding classes; the shared audio owner observes one selection sink for
+each command, muted. No additional projectile is emitted during the held/release
+period; the selected second slot ends at 24 ammunition. The inspected endpoint
+capture shows the held RPG and that HUD state, after impact. Intermediate model
+changes are evidenced by the owner log, not that single endpoint image.
+Movement/look/pointer levels and directional commands are supplied; this does not
+replace the deferred Windows keyboard test. No inventory, pose, health, reserve
+or damage is injected. Menu/cancel/re-entry and the combined full arsenal/reticle
+acceptance remain open. The same source passes 1,168 GNU workspace synthetic
+tests with 347 ignored, strict all-target Clippy and 45 Python checks. The public
+download remains unchanged.

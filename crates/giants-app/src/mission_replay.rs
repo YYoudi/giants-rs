@@ -59,6 +59,7 @@ pub(crate) struct Replay {
     stage: u8,
     since: f32,
     done: bool,
+    input_handoff: bool,
     showcase: bool,
     film_finished: bool,
     failure_menus: u32,
@@ -133,6 +134,28 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     {
         return Err(
             "building capture phase requires its explicit probe and a supported phase".into(),
+        );
+    }
+    if std::env::var_os("GIANTS_MISSION_WEAPON_CYCLE_PROBE").is_some()
+        && (std::env::var("GIANTS_MISSION_WEAPON_CYCLE_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
+            || std::env::var_os("GIANTS_MISSION_WEAPON_HANDOFF").is_some()
+            || crate::frontend_scene::building_interaction_probe()
+            || !crate::mission_audio::muted())
+    {
+        return Err("weapon cycle requires its explicit muted shop/fire Mecc fixture".into());
+    }
+    if std::env::var_os("GIANTS_MISSION_WEAPON_HANDOFF").is_some()
+        && (std::env::var("GIANTS_MISSION_WEAPON_HANDOFF").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() != Ok("1")
+            || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
+            || !crate::mission_audio::muted())
+    {
+        return Err(
+            "weapon input handoff requires its explicit muted shop/fire Mecc fixture".into(),
         );
     }
     // The driver may select another authored menu mission. Ordinary startup
@@ -368,6 +391,7 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         stage: 0,
         since: 0.,
         done: false,
+        input_handoff: false,
         showcase,
         film_finished: false,
         failure_menus: 0,
@@ -494,6 +518,20 @@ fn drive(
         kabuto_input,
         mut keys,
     } = presentation;
+    if replay.input_handoff {
+        return;
+    }
+    if std::env::var("GIANTS_MISSION_WEAPON_HANDOFF").as_deref() == Ok("1")
+        && controllers
+            .iter()
+            .any(|controller| controller.input_handed_off())
+    {
+        replay.input_handoff = true;
+        println!(
+            "mission_replay_input_relinquished ordinary_controls=true fixture_timeout_disabled=true native_readiness=false"
+        );
+        return;
+    }
     if replay.done {
         if (initial_body_inspection_present(&runtime)
             || crate::mission_player::kabuto::probe::input_requested()

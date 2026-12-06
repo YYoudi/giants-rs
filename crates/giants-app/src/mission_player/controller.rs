@@ -12,6 +12,13 @@ fn shop_probe() -> bool {
 fn shop_fire_probe() -> bool {
     shop_probe() && std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() == Ok("1")
 }
+fn shop_fire_delay() -> u32 {
+    if std::env::var("GIANTS_MISSION_WEAPON_CYCLE_PROBE").as_deref() == Ok("1") {
+        120
+    } else {
+        0
+    }
+}
 /// Combine the two supplied-input pilots without moving either actor directly.
 fn shop_building_probe() -> bool {
     shop_fire_probe() && crate::frontend_scene::building_interaction_probe()
@@ -35,8 +42,11 @@ pub(crate) struct Controller {
     flight_audio_dt: f32,
     boost_press: crate::mecc_input::ActionPress,
     fire_press: crate::mecc_input::ActionPress,
+    next_weapon_press: crate::mecc_input::ActionPress,
+    previous_weapon_press: crate::mecc_input::ActionPress,
     steps: u32,
     replay: bool,
+    input_handoff: bool,
     staging_replay: bool,
     fire_replay: bool,
     finish_step: u32,
@@ -373,6 +383,9 @@ impl Controller {
             && fuel.is_finite()
             && seconds.is_finite()
     }
+    pub(crate) fn input_handed_off(&self) -> bool {
+        self.input_handoff
+    }
     pub(crate) fn diagnostic_motion_complete(&self) -> bool {
         self.replay_done
     }
@@ -401,7 +414,10 @@ impl Controller {
             flight_audio_dt: 0.,
             boost_press: Default::default(),
             fire_press: Default::default(),
+            next_weapon_press: Default::default(),
+            previous_weapon_press: Default::default(),
             steps: 0,
+            input_handoff: false,
             replay: matches!(
                 std::env::var("GIANTS_MISSION_REPLAY").ok().as_deref(),
                 Some(
@@ -615,6 +631,8 @@ pub(super) fn update(
             controller.remainder = 0.;
             controller.pending_mouse = Vec2::ZERO;
             controller.fire_press.clear();
+            controller.next_weapon_press.clear();
+            controller.previous_weapon_press.clear();
             controller.boost_press.clear();
             if shop_probe()
                 && !shop_fire_probe()
@@ -624,6 +642,24 @@ pub(super) fn update(
                 controller.replay_done = true;
             }
             continue;
+        }
+        if controller.replay
+            && shops.probe_complete
+            && equipment.ready_for_probe(controller.ticket)
+            && std::env::var("GIANTS_MISSION_WEAPON_HANDOFF").as_deref() == Ok("1")
+        {
+            // Relinquish this explicit fixture's commands; actual ordinary
+            // window input, simulation time and feature gates take over.
+            controller.input_handoff = true;
+            controller.replay = false;
+            controller.staging_replay = false;
+            controller.fire_replay = false;
+            controller.shop_fire_start = None;
+            controller.remainder = 0.;
+            println!(
+                "mission_shop_input_handoff ticket={} actual_purchase=true ordinary_window_input=true actor_pose_written=false",
+                controller.ticket
+            );
         }
         let preview =
             controller.staging_replay && scene.camera_source == "mission_player_inspection";
@@ -637,6 +673,8 @@ pub(super) fn update(
         let active = showcase.controls(frontend.flow.phase) || replay_running;
         if !active {
             controller.fire_press.clear();
+            controller.next_weapon_press.clear();
+            controller.previous_weapon_press.clear();
             controller.boost_press.clear();
             controller.pending_mouse = Vec2::ZERO;
             // Subjective geometry belongs to the controlled view, including
@@ -758,6 +796,20 @@ pub(super) fn update(
         controller
             .fire_press
             .sample(controls, Action::Fire, &keys, &buttons, ordinary_input);
+        controller.next_weapon_press.sample(
+            controls,
+            Action::NextWeapon,
+            &keys,
+            &buttons,
+            ordinary_input,
+        );
+        controller.previous_weapon_press.sample(
+            controls,
+            Action::PreviousWeapon,
+            &keys,
+            &buttons,
+            ordinary_input,
+        );
         let held =
             |action| focused && mecc_input::pressed(controls, action, &keys, &buttons, false);
         let mut axes = if focused {
@@ -1459,7 +1511,7 @@ pub(super) fn update(
                 thrust = false;
                 boost = false;
                 controller.shop_fire_start.get_or_insert(tick);
-                if tick - controller.shop_fire_start.unwrap() >= 120 {
+                if tick - controller.shop_fire_start.unwrap() >= shop_fire_delay() + 120 {
                     let fired = controller.pistol().unwrap().fired;
                     controller.shop_fire_release.get_or_insert(fired);
                 }
@@ -1651,6 +1703,44 @@ pub(super) fn update(
                     controller.steps + 1
                 );
             }
+            let mut weapon_commands = [
+                controller.next_weapon_press.take(false),
+                controller.previous_weapon_press.take(false),
+            ];
+            if replay_running
+                && shop_fire_probe()
+                && !shop_building_probe()
+                && std::env::var("GIANTS_MISSION_WEAPON_CYCLE_PROBE").as_deref() == Ok("1")
+                && let Some(start) = controller.shop_fire_start
+            {
+                // Diagnostic commands pass through the same inventory/audio
+                // consumer. They supply no item, reserve, pose or cooldown.
+                weapon_commands[1] |= tick - start == 12;
+                weapon_commands[0] |= tick - start == 72;
+            }
+            if weapon_commands.into_iter().any(|pressed| pressed)
+                && !controller.owned_motion_failed
+                && !controller.weapon_effect_failed
+            {
+                let ticket = controller.ticket;
+                match runtime.cycle_controlled_weapon(
+                    ticket,
+                    u64::from(controller.steps) + 1,
+                    weapon_commands,
+                ) {
+                    Ok(events) => {
+                        for event in events {
+                            audio
+                                .local
+                                .write(crate::mission_audio::Request { ticket, event });
+                        }
+                    }
+                    Err(error) => {
+                        controller.weapon_effect_failed = true;
+                        error!("mission_weapon_command_refused ticket={ticket} error={error}");
+                    }
+                }
+            }
             controller.update_normal_jet(&mut runtime);
             shops.observe_step(
                 &mut runtime,
@@ -1721,10 +1811,11 @@ pub(super) fn update(
             let fire = if replay_running && shop_building_probe() && shops.probe_complete {
                 building_fire
             } else if replay_running && shop_fire_probe() && shops.probe_complete {
-                tick - controller
-                    .shop_fire_start
-                    .expect("purchased weapon fire input start")
-                    < 120
+                let elapsed = tick
+                    - controller
+                        .shop_fire_start
+                        .expect("purchased weapon fire input start");
+                (shop_fire_delay()..shop_fire_delay() + 120).contains(&elapsed)
             } else if replay_running && objective_defense_fire {
                 true
             } else if replay_running && ripper_probe::enabled() {
@@ -2071,7 +2162,7 @@ pub(super) fn update(
                 && !shop_building_probe()
                 && controller
                     .shop_fire_start
-                    .is_some_and(|start| controller.steps - start >= 180)
+                    .is_some_and(|start| controller.steps - start >= shop_fire_delay() + 180)
             {
                 let hud = runtime
                     .weapon_hud(controller.ticket)

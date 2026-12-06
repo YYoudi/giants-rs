@@ -161,3 +161,50 @@ pub fn grant_component(
     data.copy_from_slice(&next);
     Ok(result)
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Direction {
+    Backward,
+    Forward,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Cycle {
+    pub slots: Slots,
+    pub icon: i32,
+    /// A different slot was selected, including an equal icon in another slot.
+    pub moved: bool,
+    /// Actual feedback request, not mixer/device acknowledgement.
+    pub sound: Option<u32>,
+}
+/// Acquired normal-PC directional four-slot component. Only the next three
+/// slots are visited; exactly -1 means empty. A lone current weapon neither
+/// moves nor requests selection feedback. Cleanup/input/wield are separate.
+/// Prototype PS2 `WeaponIdCycleToNext__FP6OBJECTi` is an unknown attribution
+/// search route, not a source of PC offsets or signature assumptions.
+#[doc(alias = "WeaponIdCycleToNext")]
+pub fn cycle_component(state: u8, data: &mut [u8], direction: Direction) -> Result<Cycle, String> {
+    let mut slots = Slots::read(state, data)?;
+    for distance in 1..4 {
+        let next = match direction {
+            Direction::Forward => (slots.selected + distance) % 4,
+            Direction::Backward => (slots.selected + 4 - distance) % 4,
+        };
+        let icon = slots.icons[next];
+        if icon != -1 {
+            data[0x64..0x68].copy_from_slice(&(next as u32).to_le_bytes());
+            slots.selected = next;
+            return Ok(Cycle {
+                slots,
+                icon,
+                moved: true,
+                sound: crate::mecc_audio::weapon_selection_request(icon),
+            });
+        }
+    }
+    Ok(Cycle {
+        icon: slots.icons[slots.selected],
+        slots,
+        moved: false,
+        sound: None,
+    })
+}

@@ -6,6 +6,17 @@ automatically wired into the main menu-to-mission build.
 
 ## Active main objective - Mecc shops, arsenal and HUD, 5 December 2026
 
+Source checkpoint, 6 December: configured Q/Tab selection now traverses the actual
+Session slots and queues acquired audio requests. Original-PC slot/feedback
+comparisons pass; Windows keyboard acceptance is explicitly deferred by the owner.
+A subsequent graphical supplied-command purchase/RPG-to-pistol-to-RPG/fire path
+passes on one development executable; menu/lifecycle and real input remain open.
+Finish selection/equipment/fire/lifecycle in the combined graphical path, then
+eligible target/weapon-range/occlusion and red source-art presentation. The HUD
+consumer has a separately retained original control; it does not supply scene
+targets. See SHOPS_AND_ARSENAL.md for the failed input-handoff run and its diagnostic
+timeout fix. This remains unreleased and does not finish the active objective.
+
 Before further mission completion, deliver an ordinary menu-to-mission path:
 enter a declared Mecc shop, obtain an available weapon through its real purchase
 rules, see owned weapon slots and ammunition, select the weapon and damage an

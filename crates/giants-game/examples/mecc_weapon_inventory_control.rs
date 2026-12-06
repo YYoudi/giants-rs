@@ -14,8 +14,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let line = line?;
         let words = line.split_whitespace().collect::<Vec<_>>();
-        if words.len() != 5 || words[4].len() != 1024 {
-            return Err("expected operation, icon, slot, quantity and 512-byte payload".into());
+        if words.len() != 5 || !matches!(words[4].len(), 1024 | 1048) {
+            return Err("expected operation, icon, slot, quantity and 512/524-byte payload".into());
         }
         let mut data = words[4]
             .as_bytes()
@@ -26,6 +26,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .collect::<Result<Vec<_>, _>>()?;
         let icon = words[1].parse()?;
         match words[0] {
+            "cycle" => {
+                let direction = if icon == 0 {
+                    giants_game::mecc_weapon_inventory::Direction::Backward
+                } else {
+                    giants_game::mecc_weapon_inventory::Direction::Forward
+                };
+                let cycle =
+                    giants_game::mecc_weapon_inventory::cycle_component(2, &mut data, direction)?;
+                println!(
+                    "{} {} {} {} {}",
+                    cycle.icon,
+                    cycle.slots.selected,
+                    u8::from(cycle.moved),
+                    cycle.sound.map_or(-1, |s| s as i32),
+                    data.iter().map(|b| format!("{b:02x}")).collect::<String>()
+                );
+            }
             "admit" => {
                 let result =
                     giants_game::mecc_weapon_inventory::admission(2, &data, icon, &catalog)?;

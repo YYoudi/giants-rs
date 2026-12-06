@@ -140,3 +140,71 @@ impl Runtime {
         )
     }
 }
+
+impl Runtime {
+    /// Supplied directional edges use the canonical inventory. This bridge
+    /// preserves forward-before-backward and actual source feedback requests;
+    /// it does not acknowledge the whole native input/primary/wield phases.
+    pub(crate) fn cycle_controlled_weapon(
+        &mut self,
+        ticket: u64,
+        step: u64,
+        requested: [bool; 2],
+    ) -> Result<Vec<crate::mission_audio::Event>, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("weapon command ticket absent")?;
+        let owner = active.player_owner()?;
+        if active.owned_mecc.is_some()
+            || active.controlled_mecc_owner != Some(owner)
+            || active.payload.signals.weapon_failure.is_some()
+            || active
+                .payload
+                .signals
+                .weapon_command_step
+                .is_some_and(|old| step <= old)
+        {
+            return Err("weapon commands require a fresh unfailed ordinary physical step".into());
+        }
+        active.resident_states.controlled_mecc_motion(owner, step)?;
+        active.payload.signals.weapon_command_step = Some(step);
+        let result: Result<Vec<crate::mission_audio::Event>, String> = (|| {
+            use crate::mission_audio::Event;
+            use giants_game::mecc_weapon_inventory::Direction;
+            let mut events = Vec::new();
+            // The original primary handles these two source bits independently.
+            for (requested, direction) in requested
+                .into_iter()
+                .zip([Direction::Forward, Direction::Backward])
+            {
+                if !requested {
+                    continue;
+                }
+                if let Some(cycle) = active.resident_states.cycle_mecc_weapon(owner, direction)? {
+                    events.push(Event::StopActorSound {
+                        owner,
+                        sound: 0x5a5,
+                    });
+                    if let Some(sound) = cycle.sound {
+                        events.push(Event::ActorSound {
+                            owner,
+                            sound,
+                            kind: giants_game::actor_sound::Kind::Attachment,
+                        });
+                    }
+                    println!(
+                        "mission_weapon_cycle ticket={ticket} step={step} direction={direction:?} slot={} icon={} moved={} source_inventory=true native_primary_acknowledged=false",
+                        cycle.slots.selected, cycle.icon, cycle.moved
+                    );
+                }
+            }
+            Ok(events)
+        })();
+        if let Err(error) = &result {
+            active.payload.signals.weapon_failure = Some(error.clone());
+        }
+        result
+    }
+}

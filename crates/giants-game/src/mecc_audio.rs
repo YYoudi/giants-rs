@@ -78,6 +78,24 @@ pub fn fixed_projectile_request(projectile: i32) -> Result<Option<u32>, &'static
     }
 }
 
+/// Original fixed weapon-selection feedback dispatch. Unlisted icons request
+/// no sound. Prototype PS2 `mecc_play_weapon_select_snd` remains an unknown
+/// attribution route; these requests do not execute the audio backend.
+#[doc(alias = "mecc_play_weapon_select_snd")]
+pub fn weapon_selection_request(icon: i32) -> Option<u32> {
+    match icon {
+        1 => Some(1485),
+        3 => Some(1497),
+        5 => Some(1532),
+        6 => Some(1511),
+        7 => Some(1480),
+        14 => Some(1476),
+        15 => Some(1443),
+        16 => Some(1491),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

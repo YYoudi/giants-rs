@@ -1,5 +1,15 @@
 # Preview releases and milestone integration
 
+## Mecc weapon selection - unreleased source, 6 December 2026
+
+Configured next/previous commands now select canonical owned slots and request
+source feedback without changing reserves. Component comparisons are retained;
+A supplied-command graphical RPG/pistol/RPG/fire path also passes on the exact
+development executable pinned in SHOPS_AND_ARSENAL.md. Windows keyboard testing
+is deferred. The failed diagnostic handoff and its
+source timeout correction are documented in SHOPS_AND_ARSENAL.md. Reticle and
+complete arsenal/publication acceptance stay open; no new download is claimed.
+
 ## Mecc RPG shop-to-barracks - unreleased development, 6 December 2026
 
 GNU development executable SHA256

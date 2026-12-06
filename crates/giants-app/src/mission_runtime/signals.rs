@@ -11,6 +11,7 @@ use giants_game::{
 #[derive(Default)]
 pub(super) struct State {
     pub(super) weapon_step: Option<u64>,
+    pub(super) weapon_command_step: Option<u64>,
     pub(super) weapon_failure: Option<String>,
     owner: Option<Id>,
     clock: Option<frame_clock::State>,
