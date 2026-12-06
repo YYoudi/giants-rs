@@ -692,9 +692,15 @@ ordinary click reaches the remaining consumers. The pilot with an early held
 attack keeps the same contact without refusal on two entries; the supplied-input
 fixture holds the ordinary left mouse button without refusal or quarantine, but
 retains no attack definition on that route. A hit through ordinary mouse input
-is not yet observed by an automated control. Next: connect the remaining
-relation/transfer and paired-capture consumers for capture, horn storage and
-feeding, then growth. The launcher and download receipts are unchanged.
+is not yet observed by an automated control. Source `d538d257` makes the launcher
+require the debug-reference metadata executable (the owner's first windowed launch
+of `4ffc6622` reached an unexplained unavailable preview because the installed
+executable has another layout) and shows an unavailable preview's actual cause on
+screen. A windowed launch with the debug-reference executable remains the pending
+confirmation of the ordinary menu route. Next: capture, horn storage and feeding
+by feature cluster (prototype symbols for navigation, pinned debug PC for offsets
+and values), then growth. The launcher and download receipts are otherwise
+unchanged.
 
 The newer source-only pending contact uses the retained animation definition and
 its acquired base/alternate strength selection, preserving the paired-capture

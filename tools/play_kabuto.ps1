@@ -15,6 +15,14 @@ $MetadataExecutable = (Resolve-Path -LiteralPath $MetadataExecutable).Path
 if (-not (Test-Path -LiteralPath $MetadataExecutable -PathType Leaf)) {
     throw 'MetadataExecutable must name a compatible external PC executable.'
 }
+# Kabuto's body, camera and animation tables are acquired for one executable
+# layout only (the same identity the application's metadata reader selects).
+# Refuse the other known layouts here, before a window opens, instead of
+# leaving an unexplained unavailable preview.
+$metadataLength = (Get-Item -LiteralPath $MetadataExecutable).Length
+if ($metadataLength -ne 1650688) {
+    throw ("Kabuto requires the debug-reference executable as its metadata input (1650688 bytes). '{0}' is {1} bytes. Pass -MetadataExecutable '<compatible-PC-executable>'." -f $MetadataExecutable, $metadataLength)
+}
 if (-not (Test-Path -LiteralPath (Join-Path $DataRoot 'Bin/WorldList.bin') -PathType Leaf) -or
     -not (Test-Path -LiteralPath (Join-Path $DataRoot 'Bin/GTextEnglish.bin') -PathType Leaf) -or
     -not (Get-ChildItem -LiteralPath (Join-Path $DataRoot 'Bin') -File -Filter '*.gzp' | Select-Object -First 1)) {

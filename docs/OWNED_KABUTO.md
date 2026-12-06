@@ -1,5 +1,41 @@
 # Owned cold Kabuto construction
 
+## Unavailable preview explains itself; launcher metadata requirement - source build, 6 December 2026
+
+The owner's first windowed launch of the previous build ended on a black
+"PREVIEW UNAVAILABLE" screen. Observed afterwards in a muted offscreen run: with
+the installed game's `Giants.exe` as the Kabuto metadata input, the mission is
+blocked by "camera coefficient metadata layout not acquired" (environment and
+admission). Kabuto's body, camera and tables are acquired for one executable
+layout, the 1650688-byte debug build; the launcher had defaulted to the supplied
+game folder's executable.
+
+Two changes follow:
+
+- The launcher refuses a metadata executable of another known layout with an
+  explicit message before a window opens, and `docs/BUILD.md` states the
+  requirement. It also launches under Windows PowerShell 5.1, where the previous
+  argument list did not exist.
+- An unavailable preview now shows its actual cause on the overlay, bounded to
+  220 characters, and prints it once per change: runtime staging, unresolved
+  mission needs, the environment failure detail or the absent preview camera.
+  The metadata-layout cause names the `-MetadataExecutable` remedy. On the
+  installed executable the offscreen run reports "mission environment failed:
+  camera coefficient metadata layout not acquired - supply the debug-reference
+  Giants.exe as -MetadataExecutable".
+
+Scope: the on-screen text is observed through the same console line the overlay
+renders, not through a captured window image. A windowed launch by the owner with
+the debug-reference executable is still the pending confirmation of the ordinary
+menu route; the muted offscreen fixture passes two entries on this build.
+
+Exact GNU source build
+`d538d257bf1220ff988dad9904eaa1f94593a241`, executable SHA256
+`0292e9482ed4911da17cde23be8d3b3c8e3eb1f9d7ff814528d8d5e31f870d5c`.
+Workspace 1,177 portable tests (360 external controls ignored), strict GNU
+Clippy, nine installed Kabuto menu controls and 45 Python checks pass. No
+downloadable preview ZIP is created.
+
 ## Ordinary attack input opened - source milestone, 6 December 2026
 
 The configured Kabuto attack binding (default Left Mouse) now sends the source

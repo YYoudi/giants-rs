@@ -631,6 +631,10 @@ installation and a separate writable profile directory:
 The build folder must contain `giants-rs.exe` and its `build-receipt.json`.
 `-MetadataExecutable '<compatible-PC-executable>'` overrides the read-only
 `Giants.exe` metadata input, which defaults to the supplied game folder.
+Kabuto's body, camera and animation tables are acquired for one executable
+layout only: an installation whose `Giants.exe` has another layout must supply
+the debug-reference executable here, and the launcher refuses the other known
+layouts with an explicit message instead of opening an unavailable preview.
 The launcher verifies the executable digest, clears inherited diagnostic input
 and replay flags during execution, uses muted audio and restores the shell's
 environment on exit. `-CheckOnly` verifies inputs without opening a window.

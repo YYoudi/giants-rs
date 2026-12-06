@@ -36,6 +36,22 @@ pub(crate) struct State {
     hidden: bool,
     failure: Option<String>,
     camera_note: Option<&'static str>,
+    /// Why the current ticket is unavailable; shown on the overlay, since the
+    /// detailed line otherwise reaches only the process console.
+    unavailable_reason: Option<String>,
+}
+impl State {
+    fn make_unavailable(&mut self, reason: impl Into<String>) {
+        let reason = reason.into();
+        if self.unavailable_reason.as_deref() != Some(reason.as_str()) {
+            println!(
+                "showcase_unavailable_reason ticket={} reason={reason}",
+                self.ticket
+            );
+        }
+        self.mode = Mode::Unavailable;
+        self.unavailable_reason = Some(reason);
+    }
 }
 impl Default for State {
     fn default() -> Self {
@@ -51,6 +67,7 @@ impl Default for State {
             hidden: false,
             failure: None,
             camera_note: None,
+            unavailable_reason: None,
         }
     }
 }
@@ -177,10 +194,11 @@ fn enter_free(world: &mut World, ticket: u64, reason: &str) {
             Some(camera)
         });
     let Some(camera) = camera else {
-        world.resource_mut::<State>().mode = Mode::Unavailable;
+        let reason = format!("{reason}: no published scene camera");
         println!(
             "showcase_unavailable ticket={ticket} reason={reason:?} camera=false readiness_waived=false"
         );
+        world.resource_mut::<State>().make_unavailable(reason);
         return;
     };
     let eye = camera.eye.to_array();
@@ -287,6 +305,7 @@ pub(crate) fn update(world: &mut World) {
         state.camera = None;
         state.failure = None;
         state.camera_note = None;
+        state.unavailable_reason = None;
     }
     let keys = world.resource::<ButtonInput<KeyCode>>();
     let (inspect, hide) = (
@@ -302,7 +321,9 @@ pub(crate) fn update(world: &mut World) {
         finish_preview(world, ticket, &reason);
     }
     if phase == Phase::Failed {
-        world.resource_mut::<State>().mode = Mode::Unavailable;
+        world
+            .resource_mut::<State>()
+            .make_unavailable("mission startup failed");
     } else if phase == Phase::AwaitingRuntime
         && !free(world)
         && !mecc_preview(world)
@@ -316,14 +337,33 @@ pub(crate) fn update(world: &mut World) {
             .prepared_mission
             .as_ref()
             .is_some_and(|p| !p.needs.is_empty());
-        if staging_failed
-            || needs
-            || world
-                .resource::<crate::mission_environment::State>()
-                .failed_ticket()
-                == Some(ticket)
+        let reason = if staging_failed {
+            Some("mission runtime staging failed".to_owned())
+        } else if needs {
+            Some("mission data still has unresolved needs".to_owned())
+        } else if world
+            .resource::<crate::mission_environment::State>()
+            .failed_ticket()
+            == Some(ticket)
         {
-            world.resource_mut::<State>().mode = Mode::Unavailable;
+            let environment = world.resource::<crate::mission_environment::State>();
+            let mut reason = format!(
+                "mission environment failed: {}",
+                environment.failure().unwrap_or("cause unreported")
+            );
+            // The one known cause with a launcher-side fix is named as such.
+            if environment
+                .failure()
+                .is_some_and(|failure| failure.contains("metadata layout"))
+            {
+                reason.push_str(" - supply the debug-reference Giants.exe as -MetadataExecutable");
+            }
+            Some(reason)
+        } else {
+            None
+        };
+        if let Some(reason) = reason {
+            world.resource_mut::<State>().make_unavailable(reason);
         } else if runtime.active_ticket() == Some(ticket) {
             let reason = runtime.startup().err();
             let render_failed = world
@@ -560,6 +600,20 @@ fn overlay(world: &mut World) {
         String::new()
     } else {
         let title = frontend.showcase_caption();
+        // The detailed cause reaches the process console; show a bounded form
+        // on screen so an unavailable preview explains itself.
+        let unavailable = state.unavailable_reason.as_deref().map_or(
+            "PREVIEW UNAVAILABLE - this mission still needs implementation".to_owned(),
+            |reason| {
+                format!(
+                    "PREVIEW UNAVAILABLE - {}",
+                    &reason[..reason
+                        .char_indices()
+                        .nth(220)
+                        .map_or(reason.len(), |(at, _)| at)]
+                )
+            },
+        );
         let status = match mode {
             Mode::Free => "FREE CAMERA - scene preview",
             Mode::Opening => "CINEMATIC PREVIEW - mission admission incomplete",
@@ -570,7 +624,7 @@ fn overlay(world: &mut World) {
             Mode::Kabuto => {
                 "KABUTO - movement / mouse camera / attack; adrenaline, feeding, growth and mission rules incomplete"
             }
-            Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
+            Mode::Unavailable => unavailable.as_str(),
             Mode::Loading => match frontend.flow.phase {
                 Phase::Cinematic => "CINEMATIC",
                 Phase::Gameplay => "MECC - movement / jet / weapons",

@@ -219,6 +219,15 @@ the installed owned Delphi composition and all three App entry/water/re-entry
 controls pass. Strict workspace/all-target Clippy and formatting pass. The App
 controls use actual shared fields and supplied camera/command mutations; they
 are not ordinary forced-camera input or a new rendered receipt.
+## Kabuto launcher metadata requirement and explained preview - source build, 6 December 2026
+
+Source `d538d257bf1220ff988dad9904eaa1f94593a241`, GNU executable SHA256
+`0292e9482ed4911da17cde23be8d3b3c8e3eb1f9d7ff814528d8d5e31f870d5c`. The local
+launcher requires the debug-reference `Giants.exe` as Kabuto's metadata input
+and refuses the other known layouts explicitly; an installation with another
+layout previously opened an unexplained unavailable preview. An unavailable
+preview now shows its cause. This is a local source build; the public Windows
+download is unchanged.
 
 ## Kabuto ordinary attack input - source build, 6 December 2026
 
