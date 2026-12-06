@@ -8,8 +8,10 @@ use giants_game::{
 pub(super) mod combat;
 mod contacts;
 mod death;
+pub(in crate::mission_runtime) use death::WorldFrame as DeathWorldFrame;
 mod draw;
 mod hurt;
+mod kabuto;
 pub(super) use hurt::Hit as PistolHit;
 mod impacts;
 pub(super) mod live;

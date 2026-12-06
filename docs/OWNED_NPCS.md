@@ -9,6 +9,68 @@ central [mission method](MISSION_PROGRESSION.md) for exact scope and PS2 evidenc
 
 ## Main integration of Ripper movement and attacks
 
+### Ordinary classic melee against a free Mecc, 6 December 2026
+
+Local GNU runtime `8201ae340392d03214b28dbdc2db4a8eb5271532`, executable SHA256
+`592e41e74faa928c623bc844bc3e79655c7a7319ac88b7152c47c27be9f2efed`,
+now has a separate 177.579-second rendered The Wife contact witness. The actual
+declared class73 actor164 applies 25 damage at step11268 to the free controlled
+Mecc: canonical and controller health both become 75, with no grab parent. The
+controller accepts the active body attack's identity/epoch/receiver proof; a
+class90 projectile or another actor cannot satisfy this capture. The actual
+velocity is unchanged in this sample, so it is not an added recoil witness.
+
+The inspected frame follows six player steps later and shows the close classic/
+Mecc overlap and HUD 75. Camera proximity and overlapping/extended limbs limit
+pose assessment; native deformation, phase and pixel fidelity are not established.
+The probe supplies ordinary route/look/movement commands and releases the jet
+near the actor. It supplies no NPC position, state, damage, RNG, clock or
+availability and uses no Windows input. The existing ordinary attack is
+unchanged: only a successful controller-response observation and an exclusive
+capture endpoint are added. Normal menu gameplay needs no diagnostic flag.
+
+All 1,174 portable workspace tests pass with 355 installed controls ignored, and
+strict all-target Clippy and formatting pass. The dedicated contact capture has
+no death/menu/reentry endpoint; retain the independently identified cleanup
+controls below. Positive held-player melee, health items, other maps/recipients
+and complete native fidelity remain open. No new prototype PS2 attribution or
+competing preview download is introduced.
+
+### Combined main rebuild and ordinary Wife regression, 6 December 2026
+
+The local main launcher now uses a fresh GNU build of combined main
+`a668fd21db532c6f2ea0426f54e40375420eb273`, executable SHA256
+`dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`.
+This preserves the concurrent Kabuto integration; it is an NPC regression on
+that combined source, not another Kabuto gameplay validation or preview ZIP.
+
+A 332.484-second rendered ordinary The Wife control passes two complete entries.
+Large/classic actors move on both entries (up to 227.05/209.55 and 275.93/305.06
+source units respectively), eleven enemy projectiles launch, and an actual
+class90 projectile from the classic Ripper inflicts 15.808653 damage and copies
+recoil to the Mecc controller. Both selected classic actors die to actual pistol
+hits; their core/effect retirement completes without actor/effect quarantine.
+Both returns have zero entities and audio assets; the final mission menu was
+inspected. The second release logs pending=true on the consumed pre-drop audio
+owner: do not describe this run as two pending=false observations. Release takes
+that owner out of Engine and drops its pending state with the owner.
+
+The ordinary menu route and controls below remain unchanged and require no
+NPC activation flag. The diagnostic supplies ordinary player/menu commands,
+not Windows events, actor positions, damage, RNG or availability. Distant actors
+can wait until player detection. Health pickup, melee coverage, other recipients
+and complete visual/native fidelity remain open. The .12.05.1 public download
+remains separately identified and older; the new executable is installed locally.
+No new prototype PS2 attribution is established.
+
+A separate 111.046-second same-executable capture passes an actual classic
+pistol death and ordinary FX birth without actor/effect quarantine. The saved
+frame is inspected: airborne pieces and a bright projectile impact surround the
+Mecc, whose HUD shows84 health after an actual class90 hit (15.517668 damage and
+copied recoil). The dominant orange impact is not attributed to the Ripper death
+graph. This capture has no menu/reentry endpoint; the two-entry control above
+provides that evidence. Shading/deformation and phase/pixel fidelity remain open.
+
 ### The Wife movement and classic-Ripper encounter, 5 December 2026
 
 The existing main integration now has a separate 254.000-second rendered

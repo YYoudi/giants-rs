@@ -121,6 +121,12 @@ impl Process {
         self.require_known(ticket)?;
         Ok(self.failed != 0 || self.completed != 0)
     }
+    /// The two actual persistent words consumed by the common hit wrapper.
+    /// Absence, uncertainty or a foreign scope cannot supply cleared guards.
+    pub fn world_guards(&self, ticket: u64) -> Result<[u32; 2], String> {
+        self.require_known(ticket)?;
+        Ok([self.failed, self.completed])
+    }
     pub fn receiver_gates(&self, ticket: u64) -> Result<(bool, bool), String> {
         self.require_known(ticket)?;
         Ok((self.edit != 0, self.health_suppressed != 0))

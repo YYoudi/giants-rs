@@ -22,8 +22,16 @@ selector and caller inputs; the ordinary-source pilot supplies movement/buttons
 only. The retained animation-window sampler in
 [`kabuto_attack_pending`](../crates/giants-game/src/kabuto_attack_pending.rs)
 now consumes the real ANM clocks and target owners. Complete PC controls supply
-retained cache-hit nodes and current fields. The following hit and unsupported
-wrapped-caller consumers remain required; no damage is fabricated.
+retained cache-hit nodes and current fields. The same unknown route now leads to
+[`kabuto_hit`](../crates/giants-game/src/kabuto_hit.rs), whose ordered helper has
+separate original offline controls. The source consumer constructs real shared
+impact families and connects the bounded unparented Ripper callback/wrapper,
+including actual lethal consumers, independent world score and the unmarked
+objective finalizer. Marked-objective context and other source owners remain
+required; this CPU integration does not enable ordinary combat.
+Material descriptor selection in the acquired PC profile is not playback.
+The unsupported wrapped-caller continuation remains required; no damage is
+fabricated, and this work establishes no prototype ABI or new attribution.
 This unknown route enables no ordinary attack or native-fidelity claim.
 
 The literal prototype PS2 `kabuto_jump__FRC10CntrlInputif` is an **unknown**
@@ -537,6 +545,12 @@ prototype identity or import a layout. Native prefix and cold receiver controls,
 actual source scope, persistent failure and explicit unbound-writer invalidation
 remain separate from whole native-world/UI and rendered lethal acceptance. See
 [OWNED_NPCS.md](OWNED_NPCS.md) for the precise current partial-process scope.
+The same unknown `mission_init` route also leads to the parsed-counter projection
+in [`mission_notice::Loaded`](../crates/giants-game/src/mission_notice/loaded.rs).
+Kabuto's source binding retains that counter while its objective predicate
+remains unavailable, then reads the actual persistent process guards and common
+owned-actor hit route. Neither a missing configuration/counter nor an unsupported
+program supplies successful damage, campaign completion or native readiness.
 
 ## Building damage search routes
 

@@ -4,11 +4,15 @@
 //! canonical projectile allocation/launch and lethal services stay separate.
 use super::*;
 use crate::{audio_parameters::Random, state23_damage};
+mod kabuto;
 mod partial_pistol;
 pub use partial_pistol::{
     Contact as PartialPistolContact, DeathServices as PartialPistolDeathServices,
     Services as PartialPistolServices,
 };
+// The preflight contract validates actor consumers, independently of the
+// partial-pistol contact adapter that first introduced it.
+pub use partial_pistol::DeathServices as RipperDeathServices;
 
 #[derive(Debug, Default)]
 pub(super) struct Owned {
@@ -123,7 +127,7 @@ impl Session {
             services,
             |_, machine, input, random, services| {
                 machine.advance_corpse(
-                    input.context,
+                    input,
                     &mut corpse,
                     global_seconds,
                     parameters,

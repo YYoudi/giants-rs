@@ -1,5 +1,40 @@
 # Preview releases and milestone integration
 
+## Local combined-main Ripper regression - 6 December 2026
+
+Combined source `a668fd21db532c6f2ea0426f54e40375420eb273`, GNU executable
+`dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`, is rebuilt
+and installed behind the common local main launcher. Two rendered The Wife
+entries pass large/classic movement, enemy shots, an actual classic projectile
+hit with Mecc damage/recoil, two pistol deaths, effect/core retirement and empty
+entity/audio-asset scopes on both menu returns. OWNED_NPCS.md retains the exact
+supplied-command, pending-audio and fidelity boundaries. This is NPC validation
+on combined main, not a new preview download or a Kabuto gameplay regression.
+The .12.05.1 download remains older and health pickup remains unavailable.
+
+## Kabuto with common main death services - source build, 6 December 2026
+
+Source `40aca0f06e80785c9be81e65bb672ef9750cf8ae` includes main `3c8d51ec`.
+GNU executable SHA256:
+`9296d20ff205ce8f5fa9b5f754c75016f13cf77c297bf247276f752a4fd5c7db`.
+Two rendered supplied-input movement/camera/jump/landing/recovery/release entries
+pass with clean intervening retirement and actual terrain clip/UV upload checks.
+Separate installed contacts reach the main's actual Ripper death children and
+common geometry consumers. They do not establish rendered combat or ordinary
+attack availability. Native initialization, further attack profiles, core corpse
+retirement, capture, feeding, growth and fidelity remain open. The movement
+capture has its own receipt; the public Windows download is unchanged.
+
+## Kabuto keyboard and terrain camera repair - source build, 5 December 2026
+
+Source `6f60783ad52193e4b2cd86acaa97af4c421fa3d8`, GNU executable SHA256
+`8ac12000aeaddd9545ba0e660309c3a047f398089dc338d110949ba33b153201`, fixes
+reversed named side movement and the terrain retaining its entry camera while
+objects moved. Two rendered menu entries pass supplied movement/look/jump/
+landing/recovery/release with clean intervening retirement and actual terrain
+clip/UV upload checks. Sustained Windows input remains separate. Ordinary
+attacks, feeding, growth, full native initialization and fidelity remain open.
+The existing public preview download is unchanged.
 ## Ordinary Ripper death FX and The Wife regression - 5 December 2026
 
 The same executable now also passes two The Wife classic-Ripper movement,

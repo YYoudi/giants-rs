@@ -39,6 +39,10 @@ impl Driver {
     pub(super) fn completed(&self, id: Id) -> Option<(u64, u32)> {
         self.completed.get(&id).copied()
     }
+    pub(super) fn record_completed(&mut self, id: Id, epoch: u32) {
+        let number = self.completed(id).map_or(1, |v| v.0 + 1);
+        self.completed.insert(id, (number, epoch));
+    }
     pub(super) fn failed(&self) -> bool {
         self.failure.is_some()
     }
@@ -501,7 +505,7 @@ impl ActorWorldServices for Callbacks<'_, '_> {
                 state: 2,
                 control: player.control_flags,
                 position: player.position,
-                motion: [owned.frame.model_rates[1], owned.frame.model_rates[2]],
+                motion: Some([owned.frame.model_rates[1], owned.frame.model_rates[2]]),
             }),
             delta: f64::from(self.frame.seconds),
         };
@@ -1223,7 +1227,7 @@ impl State {
         self.advance_markers(session, frame, random, device)?;
         self.advance_projectile_flight(session, frame, random, sounds, device)?;
         self.advance_impact_effects(session, frame, random)?;
-        self.advance_death_effects(session, frame, random);
+        self.advance_death_effects(session, frame, random)?;
         self.retire_corpses(session, frame, device)?;
         if self.driver.sample.is_none() {
             println!(

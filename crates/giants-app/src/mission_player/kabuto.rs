@@ -97,6 +97,26 @@ pub(crate) fn publish_camera(world: &mut World) {
     world
         .resource_mut::<crate::mission_environment::State>()
         .inspect(ticket, candidate.eye);
+    world
+        .run_system_cached(apply_camera)
+        .expect("Kabuto camera materials");
+}
+fn apply_camera(
+    scene: Res<crate::world_scene::Scene>,
+    mut materials: crate::world_scene::SceneMaterials,
+) {
+    crate::world_scene::apply_camera(&scene, &mut materials);
+}
+fn movement(
+    options: &ControlOptions,
+    keys: &ButtonInput<KeyCode>,
+    mouse: &ButtonInput<MouseButton>,
+) -> [bool; 4] {
+    // The acquired side target is +actor X, whereas this source view projects
+    // +actor X to screen left. Resolve physical actions at the host boundary;
+    // keep the shared native channel/force kernels and saved bindings intact.
+    ["InpRunFwd", "InpRunBkwd", "InpSideLeft", "InpSideRight"]
+        .map(|name| held(options, name, keys, mouse))
 }
 /// Common source step for real input and the explicitly isolated graphical
 /// control. Neither caller can acknowledge native startup requirements.
@@ -111,7 +131,7 @@ pub(super) fn advance_source(
     world.resource_scope(|world, mut steps: Mut<super::kabuto_steps::State>| {
         world.resource_scope(|world, mut meshes: Mut<Assets<Mesh>>| {
             world.resource_scope(|world, mut runtime: Mut<crate::mission_runtime::Runtime>| {
-                crate::mission_audio::with_actor_stops(world, ticket, |audio| {
+                let result = crate::mission_audio::with_actor_stops(world, ticket, |audio| {
                     let audio = std::cell::RefCell::new(audio);
                     let mut sound =
                         |session: &giants_game::resident_states::Session, id, kind, cue| match kind
@@ -157,7 +177,14 @@ pub(super) fn advance_source(
                         &mut sound,
                         &mut events,
                     )
-                })
+                });
+                // Retain every callback's completed audio prefix, including a
+                // later failure. These are real common-bank requests, never
+                // an AudioSink/playback acknowledgment or a replayed contact.
+                for event in runtime.take_normal_ripper_sounds(ticket) {
+                    world.write_message(crate::mission_audio::Request { ticket, event });
+                }
+                result
             })
         })
     })
@@ -210,7 +237,7 @@ pub(super) fn update(world: &mut World) {
         let keys=world.resource::<ButtonInput<KeyCode>>();
         let buttons=world.resource::<ButtonInput<MouseButton>>();
         let movement=if focused {
-            ["InpRunFwd","InpRunBkwd","InpSideRight","InpSideLeft"].map(|name|held(&controls,name,keys,buttons))
+            movement(&controls,keys,buttons)
         } else { [false;4] };
         let jump=focused && held(&controls,"InpKbJump",keys,buttons);
         input.jump_press.sample_edge(binding_pressed(&controls,"InpKbJump",keys,buttons,true),focused);
@@ -259,6 +286,63 @@ pub(super) fn update(world: &mut World) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn configured_strafe_moves_to_the_named_screen_side_at_different_headings() {
+        use giants_game::{arithmetic::Precision, mecc_camera_update::Profile};
+        let mut options = ControlOptions::default();
+        for (action, key) in [
+            ("InpSideLeft", KeyCode::KeyJ),
+            ("InpSideRight", KeyCode::KeyL),
+        ] {
+            let row = control_layout::KABUTO
+                .iter()
+                .position(|v| v.0 == action)
+                .unwrap();
+            options.bind(2, row, if key == KeyCode::KeyJ { "KeyJ" } else { "KeyL" });
+            for yaw in [0., 45., 90., 180., 270.] {
+                let mut keys = ButtonInput::default();
+                keys.press(key);
+                let controls =
+                    channels::movement_commands(movement(&options, &keys, &ButtonInput::default()));
+                let affine = giants_game::uncached_pose::matrix(
+                    giants_game::uncached_pose::Pose {
+                        position: [0.; 3],
+                        angles: [yaw, 0., 0.],
+                        scale: 1.,
+                    },
+                    Precision::Double53,
+                )
+                .unwrap();
+                let mut matrix = [0.; 16];
+                matrix[..12].copy_from_slice(&affine);
+                matrix[15] = 1.;
+                let displacement = giants_game::mecc_control_target::direct(
+                    matrix,
+                    1.,
+                    controls,
+                    [1.; 2],
+                    Precision::Double53,
+                )
+                .unwrap();
+                let pose = Profile::normal(false)
+                    .unclipped_pose([0.; 3], yaw, 0.)
+                    .unwrap();
+                let view = Mat4::from_cols_array(
+                    &giants_game::mecc_camera_update::view(pose.eye, pose.forward, pose.up)
+                        .unwrap(),
+                );
+                let screen_side = view.transform_vector3(Vec3::from_array(displacement)).x;
+                assert!(
+                    if action == "InpSideLeft" {
+                        screen_side < -0.99
+                    } else {
+                        screen_side > 0.99
+                    },
+                    "{action} yaw={yaw} screen={screen_side}"
+                );
+            }
+        }
+    }
     #[test]
     fn brief_configured_jump_survives_release_and_zero_steps_but_not_focus_loss() {
         let mut options = ControlOptions::default();

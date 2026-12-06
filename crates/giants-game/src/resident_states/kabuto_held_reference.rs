@@ -228,6 +228,22 @@ impl Session {
         number: u64,
         services: &mut crate::kabuto_idle_continuation::Services<'_>,
     ) -> Result<crate::kabuto_action_select::Continuation, String> {
+        self.continue_kabuto_held_actions_with_hit(
+            owner,
+            resources,
+            number,
+            services,
+            &mut |_, _| Err("Kabuto pending target hit consumer not connected".into()),
+        )
+    }
+    pub(crate) fn continue_kabuto_held_actions_with_hit(
+        &mut self,
+        owner: Id,
+        resources: &Resources,
+        number: u64,
+        services: &mut crate::kabuto_idle_continuation::Services<'_>,
+        hit: &mut crate::kabuto_hit::PendingServices<'_>,
+    ) -> Result<crate::kabuto_action_select::Continuation, String> {
         use crate::{kabuto_action_select as select, kabuto_idle_continuation as idle};
         self.check_kabuto_reference_owner(owner, resources, number)?;
         let g = self.kabuto_group(owner).unwrap();
@@ -300,7 +316,34 @@ impl Session {
                             },
                         )?;
                         if trigger {
-                            return Err("Kabuto pending target hit consumer not connected".into());
+                            let pending = self
+                                .kabuto_pending_observation(owner)
+                                .ok_or("Kabuto hit requires its completed current sample")?;
+                            hit(self, pending)?;
+                            self.check_kabuto_reference_owner(owner, resources, number)?;
+                            // A completed recipient may already have retired
+                            // and cleared its incoming relationship. Never
+                            // require a dead recipient to remain resident.
+                            if self
+                                .kabuto_group(owner)
+                                .unwrap()
+                                .charge
+                                .target
+                                .is_some_and(|target| target != pending.target)
+                            {
+                                return Err(
+                                    "Kabuto hit consumer changed the canonical pending target"
+                                        .into(),
+                                );
+                            }
+                            self.residents
+                                .get_mut(&owner.serial)
+                                .unwrap()
+                                .kabuto_group
+                                .as_mut()
+                                .unwrap()
+                                .charge
+                                .target = None;
                         }
                         if captured.wrapped {
                             return Err(

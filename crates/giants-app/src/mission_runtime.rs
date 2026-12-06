@@ -3685,7 +3685,14 @@ fn drive(
             Ok(mut payload) => {
                 let (root, actors, blocked, resident_states, bindings) =
                     spawn(&mut commands, pending.ticket, &mut payload);
-                let campaign = Some(campaign::State::prepare(&payload.packet, &payload.plan));
+                // Kabuto retains its parsed counter in its own entry until the
+                // common campaign adapter can consume the declared producers.
+                // Never allocate a second counter or an empty objective program.
+                let campaign = if matches!(payload.kabuto, Ok(Some(_))) {
+                    None
+                } else {
+                    Some(campaign::State::prepare(&payload.packet, &payload.plan))
+                };
                 runtime.active = Some(Active {
                     ticket: pending.ticket,
                     root,
@@ -4494,7 +4501,6 @@ mod tests {
         > = None;
         let mut previous_target_inventory = None;
         for ticket in [996, 997] {
-            let mut attack_failed = false;
             if targets {
                 payload.npcs = npc::State::prepare(&root, &payload.plan);
                 payload.rippers = rippers::State::prepare(&root, &payload.plan);
@@ -4613,6 +4619,59 @@ mod tests {
                     ..Default::default()
                 };
                 runtime.initialize_kabuto_resources(ticket);
+                assert!(
+                    runtime.kabuto_hit_context(ticket).is_err(),
+                    "absent configuration must not create cleared process guards"
+                );
+                let mut launch = crate::startup_configuration::Configuration::begin();
+                runtime.normal_combat_globals = launch.take_combat_process();
+                if !missing_definitions {
+                    let context = runtime.kabuto_hit_context(ticket).unwrap();
+                    assert_eq!(
+                        context.blocked,
+                        runtime
+                            .normal_combat_globals
+                            .as_ref()
+                            .unwrap()
+                            .world_guards(ticket)
+                            .unwrap()
+                    );
+                    assert!(runtime.kabuto_hit_context(ticket + 1).is_err());
+                    let active = runtime.active.as_mut().unwrap();
+                    assert!(
+                        active.campaign.is_none(),
+                        "Kabuto may not keep a second campaign counter"
+                    );
+                    let entry = active.kabuto_resources.as_mut().unwrap().as_mut().unwrap();
+                    assert_eq!(entry.progress.as_ref().unwrap().counter, 0);
+                    assert!(
+                        entry.objectives.is_err(),
+                        "unacquired source objective must remain unavailable"
+                    );
+                    let actual = std::mem::replace(
+                        &mut entry.progress,
+                        Err("control removed parsed counter owner".into()),
+                    );
+                    let scope = runtime.normal_combat_globals.as_ref().unwrap().scope();
+                    assert!(
+                        runtime.kabuto_hit_context(ticket).is_err(),
+                        "known process guards cannot replace a missing counter owner"
+                    );
+                    assert_eq!(
+                        runtime.normal_combat_globals.as_ref().unwrap().scope(),
+                        scope
+                    );
+                    runtime
+                        .active
+                        .as_mut()
+                        .unwrap()
+                        .kabuto_resources
+                        .as_mut()
+                        .unwrap()
+                        .as_mut()
+                        .unwrap()
+                        .progress = actual;
+                }
                 assert_eq!(
                     runtime.kabuto_movement_candidate(ticket),
                     !missing_definitions
@@ -4841,6 +4900,11 @@ mod tests {
                             let mut attack_checked=false;
                             let mut selected_frame=None;
                             let mut selected_range=None;
+                            let mut hit_frame=None;
+                            let mut corpse_channels=None;
+                            let mut corpse_changed=false;
+                            let mut corpse_frames=0;
+                            let mut death_geometry_frames=0;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -4848,39 +4912,64 @@ mod tests {
                                 let dx=destination[0]-fields.position[0];let dy=destination[1]-fields.position[1];
                                 let desired=dx.atan2(-dy).to_degrees();
                                 let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
-                                let turn=error.clamp(-32.,32.) as i8;
+                                let turn=if hit_frame.is_some() {0} else {error.clamp(-32.,32.) as i8};
                                 let distance_limit=if probe==KabutoTargetProbe::CloseAttack {1.} else {3600.};
-                                let forward=if error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
+                                let forward=if hit_frame.is_none() && error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
                                 let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
-                                let buttons=if due && (probe==KabutoTargetProbe::CloseAttack || !attack_requested) {
+                                let buttons=if hit_frame.is_none() && due && (probe==KabutoTargetProbe::CloseAttack || !attack_requested) {
                                     attack_requested=true;
                                     4
                                 } else {0};
+                                let prior_impacts=if probe==KabutoTargetProbe::CloseAttack {
+                                    session.list(0).into_iter().filter(|&id|session.kabuto_step_impact(id).is_some()).collect::<Vec<_>>()
+                                } else {vec![]};
                                 projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                                 let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
                                     axes:[turn,0,forward,0],buttons,
                                 },1./120.,1.,false,&mut sound,&mut events);
                                 if probe==KabutoTargetProbe::CloseAttack {
                                     let active=runtime.active.as_ref().unwrap();
-                                    if let Err(error)=&result {
-                                        assert_eq!(error,"Kabuto pending target hit consumer not connected");
+                                    result.as_ref().unwrap_or_else(|error| panic!("real close contact failed at frame {}: {error}",step+1));
+                                    if hit_frame.is_none() && active.resident_states.state23_combat(target).is_some_and(|s|s.damage>=s.limit) {
                                         let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
                                         assert!(step+1>selected_frame.unwrap()+1,"animation-window samples must precede actual hit admission");
                                         let pending=active.resident_states.kabuto_pending_observation(owner).expect("hit must follow its real current sample");
                                         assert!(pending.trigger);
-                                        assert_eq!(active.resident_states.kabuto_action_target(owner)?,Some(selected.target));
-                                        let before=(active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts());
-                                        let replay=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands{axes:[0;4],buttons:0},1./120.,1.,false,&mut sound,&mut events).expect_err("failed target continuation must quarantine replay");
-                                        assert!(replay.starts_with("Kabuto source driver quarantined:"));
-                                        let active=runtime.active.as_ref().unwrap();
-                                        assert_eq!((active.variant_random.0,active.cinematic_epoch.0,active.resident_states.counts()),before);
-                                        eprintln!("Actual typed-target hit frontier ticket={ticket} frame={} target={:?} pending={pending:?} replay_quarantined=true",step+1,active.resident_states.kabuto_action_target(owner)?);
-                                        attack_failed=true;
+                                        assert_eq!(pending.definition_index,selected.selection.unwrap().index);
+                                        assert_eq!(selected.target,target);
+                                        assert_eq!(active.resident_states.kabuto_action_target(owner)?,None);
+                                        let victim=active.resident_states.state23_combat(target).unwrap();
+                                        assert_eq!((victim.damage,victim.limit,victim.mode),(50.,40.,94));
+                                        let fields=active.resident_states.get(target).unwrap().construction_fields.as_ref().unwrap();
+                                        assert_eq!(fields.object_flags&0x40000010,0x40000010);
+                                        assert_eq!(fields.configuration[13],0,"world score consumes only the actual one-shot word");
+                                        assert_ne!(fields.response_flags&15,2,"this real Ripper is not the marked mission objective");
+                                        let progress=&active.kabuto_resources.as_ref().unwrap().as_ref().unwrap().progress.as_ref().unwrap();
+                                        assert_eq!((progress.hit_score(),progress.counter),(40,0));
+                                        let births=active.resident_states.list(0).into_iter()
+                                            .filter(|&id|active.resident_states.kabuto_step_impact(id).is_some() && !prior_impacts.contains(&id))
+                                            .collect::<Vec<_>>();
+                                        assert_eq!(births.len(),21,"actual contact must construct three complete source impact families");
+                                        let centers=births.iter().copied().filter(|&id|active.resident_states.get(id).unwrap().class==672).collect::<Vec<_>>();
+                                        assert_eq!(centers.len(),3);
+                                        for center in centers {
+                                            let actor=active.resident_states.get(center).unwrap();
+                                            let position=actor.construction_fields.as_ref().unwrap().position;
+                                            assert!(position.into_iter().zip(pending.state.point).all(|(a,b)|(a-b).abs()<=10.));
+                                            assert_eq!(active.resident_states.incoming_actor_references(center).unwrap().len(),6);
+                                        }
+                                        let cues=runtime.take_normal_ripper_sounds(ticket);
+                                        let positions=cues.iter().filter_map(|event|match event {crate::mission_audio::Event::NpcPosition{sound,..}=>Some(*sound),_=>None}).collect::<Vec<_>>();
+                                        assert_eq!(positions.len(),2,"real death must request both source positional cues");
+                                        assert!((1259..=1260).contains(&positions[0]) && (1547..=1548).contains(&positions[1]));
+                                        eprintln!("Actual typed-target lethal hit ticket={ticket} frame={} target={target:?} pending={pending:?} hit_score=40 objective_counter=0 audio_requests={} supplied_commands=true",step+1,cues.len());
+                                        hit_frame=Some(step+1);
                                         attack_checked=true;
-                                        break;
                                     }
+                                    let active=runtime.active.as_ref().unwrap();
                                     if let Some(range)=active.resident_states.kabuto_attack_range_observation(owner)
                                         && let Some(maximum)=range.decision.and_then(|v|v.maximum_squared)
+                                        && hit_frame.is_none()
                                     {
                                         assert_eq!(active.resident_states.kabuto_action_target(owner)?,Some(range.target));
                                         let payload=active.resident_states.get(owner).unwrap().seed.storage.data().unwrap();
@@ -4925,6 +5014,42 @@ mod tests {
                                 let camera=runtime.environment_candidate()?.ok_or("menu-owned source camera absent while approaching target")?;
                                 assert_eq!(camera.camera_source,"kabuto_entry_world");
                                 assert!(camera.eye.into_iter().all(f32::is_finite));
+                                if hit_frame.is_some() {
+                                    let active=runtime.active.as_ref().unwrap();
+                                    let (effects,bodies,pending)=active.payload.rippers.as_ref().unwrap().as_ref().unwrap().death_effect_observation()?;
+                                    assert_eq!(effects,1,"one real earned death graph");
+                                    assert!(bodies>0,"actual shared death context must retain its owners");
+                                    if hit_frame==Some(step+1) { assert!(bodies>1,"the real death graph must construct children beyond its hidden carrier"); }
+                                    assert!(!pending,"each fixed source step must consume actual death geometry");
+                                    let view=runtime.kabuto_audio_view(ticket).expect("actual current Kabuto camera");
+                                    let (_,frames)=runtime.smoke_draws(view)?.expect("current effect geometry");
+                                    let rippers=runtime.active.as_ref().unwrap().payload.rippers.as_ref().unwrap().as_ref().unwrap();
+                                    death_geometry_frames+=frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).count();
+                                    let draws=runtime.npc_draws(ticket)?;
+                                    assert!(!draws.iter().any(|draw|draw.id==NpcDrawOwner::Actor(target)),
+                                        "source death flag excludes the original body from ordinary drawing");
+                                    let session=&runtime.active.as_ref().unwrap().resident_states;
+                                    let fields=session.get(target).unwrap().construction_fields.as_ref().unwrap();
+                                    assert_ne!(fields.object_flags&0x40000000,0);
+                                    assert_eq!(fields.channels[0][0],44,"actual corpse secondary selects source slot44");
+                                    assert_eq!(session.actor_world_tick(target)?.phase(),giants_game::actor_world_tick::Phase::Finished);
+                                    assert_eq!(session.actor_finalization(target)?.phase(),giants_game::resident_finalization::Phase::Idle);
+                                    if let Some(previous)=&corpse_channels {
+                                        corpse_changed |= previous!=&fields.channels[0];
+                                    }
+                                    corpse_channels=Some(fields.channels[0]);
+                                    corpse_frames+=1;
+                                }
+                                if hit_frame.is_some_and(|hit|step+1>=hit+240) {
+                                    let active=runtime.active.as_ref().unwrap();
+                                    let progress=&active.kabuto_resources.as_ref().unwrap().as_ref().unwrap().progress.as_ref().unwrap();
+                                    assert_eq!((progress.hit_score(),progress.counter),(40,0),"released continuation must not replay hit credit");
+                                    assert!(corpse_frames>1 && corpse_changed,"actual corpse world/ANM must advance without fabricated completed frames");
+                                    assert!(death_geometry_frames>0,"actual death children must reach the common geometry consumer");
+                                    eprintln!("Actual Kabuto death child geometry ticket={ticket} frames={death_geometry_frames} forced_visibility=false gpu=false");
+                                    eprintln!("Actual Kabuto corpse world ticket={ticket} frames={corpse_frames} channels_changed={corpse_changed} ordinary_body_hidden_by_source=true supplied_commands=true gpu=false");
+                                    break;
+                                }
                             }
                             assert!(raw_frames>0,"actual raw target query must be exercised");
                             if probe==KabutoTargetProbe::RawAttack {assert_eq!(accepted_frames,0);} else {assert!(accepted_frames>0,"actual visual acceptance must be exercised");}
@@ -5039,26 +5164,10 @@ mod tests {
                     );
                     kabuto::release(active);
                     let entry = active.kabuto_resources.as_ref().unwrap().as_ref().unwrap();
-                    if attack_failed {
-                        // The acquired native destructor refuses partial frames.
-                        // Normal scope cancellation still drops its real owners.
-                        assert_eq!(entry.registry.len(), 1);
-                        assert!(
-                            !active
-                                .resident_states
-                                .kabuto_group(owner)
-                                .unwrap()
-                                .cleaned_up()
-                        );
-                        active.resident_states.clear();
-                        drop(active.kabuto_resources.take());
-                        assert!(texture.upgrade().is_none());
-                    } else {
-                        assert!(entry.registry.is_empty());
-                        assert!(entry.registry.texture().is_none());
-                        assert!(texture.upgrade().is_none());
-                        kabuto::release(active); // Exact owner already retired; no replay.
-                    }
+                    assert!(entry.registry.is_empty());
+                    assert!(entry.registry.texture().is_none());
+                    assert!(texture.upgrade().is_none());
+                    kabuto::release(active); // Exact owner already retired; no replay.
                 }
                 active.resident_states.clear();
                 if camera {
