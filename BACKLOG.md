@@ -477,6 +477,19 @@ and acceptance scope; they do not replace that objective or update the download.
 
 ## Kabuto source integration in progress - 5 December 2026
 
+The command-only graphical contact pilot now earns the first real Ripper death
+in the common engine on two menu entries (source `b1b0bd46`, receipt and scope
+in OWNED_KABUTO.md). It exposed and closed three runtime gaps: the pilot's own
+admission order, acceptance read before the first source step, and attached
+attack cries carrying the owned-start restart bit, which the mission audio
+transport now consumes per the acquired caller policy. Death pieces and blood
+reach the common effect renderer and are visible on the inspected capture once
+Kabuto turns aside, because the following camera otherwise hides the ground
+ahead of him. This is supplied-command graphical evidence, not Windows input or
+ordinary attack availability. Next connect the remaining relation/transfer and
+paired-capture consumers, then validate real controls before enabling the mouse
+action. The launcher and download receipts are unchanged.
+
 The newer source-only pending contact uses the retained animation definition and
 its acquired base/alternate strength selection, preserving the paired-capture
 refusal. A command-only late-approach control naturally selects animation205 and

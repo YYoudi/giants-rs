@@ -1,5 +1,52 @@
 # Owned cold Kabuto construction
 
+## First graphical attack contact - source milestone, 6 December 2026
+
+The command-only graphical contact pilot now runs in the common engine. After
+the real opening skip it enters source camera control, approaches an actual
+Ripper through the ordinary source driver and earns the first hit on two fresh
+menu entries. Each entry reaches strength50 against the Ripper's limit40, death
+mode94, world score40 and an unchanged objective counter0, then keeps that
+credit through the released continuation. Actual positional death sounds start
+on real muted sinks.
+
+Three runtime gaps had blocked that path and are now connected:
+
+- The pilot waited for a preview mode that its own early return prevented, since
+  the admission reads the ordinary input profile. One ticket adoption now serves
+  ordinary input and the pilot; the pilot still samples no device input.
+- Visual acceptance is read only after a source step has produced its reference
+  query. Its absent producer is reported as such, not as rejection.
+- The common mission audio transport follows the acquired owned-start caller
+  for descriptor bit0x80: a live same-sample/same-owner voice is actually
+  stopped before a new voice is constructed. Eleven installed Kabuto attack
+  cries carry 0xa0 and were refused before, which released the bank and refused
+  the next source step. A portable control and a real muted-sink control on the
+  actual installed descriptors (1026 = 0xa0, 1158 = 0x21) pass. Positional and
+  owner-less sounds keep their narrower profile.
+
+Death feedback: at the capture step the common effect renderer submits 33-36
+objects owned by the real death population without error, and the installed
+control observes three 5-8 unit pieces and about thirty faint ground decals at
+that same step. The source camera sits behind and above Kabuto, so his own
+silhouette hides the ground ahead in his heading however far he backs away. The
+pilot therefore turns him 35 degrees aside through ordinary commands, then walks
+him backwards. The inspected final capture shows one dark piece with a pale tip
+on the grass and a trail of red blood drops beside Kabuto.
+
+Scope: supplied commands only, no OS input, no readiness or admission supplied.
+One unmarked Ripper target, one normally selected attack definition and one
+final image per run; the swing itself is not captured, piece shading is unlit
+and native fidelity is unverified. Ordinary attack input remains disabled
+pending the remaining relation/transfer and paired-capture consumers.
+
+The exact GNU source build is
+`b1b0bd460465835a642eb622200249472d3e88fd`, executable SHA256
+`d28e2f14823c73543c939c882ff4448b4561f066e69c93f5945e9a1e9245034d`.
+Workspace 1,176 portable tests, strict GNU Clippy, nine installed Kabuto menu
+controls and 45 Python checks pass. The launcher and downloadable preview
+receipts are unchanged; no new preview is created.
+
 ## Ordinary wrapped miss continuation - source dependency, 6 December 2026
 
 The ordinary pending attack now joins the existing idle policy when its actual
