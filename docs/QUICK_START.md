@@ -9,7 +9,7 @@ do not establish complete playable missions or fidelity.
 
 1. Obtain your own legal PC installation of Giants: Citizen Kabuto.
 2. Download the Windows x64 ZIP from
-   [preview .12.04.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.04.1).
+   [preview .12.06.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.06.1).
    Use this explicit prerelease link to get the executable described below.
 3. Extract the ZIP and keep its bundled notices. Move **giants-rs.exe** beside
    the original **Giants.exe**, in the game folder containing `Bin`. The different
@@ -46,8 +46,42 @@ and prints the launch arguments without opening a game window.
 
 ## What to expect
 
-For the new guard barracks, choose **Preview tools -> Browse all missions ->
-Mecc Story 4 -> Gordon & Bennett's Dilemma**. Approach the declared building and
+This preview combines the Mecc, Kabuto, Delphi and Ripper work of all lanes.
+
+**Mecc shops and aiming.** Choose **Mecc Story 2 -> High Village**. Walk into the
+small shop building to open its overlay, click a weapon row to buy the Machine
+Gun or RPG, then leave the overlay. Q and Tab switch between owned weapons; the
+bottom-right slots show the selected weapon and its ammunition. The crosshair
+uses the game's own art: orange when nothing is in range, a red ring over ground
+nearer than the weapon's range, and red brackets only on an enemy building that
+is actually aimed at and within range. Left mouse fires. Shop refusals, repeated
+purchases, ammunition limits and the remaining arsenal are still incomplete.
+
+**Kabuto.** Choose **Kabuto first world -> Attack of the Evil Smarties**. Skip the
+partial opening. WASD (ZQSD on AZERTY) moves, the mouse turns and looks, Left Alt
+jumps and Left Mouse attacks a creature in reach. Contact can kill a Ripper, with
+death pieces and blood. Adrenaline, grabbing, feeding, growth and the rest of the
+campaign are not playable yet. Kabuto reads animation data from the original
+**Giants.exe** in the selected installation; nothing is written there.
+
+**Delphi.** Choose **Delphi first world -> Yan, the Samurai Smartie**. Escape
+skips the partial opening. WASD (ZQSD) moves, Alt jumps, the mouse looks and the
+configured right mouse button boosts while wet. Ground movement, swimming, water
+entry and exit, the heading camera and authored camera views work. Combat,
+spells, the bow arsenal and complete controls remain unavailable.
+
+**Campaign chain.** **Starving!**, **The Wife**, **The Road Home** and **High
+Village** can follow each other with their own objectives: collect and return
+twenty meat, rescue the wife, carry her home, then destroy five marked Ripper
+barracks with the pistol or a bought weapon. Each completed mission enters the
+next one and saves the reached record.
+
+**Ripper health.** A classic or large Ripper killed with the pistol leaves a glowing
+health kit. A damaged Mecc that walks into it picks it up and sees the health
+notice. This is recent and has not been accepted in ordinary Windows play.
+
+For the guard barracks of an earlier preview, choose **Preview tools -> Browse
+all missions -> Mecc Story 4 -> Gordon & Bennett's Dilemma**. Approach the declared building and
 shoot with the normal pistol. Its source health poses update rendering and
 collision; terminal damage plays source sounds/effects and removes the barracks.
 Returning to the menu and entering again restores it. No activation script is needed.
@@ -74,8 +108,8 @@ mission's AI remains partial. No feature-enable script is needed for either path
 The entry point is the integrated menu. Select a mission there. Openings may be
 skippable; resident Mecc controls are available only where the build can admit
 the required player state. Other entries may remain inspection views. Mission
-completion, active enemies, full combat, squad behavior, Delphi, Kabuto, bases,
-multiplayer and saved campaign continuity are incomplete. CPU-validated services
+completion, active enemies, full combat, the Mecc squad and bases, the Kabuto and
+Delphi campaigns, multiplayer and full saved campaign continuity are incomplete. CPU-validated services
 may not yet be connected to this menu-to-mission path.
 
 In a Delphi or Kabuto free-camera inspection, **F7** focuses the initial body;
