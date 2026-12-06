@@ -107,11 +107,16 @@ pub struct EnvironmentEntity;
 pub(crate) struct State {
     mounted: Option<Mounted>,
     failed: Option<u64>,
+    /// Console-reported cause of `failed`, for the on-screen explanation.
+    failure: Option<String>,
     inspecting: bool,
 }
 impl State {
     pub(crate) fn failed_ticket(&self) -> Option<u64> {
         self.failed
+    }
+    pub(crate) fn failure(&self) -> Option<&str> {
+        self.failure.as_deref()
     }
     pub(crate) fn mounted_ticket(&self) -> Option<u64> {
         self.mounted.as_ref().map(|m| m.ticket)
@@ -352,6 +357,7 @@ fn sync(
     }
     let Some(ticket) = wanted else {
         state.failed = None;
+        state.failure = None;
         state.inspecting = false;
         return;
     };
@@ -412,6 +418,7 @@ fn sync(
         }
         Err(error) => {
             println!("mission_environment_blocked ticket={ticket} reason={error}");
+            state.failure = Some(error);
             state.failed = Some(ticket);
         }
         _ => {}
