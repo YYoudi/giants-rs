@@ -4,6 +4,29 @@
 //! real caller services. A trigger does not itself injure or capture a target.
 use crate::kabuto_attack_sample::Sample;
 
+/// Acquired PC caller selection after a real pending contact. These are source
+/// strength fields, not names or identities recovered from the prototype PS2.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Strength {
+    Base,
+    Alternate,
+}
+/// Select the ordinary hit strength after a completed pending sample. Paired
+/// definitions require their separate consumer; this does not execute a hit.
+pub fn strength(flags: u32) -> Result<Strength, &'static str> {
+    if flags & 0x10f0 == 0 {
+        return Err("Kabuto definition has no acquired pending-contact dispatch");
+    }
+    if flags & 0x1000 != 0 {
+        return Err("Kabuto paired contact requires its actual capture consumer");
+    }
+    Ok(if flags & 0xc0 != 0 {
+        Strength::Alternate
+    } else {
+        Strength::Base
+    })
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct State {
     pub distance: f32,
@@ -110,6 +133,47 @@ pub fn advance(state: &mut State, input: Input, world: &mut impl World) -> Resul
 mod tests {
     use super::*;
     use crate::{kabuto_attack_sample as sample, procedural_aim::Matrix};
+    #[test]
+    fn paired_contact_precedes_normal_strength_selection() {
+        assert_eq!(strength(0x10), Ok(Strength::Base));
+        assert_eq!(strength(0x20), Ok(Strength::Base));
+        assert_eq!(strength(0xc0), Ok(Strength::Alternate));
+        assert!(strength(0x1080).is_err());
+        assert!(strength(0).is_err());
+    }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_CALLER_CONTROL; original caller strength requests with supplied sampler/hit boundaries, not complete native combat"]
+    fn installed_pending_strength_matches_original_caller_requests() {
+        let text =
+            std::fs::read_to_string(std::env::var_os("GIANTS_KABUTO_CALLER_CONTROL").unwrap())
+                .unwrap();
+        let mut counts = [0usize; 3];
+        for line in text.lines() {
+            let w: Vec<_> = line
+                .split_whitespace()
+                .map(|v| u32::from_str_radix(v, 16).unwrap())
+                .collect();
+            assert_eq!(w.len(), 5);
+            let result = strength(w[0]);
+            match w[3] {
+                0 => {
+                    let which = result.unwrap();
+                    let actual = match which {
+                        Strength::Base => w[1],
+                        Strength::Alternate => w[2],
+                    };
+                    assert_eq!(actual, w[4]);
+                    counts[usize::from(which == Strength::Alternate)] += 1;
+                }
+                1 => {
+                    assert!(result.is_err());
+                    counts[2] += 1;
+                }
+                _ => panic!("unknown original caller control outcome"),
+            }
+        }
+        assert!(counts.into_iter().all(|count| count > 0));
+    }
     #[test]
     #[ignore = "Requires GIANTS_KABUTO_PENDING_CONTROL; complete original pending sampler with supplied retained node and current fields"]
     fn installed_pending_sampler_matches_original() {

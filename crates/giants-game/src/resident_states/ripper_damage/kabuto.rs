@@ -62,13 +62,16 @@ impl Session {
             .as_ref()
             .and_then(|cache| cache.entries().get(current.definition_index))
             .ok_or("Kabuto damage source definition absent")?;
-        if definition.definition.animation != 114
-            || definition.definition.flags & 0xc0 == 0
-            || action.amount.to_bits() != f(0x1e0).to_bits()
+        let strength = crate::kabuto_attack_pending::strength(definition.definition.flags)?;
+        let expected = f(match strength {
+            crate::kabuto_attack_pending::Strength::Base => 0x1dc,
+            crate::kabuto_attack_pending::Strength::Alternate => 0x1e0,
+        });
+        if action.amount.to_bits() != expected.to_bits()
             || action.point.map(|v| v.map(f32::to_bits)) != Some(point.map(f32::to_bits))
         {
             return Err(
-                "Kabuto damage differs from the current clip114 source strength/point".into(),
+                "Kabuto damage differs from its retained definition source strength/point".into(),
             );
         }
         self.check_ripper_damage_available(view.target)?;

@@ -29,6 +29,18 @@ fn release_cursor(world: &mut World, input: &mut Input) {
         input.cursor_owned = false;
     }
 }
+/// Bind the ordinary input owner to a new mission ticket and read its event
+/// profile from the actual reference executable. The common preview admission
+/// (`mission_showcase::finish_preview` -> `resident`) reads this owner, so the
+/// explicit command-only pilots prepare it too without sampling any input.
+fn adopt_ticket(world: &mut World, input: &mut Input, ticket: u64, executable: &std::path::Path) {
+    release_cursor(world, input);
+    *input = Input {
+        ticket,
+        profile: Some(giants_game::kabuto_step_draw::Profile::read(executable)),
+        ..Default::default()
+    };
+}
 fn held(
     options: &ControlOptions,
     name: &str,
@@ -190,6 +202,10 @@ pub(super) fn advance_source(
     })
 }
 pub(super) fn update(world: &mut World) {
+    if probe::combat::requested() {
+        probe::combat::update(world);
+        return;
+    }
     if crate::frontend_scene::kabuto_motion_probe() {
         probe::update(world);
         return;
@@ -216,8 +232,7 @@ pub(super) fn update(world: &mut World) {
             return;
         };
         if input.ticket!=ticket {
-            release_cursor(world,&mut input);
-            *input=Input { ticket, profile:Some(giants_game::kabuto_step_draw::Profile::read(&executable)), ..Default::default() };
+            adopt_ticket(world,&mut input,ticket,&executable);
         }
         if !enabled || input.failure.is_some() {
             release_cursor(world,&mut input);
@@ -241,6 +256,12 @@ pub(super) fn update(world: &mut World) {
         } else { [false;4] };
         let jump=focused && held(&controls,"InpKbJump",keys,buttons);
         input.jump_press.sample_edge(binding_pressed(&controls,"InpKbJump",keys,buttons,true),focused);
+        // The ordinary input never sends the adrenaline button, so the source
+        // selector ranges over owned base/alternate definitions only. A
+        // positive adrenaline signal would select the paired capture
+        // continuation, whose consumer is still required, and would latch
+        // input refusal.
+        let attack=focused && held(&controls,"InpAttack",keys,buttons);
         if focused {
             input.mouse+=world.resource::<AccumulatedMouseMotion>().delta;
         } else {
@@ -263,7 +284,7 @@ pub(super) fn update(world: &mut World) {
                 }
                 input.mouse-=Vec2::new(counters[0] as f32,counters[1] as f32);
                 let command=input.channels.assemble(channels::Frame {
-                    axes:[0;4],buttons:if jump {0x1000} else {0},movement,
+                    axes:[0;4],buttons:(u32::from(jump)*0x1000)|(u32::from(attack)*4),movement,
                     mouse:channels::Mouse::from_raw(if focused { channels::MouseGate::Enabled } else { channels::MouseGate::Blocked },
                         counters,controls.1,[1,4,0],[false,!controls.2,false])?,
                 }).map_err(str::to_owned)?;
@@ -371,6 +392,23 @@ mod tests {
         press.sample_edge(true, true);
         press.clear(); // Menu/mission cancellation.
         assert!(!press.take(false));
+    }
+    #[test]
+    fn attack_uses_kabuto_profile_binding() {
+        let mut options = ControlOptions::default();
+        let row = control_layout::KABUTO
+            .iter()
+            .position(|v| v.0 == "InpAttack")
+            .unwrap();
+        options.bind(2, row, "KeyK");
+        let keys = ButtonInput::default();
+        let mut mouse = ButtonInput::default();
+        mouse.press(MouseButton::Left);
+        assert!(!held(&options, "InpAttack", &keys, &mouse));
+        mouse.clear();
+        let mut keys = ButtonInput::default();
+        keys.press(KeyCode::KeyK);
+        assert!(held(&options, "InpAttack", &keys, &mouse));
     }
     #[test]
     fn movement_uses_kabuto_profile_without_mecc_binding_aliases() {

@@ -4674,12 +4674,36 @@ mod tests {
             KabutoTargetProbe::CloseAttack,
         );
     }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; actual late approach and selected base-strength attack, CPU geometry only"]
+    fn source_kabuto_menu_late_attack_uses_actual_base_strength_definition() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::LateCloseAttack,
+        );
+    }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_ROOT and GIANTS_KABUTO_EXECUTABLE; actual command-only retreat after selection, pending wrapped miss and release/re-entry, not GPU or OS input"]
+    fn source_kabuto_menu_withdrawn_attack_wraps_without_inventing_a_hit() {
+        check_source_kabuto_menu_entry_with_target_attack(
+            false,
+            false,
+            true,
+            true,
+            KabutoTargetProbe::WithdrawAttack,
+        );
+    }
     #[derive(Clone, Copy, PartialEq, Eq)]
     enum KabutoTargetProbe {
         Navigation,
         RawAttack,
         AcceptedAttack,
         CloseAttack,
+        LateCloseAttack,
+        WithdrawAttack,
     }
     fn check_source_kabuto_menu_entry(camera: bool, missing_definitions: bool, drive: bool) {
         check_source_kabuto_menu_entry_with_targets(camera, missing_definitions, drive, false);
@@ -4706,6 +4730,12 @@ mod tests {
         probe: KabutoTargetProbe,
     ) {
         let attack = probe != KabutoTargetProbe::Navigation;
+        let close = matches!(
+            probe,
+            KabutoTargetProbe::CloseAttack
+                | KabutoTargetProbe::LateCloseAttack
+                | KabutoTargetProbe::WithdrawAttack
+        );
         let root = std::path::PathBuf::from(std::env::var("GIANTS_KABUTO_ROOT").unwrap());
         let source = giants_game::world_source::resolve(&root, "Kstory1").unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
@@ -5182,6 +5212,7 @@ mod tests {
                             let mut corpse_changed=false;
                             let mut corpse_frames=0;
                             let mut death_geometry_frames=0;
+                            let mut wrapped_miss=None;
                             for step in 0..3600 {
                                 let session=&runtime.active.as_ref().unwrap().resident_states;
                                 let fields=session.get(owner).unwrap().construction_fields.as_ref().unwrap();
@@ -5189,28 +5220,34 @@ mod tests {
                                 let dx=destination[0]-fields.position[0];let dy=destination[1]-fields.position[1];
                                 let desired=dx.atan2(-dy).to_degrees();
                                 let error=(desired-fields.angles[0]+180.).rem_euclid(360.)-180.;
-                                let turn=if hit_frame.is_some() {0} else {error.clamp(-32.,32.) as i8};
-                                let distance_limit=if probe==KabutoTargetProbe::CloseAttack {1.} else {3600.};
-                                let forward=if hit_frame.is_none() && error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
-                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
-                                let buttons=if hit_frame.is_none() && due && (probe==KabutoTargetProbe::CloseAttack || !attack_requested) {
+                                let withdraw=probe==KabutoTargetProbe::WithdrawAttack && selected_frame.is_some();
+                                let turn=if withdraw {32} else if hit_frame.is_some() {0} else {error.clamp(-32.,32.) as i8};
+                                let distance_limit=if matches!(probe,KabutoTargetProbe::LateCloseAttack|KabutoTargetProbe::WithdrawAttack) {400.} else if close {1.} else {3600.};
+                                let forward=if withdraw {-32} else if hit_frame.is_none() && error.abs()<25. && dx*dx+dy*dy>distance_limit {32} else {0};
+                                let due=match probe {KabutoTargetProbe::Navigation=>false,KabutoTargetProbe::RawAttack=>raw_frames>0,KabutoTargetProbe::WithdrawAttack=>accepted_frames>0,KabutoTargetProbe::LateCloseAttack=>accepted_frames>0 && dx*dx+dy*dy<900.,KabutoTargetProbe::AcceptedAttack|KabutoTargetProbe::CloseAttack=>accepted_frames>0};
+                                let buttons=if hit_frame.is_none() && wrapped_miss.is_none() && due && (close || !attack_requested) {
                                     attack_requested=true;
                                     4
                                 } else {0};
-                                let prior_impacts=if probe==KabutoTargetProbe::CloseAttack {
+                                let prior_impacts=if close {
                                     session.list(0).into_iter().filter(|&id|session.kabuto_step_impact(id).is_some()).collect::<Vec<_>>()
                                 } else {vec![]};
                                 projection.borrow_mut().begin_installed_control_frame(&mut meshes.borrow_mut()).unwrap();
                                 let result=runtime.advance_kabuto(ticket,giants_game::player_input_channels::Commands {
                                     axes:[turn,0,forward,0],buttons,
                                 },1./120.,1.,false,&mut sound,&mut events);
-                                if probe==KabutoTargetProbe::CloseAttack {
+                                if close {
                                     let active=runtime.active.as_ref().unwrap();
                                     result.as_ref().unwrap_or_else(|error| panic!("real close contact failed at frame {}: {error}",step+1));
                                     if hit_frame.is_none() && active.resident_states.state23_combat(target).is_some_and(|s|s.damage>=s.limit) {
                                         let selected:giants_game::kabuto_action_policy::RangeView=selected_range.expect("late target continuation must follow a real selected action");
                                         assert!(step+1>selected_frame.unwrap()+1,"animation-window samples must precede actual hit admission");
                                         let pending=active.resident_states.kabuto_pending_observation(owner).expect("hit must follow its real current sample");
+                                        if probe==KabutoTargetProbe::LateCloseAttack {
+                                            let entry=&active.resident_states.kabuto_group(owner).unwrap().cold_animation_cache.as_ref().unwrap().entries()[pending.definition_index];
+                                            assert_eq!(entry.definition.flags&0xc0,0,"late approach must actually witness a base-strength animation, not clip114 again");
+                                            eprintln!("Actual base-strength contact ticket={ticket} animation={} definition={}",entry.definition.animation,pending.definition_index);
+                                        }
                                         assert!(pending.trigger);
                                         assert_eq!(pending.definition_index,selected.selection.unwrap().index);
                                         assert_eq!(selected.target,target);
@@ -5291,6 +5328,24 @@ mod tests {
                                 let camera=runtime.environment_candidate()?.ok_or("menu-owned source camera absent while approaching target")?;
                                 assert_eq!(camera.camera_source,"kabuto_entry_world");
                                 assert!(camera.eye.into_iter().all(f32::is_finite));
+                                if probe==KabutoTargetProbe::WithdrawAttack && selected_frame.is_some() {
+                                    let active=runtime.active.as_ref().unwrap();
+                                    let session=&active.resident_states;
+                                    assert!(session.state23_combat(target).is_none(),"withdrawal must not enter the real hit consumer or construct recipient combat state");
+                                    let (number,sample)=session.kabuto_resource_sample(owner).expect("actual resource-phase sample");
+                                    assert_eq!(number,(step+1) as u64);
+                                    if sample.wrapped && session.kabuto_pending_observation(owner).is_some_and(|p|p.number==number && !p.trigger) {
+                                        assert_eq!(session.kabuto_action_target(owner)?,Some(target),"source miss must retain its actual target");
+                                        wrapped_miss.get_or_insert(step+1);
+                                    }
+                                    if wrapped_miss.is_some_and(|at|step+1>=at+60) {
+                                        let progress=&active.kabuto_resources.as_ref().unwrap().as_ref().unwrap().progress.as_ref().unwrap();
+                                        assert_eq!((progress.hit_score(),progress.counter),(0,0));
+                                        attack_checked=true; // The requested endpoint is a real miss and released continuation.
+                                        eprintln!("Actual withdrawn wrapped attack ticket={ticket} wrap_frame={} released_cycles=60 actual_hit=false target_not_forcibly_cleared=true supplied_commands=true gpu=false",wrapped_miss.unwrap());
+                                        break;
+                                    }
+                                }
                                 if hit_frame.is_some() {
                                     let active=runtime.active.as_ref().unwrap();
                                     let (effects,bodies,pending)=active.payload.rippers.as_ref().unwrap().as_ref().unwrap().death_effect_observation()?;
@@ -5302,6 +5357,21 @@ mod tests {
                                     let (_,frames)=runtime.smoke_draws(view)?.expect("current effect geometry");
                                     let rippers=runtime.active.as_ref().unwrap().payload.rippers.as_ref().unwrap().as_ref().unwrap();
                                     death_geometry_frames+=frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).count();
+                                    // Observation for the graphical death-feedback review: the
+                                    // actual frames submitted 156 steps after the hit, when the
+                                    // offscreen pilot takes its capture.
+                                    if hit_frame==Some(step+1-156) {
+                                        let owned=frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).count();
+                                        eprintln!("Death draw observation ticket={ticket} at_hit_plus=156 death_frames={owned} all_frames={}", frames.len());
+                                        for draw in frames.iter().filter(|draw|rippers.death_effect_owns(draw.id)).take(4) {
+                                            let low=draw.frame.positions.iter().fold([f32::MAX;3],|low,position| std::array::from_fn(|axis| low[axis].min(position[axis])));
+                                            let high=draw.frame.positions.iter().fold([f32::MIN;3],|high,position| std::array::from_fn(|axis| high[axis].max(position[axis])));
+                                            let alpha=draw.frame.colors.iter().map(|color| color[3]).fold((f32::MAX,f32::MIN),|(low,high),value| (low.min(value),high.max(value)));
+                                            let matrix=draw.frame.matrix;
+                                            eprintln!("Death draw ticket={ticket} id={:?} class={} position={:?} vertex_low={low:?} vertex_high={high:?} alpha={alpha:?} profiles={:?} vertex_alpha={} passes={} matrix={:?}",
+                                                draw.id, draw.geometry.class, draw.frame.position, draw.frame.profiles, draw.frame.vertex_alpha, draw.frame.passes, matrix);
+                                        }
+                                    }
                                     let draws=runtime.npc_draws(ticket)?;
                                     assert!(!draws.iter().any(|draw|draw.id==NpcDrawOwner::Actor(target)),
                                         "source death flag excludes the original body from ordinary drawing");
@@ -5332,7 +5402,8 @@ mod tests {
                             if probe==KabutoTargetProbe::RawAttack {assert_eq!(accepted_frames,0);} else {assert!(accepted_frames>0,"actual visual acceptance must be exercised");}
                             assert!(!attack || attack_requested,"the requested real query stage must precede the attack request");
                             assert!(!attack || attack_checked,"actual attack request must reach its selected acceptance endpoint");
-                            assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),(probe!=KabutoTargetProbe::RawAttack).then_some(owner));
+                            if probe==KabutoTargetProbe::WithdrawAttack {assert!(wrapped_miss.is_some(),"actual pending miss must cross its wrapped caller and continue");}
+                            else {assert_eq!(runtime.active.as_ref().unwrap().resident_states.kabuto_selection_indication(),(probe!=KabutoTargetProbe::RawAttack).then_some(owner));}
                             eprintln!("Actual menu target navigation ticket={ticket}: raw={raw_frames}, accepted={accepted_frames}, attack_checked={attack_checked}; commands only, no target/pose/action/Ready supplied");
                             return Ok(());
                         }

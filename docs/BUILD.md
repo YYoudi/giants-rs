@@ -188,6 +188,35 @@ requests one jump after 32 observed wet frames and requires actual dry frames,
 The same normal player/body/camera/world-effect/audio consumers run. It is not
 Windows input, full primary scheduling or a native fidelity claim. Use a fresh
 process/environment for ordinary launch; OWNED_DELPHI.md pins the checked build.
+The ordinary wrapped-miss comparison uses the private
+`GIANTS_KABUTO_WRAPPED_IDLE_CONTROL` joined-control file. Existing idle controls
+use `GIANTS_KABUTO_IDLE_CONTROL` separately:
+
+```powershell
+cargo test --locked -p giants-game installed_wrapped_normal_contact_joins_original_idle_policy --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_withdrawn_attack_wraps_without_inventing_a_hit --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The App test requires the same installed root/executable variables below and
+supplies approach/turn/retreat/button commands only. It requires a real wrapped
+miss, retained target, no recipient hit or score and sixty released cycles on
+both menu entries. This does not enable ordinary attacks or prove GPU combat.
+
+The definition-driven Kabuto caller comparison uses the private
+`GIANTS_KABUTO_CALLER_CONTROL` request file:
+
+```powershell
+cargo test --locked -p giants-game installed_pending_strength_matches_original_caller_requests --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+cargo test --locked -p giants-app source_kabuto_menu_late_attack_uses_actual_base_strength_definition --target x86_64-pc-windows-gnu -- --ignored --test-threads=1
+```
+
+The original caller control supplies sampler/hit boundaries; it compares
+definition flags and strength requests, not a complete native parent. The App
+control requires `GIANTS_KABUTO_ROOT` / `GIANTS_KABUTO_EXECUTABLE` and supplies
+only movement/look/button timing. Actual range selection chooses another normal
+animation and earns contact, death children and CPU geometry before release and
+re-entry. Neither control enables ordinary attack input or establishes GPU combat.
+
 Parsed-counter ownership has a separate installed control:
 
 ```powershell

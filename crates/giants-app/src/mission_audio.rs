@@ -371,7 +371,9 @@ fn stage_actor(
         .get(&sound)
         .ok_or_else(|| format!("sound {sound} not prepared"))?;
     let attached = actor_owner.is_some() && position.is_some();
-    if source.words[0] & !(if attached { 0x21 } else { 1 }) != 0 {
+    // Attached voices consume loop bit0, same-owner reuse bit0x20 and its
+    // restart bit0x80 from the acquired owned-start caller policy.
+    if source.words[0] & !(if attached { 0xa1 } else { 1 }) != 0 {
         return Err("sound flags outside acquired local/attached playback profile".into());
     }
     let parameters = audio_parameters::prepare(
@@ -602,6 +604,45 @@ fn actor_position(
     world
         .get_resource::<crate::mission_runtime::Runtime>()?
         .actor_audio_position(ticket, owner)
+}
+/// Decision of the acquired owned-start caller (`sound_local_start`) for one
+/// attached actor request. Descriptor bit0x20 selects the first live
+/// same-sample/same-owner instance before any RNG draw or allocation; bit0x80
+/// then actually stops that instance before a new voice instead of reusing it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AttachedStart {
+    New,
+    Reuse(u32),
+    Restart(u32),
+}
+fn attached_start(flags: u32, live: Option<u32>) -> AttachedStart {
+    match live {
+        Some(voice) if flags & 0x80 == 0 => AttachedStart::Reuse(voice),
+        Some(voice) => AttachedStart::Restart(voice),
+        None => AttachedStart::New,
+    }
+}
+/// First started same-sample/same-owner voice whose real sink is not empty.
+/// Only a bit0x20 descriptor searches; other owners remain independent.
+fn live_attached(
+    world: &World,
+    mounted: &Mounted,
+    sound: u32,
+    owner: giants_game::resident_states::Id,
+) -> Option<u32> {
+    (mounted.sources[&sound].words[0] & 0x20 != 0)
+        .then(|| {
+            mounted.voices.iter().find_map(|(&id, v)| {
+                (v.sound == sound
+                    && v.actor_owner == Some(owner)
+                    && v.started
+                    && world
+                        .get::<AudioSink>(v.entity)
+                        .is_some_and(|sink| !sink.empty()))
+                .then_some(id)
+            })
+        })
+        .flatten()
 }
 /// Exact typed-owner/sample selection. Stop does not walk attachment parents,
 /// load a new source, consume random numbers or acknowledge an unstarted voice.
@@ -1108,34 +1149,36 @@ fn process(
                             positional: false,
                         }),
                         Some(giants_game::actor_sound::Route::Attached(Some(owner))) => {
-                            // The original owned start with bit0x20 returns a
-                            // live same-sample/same-owner instance before RNG
-                            // or allocation. Other owners remain independent.
-                            let reused = (mounted.sources[&sound].words[0] & 0x20 != 0)
-                                .then(|| {
-                                    mounted.voices.iter().find_map(|(&id, v)| {
-                                        (v.sound == sound
-                                            && v.actor_owner == Some(owner)
-                                            && v.started
-                                            && world
-                                                .get::<AudioSink>(v.entity)
-                                                .is_some_and(|sink| !sink.empty()))
-                                        .then_some(id)
+                            let flags = mounted.sources[&sound].words[0];
+                            match attached_start(flags, live_attached(world, mounted, sound, owner))
+                            {
+                                AttachedStart::Reuse(voice) => {
+                                    println!(
+                                        "mission_actor_audio_reused ticket={} voice={voice} sound={sound} owner={owner:?} actual_sink=true new_audio_draw=false",
+                                        mounted.ticket
+                                    );
+                                    None
+                                }
+                                decision => {
+                                    if let AttachedStart::Restart(voice) = decision {
+                                        Device {
+                                            world,
+                                            mounted,
+                                            staged: &mut VecDeque::new(),
+                                            effects: 0.,
+                                        }
+                                        .stop(voice)?;
+                                        println!(
+                                            "mission_actor_audio_restarted ticket={} voice={voice} sound={sound} owner={owner:?} actual_sink_stopped=true",
+                                            mounted.ticket
+                                        );
+                                    }
+                                    Some(Action::Actor {
+                                        sound,
+                                        owner,
+                                        positional: true,
                                     })
-                                })
-                                .flatten();
-                            if let Some(voice) = reused {
-                                println!(
-                                    "mission_actor_audio_reused ticket={} voice={voice} sound={sound} owner={owner:?} actual_sink=true new_audio_draw=false",
-                                    mounted.ticket
-                                );
-                                None
-                            } else {
-                                Some(Action::Actor {
-                                    sound,
-                                    owner,
-                                    positional: true,
-                                })
+                                }
                             }
                         }
                         Some(giants_game::actor_sound::Route::Attached(None)) => {
@@ -1771,6 +1814,83 @@ mod tests {
         assert!(app.world().resource::<Assets<AudioSource>>().is_empty());
     }
     #[test]
+    fn attached_restart_bit_stops_the_live_same_owner_voice_instead_of_reusing_it() {
+        use AttachedStart::{New, Restart, Reuse};
+        assert_eq!(attached_start(0x20, Some(4)), Reuse(4));
+        assert_eq!(attached_start(0x21, Some(4)), Reuse(4));
+        assert_eq!(attached_start(0xa0, Some(4)), Restart(4));
+        assert_eq!(attached_start(0xa1, Some(4)), Restart(4));
+        assert_eq!(attached_start(0x20, None), New);
+        assert_eq!(attached_start(0xa0, None), New);
+        assert_eq!(attached_start(0x1, None), New);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<AudioSource>()
+            .init_asset::<crate::positional_pcm::Pcm>();
+        let mut mounted = fixture(app.world_mut(), 94);
+        let owners = audio_test_owners(94);
+        let cue = 0x5b0;
+        mounted.sources.get_mut(&cue).unwrap().words[0] = 0xa0;
+        assert!(stage(app.world_mut(), &mut mounted, cue, 0.75, None).is_err());
+        assert!(
+            stage_actor(
+                app.world_mut(),
+                &mut mounted,
+                cue,
+                0.75,
+                Some([0.; 3]),
+                None
+            )
+            .is_err()
+        );
+        assert!(
+            stage_actor(
+                app.world_mut(),
+                &mut mounted,
+                cue,
+                0.75,
+                None,
+                Some(owners[0])
+            )
+            .is_err()
+        );
+        assert!(mounted.voices.is_empty());
+        let voice = stage_actor(
+            app.world_mut(),
+            &mut mounted,
+            cue,
+            0.75,
+            Some([1., 2., 3.]),
+            Some(owners[0]),
+        )
+        .unwrap();
+        // A queued voice without a real non-empty sink is not a live instance.
+        assert_eq!(live_attached(app.world(), &mounted, cue, owners[0]), None);
+        assert_eq!(
+            attached_start(
+                mounted.sources[&cue].words[0],
+                live_attached(app.world(), &mounted, cue, owners[0])
+            ),
+            New
+        );
+        assert!(mounted.voices.contains_key(&voice));
+        mounted.sources.get_mut(&cue).unwrap().words[0] = 0x82;
+        assert!(
+            stage_actor(
+                app.world_mut(),
+                &mut mounted,
+                cue,
+                0.75,
+                Some([1., 2., 3.]),
+                Some(owners[0])
+            )
+            .is_err()
+        );
+        assert_eq!(mounted.voices.len(), 1);
+        release(app.world_mut(), mounted);
+        assert!(app.world().resource::<Assets<AudioSource>>().is_empty());
+    }
+    #[test]
     #[ignore = "Requires explicit retained exact-D stop cases; no device or window."]
     fn reference_actor_stop_selection_matches_native_cases() {
         let path = std::path::PathBuf::from(
@@ -1895,6 +2015,135 @@ mod tests {
         assert!(app.world().resource::<Assets<AudioSource>>().is_empty());
         println!(
             "actor_audio_stop_sink_probe passed=true sound=1587 started=2 stopped=1 peer_preserved=true sample_preserved_until_release=true actual_sinks=true muted=true assets_after_release=0 nonpositional_lifecycle_control=true native_spatial_fidelity_verified=false window=false"
+        );
+    }
+    #[test]
+    #[ignore = "Requires owned oracle, real audio device, GIANTS_AUDIO_MUTE=1; no window."]
+    fn reference_attached_restart_and_reuse_read_the_real_same_owner_sink() {
+        assert!(muted());
+        let root = std::path::PathBuf::from(
+            std::env::var_os("GIANTS_AUDIO_REFERENCE_ROOT").expect("owned oracle required"),
+        );
+        let bin = root.join("Bin");
+        let archives = giants_game::catalog_registry::ResourceIndex::scan(&bin).unwrap();
+        let (language, _) =
+            giants_game::gameplay_sound_bank::voice_language(&archives, "English").unwrap();
+        let registry = giants_game::gameplay_sound_bank::Registry::prepare(
+            &[bin.join("xx_kabutolev1.bin")],
+            false,
+        )
+        .unwrap();
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            AssetPlugin::default(),
+            bevy::audio::AudioPlugin {
+                global_volume: bevy::audio::GlobalVolume::new(Volume::Linear(0.)),
+                ..default()
+            },
+        ));
+        app.add_audio_source::<crate::positional_pcm::Pcm>();
+        let mut mounted = mount_bank(
+            app.world_mut(),
+            97,
+            giants_game::gameplay_sound_bank::Bank {
+                sounds: BTreeMap::new(),
+            },
+        )
+        .unwrap();
+        // Actual installed Kabuto attack-cry and walk-loop descriptors.
+        for (cue, flags) in [(1026u32, 0xa0u32), (1158, 0x21)] {
+            assert!(
+                ensure_actor_source_with(app.world_mut(), &mut mounted, cue, |_, _, sound| {
+                    registry.resolve(&archives, &language, sound)
+                })
+                .unwrap()
+            );
+            assert_eq!(mounted.sources[&cue].words[0], flags);
+        }
+        let owners = audio_test_owners(97);
+        // One real started attached voice per descriptor. The common updater
+        // marks a voice ready only once its real sink exists; the same
+        // condition is observed here without a mission Runtime.
+        let mut live_voices = Vec::new();
+        for cue in [1026u32, 1158] {
+            let id = stage_actor(
+                app.world_mut(),
+                &mut mounted,
+                cue,
+                0.75,
+                Some([1., 2., 3.]),
+                Some(owners[0]),
+            )
+            .unwrap();
+            let entity = mounted.voices[&id].entity;
+            let waited = Instant::now();
+            while app.world().get::<AudioSink>(entity).is_none() {
+                assert!(
+                    waited.elapsed() < Duration::from_secs(5),
+                    "real attached sink required"
+                );
+                app.update();
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            mounted.voices.get_mut(&id).unwrap().ready = true;
+            Device {
+                world: app.world_mut(),
+                mounted: &mut mounted,
+                staged: &mut VecDeque::from([id]),
+                effects: 0.75,
+            }
+            .start_sound(cue, true)
+            .unwrap();
+            live_voices.push((cue, id, entity));
+        }
+        let [(cry, first, first_entity), (walk, second, second_entity)] = live_voices[..] else {
+            unreachable!("two attached voices");
+        };
+        assert_eq!(
+            attached_start(
+                mounted.sources[&cry].words[0],
+                live_attached(app.world(), &mounted, cry, owners[0])
+            ),
+            AttachedStart::Restart(first)
+        );
+        assert_eq!(
+            attached_start(
+                mounted.sources[&walk].words[0],
+                live_attached(app.world(), &mounted, walk, owners[0])
+            ),
+            AttachedStart::Reuse(second)
+        );
+        // Another owner never selects either live voice.
+        assert_eq!(live_attached(app.world(), &mounted, cry, owners[1]), None);
+        assert_eq!(live_attached(app.world(), &mounted, walk, owners[1]), None);
+        Device {
+            world: app.world_mut(),
+            mounted: &mut mounted,
+            staged: &mut VecDeque::new(),
+            effects: 0.75,
+        }
+        .stop(first)
+        .unwrap();
+        assert!(!mounted.voices.contains_key(&first));
+        assert!(app.world().get_entity(first_entity).is_err());
+        // Only the restarted voice's positional asset was released.
+        assert_eq!(
+            app.world()
+                .resource::<Assets<crate::positional_pcm::Pcm>>()
+                .len(),
+            1
+        );
+        let sink = app
+            .world()
+            .get::<AudioSink>(second_entity)
+            .expect("reused voice stays live");
+        assert!(!sink.empty() && !sink.is_paused() && sink.volume().to_linear() == 0.);
+        release(app.world_mut(), mounted);
+        assert!(app.world().get_entity(second_entity).is_err());
+        assert!(app.world().resource::<Assets<AudioSource>>().is_empty());
+        println!(
+            "attached_restart_sink_probe passed=true restart_sound={cry} reused_sound={walk} actual_sinks=true muted=true assets_after_release=0 native_spatial_fidelity_verified=false window=false"
         );
     }
     #[test]

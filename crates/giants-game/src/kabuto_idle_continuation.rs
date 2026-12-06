@@ -1,6 +1,7 @@
 //! Following caller policy after the held-reference handoff. This acquired
-//! profile has no current, held, secondary or pending target. Special clips and
-//! random idle variations remain required continuations, never successful tails.
+//! policy has no current, held or secondary reference. The Session consumes an
+//! ordinary pending sample/hit before joining here on animation wrap. Special
+//! clips and random idle variations retain their separate required consumers.
 //! Prototype PS2 parent-name candidates remain unknown attributions.
 use crate::kabuto_action_select::{Next, Scratch};
 mod variation;
@@ -148,7 +149,15 @@ mod tests {
     #[test]
     #[ignore = "Requires private original-PC caller controls and external definitions; no complete primary or gameplay proof"]
     fn installed_kabuto_idle_continuation_matches_original() {
-        let path = std::env::var_os("GIANTS_KABUTO_IDLE_CONTROL").unwrap();
+        check_original("GIANTS_KABUTO_IDLE_CONTROL", 1024);
+    }
+    #[test]
+    #[ignore = "Requires GIANTS_KABUTO_WRAPPED_IDLE_CONTROL and external definitions; wrapped caller with supplied sampler/hit boundaries, no whole parent or gameplay proof"]
+    fn installed_wrapped_normal_contact_joins_original_idle_policy() {
+        check_original("GIANTS_KABUTO_WRAPPED_IDLE_CONTROL", 208);
+    }
+    fn check_original(variable: &str, expected_count: usize) {
+        let path = std::env::var_os(variable).unwrap();
         let text = std::fs::read_to_string(path).unwrap();
         let mut lines = text.lines();
         assert_eq!(
@@ -221,6 +230,6 @@ mod tests {
             assert_eq!(words.as_slice(), &w[18..], "case {number}");
             count += 1;
         }
-        assert_eq!(count, 1024);
+        assert_eq!(count, expected_count);
     }
 }

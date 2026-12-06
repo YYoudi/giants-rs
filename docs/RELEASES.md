@@ -211,6 +211,16 @@ controls pass. Strict workspace/all-target Clippy and formatting pass. The App
 controls use actual shared fields and supplied camera/command mutations; they
 are not ordinary forced-camera input or a new rendered receipt.
 
+## Kabuto ordinary attack input - source build, 6 December 2026
+
+Source `4ffc662261f90c4e7ecce0d781c067a37d8c36b9`, GNU executable SHA256
+`4f07e0bbfae6b7b48226f2628d90a2c16a413758192b83b2edf57bda3a17fc79`, sends the
+configured attack binding through the ordinary input. Without an adrenaline
+signal the source selector reaches only owned attack definitions. The command
+pilot keeps its real Ripper contact; the supplied-input fixture holds the
+ordinary left mouse button without refusal, but no hit through ordinary input is
+observed by an automated control. This is a local source build; the public
+Windows download is unchanged.
 
 ## Local combined-main Ripper regression - 6 December 2026
 

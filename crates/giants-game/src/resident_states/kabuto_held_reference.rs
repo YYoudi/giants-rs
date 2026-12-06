@@ -296,7 +296,27 @@ impl Session {
                             "Kabuto following caller with target relationships not acquired".into(),
                         );
                     }
-                    if self.kabuto_action_target(owner)?.is_some() {
+                    let pending = self.kabuto_action_target(owner)?.is_some();
+                    let cache = g
+                        .cold_animation_cache
+                        .as_ref()
+                        .filter(|c| Arc::ptr_eq(c.specification(), &resources.specification))
+                        .ok_or("Kabuto idle definition owner absent or foreign")?;
+                    let definition_flags = if (captured.previous_selection as i32) >= 0 {
+                        Some(
+                            cache
+                                .entries()
+                                .get(captured.previous_selection as usize)
+                                .ok_or("Kabuto following definition outside acquired cache")?
+                                .definition
+                                .flags,
+                        )
+                    } else {
+                        None
+                    };
+                    let sample_pending =
+                        pending && definition_flags.is_some_and(|flags| flags & 0x10f0 != 0);
+                    if sample_pending {
                         let trigger = self.sample_kabuto_pending_target(
                             owner,
                             resources,
@@ -345,14 +365,24 @@ impl Session {
                                 .charge
                                 .target = None;
                         }
-                        if captured.wrapped {
-                            return Err(
-                                "Kabuto pending target wrapped caller continuation not acquired"
-                                    .into(),
-                            );
-                        }
+                    }
+                    if sample_pending && !captured.wrapped {
                         idle::Exit::Selection(select::Next::CheckSelection)
                     } else {
+                        if pending {
+                            if definition_flags.is_some_and(|flags| flags & 0x805 != 0) {
+                                return Err("Kabuto retained target requires its remaining relation/transfer consumer".into());
+                            }
+                            if sample_pending {
+                                // The original ordinary wrapped caller joins
+                                // this same idle policy. A miss retains its
+                                // target; paired definitions remain separate.
+                                crate::kabuto_attack_pending::strength(definition_flags.unwrap())?;
+                            }
+                        }
+                        let a = self.get(owner).ok_or("Kabuto idle owner retired")?;
+                        let p = a.seed.storage.data().ok_or("Kabuto idle payload absent")?;
+                        let g = a.kabuto_group.as_ref().ok_or("Kabuto idle group absent")?;
                         let cache = g
                             .cold_animation_cache
                             .as_ref()

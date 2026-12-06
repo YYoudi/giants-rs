@@ -568,7 +568,7 @@ fn overlay(world: &mut World) {
                 "DELPHI PREVIEW - movement / jump / swim / splash; right mouse: swim boost; ground dash and combat pending"
             }
             Mode::Kabuto => {
-                "KABUTO - movement / mouse camera; actions and mission rules incomplete"
+                "KABUTO - movement / mouse camera / attack; adrenaline, feeding, growth and mission rules incomplete"
             }
             Mode::Unavailable => "PREVIEW UNAVAILABLE - this mission still needs implementation",
             Mode::Loading => match frontend.flow.phase {
@@ -598,7 +598,7 @@ fn overlay(world: &mut World) {
             if mode == Mode::Free {
                 "\nZQSD / WASD or arrows: move | RMB: look | Space / Ctrl: up / down | Shift: faster | R: reset | F7: focus initial body"
             } else if mode == Mode::Kabuto {
-                "\nConfigured Kabuto movement / mouse: turn and look | Configured jump (default Left Alt) | Attacks / feeding / growth: unavailable"
+                "\nConfigured Kabuto movement / mouse: turn and look | Configured jump (default Left Alt) | Configured attack (default Left Mouse): strike a creature in reach | Adrenaline / feeding / growth: unavailable"
             } else {
                 ""
             },
