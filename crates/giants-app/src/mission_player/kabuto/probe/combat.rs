@@ -61,15 +61,21 @@ pub(crate) fn update(world: &mut World) {
             *probe=InputProbe {ticket: Some(ticket), entries, ..Default::default()};
         }
         if state.complete { super::super::publish_camera(world); return; }
+        // Explicit diagnostic length of the backward walk before the capture.
+        let retreat=std::env::var("GIANTS_KABUTO_COMBAT_RETREAT").ok().map_or(RETREAT,|value| {
+            let steps: u64=value.parse().expect("explicit retreat step count");
+            assert!(steps<=240,"retreat diagnostic is bounded to 240 steps");
+            steps
+        });
         state.remainder += world.resource::<Time>().delta_secs_f64().min(0.1);
         let step=1./120.;
         while state.remainder+f64::EPSILON>=step && !state.complete {
             // Thirty-six released cycles follow the earned hit. The pilot then
             // walks Kabuto backwards through ordinary commands, so the following
             // source camera uncovers the actual death place for the capture.
-            let retreat=state.hit.is_some_and(|at|state.number>=at+RELEASED);
+            let retreating=state.hit.is_some_and(|at|state.number>=at+RELEASED);
             let mut buttons=0;
-            let axes=if retreat {[0,0,-32,0]} else {
+            let axes=if retreating {[0,0,-32,0]} else {
                 // Before this ticket's first source step no reference query exists.
                 // Steer by roster eligibility alone; visual acceptance is read once
                 // an actual step has produced it.
@@ -95,7 +101,7 @@ pub(crate) fn update(world: &mut World) {
             let contact=runtime.kabuto_attack_contact(ticket,state.target.unwrap()).expect("actual Kabuto pilot contact owners");
             if contact.damage.is_some_and(|(damage,limit)|damage>=limit) {
                 if state.hit.is_none() {
-                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_bodies={} supplied_commands=true os_input=false",state.number,state.target,contact.damage,contact.score,contact.counter,contact.death_bodies);
+                    println!("kabuto_graphical_attack_contact ticket={ticket} frame={} target={:?} damage={:?} score={} counter={} death_effects={} death_bodies={} owner={:?} target_position={:?} death_bounds={:?} supplied_commands=true os_input=false",state.number,state.target,contact.damage,contact.score,contact.counter,contact.death_effects,contact.death_bodies,contact.owner_position,contact.target_position,contact.death_bounds);
                     state.hit=Some(state.number);
                 }
                 assert!(contact.death_bodies>1,"actual shared death children required");
@@ -103,10 +109,14 @@ pub(crate) fn update(world: &mut World) {
             if let Some(at)=state.hit {
                 // Released continuation and the later retreat never replay credit.
                 assert_eq!((contact.score,contact.counter),(40,0));
-                if state.number>=at+RELEASED+RETREAT {
+                let after=state.number-at;
+                if matches!(after,RELEASED) || after>=RELEASED+retreat {
+                    println!("kabuto_graphical_death_observation ticket={ticket} frame={} cycles_after_hit={} death_effects={} death_bodies={} owner={:?} target_position={:?} death_bounds={:?} observation_only=true",state.number,after,contact.death_effects,contact.death_bodies,contact.owner_position,contact.target_position,contact.death_bounds);
+                }
+                if after>=RELEASED+retreat {
                     state.complete=true;
                     world.resource_mut::<InputProbe>().complete=true;
-                    println!("kabuto_graphical_attack_finished ticket={ticket} frames={} released_cycles={RELEASED} retreat_cycles={RETREAT} actual_hit=true hit_score={} objective_counter={} target_injected=false pose_injected=false native_ready=false supplied_commands=true os_input=false",state.number,contact.score,contact.counter);
+                    println!("kabuto_graphical_attack_finished ticket={ticket} frames={} released_cycles={RELEASED} retreat_cycles={retreat} actual_hit=true hit_score={} objective_counter={} target_injected=false pose_injected=false native_ready=false supplied_commands=true os_input=false",state.number,contact.score,contact.counter);
                 }
             }
             assert!(state.number<3600,"real approach/contact did not reach its endpoint");

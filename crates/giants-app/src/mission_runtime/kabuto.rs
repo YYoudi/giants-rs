@@ -352,7 +352,11 @@ pub(crate) struct AttackContact {
     pub damage: Option<(f32, f32)>,
     pub score: u32,
     pub counter: u32,
+    pub death_effects: usize,
     pub death_bodies: usize,
+    pub owner_position: Option<[f32; 3]>,
+    pub target_position: Option<[f32; 3]>,
+    pub death_bounds: Option<([f32; 3], [f32; 3])>,
 }
 
 impl Runtime {
@@ -446,12 +450,42 @@ impl Runtime {
             .map_err(Clone::clone)?
             .as_ref()
             .ok_or("Kabuto graphical pilot Ripper owners absent")?;
+        let (effects, bodies, _) = rippers.death_effect_observation()?;
         Ok(AttackContact {
             damage: session.state23_combat(target).map(|s| (s.damage, s.limit)),
             score: progress.hit_score(),
             counter: progress.counter,
-            death_bodies: rippers.death_effect_observation()?.1,
+            death_bodies: bodies,
+            death_effects: effects,
+            owner_position: active
+                .player_owner()
+                .ok()
+                .and_then(|owner| session.get(owner))
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.position),
+            target_position: session
+                .get(target)
+                .and_then(|a| a.construction_fields.as_ref())
+                .map(|f| f.position),
+            death_bounds: rippers.death_effect_bounds(session),
         })
+    }
+    /// How many currently drawn effect objects belong to an actual death
+    /// population. Read-only observation for the common effect renderer.
+    pub(crate) fn death_draw_count(
+        &self,
+        ticket: u64,
+        ids: impl IntoIterator<Item = super::ActorId>,
+    ) -> Result<usize, String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("death draw observation ticket absent")?;
+        let rippers = active.payload.rippers.as_ref().map_err(Clone::clone)?;
+        Ok(rippers
+            .as_ref()
+            .map_or(0, |rippers| rippers.death_draw_count(ids)))
     }
     /// Read-only current source state for the explicit menu/input diagnostic.
     /// No history, phase completion or native admission is supplied here.

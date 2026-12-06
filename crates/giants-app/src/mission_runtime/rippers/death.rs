@@ -447,7 +447,6 @@ impl State {
             .iter()
             .any(|effect| effect.awaiting_geometry && effect.failure.is_none())
     }
-    #[cfg(test)]
     pub(in crate::mission_runtime) fn death_effect_owns(&self, id: Id) -> bool {
         self.death_effects
             .iter()
@@ -469,5 +468,40 @@ impl State {
                 .sum(),
             self.death_geometry_pending(),
         ))
+    }
+    /// Axis-aligned bounds of the resident death-population bodies, for the
+    /// explicit graphical pilot's observation. `None` when no body remains.
+    pub(in crate::mission_runtime) fn death_effect_bounds(
+        &self,
+        session: &giants_game::resident_states::Session,
+    ) -> Option<([f32; 3], [f32; 3])> {
+        self.death_effects
+            .iter()
+            .flat_map(|e| e.population.actors())
+            .filter_map(|actor| {
+                session
+                    .get(actor)
+                    .and_then(|a| a.construction_fields.as_ref())
+                    .map(|f| f.position)
+            })
+            .fold(None, |bounds: Option<([f32; 3], [f32; 3])>, position| {
+                Some(match bounds {
+                    None => (position, position),
+                    Some((low, high)) => (
+                        std::array::from_fn(|axis| low[axis].min(position[axis])),
+                        std::array::from_fn(|axis| high[axis].max(position[axis])),
+                    ),
+                })
+            })
+    }
+    /// How many of the supplied effect draw identities belong to an actual
+    /// death population. Observation only; it neither draws nor acknowledges.
+    pub(in crate::mission_runtime) fn death_draw_count(
+        &self,
+        ids: impl IntoIterator<Item = Id>,
+    ) -> usize {
+        ids.into_iter()
+            .filter(|id| self.death_effect_owns(*id))
+            .count()
     }
 }

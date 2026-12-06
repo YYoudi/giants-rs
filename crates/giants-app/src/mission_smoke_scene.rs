@@ -38,6 +38,7 @@ struct State {
     objects: BTreeMap<Id, Object>,
     failed: Option<u64>,
     reported: usize,
+    death_reported: usize,
 }
 #[derive(SystemParam)]
 struct Gpu<'w> {
@@ -76,6 +77,7 @@ fn update(
         state.ticket = ticket;
         state.failed = None;
         state.reported = 0;
+        state.death_reported = 0;
     }
     let Some(ticket) = ticket else { return };
     if state.failed == Some(ticket) {
@@ -103,6 +105,9 @@ fn update(
         if actual != ticket {
             return Err("smoke draw mission identity changed".into());
         }
+        // Observation only: which submitted objects belong to a real death
+        // population. It changes no draw, order or acknowledgement.
+        let death_objects = runtime.death_draw_count(ticket, draws.iter().map(|draw| draw.id))?;
         let wanted = draws.iter().map(|d| d.id).collect::<BTreeSet<_>>();
         let removed = state
             .objects
@@ -287,10 +292,11 @@ fn update(
                 }
             }
         }
-        if state.reported != state.objects.len() {
+        if state.reported != state.objects.len() || state.death_reported != death_objects {
             state.reported = state.objects.len();
+            state.death_reported = death_objects;
             println!(
-                "mission_smoke_draw ticket={ticket} objects={} canonical_actors=true simulation_in_renderer=false native_queue_order_verified=false native_pixels_verified=false ready=false",
+                "mission_smoke_draw ticket={ticket} objects={} death_objects={death_objects} canonical_actors=true simulation_in_renderer=false native_queue_order_verified=false native_pixels_verified=false ready=false",
                 state.reported
             );
         }
