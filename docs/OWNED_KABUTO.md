@@ -1,5 +1,40 @@
 # Owned cold Kabuto construction
 
+## Ordinary attack input opened - source milestone, 6 December 2026
+
+The configured Kabuto attack binding (default Left Mouse) now sends the source
+attack button through the ordinary input and the same shared driver as the
+graphical contact pilot. Before opening it, the actual definition table and
+selector were read on the installed game: with no adrenaline signal the selector
+masks range only over the owned base and alternate attack definitions. The
+definitions whose consumers remain required are reachable only through a
+positive adrenaline signal, which this input never sends. That reasoning is a
+code observation on the installed table, not a claim about every mission state.
+
+Two observations support the opening:
+
+- The command-only contact pilot, holding the attack within 30 units regardless
+  of visual acceptance, completes 2,326 steps per menu entry with no refusal and
+  earns the same contact as before (step 2210, strength50 against limit40, world
+  score40, unchanged objective counter).
+- The supplied-input graphical fixture holds the ordinary left mouse button
+  through the real input system on two menu entries. No source step is refused
+  and the input is never quarantined, but no attack definition is retained:
+  Kabuto is not in reach of an eligible target on that route.
+
+Scope: a hit earned through the ordinary mouse input is not yet observed by an
+automated control; the same driver earns it only from supplied commands. No OS
+window input, no native initializer acknowledgement. Adrenaline, capture, horn
+storage, feeding, growth and mission rules remain unavailable. Any later
+refusal would quarantine the input for the ticket and is reported as such.
+
+Exact GNU source build
+`4ffc662261f90c4e7ecce0d781c067a37d8c36b9`, executable SHA256
+`4f07e0bbfae6b7b48226f2628d90a2c16a413758192b83b2edf57bda3a17fc79`.
+Workspace 1,177 portable tests (360 external controls ignored), strict GNU
+Clippy, nine installed Kabuto menu controls and 45 Python checks pass. No
+downloadable preview ZIP is created.
+
 ## First graphical attack contact - source milestone, 6 December 2026
 
 The command-only graphical contact pilot now runs in the common engine. After
@@ -37,8 +72,8 @@ on the grass and a trail of red blood drops beside Kabuto.
 Scope: supplied commands only, no OS input, no readiness or admission supplied.
 One unmarked Ripper target, one normally selected attack definition and one
 final image per run; the swing itself is not captured, piece shading is unlit
-and native fidelity is unverified. Ordinary attack input remains disabled
-pending the remaining relation/transfer and paired-capture consumers.
+and native fidelity is unverified. Ordinary attack input was disabled at this
+build and is opened by the section above.
 
 The exact GNU source build is
 `b1b0bd460465835a642eb622200249472d3e88fd`, executable SHA256

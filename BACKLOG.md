@@ -486,9 +486,18 @@ transport now consumes per the acquired caller policy. Death pieces and blood
 reach the common effect renderer and are visible on the inspected capture once
 Kabuto turns aside, because the following camera otherwise hides the ground
 ahead of him. This is supplied-command graphical evidence, not Windows input or
-ordinary attack availability. Next connect the remaining relation/transfer and
-paired-capture consumers, then validate real controls before enabling the mouse
-action. The launcher and download receipts are unchanged.
+ordinary attack availability.
+
+Update 6 December (source `4ffc6622`): the ordinary configured attack input is
+open. The installed definition table and selector were read: without an
+adrenaline signal only owned base/alternate definitions are reachable, so no
+ordinary click reaches the remaining consumers. The pilot with an early held
+attack keeps the same contact without refusal on two entries; the supplied-input
+fixture holds the ordinary left mouse button without refusal or quarantine, but
+retains no attack definition on that route. A hit through ordinary mouse input
+is not yet observed by an automated control. Next: connect the remaining
+relation/transfer and paired-capture consumers for capture, horn storage and
+feeding, then growth. The launcher and download receipts are unchanged.
 
 The newer source-only pending contact uses the retained animation definition and
 its acquired base/alternate strength selection, preserving the paired-capture
