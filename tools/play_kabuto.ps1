@@ -77,9 +77,11 @@ try {
     $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
     $startInfo.FileName = $executable
     $startInfo.UseShellExecute = $false
-    foreach ($argument in @('--mecc-menu', '--data-root', $DataRoot, '--user-data-root', $UserDataRoot)) {
-        $startInfo.ArgumentList.Add($argument)
-    }
+    # Windows PowerShell 5.1 (.NET Framework) has no ArgumentList: build the
+    # command line with one quoted field per argument, valid under both hosts.
+    $startInfo.Arguments = (@('--mecc-menu', '--data-root', $DataRoot, '--user-data-root', $UserDataRoot) | ForEach-Object {
+        if ($_ -notmatch '[\s"]') { $_ } else { '"' + (($_ -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"' }
+    }) -join ' '
     $gameProcess = [System.Diagnostics.Process]::Start($startInfo)
     try {
         $gameProcess.WaitForExit()
