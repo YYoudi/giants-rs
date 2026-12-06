@@ -1,6 +1,7 @@
 //! Selected-owner held-ray candidate query with actual Session identities and
 //! common current geometry. Range is an explicit upstream boundary; this does
 //! not produce terrain/readiness state or publish a movement target.
+//! Prototype PS2 attribution for the pre-physical viewport route remains unknown.
 use crate::{
     delphi_target_predicate::{self, Candidate},
     mecc_target_owned::{GeometryServices, Metadata},
@@ -125,6 +126,29 @@ impl Session {
         let result =
             self.query_delphi_geometry(resources, input, sample.ray, sample.second_column)?;
         Ok((sample.source, result))
+    }
+    /// Camera-origin candidate geometry during the actual running local caller.
+    /// The ray is the published viewport basis, while the facing predicate reads
+    /// the owner's preceding cache. Neither is replaced by a current held pose.
+    pub fn query_delphi_prephysical_viewport_target(
+        &mut self,
+        resources: &SceneResources,
+        input: Input,
+        view: crate::delphi_target_scan::View,
+    ) -> Result<(crate::delphi_target_ray::Source, Output), String> {
+        if input.vertex_epoch == 0 || !view.uses_viewport() {
+            return Err(
+                "Delphi viewport query requires its selected route and vertex epoch".into(),
+            );
+        }
+        let (source, second_column) =
+            self.delphi_prephysical_target_basis(input.owner, input.number)?;
+        let ray = crate::delphi_target_ray::Ray {
+            origin: view.viewport_origin,
+            direction: view.viewport_forward,
+        };
+        let result = self.query_delphi_geometry(resources, input, ray, second_column)?;
+        Ok((source, result))
     }
     fn query_delphi_geometry(
         &mut self,

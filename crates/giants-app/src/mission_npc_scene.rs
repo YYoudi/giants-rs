@@ -5,6 +5,7 @@ use crate::rigid_attachment_scene::Material as AuxiliaryMaterial;
 use bevy::{asset::RenderAssetUsages, ecs::system::SystemParam, prelude::*};
 use std::collections::{BTreeMap, BTreeSet};
 pub(crate) mod rigid;
+mod unlit;
 
 pub struct Plugin;
 impl bevy::app::Plugin for Plugin {
@@ -37,6 +38,7 @@ struct Part {
 }
 struct Object {
     rigid: bool,
+    vertex_alpha: bool,
     textures: BTreeMap<String, Handle<Image>>,
     world: Option<Handle<bevy::render::storage::ShaderBuffer>>,
     geometry: std::sync::Arc<giants_game::scene_resources::ModelAsset>,
@@ -202,8 +204,12 @@ fn update(
             Vec::new()
         };
         for draw in draws {
+            unlit::validate(&draw)?;
             if let Some(old) = state.objects.get(&draw.id) {
-                if old.frame > draw.frame || old.rigid != draw.rigid.is_some() {
+                if old.frame > draw.frame
+                    || old.rigid != draw.rigid.is_some()
+                    || old.vertex_alpha != draw.vertex_alpha.is_some()
+                {
                     return Err("mission draw profile changed or frame regressed".into());
                 }
                 if !std::sync::Arc::ptr_eq(&old.geometry, &draw.geometry) && old.rigid {
@@ -218,6 +224,7 @@ fn update(
             {
                 let object = entry.insert(Object {
                     rigid: draw.rigid.is_some(),
+                    vertex_alpha: draw.vertex_alpha.is_some(),
                     textures: BTreeMap::new(),
                     world: (!matches!(draw.class, 8 | 73 | 219 | 230) && draw.rigid.is_none())
                         .then(|| {
@@ -291,15 +298,7 @@ fn update(
                         if matches!(draw.class, 8 | 73 | 219 | 230) || draw.rigid.is_some() {
                             None
                         } else {
-                            Some(
-                                giants_game::unlit_material::prepare_with_object_transparency(
-                                    &part.material,
-                                    draw.geometry
-                                        .alpha_textures
-                                        .contains(&part.material.texture.to_ascii_lowercase()),
-                                    draw.transparency,
-                                )?,
-                            )
+                            Some(unlit::profile(&draw, index)?)
                         };
                     let ids: Vec<_> = part
                         .triangles
@@ -307,24 +306,7 @@ fn update(
                         .flatten()
                         .map(|&i| usize::from(i))
                         .collect();
-                    let colors: Vec<_> = ids
-                        .iter()
-                        .map(|&i| {
-                            if profile.is_some_and(|p| p.vertex_rgb)
-                                || part.material.flags & 0x20 != 0
-                            {
-                                let c = draw.geometry.mesh.rgb[i];
-                                [
-                                    c[0] as f32 / 255.,
-                                    c[1] as f32 / 255.,
-                                    c[2] as f32 / 255.,
-                                    1.,
-                                ]
-                            } else {
-                                [1.; 4]
-                            }
-                        })
-                        .collect();
+                    let colors = unlit::colors(&draw, index, profile)?;
                     let mut mesh = Mesh::new(
                         bevy::render::render_resource::PrimitiveTopology::TriangleList,
                         RenderAssetUsages::default(),
@@ -350,28 +332,26 @@ fn update(
                             cube.as_deref(),
                         )?)
                     } else if let Some(profile) = profile {
-                        PartMaterial::Auxiliary(
-                            gpu.auxiliary_materials.add(
-                                crate::rigid_attachment_scene::owned_material(
-                                    textures
-                                        .get(&part.material.texture.to_ascii_lowercase())
-                                        .ok_or("auxiliary named texture absent")?
-                                        .clone(),
-                                    view.buffer.clone(),
-                                    object.world.as_ref().unwrap().clone(),
-                                    profile,
-                                    false,
-                                    Vec4::new(
-                                        1. / camera.viewport.z as f32,
-                                        -1. / camera.viewport.w as f32,
-                                        fog.start,
-                                        fog.end,
-                                    ),
-                                    Vec3::from_array(fog.color.map(|v| v as f32 / 255.)),
-                                    !scene.no_fog,
-                                ),
+                        let mut material = crate::rigid_attachment_scene::owned_material(
+                            textures
+                                .get(&part.material.texture.to_ascii_lowercase())
+                                .ok_or("auxiliary named texture absent")?
+                                .clone(),
+                            view.buffer.clone(),
+                            object.world.as_ref().unwrap().clone(),
+                            profile,
+                            false,
+                            Vec4::new(
+                                1. / camera.viewport.z as f32,
+                                -1. / camera.viewport.w as f32,
+                                fog.start,
+                                fog.end,
                             ),
-                        )
+                            Vec3::from_array(fog.color.map(|v| v as f32 / 255.)),
+                            !scene.no_fog,
+                        );
+                        material.set_owned_vertex_alpha(draw.vertex_alpha.is_some());
+                        PartMaterial::Auxiliary(gpu.auxiliary_materials.add(material))
                     } else {
                         PartMaterial::Body(
                             gpu.materials
@@ -487,20 +467,22 @@ fn update(
                             Vec3::from_array(fog.color.map(|v| v as f32 / 255.)).extend(0.);
                     }
                     PartMaterial::Auxiliary(handle) => {
-                        let source = &draw.geometry.mesh.subobjects[part.index].material;
-                        let profile =
-                            giants_game::unlit_material::prepare_with_object_transparency(
-                                source,
-                                draw.geometry
-                                    .alpha_textures
-                                    .contains(&source.texture.to_ascii_lowercase()),
-                                draw.transparency,
-                            )?;
+                        let profile = unlit::profile(&draw, part.index)?;
+                        if draw.vertex_alpha.is_some() {
+                            gpu.meshes
+                                .get_mut(&part.mesh)
+                                .ok_or("vertical-alpha mesh removed")?
+                                .insert_attribute(
+                                    Mesh::ATTRIBUTE_COLOR,
+                                    unlit::colors(&draw, part.index, Some(profile))?,
+                                );
+                        }
                         let mut material = gpu
                             .auxiliary_materials
                             .get_mut(handle)
                             .ok_or("auxiliary material removed")?;
                         material.set_owned_profile(profile);
+                        material.set_owned_vertex_alpha(draw.vertex_alpha.is_some());
                         if let Some(name) = &draw.texture {
                             let texture = object
                                 .textures

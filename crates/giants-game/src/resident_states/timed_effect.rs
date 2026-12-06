@@ -15,6 +15,11 @@ pub use preparation::{
     Header as OrdinaryHeader, Input as Preparation, Services as PreparationServices,
     SourceInput as SourcePreparation,
 };
+enum PositionedParticle {
+    Smoke,
+    Mixed,
+    Vertical,
+}
 
 #[derive(Debug)]
 pub(super) struct Metadata {
@@ -550,7 +555,8 @@ impl Session {
                 self.get(*id).is_some_and(|a| {
                     a.timed_effect.as_ref().is_some_and(|m| {
                         m.runtime.smoke_particle()
-                            || (m.runtime.mixed_draw() && m.cinematic_scope.is_none())
+                            || ((m.runtime.mixed_draw() || m.runtime.vertical_particle())
+                                && m.cinematic_scope.is_none())
                     }) || a.positional_impact.as_ref().is_some_and(|m| m.complete)
                 })
             })
@@ -562,6 +568,12 @@ impl Session {
     ) -> Result<Option<crate::smoke_particle_draw::State>, String> {
         if self.get(id).is_some_and(|a| a.positional_impact.is_some()) {
             self.positional_impact_draw_state(id)
+        } else if self
+            .get(id)
+            .and_then(|a| a.timed_effect.as_ref())
+            .is_some_and(|m| m.runtime.vertical_particle())
+        {
+            self.vertical_particle_draw_state(id)
         } else if self
             .get(id)
             .and_then(|a| a.timed_effect.as_ref())
@@ -632,7 +644,7 @@ impl Session {
         id: Id,
         contexts: &crate::attached_effect_context::Pool<Id>,
     ) -> Result<crate::timed_effect_object::Destruction, String> {
-        self.destroy_expired_positioned_particle(id, contexts, false)
+        self.destroy_expired_positioned_particle(id, contexts, PositionedParticle::Smoke)
     }
     /// Scoped expiry cleanup for acquired mixed bodies. This is not the global
     /// native dead-object/parent-propagation walk. Pending dependents refuse.
@@ -641,13 +653,22 @@ impl Session {
         id: Id,
         contexts: &crate::attached_effect_context::Pool<Id>,
     ) -> Result<crate::timed_effect_object::Destruction, String> {
-        self.destroy_expired_positioned_particle(id, contexts, true)
+        self.destroy_expired_positioned_particle(id, contexts, PositionedParticle::Mixed)
+    }
+    /// Independent ordinary vertical particle after its real callback expiry
+    /// and origin retirement. Common pointer/list/resource guards remain active.
+    pub fn destroy_expired_vertical_particle(
+        &mut self,
+        id: Id,
+        contexts: &crate::attached_effect_context::Pool<Id>,
+    ) -> Result<crate::timed_effect_object::Destruction, String> {
+        self.destroy_expired_positioned_particle(id, contexts, PositionedParticle::Vertical)
     }
     fn destroy_expired_positioned_particle(
         &mut self,
         id: Id,
         contexts: &crate::attached_effect_context::Pool<Id>,
-        mixed: bool,
+        kind: PositionedParticle,
     ) -> Result<crate::timed_effect_object::Destruction, String> {
         let actor = self
             .get(id)
@@ -679,7 +700,11 @@ impl Session {
             .collect::<Vec<_>>();
         if self.common_walk_running
             || self.common_walk_failure.is_some()
-            || if mixed { !m.runtime.expired_mixed() } else { !m.runtime.expired_smoke() }
+            || !(match kind {
+                PositionedParticle::Smoke => m.runtime.expired_smoke(),
+                PositionedParticle::Mixed => m.runtime.expired_mixed(),
+                PositionedParticle::Vertical => m.runtime.expired_vertical(),
+            })
             || m.cinematic_scope.is_some()
             || m.immediate.is_some()
             || m.ordinary.preparing()

@@ -89,7 +89,125 @@ pub fn select(
     clips: Clips,
     random: &mut Random,
 ) -> Result<Selection, String> {
-    clips.slot(s.mode)?;
+    select_profile(s, p, clips, random, false, false, None)
+}
+/// The owned caller must establish the retained swimming boost marker. This
+/// preserves its concealed held state through the dry jump until actual reset;
+/// it does not activate terrestrial turbo or consume a reserve.
+pub fn select_after_swim_boost(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, true, false, None)
+}
+/// Enter only after the owned physical reset cleared the wet boost marker and
+/// force flags. The request-bookkeeping bit remains set through ordinary dry
+/// selection. Prototype PS2 `reaper_swim_turbo` remains an unknown navigation
+/// route, without a confirmed identity for this containing PC secondary.
+pub fn select_after_swim_reset(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, false, true, None)
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Recovery {
+    pub slot: u8,
+    /// Actual current signed command bytes, distinct from model rates.
+    pub controls: [i8; 2],
+}
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Continuation {
+    pub retained_boost: bool,
+    pub reset_boost: bool,
+    pub recovery: Option<Recovery>,
+}
+/// Mutable source-order landing composition. Completed controls/damage, RNG
+/// and required service effects survive refusal; its owner must quarantine replay.
+pub fn select_with_landing(
+    state: &mut State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    continuation: Continuation,
+    context: crate::delphi_landing::Context<'_>,
+) -> Result<Selection, String> {
+    select_mut_profile(state, p, clips, random, continuation, Some(context))
+}
+/// Enter only after the actual owned reserve consumer ended target movement.
+/// The previous target animation and retirement marker feed ordinary selection;
+/// landing and strike services are still required at their original branches.
+pub fn select_after_target_movement(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    recovery: Recovery,
+) -> Result<Selection, String> {
+    select_profile(s, p, clips, random, false, false, Some(recovery))
+}
+fn select_profile(
+    s: State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    retained_boost: bool,
+    reset_boost: bool,
+    recovery: Option<Recovery>,
+) -> Result<Selection, String> {
+    let mut state = s;
+    let mut next = *random;
+    let result = select_mut_profile(
+        &mut state,
+        p,
+        clips,
+        &mut next,
+        Continuation {
+            retained_boost,
+            reset_boost,
+            recovery,
+        },
+        None,
+    );
+    if result.is_ok() {
+        *random = next;
+    }
+    result
+}
+fn select_mut_profile(
+    s: &mut State,
+    p: Parameters,
+    clips: Clips,
+    random: &mut Random,
+    continuation: Continuation,
+    mut landing: Option<crate::delphi_landing::Context<'_>>,
+) -> Result<Selection, String> {
+    let Continuation {
+        retained_boost,
+        reset_boost,
+        recovery,
+    } = continuation;
+    // On the first ordinary jump out of swimming, the held child remains
+    // concealed until the following physical dry reset. Preserve that bit
+    // through this selection; other internal states still need their producers.
+    let leaving_water =
+        s.internal == 2 && s.active & 0x100 != 0 && matches!(s.mode, 37 | 38 | 41..=43);
+    // The dry secondary also consumes the preceding ordinary swim mode on
+    // contact with a shore. It must select a supported dry clip below; a mode
+    // that remains aquatic still refuses at the final resource lookup.
+    if !(matches!(s.mode, 37 | 38 | 41..=43)
+        || (retained_boost || reset_boost) && matches!(s.mode, 39 | 40 | 44..=46)
+        || recovery.is_some() && matches!(s.mode, 6 | 7 | 78)
+        || landing.as_ref().is_some_and(|c| {
+            c.clips.slot(s.mode).is_some() || s.mode == 77 && c.clips.slide.is_some()
+        }))
+    {
+        clips.slot(s.mode)?;
+    }
     if !s
         .model
         .into_iter()
@@ -113,18 +231,34 @@ pub fn select(
         || s.damage < 0.
         || s.damage >= s.maximum_damage
         || s.physics & 0x40 != 0
-        || s.internal != 0
+        || (s.internal != 0
+            && !leaving_water
+            && !(retained_boost && s.internal == 10)
+            && !(reset_boost && s.internal == 8)
+            && !(recovery.is_some() && s.internal == 0x10))
         || s.active & 0x800 != 0
-        || s.controls & !(0x4 | 0x800 | 0x4000000) != 0
+        || s.controls & !(0x4 | 0x800 | 0x4000000 | if retained_boost { 0x8000 } else { 0 }) != 0
         || clips.slots().any(|slot| slot >= 254)
+        || recovery.is_some_and(|r| r.slot >= 254)
     {
         return Err("Delphi secondary outside the acquired living dry sword profile".into());
     }
-    let mut next_random = *random;
+    if landing.as_ref().is_some_and(|c| {
+        c.parameters.threshold.to_bits() != p.impact.to_bits()
+            || !c.variant.is_finite()
+            || c.clips
+                .slots
+                .into_iter()
+                .chain(c.clips.slide)
+                .any(|slot| slot >= 254)
+    }) {
+        return Err("Delphi landing context differs from its acquired profile".into());
+    }
     // The original range helper uses the shared thread's actual 15-bit draw.
-    let mut draw = || (next_random.next_15() * 100) >> 15;
+    let draw = |random: &mut Random| (random.next_15() * 100) >> 15;
     let mut mode = s.mode;
     let mut controls = s.controls & !0x4000000;
+    s.controls = controls;
     let mut internal = s.internal;
     let mut looping = false;
     let mut speed_source = 0;
@@ -157,10 +291,17 @@ pub fn select(
         }
     } else if s.active & 0x80000 == 0 {
         fallback = true;
+    } else if landing
+        .as_ref()
+        .is_some_and(|c| c.clips.slot(mode).is_some())
+    {
+        // Grounded unwrapped landings preempt ordinary model-rate selection
+        // and even the impact classifier. The fallback handles airborne cases.
+        fallback = s.wrapped;
     } else if s.model[1] != 0. {
         if mode == 35 && !s.wrapped { /* Retain the current variant. */
         } else {
-            mode = if mode == 5 && s.wrapped && draw() < 10 {
+            mode = if mode == 5 && s.wrapped && draw(random) < 10 {
                 35
             } else {
                 5
@@ -180,57 +321,108 @@ pub fn select(
         speed_source = 3;
         looping = true;
     } else if matches!(mode, 1 | 2) && !s.wrapped { /* Preserve the idle until it wraps. */
-    } else if mode == 0 && s.wrapped && draw() >= 96 {
-        mode = if draw() >= 50 { 2 } else { 1 };
+    } else if mode == 0 && s.wrapped && draw(random) >= 96 {
+        mode = if draw(random) >= 50 { 2 } else { 1 };
     } else {
         fallback = true;
     }
 
     if fallback {
-        let delta: [f32; 3] = std::array::from_fn(|i| {
-            (f64::from(s.velocity[i]) - f64::from(s.previous_velocity[i])) as f32
-        });
-        let length = |v: [f32; 3]| {
-            v.into_iter()
-                .map(|x| f64::from(x) * f64::from(x))
-                .sum::<f64>()
-                .sqrt()
-        };
-        if length(delta) >= f64::from(p.impact)
-            && length(s.velocity) < f64::from(length(s.previous_velocity) as f32)
-        {
-            return Err("Delphi impact requires its landing effect/damage producer".into());
-        }
-        if (s.active & 0x80000 != 0 || s.physics & 2 != 0)
-            && (s.velocity[2] < -p.slide_speed
-                || (s.mode == 29 && s.velocity[2] < -p.slide_fall_speed))
-        {
-            return Err("Delphi slide requires its acquired effect producer".into());
-        }
-        controls &= !0x800;
-        if s.model[1] != 0. {
-            mode = 5;
-            reference = 30.;
-            speed_source = 1;
-            looping = true;
-        } else if s.model[2] != 0. {
-            mode = if s.model[2] > 0. { 3 } else { 4 };
-            reference = if s.model[2] > 0. { 30. } else { -30. };
-            speed_source = 2;
-            looping = true;
-        } else if s.model[3] != 0. {
-            mode = 8;
-            reference = 200.;
-            speed_source = 3;
-            looping = true;
+        let landed = if let Some(context) = landing.as_mut() {
+            let result = crate::delphi_landing::resolve(
+                s,
+                context,
+                random,
+                [p.slide_speed, p.slide_fall_speed],
+            );
+            controls = s.controls;
+            result?
         } else {
-            mode = 0;
-            looping = true;
+            let delta: [f32; 3] = std::array::from_fn(|i| {
+                (f64::from(s.velocity[i]) - f64::from(s.previous_velocity[i])) as f32
+            });
+            let length = |v: [f32; 3]| {
+                v.into_iter()
+                    .map(|x| f64::from(x) * f64::from(x))
+                    .sum::<f64>()
+                    .sqrt()
+            };
+            if length(delta) >= f64::from(p.impact)
+                && length(s.velocity) < f64::from(length(s.previous_velocity) as f32)
+            {
+                return Err("Delphi impact requires its landing effect/damage producer".into());
+            }
+            if (s.active & 0x80000 != 0 || s.physics & 2 != 0)
+                && (s.velocity[2] < -p.slide_speed
+                    || (s.mode == 29 && s.velocity[2] < -p.slide_fall_speed))
+            {
+                return Err("Delphi slide requires its acquired effect producer".into());
+            }
+            None
+        };
+        if let Some(landing_mode) = landed {
+            mode = landing_mode;
+            if mode == 77 {
+                looping = true;
+            }
+        } else {
+            controls &= !0x800;
+            if let Some(recovery) = recovery.filter(|_| s.mode == 78 || internal & 0x10 != 0) {
+                let [forward, side] = recovery.controls;
+                if forward != 0 {
+                    mode = 5;
+                    reference = 30.;
+                    speed_source = 1;
+                    looping = true;
+                } else if side != 0 {
+                    mode = if side > 0 { 3 } else { 4 };
+                    reference = if side > 0 { 30. } else { -30. };
+                    speed_source = 2;
+                    looping = true;
+                } else if s.mode == 78 && s.wrapped {
+                    mode = 0;
+                    looping = true;
+                } else {
+                    mode = 78;
+                }
+            } else if s.model[1] != 0. {
+                mode = 5;
+                reference = 30.;
+                speed_source = 1;
+                looping = true;
+            } else if s.model[2] != 0. {
+                mode = if s.model[2] > 0. { 3 } else { 4 };
+                reference = if s.model[2] > 0. { 30. } else { -30. };
+                speed_source = 2;
+                looping = true;
+            } else if s.model[3] != 0. {
+                mode = 8;
+                reference = 200.;
+                speed_source = 3;
+                looping = true;
+            } else {
+                mode = 0;
+                looping = true;
+            }
+            internal &= !0x10;
         }
-        internal &= !0x10;
     }
     internal &= !0x110;
-    let slot = clips.slot(mode)?;
+    let slot = if let Some(slot) = landing.as_ref().and_then(|c| {
+        if mode == 77 {
+            c.clips.slide
+        } else {
+            c.clips.slot(mode)
+        }
+    }) {
+        slot
+    } else if mode == 78 {
+        recovery
+            .ok_or("Delphi target recovery consumer absent")?
+            .slot
+    } else {
+        clips.slot(mode)?
+    };
     // A shared mapped clip can retain the old mode; compare clips, not mode IDs.
     let request = (u32::from(slot) != s.clip).then_some(Request {
         slot,
@@ -239,13 +431,25 @@ pub fn select(
         reference_speed: (f64::from(reference) * f64::from(s.scale)) as f32,
         blend_seconds: f32::from_bits(0x3e2aaaab),
     });
-    *random = next_random;
-    Ok(Selection {
+    // The acquired shared tail clears bookkeeping before retained-context
+    // creation/retirement, and publishes the new mode only after it succeeds.
+    s.internal = internal;
+    s.controls = controls;
+    if request.is_some()
+        && let Some(context) = landing.as_mut()
+    {
+        context.world.clip_changed(mode == 77, random)?;
+    }
+    let selection = Selection {
         mode: if request.is_some() { mode } else { s.mode },
         internal,
         controls,
         request,
-    })
+    };
+    s.mode = selection.mode;
+    s.internal = selection.internal;
+    s.controls = selection.controls;
+    Ok(selection)
 }
 
 #[cfg(test)]
@@ -287,6 +491,65 @@ mod tests {
                 fall: [21, 22],
             },
         )
+    }
+    #[test]
+    fn completed_swim_reset_preserves_request_bookkeeping_without_admitting_other_flags() {
+        let (mut state, parameters, clips) = fixture();
+        state.mode = 39;
+        state.internal = 8;
+        state.model[1] = 30.;
+        state.clip = 102;
+        let mut random = Random(1);
+        assert!(select(state, parameters, clips, &mut random).is_err());
+        let selected = select_after_swim_reset(state, parameters, clips, &mut random).unwrap();
+        assert_eq!(
+            (selected.mode, selected.internal, selected.controls),
+            (5, 8, 0)
+        );
+        assert_eq!(selected.request.unwrap().slot, clips.forward[0]);
+        assert_eq!(random.0, 1);
+        state.internal = 10;
+        assert!(select_after_swim_reset(state, parameters, clips, &mut random).is_err());
+        state.internal = 8;
+        state.controls = 0x8000;
+        assert!(select_after_swim_reset(state, parameters, clips, &mut random).is_err());
+        assert_eq!(random.0, 1);
+    }
+    #[test]
+    fn swimming_jump_preserves_concealed_held_until_the_next_physical_reset() {
+        for (prior, forward, expected) in [(38, 0., 21), (37, 32., 25)] {
+            let (mut state, parameters, clips) = fixture();
+            state.mode = prior;
+            state.internal = 2;
+            state.active = 0x100;
+            state.physics = 0;
+            state.clip = 90;
+            state.model[1] = forward;
+            let mut random = Random(1);
+            let result = select(state, parameters, clips, &mut random).unwrap();
+            assert_eq!(result.mode, expected);
+            assert_eq!(result.internal, 2);
+            assert_eq!(random.0, 1);
+            for (mode, internal, active) in [(prior, 2, 0), (21, 2, 0x100), (prior, 6, 0x100)] {
+                state.mode = mode;
+                state.internal = internal;
+                state.active = active;
+                assert!(select(state, parameters, clips, &mut random).is_err());
+                assert_eq!(random.0, 1);
+            }
+        }
+    }
+    #[test]
+    fn ordinary_shore_contact_consumes_the_preceding_swim_mode() {
+        let (mut state, parameters, clips) = fixture();
+        state.mode = 37;
+        state.model[1] = 4.;
+        state.clip = 90;
+        let mut random = Random(1);
+        let result = select(state, parameters, clips, &mut random).unwrap();
+        assert_eq!(result.mode, 5);
+        assert_eq!(result.request.unwrap().slot, clips.forward[0]);
+        assert_eq!(random.0, 1);
     }
     #[test]
     fn jump_latches_through_command_changes_and_release_until_contact() {

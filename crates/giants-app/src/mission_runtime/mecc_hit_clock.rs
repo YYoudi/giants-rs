@@ -67,7 +67,10 @@ mod tests {
                 .unwrap(),
         );
         let asset = Arc::new(packet.world_asset(&root).unwrap());
-        let mut runtime = Runtime::default();
+        let mut runtime = Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
+            ..Default::default()
+        };
         let mut configuration = crate::startup_configuration::Configuration::begin();
         runtime.normal_combat_globals = configuration.take_combat_process();
         assert!(configuration.take_combat_process().is_none());

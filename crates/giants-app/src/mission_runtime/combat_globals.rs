@@ -164,6 +164,22 @@ mod tests {
                 .take_combat_process()
                 .is_none()
         );
+        assert_eq!(
+            app.world()
+                .resource::<Runtime>()
+                .spell_access
+                .as_ref()
+                .unwrap()
+                .word()
+                .unwrap(),
+            0
+        );
+        assert!(
+            app.world_mut()
+                .resource_mut::<crate::startup_configuration::Configuration>()
+                .take_spell_access()
+                .is_none()
+        );
         let mut absent = App::new();
         absent.add_plugins(super::super::Plugin);
         assert!(
@@ -173,5 +189,6 @@ mod tests {
                 .normal_combat_globals
                 .is_none()
         );
+        assert!(absent.world().resource::<Runtime>().spell_access.is_none());
     }
 }

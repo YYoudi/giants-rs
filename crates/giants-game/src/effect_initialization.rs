@@ -195,6 +195,12 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
     }
     let damage_smoke = ops.as_slice() == [0x24, 6, 0x21, 0x28, 0x49, 7, 0x4a, 2];
     let smoke_particle = ops.as_slice() == [3, 6, 4, 0x37, 0x0f, 0x80, 7, 2];
+    // Independently checked direct positional null passes of the two slide
+    // descendants. Active construction, contact and rendering stay separate.
+    let slide_descendant = matches!(
+        ops.as_slice(),
+        [3, 6, 0x35, 4, 0x0f, 7, 2] | [3, 6, 0x1c, 4, 0x0e, 0x19, 7, 2]
+    );
     // Complete source contact frames. Child commands are skipped here; each
     // actual immediate child owns its own later preparation and activation.
     let pistol_burst = ops.as_slice()
@@ -273,6 +279,7 @@ pub fn skip(program: &Program, random: &mut Random) -> Result<Vec<Interval>, Str
         && !fixed_curved
         && !damage_smoke
         && !smoke_particle
+        && !slide_descendant
         && !pistol_burst
         && !impact_child
         && !immediate_particle

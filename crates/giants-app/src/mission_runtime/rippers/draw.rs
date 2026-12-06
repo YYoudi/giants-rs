@@ -167,6 +167,7 @@ impl State {
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             let draw = super::super::npc::Draw {
+                vertex_alpha: None,
                 rigid: None,
                 texture: None,
                 class,

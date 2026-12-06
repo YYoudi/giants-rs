@@ -224,6 +224,71 @@ impl giants_game::resident_states::MeccImpactVoice for Device<'_, '_, '_> {
     }
 }
 impl Device<'_, '_, '_> {
+    fn play_retained(&mut self, s: &Session, id: Id, sound: u32) -> Result<(), String> {
+        if s.retained_emitter_sound(id) != Some(sound) || s.smoke_effect_stopped(id) != Some(false)
+        {
+            return Err("retained audio requires its actual live emitter cue".into());
+        }
+        let playback = self
+            .local_playback
+            .ok_or("retained audio startup policy absent")?;
+        let route = s.sound_route_with_playback(
+            id,
+            self.local,
+            giants_game::actor_sound::Kind::Attachment,
+            true,
+            playback,
+        )?;
+        if playback.suppressed() {
+            if route.is_some() {
+                return Err("retained no-play routing mismatch".into());
+            }
+            return Ok(());
+        }
+        if route != Some(giants_game::actor_sound::Route::Local(self.local)) {
+            return Err("retained local audio requires the actual controlled root".into());
+        }
+        if self.mounted.unavailable.contains(&sound) {
+            return Ok(());
+        }
+        let words = self
+            .mounted
+            .sources
+            .get(&sound)
+            .ok_or("retained audio source absent")?
+            .words;
+        if words[0] & !0x21 != 0 {
+            return Err("retained local audio descriptor outside acquired profile".into());
+        }
+        let ticket = self.mounted.ticket;
+        let mut backend = ReservedDevice {
+            mounted: self.mounted,
+            sinks: self.sinks,
+            commands: self.commands,
+            effects: self.effects,
+            prepared_sound: None,
+        };
+        let started = giants_game::sound_local_start::start(
+            &mut backend,
+            sound,
+            words[0],
+            false,
+            Some(ticket),
+        )?;
+        // Preview backend lifetime binding; native instance-owner equivalence
+        // is separate from the acquired attachment/local routing decision.
+        backend
+            .mounted
+            .voices
+            .get_mut(&started.id)
+            .ok_or("retained started voice absent")?
+            .actor_owner = Some(id);
+        println!(
+            "mission_delphi_slide_audio_started ticket={ticket} actor={id:?} sound={sound} actual_sink=true reused={}",
+            started.reused
+        );
+        Ok(())
+    }
     /// Carry an already acquired startup projection, independently of gain,
     /// muting and sink readiness, for supplied-boundary controls only. Ordinary
     /// launch carries its own configuration projection through OwnedAudio.
@@ -278,6 +343,9 @@ impl positional_impact::Cue for Device<'_, '_, '_> {
         sound: u32,
         _vm_random: &mut Random,
     ) -> Result<(), String> {
+        if s.retained_emitter_sound(id) == Some(sound) {
+            return self.play_retained(s, id, sound);
+        }
         let actor = s.get(id).ok_or("impact audio actor absent or foreign")?;
         if s.positional_impact(id).is_none()
             || actor
@@ -394,6 +462,25 @@ impl positional_impact::Cue for Device<'_, '_, '_> {
 }
 impl positional_impact::Stop for Device<'_, '_, '_> {
     fn stop(&mut self, s: &mut Session, id: Id, sound: u32) -> Result<(), String> {
+        if s.retained_emitter_sound(id) == Some(sound) {
+            if s.smoke_effect_stopped(id) != Some(true) {
+                return Err("retained audio stop requires its actual retired emitter".into());
+            }
+            let ids = self
+                .mounted
+                .voices
+                .iter()
+                .filter_map(|(&key, v)| {
+                    (v.actor_owner == Some(id) && v.sound == sound).then_some(key)
+                })
+                .collect();
+            self.stop_ids(ids)?;
+            println!(
+                "mission_delphi_slide_audio_stopped ticket={} actor={id:?} sound={sound}",
+                self.mounted.ticket
+            );
+            return Ok(());
+        }
         let root = self.root(s, id)?;
         let ids: Vec<_> = self
             .mounted

@@ -110,6 +110,7 @@ fn npc_render_control(auxiliaries: bool) {
             runtime::spawn(&mut Commands::new(&mut queue, &world), ticket, &mut payload);
         queue.apply(&mut world);
         let mut runtime = Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
             active: Some(runtime::Active {
                 ticket,
                 root: scene_root,
@@ -375,6 +376,7 @@ fn normal_vimp_component_control(
             runtime::spawn(&mut Commands::new(&mut queue, &world), ticket, &mut payload);
         queue.apply(&mut world);
         let mut runtime = Runtime {
+            clock: Some(crate::process_clock::Clock::for_control()),
             active: Some(runtime::Active {
                 ticket,
                 root: scene_root,

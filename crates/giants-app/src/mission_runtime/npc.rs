@@ -42,6 +42,9 @@ pub(crate) struct Draw {
     pub texture: Option<String>,
     pub class: i32,
     pub transparency: f32,
+    /// Completed source alpha in vertex-reference order (not position order).
+    /// Only the bounded unlit vertical-fade material programs may consume it.
+    pub vertex_alpha: Option<Vec<u8>>,
     pub id: DrawOwner,
     pub frame: u64,
     pub geometry: Arc<giants_game::scene_resources::ModelAsset>,
@@ -61,6 +64,7 @@ impl Draw {
             || !profile.matrix.into_iter().all(f32::is_finite)
             || !(0. ..=1.).contains(&self.transparency)
             || self.texture.is_some()
+            || self.vertex_alpha.is_some()
         {
             return Err(
                 "source rigid submission has mismatched resources or current fields".into(),
@@ -373,6 +377,7 @@ impl State {
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             result.push(Draw {
+                vertex_alpha: None,
                 rigid: None,
                 texture: None,
                 class: 8,

@@ -110,6 +110,64 @@ impl Session {
         state: &mut crate::delphi_camera::State,
         stamp: &mut crate::animation_epoch::Stamp,
     ) -> Result<(), String> {
+        self.check_delphi_camera_owner(id, state)?;
+        self.run_delphi_camera(id, environment, state, stamp)
+    }
+    /// Read the actual dialog producer only after selected-owner admission.
+    /// Neither a camera-mode word nor a failed stack is an empty-dialog result.
+    pub fn advance_delphi_camera_with_dialogs<K: Copy + Eq>(
+        &self,
+        id: Id,
+        environment: crate::delphi_camera::DialogEnvironment<'_, K>,
+        state: &mut crate::delphi_camera::State,
+        stamp: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.advance_delphi_camera_from_world(
+            id,
+            environment.buttons,
+            &mut crate::delphi_camera::LiveContext {
+                state,
+                current_player: environment.current_player,
+                dialogs: environment.dialogs,
+                aspect: environment.aspect,
+                target: environment.target,
+            },
+            stamp,
+        )
+    }
+    /// Entered live callback. Read actual dialog state after selected-owner
+    /// admission, in the caller's BeforeHeading phase, before inspecting target
+    /// or camera inputs that the original gate may skip.
+    pub fn advance_delphi_camera_from_world(
+        &self,
+        id: Id,
+        buttons: u32,
+        context: &mut crate::delphi_camera::LiveContext<'_>,
+        stamp: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
+        self.check_delphi_camera_owner(id, context.state)?;
+        if context.current_player != Some(id) {
+            return Ok(());
+        }
+        let mode = context.dialogs.level()?;
+        self.run_delphi_camera(
+            id,
+            crate::delphi_camera::Environment {
+                local_owner: true,
+                mode,
+                buttons,
+                aspect: context.aspect,
+                target: context.target,
+            },
+            context.state,
+            stamp,
+        )
+    }
+    fn check_delphi_camera_owner(
+        &self,
+        id: Id,
+        state: &crate::delphi_camera::State,
+    ) -> Result<(), String> {
         let actor = self
             .get(id)
             .ok_or("Delphi camera owner absent or foreign")?;
@@ -119,6 +177,15 @@ impl Session {
         if state.failure.is_some() {
             return Err("Delphi camera producer is quarantined".into());
         }
+        Ok(())
+    }
+    fn run_delphi_camera(
+        &self,
+        id: Id,
+        environment: crate::delphi_camera::Environment,
+        state: &mut crate::delphi_camera::State,
+        stamp: &mut crate::animation_epoch::Stamp,
+    ) -> Result<(), String> {
         if !environment.local_owner || environment.mode != -1 {
             return Ok(());
         }

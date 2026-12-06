@@ -1,5 +1,7 @@
 //! Object bounds writer with an explicit affine cache or uncached Euler pose.
 //! Model table/animation selection and live object state remain upstream.
+//! Prototype PS2 attribution remains unknown after the required name lookup.
+//! The retained resident output feeds Delphi selection without query-time refresh.
 use crate::{arithmetic::Precision, footprint_builder::transform_cached};
 pub struct Models {
     pub primary: [f32; 6],
