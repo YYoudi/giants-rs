@@ -71,6 +71,18 @@ do not replace this owner-selected main objective.
 
 ## Ripper delivery priority - common runtime integration, 21 November
 
+The 6 December local main rebuild now uses combined source `a668fd21` / GNU
+executable `dd5334b344b337e8324db351bfc8ff9429c05c7e6e8916aed54098ad3d34d274`.
+Two rendered The Wife entries pass actual large/classic movement, eleven enemy
+shots, classic projectile damage/recoil, two pistol deaths and core/effect
+retirement with empty entity/audio-asset scopes on both menu returns. The final
+menu is inspected. Commands are supplied, not Windows input; the second audio
+owner has a pending request immediately before its destruction. OWNED_NPCS.md
+records that boundary. The installed common launcher uses this exact executable;
+the older public preview is unchanged. Keep ordinary main delivery ahead of the
+separate unfinished health-effect acquisition; no health pickup availability is
+claimed. Full Ripper and campaign acceptance below remains open.
+
 Local death runtime now connects the canonical piece/emission/geometry/retirement
 owners. The installed 400-sample source-world composition passes for both death
 graphs, retaining only their source untimed carrier. Twelve original kernel
