@@ -940,5 +940,36 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('8d104c79982996fa30
 # Reviewed exact ordinary classic contact receipt; existing aliases only.
 REVIEWED_ATTRIBUTION_LABELS.setdefault('docs/OWNED_NPCS.md', set()).add('0938e5946dea9af283425f23b4b5eb7cda10eecb3982e6b078da28eb9698fc94')
 
+# Reviewed exact public navigation revisions from concurrent lanes, each compared
+# with its already reviewed parent revision. They add bounded source links and
+# explicit unknown prototype routes only: the seven existing minimal PC aliases
+# are unchanged, with no listing, corpus, private path, ABI import or new
+# attribution confirmation. Exact Git blobs at this sole path; other checks stay.
+# Kabuto: retained attack-strength and wrapped-miss/idle-policy routes.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '7207344ecc818e148b84468fbfbc79c6a26eb229e8ee68e70ec1bf8666377f33',
+    '20d80027b1c77d298bf3d6327fdaee63d20b1e35b4a901558b4dcba6332cb4b1',
+})
+# Delphi: shared frame-clock owner route; attribution remains unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add(
+    '4da36c4b90df85e2cd228883984df8733b8d55f681c80fff61518655c7e0ece2')
+# Mecc shops/arsenal: stock, inventory, shop entry, shot spread, fixed-speed
+# effect and weapon-selection routes; all prototype identities stay unknown.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
+    '4e2fa8826e29a708924d686fe422b2e0c4ce18a1cf1bdb43a196ed8752254f1e',
+    '984d1a7cdca9c3fffc789366c97ba85096d1b1df81f814dcef0a2e3d23700290',
+    '2a50f87937909339320be261eb47c03215d73a8cee9fd141ccb441fa5fe264da',
+    '668b1eb9338f03aeebfc3e00feee3f9eae3cb3af047f39d1259074106a81c50c',
+    '91043e18895bcee16c860f74eb138f554acfb8a03e3ab69dcbd138cc33b2cfa6',
+    '4922f5873b6794a117a3d168891ed0f9744142b361c1d58e26f4cd1082bb687f',
+})
+
+# Reviewed exact concurrent Delphi display copy, pinned by the gallery manifest
+# at c556b1b0 on its public branch. Visually inspected Bevy runtime frame whose
+# preview banner and partial water/back view match that caption: a single
+# lossless VP8L chunk, 1920x1080, no metadata or trailing bytes. Exact bytes and
+# sole path; this admits no other image, corpus or executable.
+REVIEWED_HISTORICAL_IMAGES['docs/gallery/media/7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca.webp'] = '7c5cb86789d04c823eefe82495cc4a1f56ebe973c44e8f8b016042ebd9a919ca'
+
 if __name__ == '__main__':
     main()
