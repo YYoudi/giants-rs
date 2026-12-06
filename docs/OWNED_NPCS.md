@@ -4655,3 +4655,74 @@ and ANM ordering, actual input/contact/damage producers, resource ownership and
 cancellation/re-entry. A rendered diagnostic animal is insufficient to establish
 interactive NPC behavior. Future handoffs must retain these boundaries and the
 next required native-name lookup.
+
+## Ordinary Ripper health pickup - 6 December 2026
+
+A classic or large Ripper killed by the ordinary pistol callback now leaves its
+source health item in the ordinary mission. The class785/state37 item keeps its
+hidden generic constructor model; what the player sees are the three persistent
+paired glow children of its attached guide, exactly as the source programs
+declare (`fx_ripper_{medium,large}_health`: one mode4 source24 guide and three
+source56 channels of 100 seconds on parent references 1..3, so each item owns
+three children for its whole life).
+
+Engine owners, all in the common Session:
+
+- The source24 guide keeps its zero constructor mask and owns no draw. The
+  paired children reach the acquired mixed-body draw view through the shared
+  attachment writer, the same parent-reference binding the cinematic attached
+  objects use. No new native draw routine is claimed: `object_render` remains an
+  unknown prototype route.
+- `ripper_health_fx::cohort::Cohort` owns one item's guide and children across
+  host frames: guide callback and reference emission first, then children in
+  common-list order. Teardown releases every child, then the guide, through the
+  acquired state78 destructor guards.
+- The item's ground wrapper (`FUN_00458970`, delegating `0x00458510`) was read by
+  disassembly of the identified reference: it samples only the static terrain
+  block, builds the subtriangle plane and returns its height with the -61.1
+  floor. That is the routine `terrain_queries::StaticTerrainQuery` already
+  ports; the identity is inferred from structure and constants, not from a new
+  native control. Obstruction is the projectile query over the current ordinary
+  scene. Expiry marks the item and notifies only a network session owner, which
+  single player does not have.
+- Collection needs a damaged Mecc inside the item bounds: a healthy Mecc
+  standing on the kit is not collected. The committed response subtracts the
+  source amount through the ordinary Mecc controller, the localized
+  `InstantHealthMed`/`InstantHealthLarge` text is queued on the common message
+  route and the item cue is requested on its recipient.
+
+Installed control (requires `GIANTS_NPC_ROOT`):
+`canonical_health_cohort_binds_draws_and_releases_its_attached_children`
+constructs the real guide and its three class815 children on The Wife
+resources, observes guide-less draw, child draw states at the item, no further
+birth before the interval, and a complete release back to the pre-adoption
+counts.
+
+Runtime, on an identified local GNU build from source `37e90f99`
+(`30192ac7214a8277e17a1cdf8c99c788a99deaaa99b747033b01d156754189d3`), offscreen
+and muted with supplied commands only: a The Wife entry observed the pistol
+death, the dropped kit, the supplied pilot walking to it, a Ripper hit on the
+Mecc (damage 20), then the ordinary collection: damage 20 to 10 with the class
+785 source, one drawn message label, release of the attached owners and the
+item core, mission-menu return and a fresh entry whose second kit expired after
+its 30 seconds with the same clean release. Further entries on Story2 mission 0
+and Story1 mission 0 reached only the expiry path. No item was quarantined
+after the attachment fix.
+
+A second identified lane build (source `7f65c3c5`) collected in both The Wife
+entries (damage 18.9 to 8.9, then 12.5 to 2.5) with the drawn notice and clean
+cycle release. A later lane build (source `c68fd140`) saved one diagnostic
+offscreen world frame at 8.98 units from the live kit: the three overlapping
+glow children read as one orange sphere resting on the terrain beside the Mecc.
+That frame is a reviewed private capture, not a published asset.
+
+On the same `c68fd140` build a The Wife collection (damage 20 to 10) loaded cue
+1596 on demand, queued it and started it on the real audio sink, owned by the
+Mecc recipient; the capture is muted, so this is routing and sink start, not
+audible playback.
+
+Not established: audible playback, a large-Ripper kit, collection on a map other
+than The Wife, whether the three children should overlap into one sphere as the
+source renderer does, interactive Windows input, native queue/pixel fidelity and
+a separate native control for the ground wrapper identity. Held-parent melee and
+the complete source/world scope below remain open.

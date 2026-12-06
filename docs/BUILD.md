@@ -999,6 +999,19 @@ not a hit. For two menu/re-entry cycles, also select its explicit
 the lifecycle admission guard requires that existing death selector. Neither
 selector activates NPCs in ordinary play or supplies health/availability.
 
+`GIANTS_MISSION_RIPPER_CAPTURE_HEALTH=1` adds the supplied pickup pilot: once a
+dropped health item exists and no living Ripper is within 90 units, it walks the
+ordinary Mecc to the actual item without firing. Its endpoint is the first
+ordinary collection plus 240 steps, so the cue and notice reach their consumers.
+`GIANTS_MISSION_RIPPER_CAPTURE_HEALTH=glow` instead ends when the player is
+within 7 units of the live item. With
+`GIANTS_MISSION_RIPPER_HEALTH_FRAME=<png>` the pilot requests one diagnostic
+offscreen frame at 9 units; play continues. A healthy Mecc is never collected,
+so an undamaged run only reaches the 30-second expiry. The pilot supplies
+movement, look and fire commands only; it never supplies health, contact,
+collection or item state. Both selectors require the existing death selector
+and two cycles.
+
 The guarded ordinary Ripper diagnostic also admits authored Story2 scenario
 indices 0 through 4 with the existing normal Mecc controller. This changes only
 test selection; ordinary NPC admission still follows the selected source plan.

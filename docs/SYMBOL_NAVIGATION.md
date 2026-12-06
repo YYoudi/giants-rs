@@ -439,6 +439,12 @@ The shared [`smoke_particle_draw::Geometry`](../crates/giants-game/src/smoke_par
 consumes that same prepared body's UV/vertical-alpha inputs. Construction alone
 does not admit drawing, and this wiring does not establish native queue/pixel
 fidelity or a prototype signature/layout correspondence.
+The same draw view now admits a persistent source3 paired child through the
+acquired attachment writer; a source24 birth keeps its zero mask and owns no
+draw. This adds no native identity. The health item's ground wrapper at PC
+debug-1.1 0x00458970 (delegating 0x00458510) was matched by disassembly
+structure to the routine behind `terrain_queries::StaticTerrainQuery`; that
+identity is **inferred**, with no separate native control.
 The related `unlit_material::prepare_with_vertical_alpha` path uses a separately
 pinned debug renderer module, SHA256
 `ae000c1aa2e90a321b89c38833dd1e0c933689425a92f9b089691f4d92399318`.
