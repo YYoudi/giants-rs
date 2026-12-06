@@ -62,6 +62,7 @@ pub struct Configured<K> {
     pub(crate) mixed_draw: bool,
     pub(crate) angular_velocity: Option<[f32; 3]>,
     pub(crate) fixed_emission: Option<crate::ripper_death_piece::Fixed>,
+    pub(crate) reference_emission: Option<crate::ripper_health_fx::Bank>,
 }
 fn object_values<const N: usize>(
     object: &[giants_formats::effect_program::Record],
@@ -230,6 +231,7 @@ impl<K> Initial<K> {
             mixed_draw: false,
             angular_velocity: None,
             fixed_emission: None,
+            reference_emission: None,
         })
     }
     /// A view of the actual owned payload, never a second physical allocation.
@@ -919,6 +921,7 @@ impl Template {
                 mixed_draw: true,
                 angular_velocity: None,
                 fixed_emission: None,
+                reference_emission: None,
             });
         }
         let fixed = ops == [3, 6, 0x17, 8, 4, 7];

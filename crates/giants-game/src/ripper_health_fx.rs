@@ -9,10 +9,12 @@ use crate::{
 };
 
 pub struct Root<K> {
+    pub(crate) template: Template,
     pub initial: Initial<K>,
     pub emissions: [EmissionConfiguration; 3],
 }
 pub struct Glow<K> {
+    pub(crate) template: Template,
     pub initial: Initial<K>,
 }
 
@@ -29,7 +31,7 @@ pub struct Bank {
     failure: Option<String>,
 }
 impl Bank {
-    fn new(configurations: [EmissionConfiguration; 3]) -> Result<Self, String> {
+    pub(crate) fn new(configurations: [EmissionConfiguration; 3]) -> Result<Self, String> {
         let entries = configurations
             .into_iter()
             .map(|configuration| {
@@ -138,6 +140,7 @@ impl<K: Copy> Root<K> {
         }
         initial.fields.control_flags |= 0x2000;
         Ok(Self {
+            template,
             initial,
             emissions: configurations
                 .try_into()
@@ -168,8 +171,34 @@ impl<K: Copy> Glow<K> {
         let mut initial = template.paired_positioned(origin, context)?;
         let size = scalar(&program.records[2])?;
         initial.size([size; 2], false)?;
-        Ok(Self { initial })
+        Ok(Self { template, initial })
     }
+}
+
+pub(crate) fn configured<K>(
+    initial: Initial<K>,
+    source: std::sync::Arc<giants_formats::effect_image::Image>,
+    bank: Option<Bank>,
+) -> Result<crate::effect_actor::Configured<K>, String> {
+    let visual = crate::effect_visual::Visual::untimed(initial.fields.scale)?;
+    Ok(crate::effect_actor::Configured {
+        initial,
+        visual,
+        fade: [0.; 4],
+        transparency: 0.,
+        retirement: None,
+        ground: None,
+        source,
+        render: Default::default(),
+        hidden: false,
+        immediate: None,
+        forward_only: false,
+        particle_contact: false,
+        mixed_draw: true,
+        angular_velocity: None,
+        fixed_emission: None,
+        reference_emission: bank,
+    })
 }
 
 #[cfg(test)]

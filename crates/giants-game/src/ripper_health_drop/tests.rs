@@ -346,6 +346,11 @@ pub(crate) struct Attach {
     fail: bool,
     observed: Option<Id>,
 }
+impl Attach {
+    pub(crate) fn into_pool(self) -> crate::attached_effect_context::Pool<Id> {
+        self.pool
+    }
+}
 impl Effects for Attach {
     fn attach(
         &mut self,

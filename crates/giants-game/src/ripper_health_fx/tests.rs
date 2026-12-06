@@ -2,6 +2,217 @@ use super::*;
 use crate::attached_effect_context::{Creation, Paired, PairedInput};
 
 #[test]
+#[ignore = "Requires GIANTS_NPC_ROOT; actual Session birth/callback/context owners with supplied parent support, no ordinary world, geometry or GPU"]
+fn canonical_health_bank_requires_real_context_consumption_and_quarantines_failures() {
+    use crate::{
+        animation_epoch::Stamp,
+        attached_effect_context::Pool,
+        audio_parameters::Random,
+        procedural_aim::Matrix,
+        resident_states::{Id as Actor, Session, TimedEffectServices},
+        ripper_health_drop,
+        timed_effect_object::Timed,
+    };
+    struct Consumer {
+        pool: Pool<Actor>,
+        random: Random,
+        pending: Vec<Id>,
+        calls: usize,
+        fail_after: Option<usize>,
+        pretend: bool,
+    }
+    impl TimedEffectServices for Consumer {
+        fn physical(&mut self, _: &mut Session, _: Actor, _: f32) -> Result<(), String> {
+            Err("health guide unexpectedly requested physical integration".into())
+        }
+        fn gravity(&mut self, _: &mut Session, _: Actor) -> Result<(), String> {
+            Err("health guide unexpectedly requested gravity".into())
+        }
+        fn retire(
+            &mut self,
+            _: &mut Session,
+            _: Actor,
+            _: &giants_formats::effect_image::Image,
+            _: Option<&crate::effect_scene::RetirementBinding>,
+        ) -> Result<(), String> {
+            Err("untimed guide has no source expiry request".into())
+        }
+        fn reference_emission(
+            &mut self,
+            session: &mut Session,
+            actor: Actor,
+            seconds: f32,
+        ) -> Result<(), String> {
+            if self.pretend {
+                return Ok(());
+            }
+            let pool = &mut self.pool;
+            let pending = &mut self.pending;
+            let calls = &mut self.calls;
+            let fail = self.fail_after;
+            session.emit_timed_references(
+                actor,
+                seconds,
+                &mut self.random,
+                |session, image, configuration, selected, random| {
+                    *calls += 1;
+                    if fail == Some(*calls) {
+                        return Err("supplied context failure".into());
+                    }
+                    if !pool.uses_image(image) {
+                        return Err("actual effect image differs".into());
+                    }
+                    let pair = selected.attachment()?;
+                    let fields = session
+                        .get(actor)
+                        .unwrap()
+                        .construction_fields
+                        .as_ref()
+                        .unwrap();
+                    let offset = image
+                        .find(&configuration.effect)
+                        .ok_or("actual child entry absent")?
+                        .1
+                        .offset;
+                    let (Creation::Prepared(context), _) = pool.prepare_paired_offset_invariant(
+                        offset,
+                        PairedInput {
+                            binding: Paired {
+                                parent: actor,
+                                child_reference: pair.child_reference,
+                                parent_reference: pair.parent_reference,
+                            },
+                            position: fields.position,
+                            object_flags: fields.object_flags,
+                            render_flags: 0,
+                        },
+                        random,
+                    )?
+                    else {
+                        return Err("required paired context absent".into());
+                    };
+                    pending.push(context);
+                    Ok(())
+                },
+            )
+        }
+    }
+    let root = std::path::PathBuf::from(std::env::var_os("GIANTS_NPC_ROOT").unwrap());
+    let resources = SceneResources::load(&root, "w_Story2.bin", "English").unwrap();
+    let globals =
+        giants_formats::global_data::parse(&std::fs::read(root.join("Bin/GData.gbn")).unwrap())
+            .unwrap();
+    let factory = ripper_health_drop::Factory::load(&resources, &globals).unwrap();
+    for (pretend, fail_after) in [(false, None), (false, Some(2)), (true, None)] {
+        let (mut session, item, attached) =
+            ripper_health_drop::tests::birth_fixture(&resources, &factory, [0.; 3]);
+        let origin = session.ripper_health_drop(item).unwrap().context.unwrap();
+        let mut service = Consumer {
+            pool: attached.into_pool(),
+            random: Random(17),
+            pending: vec![],
+            calls: 0,
+            fail_after,
+            pretend,
+        };
+        let body =
+            Timed::health_guide(&resources, origin, service.pool.get(origin).unwrap()).unwrap();
+        let guide = session.adopt_timed_attached(body).unwrap();
+        let mut stamp = Stamp(0);
+        // Explicit support boundary. This does not claim that the actual item
+        // primary supplied a current affine or that any health effect is drawn.
+        let first = session
+            .prepare_timed_attached(
+                guide,
+                Matrix::identity(),
+                1.,
+                0.125,
+                &mut stamp,
+                &mut service,
+            )
+            .unwrap();
+        assert_eq!(first, crate::timed_effect_object::Step::FirstFrame);
+        assert_eq!(
+            service.calls, 0,
+            "source initialization returns before emission"
+        );
+        assert_eq!(service.random.0, 17);
+        let result = session.prepare_timed_attached(
+            guide,
+            Matrix::identity(),
+            1.,
+            0.125,
+            &mut stamp,
+            &mut service,
+        );
+        if pretend || fail_after.is_some() {
+            assert!(result.is_err());
+            assert_eq!(service.pending.len(), usize::from(!pretend));
+            let calls = service.calls;
+            let seed = service.random.0;
+            assert!(
+                session
+                    .prepare_timed_attached(
+                        guide,
+                        Matrix::identity(),
+                        1.,
+                        0.125,
+                        &mut stamp,
+                        &mut service
+                    )
+                    .is_err()
+            );
+            assert_eq!(service.calls, calls);
+            assert_eq!(service.random.0, seed);
+        } else {
+            result.unwrap();
+            assert_eq!(service.pending.len(), 3);
+            assert_eq!(service.calls, 3);
+            // Actual paired contexts construct separate canonical children.
+            for context in &service.pending {
+                let child =
+                    Timed::health_glow(&resources, *context, service.pool.get(*context).unwrap())
+                        .unwrap();
+                let child = session.adopt_timed_attached(child).unwrap();
+                let lists = (0..15)
+                    .filter(|&list| session.list(list).contains(&child))
+                    .collect::<Vec<_>>();
+                assert_eq!(
+                    lists,
+                    [0],
+                    "six original paired births retain common-list-only membership"
+                );
+            }
+            assert!(
+                !session.list(4).contains(&guide),
+                "source24 birth keeps its zero mask"
+            );
+            let calls = service.calls;
+            let seed = service.random.0;
+            session
+                .prepare_timed_attached(
+                    guide,
+                    Matrix::identity(),
+                    1.,
+                    0.125,
+                    &mut stamp,
+                    &mut service,
+                )
+                .unwrap();
+            assert_eq!(
+                service.calls, calls,
+                "unreached interval grants no new factory call"
+            );
+            assert_eq!(service.random.0, seed);
+        }
+        // A callback/service receipt cannot acknowledge ordinary mixed drawing.
+        assert!(session.mixed_particle_draw_state(guide).is_err());
+        session.clear();
+        assert_eq!(session.counts(), Default::default());
+    }
+}
+
+#[test]
 fn health_channels_consume_each_real_factory_before_selecting_the_next() {
     let mut bank = Bank::new(std::array::from_fn(|i| EmissionConfiguration {
         effect: format!("fixture{i}"),
