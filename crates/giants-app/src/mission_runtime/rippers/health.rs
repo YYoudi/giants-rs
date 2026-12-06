@@ -69,6 +69,7 @@ impl PrimaryServices for Primary<'_> {
 
 struct Collect<'a, D: ?Sized> {
     device: &'a mut D,
+    sounds: &'a mut Vec<crate::mission_audio::Event>,
     catalog: &'a giants_formats::gtext::Catalog,
     now: f32,
 }
@@ -80,7 +81,18 @@ impl<D: combat::Services> CollectionServices for Collect<'_, D> {
         recipient: Id,
         cue: u32,
     ) -> Result<(), String> {
-        self.device.voice(session, recipient, cue)
+        // The source starts the item cue on its recipient through the common
+        // sound queue; playback remains the audio backend's work.
+        let position = session
+            .get(recipient)
+            .and_then(|a| a.construction_fields.as_ref())
+            .ok_or("health cue recipient absent")?
+            .position;
+        self.sounds.push(crate::mission_audio::Event::NpcPosition {
+            sound: cue,
+            position,
+        });
+        Ok(())
     }
     fn copy_health(
         &mut self,
@@ -126,6 +138,7 @@ impl State {
         session: &mut Session,
         frame: &live::Frame<'_>,
         random: &mut Random,
+        sounds: &mut Vec<crate::mission_audio::Event>,
         device: &mut impl combat::Services,
     ) -> Result<(), String> {
         // Move the cold owners out for this frame; nothing else runs meanwhile.
@@ -136,6 +149,7 @@ impl State {
             session,
             frame,
             random,
+            sounds,
             device,
             &factory,
             &definition,
@@ -152,6 +166,7 @@ impl State {
         session: &mut Session,
         frame: &live::Frame<'_>,
         random: &mut Random,
+        sounds: &mut Vec<crate::mission_audio::Event>,
         device: &mut impl combat::Services,
         factory: &Result<giants_game::ripper_health_drop::Factory, String>,
         definition: &Result<PickupDefinition, String>,
@@ -191,6 +206,7 @@ impl State {
                 session,
                 frame,
                 random,
+                sounds,
                 device,
                 factory,
                 definition,
@@ -231,6 +247,7 @@ impl State {
         session: &mut Session,
         frame: &live::Frame<'_>,
         random: &mut Random,
+        sounds: &mut Vec<crate::mission_audio::Event>,
         device: &mut impl combat::Services,
         factory: &giants_game::ripper_health_drop::Factory,
         definition: &PickupDefinition,
@@ -275,6 +292,7 @@ impl State {
                     *definition,
                     &mut Collect {
                         device,
+                        sounds,
                         catalog,
                         now: frame.elapsed_seconds,
                     },

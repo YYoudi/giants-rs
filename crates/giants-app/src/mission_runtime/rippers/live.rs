@@ -1228,7 +1228,7 @@ impl State {
         self.advance_projectile_flight(session, frame, random, sounds, device)?;
         self.advance_impact_effects(session, frame, random)?;
         self.advance_death_effects(session, frame, random)?;
-        self.advance_health(session, frame, random, device)?;
+        self.advance_health(session, frame, random, sounds, device)?;
         self.retire_corpses(session, frame, device)?;
         if self.driver.sample.is_none() {
             println!(
