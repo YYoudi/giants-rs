@@ -352,10 +352,12 @@ fn pointer_probe(
     mut keys: ResMut<ButtonInput<KeyCode>>,
     equipment: Res<crate::mission_equipment::State>,
     mut sent: Local<Option<u64>>,
+    mut frames: Local<u32>,
 ) {
     if std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1") {
         return;
     }
+    *frames = frames.wrapping_add(1);
     let Some(entry) = state.open.as_ref().filter(|_| state.view.is_some()) else {
         return;
     };
@@ -374,6 +376,18 @@ fn pointer_probe(
         .iter()
         .find(|(choice, node, _)| choice.0 == probe_icon() && node.size().min_element() > 0.)
     else {
+        // Fixture diagnostic only: the laid-out row has not appeared yet.
+        if frames.is_multiple_of(300) {
+            let mut icons: Vec<i32> = rows.iter().map(|(choice, _, _)| choice.0).collect();
+            icons.sort_unstable();
+            eprintln!(
+                "mission_shop_pointer_rows ticket={} frames={} rows={} icons={icons:?} probe_icon={}",
+                entry.ticket,
+                *frames,
+                rows.iter().count(),
+                probe_icon()
+            );
+        }
         return;
     };
     let point = transform.affine().translation;
