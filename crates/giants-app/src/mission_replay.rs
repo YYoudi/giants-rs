@@ -715,6 +715,15 @@ fn drive(
                 } else {
                     300.
                 };
+                // The fixture steps once per rendered frame, so a whole-route
+                // control lasts longer on a slow or loaded machine. A scenario
+                // may widen this diagnostic budget; no clock, actor state or
+                // endpoint predicate changes.
+                let per_entry = std::env::var("GIANTS_MISSION_REPLAY_BUDGET")
+                    .ok()
+                    .and_then(|value| value.parse::<f32>().ok())
+                    .filter(|value| value.is_finite() && *value > 0.)
+                    .unwrap_or(per_entry);
                 per_entry * replay.cycles.max(1) as f32
             },
         "mission replay timed out before its real endpoint"

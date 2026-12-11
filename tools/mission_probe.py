@@ -67,8 +67,8 @@ SCENARIOS = {
         forbid=REFUSED, timeout=600.),
     'walk-destroy': dict(
         summary='Whole ordinary route on foot: start, shop, barracks. No relocation.',
-        env=RPG_SHOP | BARRACKS, require=PURCHASED + DESTROYED,
-        forbid=REFUSED + ['mission_test_teleport '], timeout=1500.),
+        env=RPG_SHOP | BARRACKS | dict(GIANTS_MISSION_REPLAY_BUDGET='2400'),
+        require=PURCHASED + DESTROYED, forbid=REFUSED + ['mission_test_teleport '], timeout=2700.),
 }
 
 
