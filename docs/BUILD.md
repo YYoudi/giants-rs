@@ -3147,7 +3147,8 @@ It mutes audio, waits for another game window to close, refuses to overwrite its
 output and keeps inherited `GIANTS_*` variables out of the scenario. Exit zero
 means every required line was logged, no refused line appeared and the probe
 ended as the scenario declares. `shop-fire`, `key-shop-fire`, `shop-purchase`,
-`shop-repeat`, `shop-cancel-reentry`, `shop-lock` and `shop-destroy` relocate
+`shop-repeat`,
+`shop-mg-repeat`, `shop-cancel-reentry`, `shop-lock` and `shop-destroy` relocate
 the player near their subject;
 `walk-destroy` keeps the whole ordinary route and is the only scenario that
 verifies it.

@@ -488,8 +488,14 @@ Two relocated window controls pass on GNU development executable
   second time and the RPG is bought and fired.
 
 Both use supplied movement, pointer and key commands. Stock, money and
-inventory are not injected. Ammunition limits for other weapons, purchases
-without enough money, and actor occlusion of the crosshair remain open.
+inventory are not injected. On the same build, `shop-mg-repeat` buys the Machine
+Gun, refuses a second click at full ammunition and ends five shots later at 795
+rounds. The acquired shop kernel has stock, inventory capacity and ammunition
+maximum rules but no money or price field: a "not enough money" refusal does not
+exist to control, and no currency is invented. The crosshair query keeps the
+nearer admissible actor along its ray and lets an excluded actor hide nothing
+(CPU control); a window control with a live actor in the line of fire remains
+open.
 
 
 ## Weapon selection - source integration, 6 December 2026

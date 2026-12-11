@@ -56,6 +56,14 @@ SCENARIOS = {
         env=RPG_SHOP | NEAR_SHOP | dict(GIANTS_MISSION_SHOP_REPEAT_PROBE='1'),
         require=PURCHASED + FIRED + ['mission_shop_repeat_click_supplied', 'granted=false effective='],
         twice=['mission_shop_click ticket='], forbid=REFUSED, timeout=300.),
+    'shop-mg-repeat': dict(
+        summary='Machine Gun bought at full ammunition, its row clicked again, then five shots.',
+        env=HIGH_VILLAGE | dict(GIANTS_MISSION_SHOP_PROBE='1', GIANTS_MISSION_WEAPON_FIRE_PROBE='1',
+                                GIANTS_MISSION_SHOP_REPEAT_PROBE='1',
+                                GIANTS_TEST_TELEPORT='step0:near:shop:60'),
+        require=PURCHASED + FIRED + ['mission_shop_repeat_click_supplied', 'granted=false effective=',
+                                     'shots=5 ammo=795'],
+        twice=['mission_shop_click ticket='], forbid=REFUSED, timeout=300.),
     'shop-cancel-reentry': dict(
         summary='Overlay closed with Escape before any click, entered again, then RPG bought and fired.',
         env=RPG_SHOP | dict(GIANTS_MISSION_SHOP_CANCEL_PROBE='1',

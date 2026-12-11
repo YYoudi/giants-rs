@@ -334,6 +334,61 @@ mod tests {
         );
         assert_eq!(probe.geometry_calls, 0);
     }
+    /// Two bounds-only actors along the view ray; the order lists the far one first.
+    struct Screen {
+        boxes: BTreeMap<u32, (f32, f32)>,
+    }
+    impl Services for Screen {
+        fn header(&mut self, _: u32) -> Result<Header, String> {
+            Ok(Header {
+                context: 1,
+                word_e4: None,
+            })
+        }
+        fn geometry(&mut self, id: u32) -> Result<Geometry, String> {
+            let (near, far) = self.boxes[&id];
+            Ok(Geometry {
+                pose: Cached::new(
+                    0x20,
+                    0x13,
+                    std::array::from_fn(|i| f32::from(i / 4 == i % 4)),
+                )?,
+                bounds: Bounds {
+                    min: [near, -1., -1.],
+                    max: [far, 1., 1.],
+                },
+                mesh: None,
+            })
+        }
+        fn mesh(&mut self, _: u32) -> Result<Mesh, String> {
+            panic!("bounds-only actors keep their stored hit")
+        }
+    }
+    #[test]
+    fn nearer_admissible_actor_along_the_ray_is_selected_whatever_the_list_order() {
+        let mut actors = BTreeMap::from([(3, actor()), (4, actor())]);
+        for actor in actors.values_mut() {
+            actor.personality |= 0x1000000;
+        }
+        let mut screen = Screen {
+            boxes: BTreeMap::from([(3, (3., 4.)), (4, (0.5, 1.5))]),
+        };
+        let hit = query_with(input(), &actors, &[3, 4], &mut screen).unwrap();
+        assert_eq!(hit.actor, Some(4));
+        // The stored hit is the entry face of the nearer actor's box.
+        assert!((0.5..=1.5).contains(&hit.point[0]), "{:?}", hit.point);
+        // An excluded near actor never hides the one behind it.
+        actors.get_mut(&4).unwrap().personality &= !0x20000;
+        let mut screen = Screen {
+            boxes: BTreeMap::from([(3, (3., 4.)), (4, (0.5, 1.5))]),
+        };
+        assert_eq!(
+            query_with(input(), &actors, &[3, 4], &mut screen)
+                .unwrap()
+                .actor,
+            Some(3)
+        );
+    }
     #[test]
     fn bounds_miss_does_not_prepare_the_collision_model() {
         let actors = BTreeMap::from([(1, actor())]);

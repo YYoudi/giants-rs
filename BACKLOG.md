@@ -35,6 +35,21 @@ for this objective: actor occlusion control, shop refusals/repeated purchases,
 limits and consumption, overlay cancel/exit/re-entry, grenades/mines/backpack
 items, then the origin/main merge, preview and dashboard.
 
+Checkpoint, 11-12 December: preview 2026.12.11.1 is published with the four lanes
+merged. Relocated window controls now pass for a repeated RPG purchase (refused,
+no inventory change), a repeated Machine Gun purchase at full ammunition (refused),
+ammunition consumption (800 to 795 after five shots), and overlay cancel followed
+by walking re-entry and purchase. The acquired shop kernel knows stock, inventory
+capacity and the ammunition maximum; it has no money or price field, so "not
+enough money" is not an existing rule to control and no currency may be invented.
+The crosshair query selects the nearer admissible actor along the view ray and an
+excluded near actor does not hide the one behind it (CPU control); a window
+control with a live actor between the Mecc and a building is still open. Observed,
+unexplained against the original: the crosshair stays neutral on a barracks roof
+top, where the collision-mesh test returns no point. Still open here: grenades,
+mines and backpack equipment (no integration started), other weapons' limits,
+and the whole-road control on a quiet machine.
+
 
 Before further mission completion, deliver an ordinary menu-to-mission path:
 enter a declared Mecc shop, obtain an available weapon through its real purchase
