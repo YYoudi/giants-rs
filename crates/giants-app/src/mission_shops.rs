@@ -273,6 +273,20 @@ fn mount(world: &mut World, state: &mut State) -> Result<(), String> {
         "mission_shop_overlay_mounted ticket={} shop={:?} source_labels=true portable_layout=true",
         entry.ticket, entry.shop
     );
+    // Declared stock only: an icon of another menu section is listed, not offered.
+    println!(
+        "mission_shop_stock ticket={} mecc={:?}",
+        entry.ticket,
+        snapshot
+            .stock
+            .mecc
+            .iter()
+            .map(|slot| (
+                slot.icon,
+                catalog.icons.get(&slot.icon).and_then(|i| i.shop.menu_type)
+            ))
+            .collect::<Vec<_>>()
+    );
     Ok(())
 }
 fn update(world: &mut World) {

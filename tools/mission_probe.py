@@ -122,8 +122,11 @@ def judge(log, exit_code, stopped, scenario):
     checks.update({f'exactly twice: {line}': log.count(line) == 2
                    for line in scenario.get('twice', [])})
     if scenario.get('stop_on'):
-        # The fixture has no endpoint of its own here; the runner closes it.
-        checks['stopped_after_endpoint'] = stopped
+        # The runner closes the fixture once the endpoint lines are logged. A
+        # fixture that ends by itself is accepted only with exit zero and all
+        # the endpoint lines present.
+        checks['ended_after_endpoint'] = stopped or (
+            exit_code == 0 and all(line in log for line in scenario['stop_on']))
     else:
         checks['fixture_ended_and_exited_zero'] = exit_code == 0 and not stopped
     return checks

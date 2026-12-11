@@ -47,8 +47,23 @@ excluded near actor does not hide the one behind it (CPU control); a window
 control with a live actor between the Mecc and a building is still open. Observed,
 unexplained against the original: the crosshair stays neutral on a barracks roof
 top, where the collision-mesh test returns no point. Still open here: grenades,
-mines and backpack equipment (no integration started), other weapons' limits,
-and the whole-road control on a quiet machine.
+mines and backpack equipment, other weapons' limits, and the whole-road
+control on a quiet machine.
+Declared stock, 12 December (read-only, `weapon_catalog_icons` example and the
+`mission_shop_stock` log; observation of the supplied debug profile, same menu
+sections in the other profile): the High Village shop stock for a Mecc is
+shotgun (3) and Machine Gun (5) in the weapons section, grenade (8) in menu
+section 2, health syringe (0) and flare (64) in section 5, and the bush
+camouflage item (20) in section 3. The catalog declares mine (9) in section 2,
+jetpack upgrade, repair and shield in section 3, pop-up bomb and turrets in
+section 3, ammunition pickups in section 4 and base structures in section 6; it
+declares no icon named backpack. The overlay offers only the section 1 icons
+and the acquired click kernel refuses every other section, so grenade, bush,
+syringe and flare are declared in the stock but neither displayed nor
+purchasable here. Open: acquire the click rule of menu sections 2, 3 and 5
+(including the store and the effect on use) before offering them; a mine is
+not in this shop's stock, so it needs a shop that declares one; the meaning of
+section 2 as opposed to 1 is not acquired.
 
 
 Before further mission completion, deliver an ordinary menu-to-mission path:
