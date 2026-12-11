@@ -27,6 +27,9 @@ pub(crate) struct State {
     notice: String,
     owners: Vec<giants_game::resident_states::Id>,
     pub(crate) probe_complete: bool,
+    /// Counted overlay openings of this ticket; the cancel control closes
+    /// the first one before any click.
+    pub(crate) probe_openings: u32,
 }
 struct View {
     camera: Entity,
@@ -83,6 +86,7 @@ impl State {
                         self.displayed = [-1; 3];
                         self.notice = "Choose a weapon. Escape: return to mission.".into();
                         self.open = Some(entry);
+                        self.probe_openings += 1;
                         break;
                     }
                     println!(
@@ -354,19 +358,52 @@ fn pointer_probe(
     equipment: Res<crate::mission_equipment::State>,
     mut sent: Local<Option<u64>>,
     mut frames: Local<u32>,
+    mut after: Local<u32>,
+    mut open_frames: Local<u32>,
 ) {
     if std::env::var("GIANTS_MISSION_SHOP_PROBE").as_deref() != Ok("1") {
         return;
     }
     *frames = frames.wrapping_add(1);
     let Some(entry) = state.open.as_ref().filter(|_| state.view.is_some()) else {
+        *open_frames = 0;
         return;
     };
+    *open_frames += 1;
+    // Cancel control: close the first overlay with Escape before any click.
+    if std::env::var("GIANTS_MISSION_SHOP_CANCEL_PROBE").as_deref() == Ok("1")
+        && state.probe_openings == 1
+    {
+        if *open_frames == 40 {
+            keys.press(KeyCode::Escape);
+            keys.release(KeyCode::Escape);
+            println!("mission_shop_cancel_supplied ticket={}", entry.ticket);
+        }
+        return;
+    }
     if *sent == Some(entry.ticket) {
         mouse.release(MouseButton::Left);
+        // Repeated-purchase control: click the bought row again through the
+        // same pointer path, then close. The purchase rules decide the result.
+        let repeat = std::env::var("GIANTS_MISSION_SHOP_REPEAT_PROBE").as_deref() == Ok("1")
+            && state.probe_complete;
+        if repeat {
+            *after += 1;
+            if *after == 90 {
+                mouse.press(MouseButton::Left);
+                println!(
+                    "mission_shop_repeat_click_supplied ticket={} icon={}",
+                    entry.ticket,
+                    probe_icon()
+                );
+            } else if *after == 91 {
+                mouse.release(MouseButton::Left);
+            }
+        }
         if state.probe_complete
             && equipment.ready_for_probe(entry.ticket)
             && std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() == Ok("1")
+            && (!repeat || *after >= 120)
         {
             keys.press(KeyCode::Escape);
             keys.release(KeyCode::Escape);

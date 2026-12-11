@@ -51,6 +51,17 @@ SCENARIOS = {
         env=RPG_SHOP | dict(GIANTS_TEST_TELEPORT_KEY_PROBE='1'),
         require=PURCHASED + FIRED + ['trigger=Key(F1) place=Near { anchor: Shop'],
         once=['mission_test_teleport ticket='], forbid=REFUSED, timeout=300.),
+    'shop-repeat': dict(
+        summary='RPG bought, then the bought row clicked again through the pointer; closes afterwards.',
+        env=RPG_SHOP | NEAR_SHOP | dict(GIANTS_MISSION_SHOP_REPEAT_PROBE='1'),
+        require=PURCHASED + FIRED + ['mission_shop_repeat_click_supplied', 'granted=false effective='],
+        twice=['mission_shop_click ticket='], forbid=REFUSED, timeout=300.),
+    'shop-cancel-reentry': dict(
+        summary='Overlay closed with Escape before any click, entered again, then RPG bought and fired.',
+        env=RPG_SHOP | dict(GIANTS_MISSION_SHOP_CANCEL_PROBE='1',
+                            GIANTS_TEST_TELEPORT='step0:near:shop:60'),
+        require=PURCHASED + FIRED + ['mission_shop_cancel_supplied'],
+        twice=['mission_shop_overlay_mounted ticket='], forbid=REFUSED, timeout=300.),
     'shop-purchase': dict(
         summary='RPG purchase only; stopped by the runner once the overlay has closed.',
         env=RPG_SHOP | NEAR_SHOP, require=PURCHASED, forbid=REFUSED,
@@ -94,6 +105,8 @@ def judge(log, exit_code, stopped, scenario):
     checks.update({f'forbidden: {line}': line not in log for line in scenario['forbid']})
     checks.update({f'exactly once: {line}': log.count(line) == 1
                    for line in scenario.get('once', [])})
+    checks.update({f'exactly twice: {line}': log.count(line) == 2
+                   for line in scenario.get('twice', [])})
     if scenario.get('stop_on'):
         # The fixture has no endpoint of its own here; the runner closes it.
         checks['stopped_after_endpoint'] = stopped
