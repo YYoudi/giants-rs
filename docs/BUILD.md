@@ -3147,9 +3147,14 @@ It mutes audio, waits for another game window to close, refuses to overwrite its
 output and keeps inherited `GIANTS_*` variables out of the scenario. Exit zero
 means every required line was logged, no refused line appeared and the probe
 ended as the scenario declares. `shop-fire`, `key-shop-fire`, `shop-purchase`,
-`shop-lock` and `shop-destroy` relocate the player near their subject;
+`shop-repeat`, `shop-cancel-reentry`, `shop-lock` and `shop-destroy` relocate
+the player near their subject;
 `walk-destroy` keeps the whole ordinary route and is the only scenario that
 verifies it.
+`GIANTS_MISSION_SHOP_REPEAT_PROBE=1` clicks the bought row a second time
+through the same pointer path before closing;
+`GIANTS_MISSION_SHOP_CANCEL_PROBE=1` closes the first overlay with Escape
+before any click, after which the fixture walks in again.
 That route needs about 24,000 fixture steps at one step per rendered
 frame; `GIANTS_MISSION_REPLAY_BUDGET=<seconds>` widens the fixture's diagnostic
 deadline for it on a slow or loaded machine.

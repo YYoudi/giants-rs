@@ -1,5 +1,12 @@
 # Preview releases and milestone integration
 
+## Shop repeated purchase and cancel/re-entry controls - unreleased source, 11 December 2026
+
+`shop-repeat` and `shop-cancel-reentry` scenarios pass on a GNU development
+build: a second click on a bought row is refused without inventory change, and
+an overlay closed with Escape can be entered again and used. Supplied commands
+only; not in the published download.
+
 ## Preview 2026.12.11.1 - combined lanes, 11 December 2026
 
 Runtime source `ebd9c11a8a5d1fbc7beb5c05f31b17b42afb974a`, GNU Windows executable

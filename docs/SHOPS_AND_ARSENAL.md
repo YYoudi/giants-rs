@@ -473,6 +473,25 @@ Each relocated run validates only what it reaches; the whole ordinary route
 input remains deferred by the owner.
 
 
+## Repeated purchase and cancel/re-entry controls - 11 December 2026
+
+Two relocated window controls pass on GNU development executable
+`ddd5b82c0dc329e6bd65e306c9a1d2a1407fc975e289f7e774f5f2badf917ef7`, each starting
+60 units from the High Village shop:
+
+- `shop-repeat`: the RPG row is bought through the real overlay, then clicked
+  again through the same pointer path. The second click is refused by the
+  purchase rules (`granted=false`), the notice reads "No inventory change", and
+  the single later shot still leaves 24 of 25 rounds.
+- `shop-cancel-reentry`: the first overlay is closed with Escape before any
+  click, nothing is bought; the fixture walks in again, the overlay mounts a
+  second time and the RPG is bought and fired.
+
+Both use supplied movement, pointer and key commands. Stock, money and
+inventory are not injected. Ammunition limits for other weapons, purchases
+without enough money, and actor occlusion of the crosshair remain open.
+
+
 ## Weapon selection - source integration, 6 December 2026
 
 The ordinary Mecc controller now consumes the configured next/previous weapon
