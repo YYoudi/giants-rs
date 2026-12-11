@@ -15,14 +15,16 @@ described below is published under the owner's explicit authorization.
 
 [Quick start](docs/QUICK_START.md) · [Build](docs/BUILD.md) · [Release policy](docs/RELEASES.md)
 
-Current Windows download: [preview-2026.12.05.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.05.1).
+Current Windows download: [preview-2026.12.11.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.11.1).
+This is the first download combining the Mecc, Kabuto, Delphi and Ripper lanes.
 Open **Preview tools -> Browse all missions -> Mecc Story 2 -> High Village**.
-Destroy its five marked barracks with the ordinary pistol. Each actual death
-credits the objective once; the source notice and normal campaign transport lead
-to Grandpa Borjoyzee. This transition has no authored completion film. The same
-executable rechecks Starving, The Wife and The Road Home, incomplete objectives,
-live-effect cancellation/re-entry and fresh Grandpa entry. Its completion and
-the remaining campaign still need their acquired producers.
+Walk into the shop, buy the Machine Gun or RPG through its overlay, switch with Q
+and Tab and fire: the crosshair uses the game's own art in three states and a
+bought RPG destroys a marked barracks. The whole route on foot and the relocated
+shop, lock and destruction runs pass on this executable with supplied commands.
+F1, F2 and F3 are development teleport shortcuts, not original controls. Shop
+refusals, repeated purchases, ammunition limits and the remaining arsenal are
+still incomplete; sustained Windows keyboard input has not been accepted.
 
 WASD/mouse move and aim, left mouse fires, hold right mouse for jet thrust,
 Space adds nitro, R changes view and Escape returns to the menu or skips a film.

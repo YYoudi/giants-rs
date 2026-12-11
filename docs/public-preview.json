@@ -1,17 +1,12 @@
 {
   "schema_version": 1,
-  "tag": "preview-2026.12.05.1",
-  "source_commit": "dfda8d9f26f8404bdf18d3eb72a5e70545a79486",
-  "executable_sha256": "b2251112f8a8be12359a7b52f285d9495d6b762acfc186ab95411efa92e933e8",
-  "archive_sha256": "640e0223bad636054ca9bee9fc8266e29dc6c2ac967973a209ae974a1fbed4ed",
+  "tag": "preview-2026.12.11.1",
+  "source_commit": "ebd9c11a8a5d1fbc7beb5c05f31b17b42afb974a",
+  "executable_sha256": "51eb348c712ffb934876937cc2413f045b7bb2dd004afe07cc4afbdf1c165bb2",
+  "archive_sha256": "3c9ea598d57276274c4b1f552f04686dbbfb0175b159f58620134587cab13c9e",
   "checks": [
-    "high_village_death_chain_gpu",
-    "high_village_incomplete_gpu",
-    "high_village_cancel_reentry_gpu",
-    "borjoyzee_world_entry_gpu",
-    "starving_campaign_chain_gpu",
-    "wife_campaign_chain_gpu",
-    "road_home_return_chain_gpu"
+    "high_village_rpg_walk_destroy_gpu",
+    "high_village_shop_reticle_gpu"
   ],
   "limitations": [
     "barracks_later_primary",
