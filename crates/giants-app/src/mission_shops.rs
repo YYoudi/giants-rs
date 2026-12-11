@@ -344,6 +344,7 @@ fn update(world: &mut World) {
 
 /// Explicit test input only. Uses the actual laid-out row and ordinary pointer
 /// hit testing; it never invokes a transaction or writes inventory itself.
+#[allow(clippy::too_many_arguments)]
 fn pointer_probe(
     state: Res<State>,
     rows: Query<(&Choice, &ComputedNode, &UiGlobalTransform)>,

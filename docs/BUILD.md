@@ -3133,6 +3133,51 @@ Inspect the image. This is a partial firing integration control, not a barracks
 hit, full arsenal, Windows-event input or final preview acceptance.
 
 
+### Fast window probes and the supplied-test relocation
+
+The window controls above walk the whole map at one fixed step per rendered
+frame, which costs minutes per run. `tools/mission_probe.py` runs one named
+scenario and judges its log:
+
+```powershell
+python -m tools.mission_probe --executable <build>\giants-rs.exe --data-root 'D:\Games\Giants' --output <fresh folder> --scenario shop-fire
+```
+
+It mutes audio, waits for another game window to close, refuses to overwrite its
+output and keeps inherited `GIANTS_*` variables out of the scenario. Exit zero
+means every required line was logged, no refused line appeared and the probe
+ended as the scenario declares. `shop-fire`, `key-shop-fire`, `shop-purchase`,
+`shop-lock` and `shop-destroy` relocate the player near their subject;
+`walk-destroy` keeps the whole ordinary route and is the only scenario that
+verifies it.
+
+`GIANTS_TEST_TELEPORT` lists `trigger:place` requests separated by `;`. A trigger
+is `step<N>` (before controlled step N), `shop_closed` (once a granted purchase
+has closed the overlay), `building_contacted` (once the player has touched the
+selected building's mesh) or `key<F1..F12>` (on every press). A place is `x,y,z`,
+`start` (the declared mission start), `stand` (the ground of an earlier
+`near:building` relocation) or `near:<shop|building>:<distance>`, which
+selects standable ground at that distance from the declared anchor, on the side
+the player currently is. The relocation moves the controlled Mecc and its
+attached models as one translation and restarts motion at rest. It supplies no
+inventory, health, equipment, stock, damage or objective credit: a weapon is
+still bought through the real overlay. Afterwards the log reports
+`mission_test_teleport` and every probe line carries `forced_pose=true`.
+
+Without the variable the preview binds the same relocation to three development
+keys: **F1** near the declared shop, **F2** near the selected damageable
+building, **F3** back to the mission start. They are not original controls, they
+can skip mission conditions, and a mission without the declared object only logs
+a refusal. `GIANTS_TEST_TELEPORT_KEY_PROBE=1` supplies one F1 press to the
+`showcase-mecc` fixture; the `key-shop-fire` scenario checks that path. F5 to
+F11 keep their existing inspection, view and exit bindings.
+
+A relocated run validates only the services it reaches on the real mission
+ticket. It never validates the route it skipped, the encounters on that route,
+sustained Windows input or fidelity. `walk-destroy` and the window controls
+above without relocation remain the acceptance of the ordinary route.
+
+
 The RPG constructor dependency has a separate ignored control:
 
 ```powershell

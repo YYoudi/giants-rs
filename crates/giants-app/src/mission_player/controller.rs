@@ -99,6 +99,14 @@ pub(crate) struct Controller {
     reticle_error: Option<String>,
     reticle_probe_fire: u32,
     reticle_capture_scheduled: bool,
+    // Supplied-test relocations, consumed in list order.
+    teleports: Vec<test_teleport::Teleport>,
+    teleported: bool,
+    teleport_failure: Option<String>,
+    // Ground chosen near the selected building by an earlier relocation.
+    relocation_stand: Option<[f32; 3]>,
+    // Held state of the relocation keys at the previous controlled step.
+    teleport_keys_down: Vec<KeyCode>,
 }
 impl Controller {
     pub(crate) fn equipment_ticket(&self) -> u64 {
@@ -126,6 +134,187 @@ impl Controller {
     }
     pub(crate) fn equipment_visibility(&self) -> (bool, bool) {
         (self.state.alive(), self.state.first_person_view())
+    }
+    /// Standable ground at `distance` from a declared anchor, starting on the
+    /// side the player currently is. Navigation only: the ordinary movement,
+    /// collision and mission services stay the only writers afterwards.
+    fn place_near(
+        &mut self,
+        anchor: test_teleport::Anchor,
+        distance: f32,
+        runtime: &mut Runtime,
+        shops: &crate::mission_shops::State,
+        terrain: &giants_formats::gti::Terrain,
+    ) -> Result<[f32; 3], String> {
+        let position = self.state.mission_snapshot().0;
+        let center = match anchor {
+            test_teleport::Anchor::Shop => shops.probe_goal(runtime, self.ticket)?,
+            test_teleport::Anchor::Building => {
+                let objectives = crate::frontend_scene::building_objectives_probe()
+                    .then(|| runtime.campaign_death_targets(self.ticket));
+                let (id, point) = self
+                    .state
+                    .buildings
+                    .probe_target(position, self.building_probe_target, objectives.as_deref())
+                    .ok_or("no declared damageable building to relocate near")?;
+                // The building fixture then keeps this selected owner.
+                self.building_probe_target = Some(id);
+                point
+            }
+        };
+        let query = giants_game::terrain_queries::StaticTerrainQuery::new(
+            terrain,
+            1. / terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )
+        .map_err(str::to_owned)?;
+        let toward = [position[0] - center[0], position[1] - center[1]];
+        let toward = if toward[0].hypot(toward[1]) < 1. {
+            [1., 0.]
+        } else {
+            toward.map(|v| v / toward[0].hypot(toward[1]))
+        };
+        let colliders = self.state.mission_colliders();
+        (0..=12i32)
+            .flat_map(|step| [step, -step])
+            .find_map(|eighths| {
+                let angle = eighths as f32 * std::f32::consts::FRAC_PI_8;
+                let (sin, cos) = angle.sin_cos();
+                let side = [
+                    toward[0] * cos - toward[1] * sin,
+                    toward[0] * sin + toward[1] * cos,
+                ];
+                let at = [
+                    center[0] + side[0] * distance,
+                    center[1] + side[1] * distance,
+                ];
+                let sample = query.sample(at).ok()?;
+                let obstructed = colliders.iter().any(|object| {
+                    let bounds = object.fields.bounds;
+                    at[0] >= bounds.min[0] - 8.
+                        && at[0] <= bounds.max[0] + 8.
+                        && at[1] >= bounds.min[1] - 8.
+                        && at[1] <= bounds.max[1] + 8.
+                        && sample.height + 20. >= bounds.min[2]
+                        && sample.height <= bounds.max[2] + 8.
+                });
+                (sample.in_bounds && sample.height >= 0. && sample.plane[2] >= 0.5 && !obstructed)
+                    .then(|| [at[0], at[1], sample.height + 12.])
+            })
+            .ok_or_else(|| "no standable ground near the declared anchor".to_string())
+    }
+    /// Supplied-test relocation: run the first pending request whose trigger
+    /// is met. The ordinary route to that point is skipped, never validated.
+    fn apply_test_teleport(
+        &mut self,
+        runtime: &mut Runtime,
+        shops: &crate::mission_shops::State,
+        keys: &ButtonInput<KeyCode>,
+        terrain: &giants_formats::gti::Terrain,
+    ) {
+        if let Some(error) = &self.teleport_failure {
+            eprintln!(
+                "mission_test_teleport_refused ticket={} reason={error:?} applied=false",
+                self.ticket
+            );
+            self.teleport_failure = None;
+        }
+        // One relocation per physical press: the held state is compared with
+        // the previous controlled step, not with the render frame.
+        let pressed: Vec<KeyCode> = self
+            .teleports
+            .iter()
+            .filter_map(|request| match request.trigger {
+                test_teleport::Trigger::Key(code) => keys.pressed(code).then_some(code),
+                _ => None,
+            })
+            .collect();
+        let fresh: Vec<KeyCode> = pressed
+            .iter()
+            .copied()
+            .filter(|code| !self.teleport_keys_down.contains(code))
+            .collect();
+        self.teleport_keys_down = pressed;
+        // Ordered requests wait for their turn; keys never block them and stay.
+        let ticket = self.ticket;
+        let mut waiting = false;
+        let Some(index) = self
+            .teleports
+            .iter()
+            .enumerate()
+            .find_map(|(index, request)| {
+                if waiting {
+                    return None;
+                }
+                match request.trigger {
+                    test_teleport::Trigger::Key(code) => fresh.contains(&code).then_some(index),
+                    test_teleport::Trigger::Step(step) => {
+                        waiting = self.steps < step;
+                        (!waiting).then_some(index)
+                    }
+                    test_teleport::Trigger::ShopClosed => {
+                        waiting = !(shops.probe_complete && !shops.captures(ticket));
+                        (!waiting).then_some(index)
+                    }
+                    test_teleport::Trigger::BuildingContacted => {
+                        waiting = !self
+                            .building_probe_target
+                            .is_some_and(|id| self.state.buildings.probe_contacts(id) > 0);
+                        (!waiting).then_some(index)
+                    }
+                }
+            })
+        else {
+            return;
+        };
+        let request = self.teleports[index];
+        let from = self.state.mission_snapshot().0;
+        let placed = match request.place {
+            test_teleport::Place::At(at) => Ok(at),
+            test_teleport::Place::Start => Ok(self.initial),
+            test_teleport::Place::Stand => self
+                .relocation_stand
+                .ok_or_else(|| "no earlier building stand to return to".to_string()),
+            test_teleport::Place::Near { anchor, distance } => {
+                self.place_near(anchor, distance, runtime, shops, terrain)
+            }
+        };
+        let placed = placed.and_then(|at| runtime.test_relocate_player(ticket, at).map(|()| at));
+        if !matches!(request.trigger, test_teleport::Trigger::Key(_)) {
+            self.teleports.remove(index);
+        }
+        match placed {
+            Ok(at) => {
+                // The development backend owns its motion copy; the owned
+                // backend reads the relocated actor on its next frame.
+                self.state.accept_test_relocation(at);
+                self.probe_route = None;
+                self.probe_hunt_route = None;
+                self.probe_escape = Default::default();
+                // A building stand is kept for the relocation after contact.
+                if matches!(
+                    request.place,
+                    test_teleport::Place::Near {
+                        anchor: test_teleport::Anchor::Building,
+                        ..
+                    }
+                ) {
+                    self.relocation_stand = Some(at);
+                }
+                self.teleported = true;
+                test_teleport::mark_applied();
+                println!(
+                    "mission_test_teleport ticket={} step={} trigger={:?} place={:?} from={from:?} to={at:?} motion_restarted_at_rest=true inventory_health_equipment_untouched=true ordinary_route_skipped=true",
+                    self.ticket, self.steps, request.trigger, request.place
+                );
+            }
+            Err(error) => {
+                eprintln!(
+                    "mission_test_teleport_refused ticket={} step={} trigger={:?} place={:?} reason={error:?} applied=false",
+                    self.ticket, self.steps, request.trigger, request.place
+                );
+            }
+        }
     }
     fn refresh_contacts(
         &mut self,
@@ -507,6 +696,13 @@ impl Controller {
             reticle_error: None,
             reticle_probe_fire: 0,
             reticle_capture_scheduled: false,
+            teleported: false,
+            teleport_failure: None,
+            relocation_stand: None,
+            teleport_keys_down: Vec::new(),
+            teleports: test_teleport::pending().inspect_err(|error| {
+                eprintln!("mission_test_teleport_refused ticket={ticket} reason={error:?} applied=false");
+            }).unwrap_or_default(),
             input_handoff: false,
             replay: matches!(
                 std::env::var("GIANTS_MISSION_REPLAY").ok().as_deref(),
@@ -1018,6 +1214,7 @@ pub(super) fn update(
             let mut building_fire = false;
             let mut ripper_fire = false;
             let mut objective_defense_fire = false;
+            controller.apply_test_teleport(&mut runtime, &shops, &keys, &scene.asset.terrain);
             if replay_running {
                 let probe = std::env::var("GIANTS_SUBJECTIVE_PROBE").ok();
                 let toggle = match probe.as_deref() {
@@ -1351,8 +1548,9 @@ pub(super) fn update(
                     // position, inventory, aim eligibility or building health.
                     controller.probe_route = None;
                     println!(
-                        "mission_shop_building_approach ticket={} tick={tick} source=ordinary_purchase supplied_commands=true forced_pose=false",
-                        controller.ticket
+                        "mission_shop_building_approach ticket={} tick={tick} source=ordinary_purchase supplied_commands=true forced_pose={}",
+                        controller.ticket,
+                        crate::mission_player::test_teleport::forced_pose()
                     );
                 }
                 let objectives = crate::frontend_scene::building_objectives_probe()
@@ -1611,8 +1809,9 @@ pub(super) fn update(
                 boost = input.2;
                 if tick.is_multiple_of(600) {
                     println!(
-                        "mission_shop_input_probe ticket={} step={tick} position={position:?} target={target:?} anchor={goal:?} supplied_commands=true forced_pose=false",
-                        controller.ticket
+                        "mission_shop_input_probe ticket={} step={tick} position={position:?} target={target:?} anchor={goal:?} supplied_commands=true forced_pose={}",
+                        controller.ticket,
+                        crate::mission_player::test_teleport::forced_pose()
                     );
                 }
             }
@@ -2364,8 +2563,10 @@ pub(super) fn update(
             if replay_running && controller.descent_capture && controller.steps > 420 && clip == 41
             {
                 println!(
-                    "mission_player_descent_observed ticket={} step={} position={position:?} fuel={fuel} clip={clip} animation_seconds={seconds} supplied_commands=true forced_pose=false os_input=false",
-                    controller.ticket, controller.steps
+                    "mission_player_descent_observed ticket={} step={} position={position:?} fuel={fuel} clip={clip} animation_seconds={seconds} supplied_commands=true forced_pose={} os_input=false",
+                    controller.ticket,
+                    controller.steps,
+                    crate::mission_player::test_teleport::forced_pose()
                 );
                 controller.finish_step = controller.steps;
             }

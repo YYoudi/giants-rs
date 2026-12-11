@@ -57,6 +57,12 @@ nearer than the weapon's range, and red brackets only on an enemy building that
 is actually aimed at and within range. Left mouse fires. Shop refusals, repeated
 purchases, ammunition limits and the remaining arsenal are still incomplete.
 
+**Development teleport keys.** In a Mecc mission, **F1** moves the Mecc near the
+declared shop, **F2** near the selected damageable building and **F3** back to the
+mission start. These are preview development shortcuts, not original controls:
+they skip the route and can skip mission conditions. A mission without the
+declared object only logs a refusal. **F10** quits and **Esc** returns to the menu.
+
 **Kabuto.** Choose **Kabuto first world -> Attack of the Evil Smarties**. Skip the
 partial opening. WASD (ZQSD on AZERTY) moves, the mouse turns and looks, Left Alt
 jumps and Left Mouse attacks a creature in reach. Contact can kill a Ripper, with

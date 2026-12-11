@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Supplied-test relocation and fast mission probes - unreleased source, 9 December 2026
+
+`GIANTS_TEST_TELEPORT` relocates the controlled Mecc on the real mission ticket:
+`step<N>`, `shop_closed`, `building_contacted` or `key<F1..F12>` triggers; `x,y,z`,
+`start`, `stand` or `near:<shop|building>:<distance>` places. It moves the player and
+its attached models as one translation and restarts motion at rest; it supplies no
+inventory, health, equipment, stock or damage. Without the variable the preview binds
+F1 (near the shop), F2 (near the damageable building) and F3 (mission start) as
+development shortcuts. `tools/mission_probe.py` runs one named scenario against a
+muted window and judges its log. GNU development build `c35764f9`: `shop-destroy`
+(twice), `shop-lock` and `key-shop-fire` pass. A relocated run never validates the
+skipped route; the whole-route scenario and release validation remain separate.
+
 ## Mecc reticle and game-team player context - unreleased source, 6 December 2026
 
 The ordinary High Village mission now runs the acquired local reticle prepass

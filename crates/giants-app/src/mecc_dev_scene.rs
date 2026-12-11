@@ -223,6 +223,20 @@ impl State {
         self.owned_pose = Some(frame);
         Ok(())
     }
+    /// Supplied-test relocation mirror: the development backend integrates its
+    /// next step from the new location, at rest. Ground contact, jet, health and
+    /// inventory are left to the ordinary next step.
+    pub(crate) fn accept_test_relocation(&mut self, position: [f32; 3]) {
+        self.motion.position = position;
+        self.motion.velocity = [0.; 3];
+        self.motion.previous_velocity = [0.; 3];
+        self.model_motion = giants_game::mecc_model_motion::Output {
+            world_speed: 0.,
+            model: [0.; 3],
+        };
+        self.model_vertical_speed = 0.;
+        self.landing_impact = None;
+    }
     pub(crate) fn mission_look(&mut self, delta: Vec2, toggle_view: bool) {
         if self.alive() {
             assert!(

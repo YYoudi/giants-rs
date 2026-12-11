@@ -221,10 +221,11 @@ impl Runtime {
                 random: [before, choice, active.variant_random.0],
             });
             println!(
-                "mission_smartie_proximity_pickup ticket={ticket} placement={} class={} parent={parent:?} child={child:?} frame={number} source_radius=7 current_parent_reference=true time_bits={} forced_pose=false source_selector=3 notice_pending=true",
+                "mission_smartie_proximity_pickup ticket={ticket} placement={} class={} parent={parent:?} child={child:?} frame={number} source_radius=7 current_parent_reference=true time_bits={} forced_pose={} source_selector=3 notice_pending=true",
                 entry.key.index,
                 entry.carry.class,
-                clock.elapsed_seconds.to_bits()
+                clock.elapsed_seconds.to_bits(),
+                crate::mission_player::test_teleport::forced_pose()
             );
             break;
         }

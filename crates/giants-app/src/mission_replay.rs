@@ -503,12 +503,45 @@ pub(crate) fn install(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     })
     .add_systems(
         Update,
+        teleport_key_probe.before(crate::mission_player::PlayerUpdate),
+    )
+    .add_systems(
+        Update,
         drive
             .after(crate::mission_player::PlayerUpdate)
             .before(crate::mission_showcase::update)
             .before(crate::source_view::ViewUpdate),
     );
     Ok(())
+}
+/// Supplied-key control of one preview teleport key. It runs before the
+/// controller, which must see the press in the same frame.
+fn teleport_key_probe(
+    showcase: Res<crate::mission_showcase::State>,
+    frontend: Res<Scene>,
+    mut keys: ResMut<ButtonInput<KeyCode>>,
+    mut phase: Local<u8>,
+) {
+    if std::env::var("GIANTS_TEST_TELEPORT_KEY_PROBE").as_deref() != Ok("1")
+        || std::env::var("GIANTS_MISSION_REPLAY").as_deref() != Ok("showcase-mecc")
+    {
+        return;
+    }
+    match *phase {
+        0 if showcase.controls(frontend.flow.phase) => {
+            keys.press(KeyCode::F1);
+            *phase = 1;
+            println!(
+                "mission_test_teleport_key_supplied ticket={} key=F1 os_input=false",
+                frontend.flow.ticket
+            );
+        }
+        1 => {
+            keys.reset(KeyCode::F1);
+            *phase = 2;
+        }
+        _ => {}
+    }
 }
 pub(crate) fn capture_allowed(replay: Option<Res<Replay>>) -> bool {
     replay.is_none_or(|r| r.done)
@@ -1103,7 +1136,7 @@ fn drive(
                         "mission_objective_input_probe_finished"
                     };
                     println!(
-                        "{label} ticket={} name={} ordinary_next_player=true declared_pickup_ready={} supplied_controller=true forced_pose=false os_input=false",
+                        "{label} ticket={} name={} ordinary_next_player=true declared_pickup_ready={} supplied_controller=true forced_pose={} os_input=false",
                         frontend.flow.ticket,
                         frontend
                             .prepared_mission
@@ -1111,7 +1144,8 @@ fn drive(
                             .unwrap()
                             .request
                             .mission_name,
-                        runtime.declared_pickup_ready(frontend.flow.ticket)
+                        runtime.declared_pickup_ready(frontend.flow.ticket),
+                        crate::mission_player::test_teleport::forced_pose()
                     );
                 }
                 ready
@@ -1131,14 +1165,15 @@ fn drive(
                         .is_some_and(|(meat, _)| meat == 0.);
                 if ready {
                     println!(
-                        "mission_campaign_input_probe_finished ticket={} name={} actual_source_film_terminal=true meat=0 supplied_controller=true forced_pose=false os_input=false",
+                        "mission_campaign_input_probe_finished ticket={} name={} actual_source_film_terminal=true meat=0 supplied_controller=true forced_pose={} os_input=false",
                         frontend.flow.ticket,
                         frontend
                             .prepared_mission
                             .as_ref()
                             .unwrap()
                             .request
-                            .mission_name
+                            .mission_name,
+                        crate::mission_player::test_teleport::forced_pose()
                     );
                 }
                 ready
@@ -1149,7 +1184,7 @@ fn drive(
                     && runtime.meat_status(frontend.flow.ticket).is_some();
                 if ready {
                     println!(
-                        "mission_building_objectives_probe_finished ticket={} name={} ordinary_next_player=true supplied_controller=true forced_pose=false os_input=false",
+                        "mission_building_objectives_probe_finished ticket={} name={} ordinary_next_player=true supplied_controller=true forced_pose={} os_input=false",
                         frontend.flow.ticket,
                         frontend
                             .prepared_mission
@@ -1157,6 +1192,7 @@ fn drive(
                             .unwrap()
                             .request
                             .mission_name,
+                        crate::mission_player::test_teleport::forced_pose()
                     );
                 }
                 ready

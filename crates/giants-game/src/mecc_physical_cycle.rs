@@ -163,6 +163,20 @@ impl Owned {
     pub(crate) fn belongs_to(&self, specification: &Arc<crate::specification::Prepared>) -> bool {
         self.resources.belongs_to(specification)
     }
+    /// Supplied-test relocation of the owner: motion restarts at rest at the
+    /// new location. Frame numbering, look pitch and ground contact are kept.
+    pub(crate) fn relocated(&mut self, delta: [f32; 3]) {
+        self.view.velocity = [0.; 3];
+        self.view.previous_velocity = [0.; 3];
+        self.view.model_rates = [0.; 3];
+        self.view.previous_model_rates = [0.; 4];
+        self.view.angular_rate = 0.;
+        if let Some(affine) = &mut self.view.affine {
+            for (axis, shift) in delta.into_iter().enumerate() {
+                affine.matrix[axis * 4 + 3] += shift;
+            }
+        }
+    }
     pub fn fresh(resources: Resources, fields: &Fields, payload: &[u8]) -> Result<Self, String> {
         if fields.class != 2
             || fields.configuration[20] != 2

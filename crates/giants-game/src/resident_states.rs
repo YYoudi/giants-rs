@@ -4466,6 +4466,108 @@ impl Session {
             .map(|a| a.mecc_player_team)
             .ok_or_else(|| "game-team player absent or foreign".into())
     }
+    /// Supplied-test relocation only. The stepped local Mecc and its attached
+    /// children move to `position` as one rigid translation: the pose history,
+    /// the published development motion and the cached affines follow, and
+    /// motion restarts at rest. Health, inventory, equipment, world objects and
+    /// mission state are untouched. This is not an ordinary controller, marker,
+    /// spawn or continuity service.
+    pub fn relocate_stepped_mecc(&mut self, id: Id, position: [f32; 3]) -> Result<(), String> {
+        let actor = self.get(id).ok_or("relocated Mecc absent or foreign")?;
+        let fields = actor
+            .construction_fields
+            .as_ref()
+            .ok_or("relocated Mecc fields absent")?;
+        let delta = std::array::from_fn::<_, 3, _>(|i| position[i] - fields.position[i]);
+        if actor.class != 2
+            || actor.seed.storage.state() != 2
+            || actor.mecc_player_team.is_none()
+            || actor.mecc_death.is_some()
+            || actor.world_tick_running
+            || actor.attachment.is_some()
+            || actor.presentation_parent.is_some()
+            || actor.wield_binding.is_some()
+            || actor
+                .world_tick
+                .as_ref()
+                .is_some_and(|t| t.phase() != crate::actor_world_tick::Phase::Finished)
+            || !position.into_iter().chain(delta).all(f32::is_finite)
+            || position.into_iter().any(|v| v.abs() > 1.0e6_f32)
+        {
+            return Err(
+                "test relocation requires the idle stepped local unparented Mecc and a finite position"
+                    .into(),
+            );
+        }
+        let parent = |a: &Resident| {
+            a.attachment
+                .as_ref()
+                .map(|link| link.parent)
+                .or(a.presentation_parent)
+                .or(a.wield_binding.as_ref().map(|binding| binding.parent))
+        };
+        // Indirect attachments follow the same rigid translation.
+        let mut family = vec![id];
+        let mut index = 0;
+        while index < family.len() {
+            let current = family[index];
+            family.extend(
+                self.residents
+                    .iter()
+                    .filter(|(_, a)| parent(a) == Some(current))
+                    .map(|(serial, _)| Id {
+                        ticket: self.ticket,
+                        serial: *serial,
+                    }),
+            );
+            index += 1;
+        }
+        let shift = |value: &mut [f32; 3]| {
+            for (v, d) in value.iter_mut().zip(delta) {
+                *v += d;
+            }
+        };
+        for (index, member) in family.into_iter().enumerate() {
+            let actor = self.residents.get_mut(&member.serial).unwrap();
+            let fields = actor.construction_fields.as_mut().unwrap();
+            if index == 0 {
+                fields.position = position;
+                fields.current = position;
+                fields.previous = position;
+            } else {
+                shift(&mut fields.position);
+                shift(&mut fields.current);
+                shift(&mut fields.previous);
+                if let Some(presented) = actor.presentation_position.as_mut() {
+                    shift(presented);
+                }
+            }
+            if let Some(cache) = actor.affine_cache.as_mut() {
+                for (axis, d) in delta.into_iter().enumerate() {
+                    cache.value.matrix[axis * 4 + 3] += d;
+                    cache.pose[axis] = fields.position[axis].to_bits();
+                }
+            }
+            if index == 0
+                && let Some(cycle) = actor.mecc_physical_cycle.as_mut()
+            {
+                cycle.relocated(delta);
+            }
+            if index == 0
+                && let Some(motion) = actor.controlled_motion.as_mut()
+            {
+                // The development backend's last published step follows, so
+                // its next publication stays contiguous with the new location.
+                motion.frame.before = position;
+                motion.frame.position = position;
+                motion.frame.contact_previous = position;
+                motion.frame.velocity = [0.; 3];
+                motion.frame.model_rates = [0.; 3];
+                motion.previous_history = position;
+            }
+        }
+        Ok(())
+    }
     pub(crate) fn check_wield_owner(&self, id: Id) -> Result<(), String> {
         let actor = self.get(id).ok_or("held-object owner absent or foreign")?;
         let fields = actor
@@ -13047,6 +13149,119 @@ mod tests {
         assert!(session.mecc_target_header(raw).is_err());
         session.clear();
         assert!(session.mecc_target_header(id).is_err());
+    }
+    #[test]
+    fn supplied_test_relocation_moves_the_stepped_mecc_family_as_one_translation() {
+        let mut sources = Session::new(170);
+        let ids = [84, 85, 781].map(|class| fixture_actor(&mut sources, class, 0));
+        let child_seed = seed(0);
+        let input = |index: usize| {
+            let source = sources.get(ids[index]).unwrap();
+            Construction {
+                class: source.class,
+                seed: &child_seed,
+                bindings: &[],
+                flags: source.initial_flags,
+                specification: sources.specification(ids[index]).unwrap().clone(),
+                state_resources: sources.state_resources(ids[index]).unwrap().clone(),
+                fields: source.construction_fields.clone().unwrap(),
+            }
+        };
+        let mut session = Session::new(171);
+        let owner = fixture_actor(&mut session, 2, 2);
+        session
+            .links
+            .insert(1, owner.serial, crate::object_links::Position::Tail);
+        session
+            .residents
+            .get_mut(&owner.serial)
+            .unwrap()
+            .construction_fields
+            .as_mut()
+            .unwrap()
+            .configuration[12] = 100_f32.to_bits();
+        let initialized = session
+            .initialize_cold_mecc_player_fields(
+                owner,
+                &seed(2),
+                [input(0), input(1), input(2)],
+                1.5,
+                crate::animation_channels::Blending::Enabled,
+            )
+            .unwrap();
+        // The local-player team setup distinguishes the relocated player from
+        // any other Mecc; a foreign or unsetup actor is refused unchanged.
+        assert!(
+            session
+                .relocate_stepped_mecc(owner, [40., 50., 60.])
+                .is_err()
+        );
+        session.setup_mecc_player_team(owner, 0).unwrap();
+        assert!(
+            session
+                .relocate_stepped_mecc(
+                    Id {
+                        ticket: 172,
+                        ..owner
+                    },
+                    [40., 50., 60.]
+                )
+                .is_err()
+        );
+        assert!(
+            session
+                .relocate_stepped_mecc(owner, [f32::NAN, 50., 60.])
+                .is_err()
+        );
+        let family = [&[owner][..], initialized.children.as_slice()].concat();
+        let before = family
+            .iter()
+            .map(|id| {
+                let fields = session
+                    .get(*id)
+                    .unwrap()
+                    .construction_fields
+                    .as_ref()
+                    .unwrap();
+                (fields.position, fields.current, fields.previous)
+            })
+            .collect::<Vec<_>>();
+        session.prepare_actor_affine(owner).unwrap();
+        let affine = session.actor_current_affine(owner).unwrap();
+        session
+            .relocate_stepped_mecc(owner, [40., 50., 60.])
+            .unwrap();
+        let delta = [39., 48., 57.];
+        for (index, id) in family.into_iter().enumerate() {
+            let fields = session
+                .get(id)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap();
+            let moved = |p: [f32; 3]| std::array::from_fn(|a| p[a] + delta[a]);
+            if index == 0 {
+                assert_eq!(
+                    (fields.position, fields.current, fields.previous),
+                    ([40., 50., 60.], [40., 50., 60.], [40., 50., 60.])
+                );
+            } else {
+                assert_eq!(
+                    (fields.position, fields.current, fields.previous),
+                    (
+                        moved(before[index].0),
+                        moved(before[index].1),
+                        moved(before[index].2)
+                    )
+                );
+            }
+        }
+        let cached = session.actor_current_affine(owner).unwrap();
+        assert_eq!(&cached.matrix[..3], &affine.matrix[..3]);
+        assert_eq!(
+            [cached.matrix[3], cached.matrix[7], cached.matrix[11]],
+            [40., 50., 60.]
+        );
     }
     #[test]
     fn cold_player_late_child_failure_preserves_pose_channels_and_list_order() {

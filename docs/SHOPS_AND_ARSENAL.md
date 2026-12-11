@@ -451,6 +451,28 @@ package validation remain separate required work. This is a local development
 checkpoint, not a new preview download or completion of the active arsenal goal.
 
 
+## Fast relocated probes - 9 December 2026
+
+`tools/mission_probe.py` and the supplied-test relocation (docs/BUILD.md) replace
+the ten-minute walk for every debugging cycle. On GNU development executable
+SHA256 `c35764f9bc5f83f0bb3a96d9ed32c2afeab5ade1368876e76221575fe2f602a4`:
+
+- `shop-destroy` passed twice with identical step counts: the RPG is bought through
+  the real overlay, the Mecc is relocated 90 units from a marked barracks, walks
+  to its physical mesh, returns to that stand and destroys it with ten direct hits.
+- `shop-lock` passed: red lock observed at the stand, zero shots, 25 ammunition.
+- `key-shop-fire` passed: one supplied F1 press, one relocation, purchase, one shot.
+- `shop-fire` passed earlier on another development executable (43 seconds).
+
+The relocations move the player only; inventory, health, stock and damage are not
+supplied. The barracks retreat had twice stalled against a rock at low frame rate;
+the contact-then-stand sequence replaced it. Observed and unexplained: while the
+Mecc stood 63 units from that barracks, the crosshair stayed neutral on its roof.
+Each relocated run validates only what it reaches; the whole ordinary route
+(`walk-destroy`) remains to be rerun on the published executable. Windows keyboard
+input remains deferred by the owner.
+
+
 ## Weapon selection - source integration, 6 December 2026
 
 The ordinary Mecc controller now consumes the configured next/previous weapon

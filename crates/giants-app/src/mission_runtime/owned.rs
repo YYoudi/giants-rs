@@ -385,6 +385,27 @@ impl Runtime {
             })
             .collect()
     }
+    /// Supplied-test relocation of this mission's controlled Mecc. The owned
+    /// driver keeps its frame numbering; nothing in it caches an absolute
+    /// player location.
+    pub(crate) fn test_relocate_player(
+        &mut self,
+        ticket: u64,
+        position: [f32; 3],
+    ) -> Result<(), String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("relocated Mecc mission ticket absent")?;
+        if active.controlled_mecc_owner.is_some() && active.owned_mecc.is_some() {
+            return Err("test relocation requires one owner of this mission's Mecc".into());
+        }
+        let actor = active.player_owner()?;
+        active
+            .resident_states
+            .relocate_stepped_mecc(actor, position)
+    }
     pub(crate) fn advance_owned_mecc(
         &mut self,
         ticket: u64,

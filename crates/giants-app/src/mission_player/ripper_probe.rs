@@ -313,7 +313,8 @@ pub(super) fn objective_defense(
     );
     if step.is_multiple_of(240) {
         println!(
-            "mission_objective_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose=false wrote_damage=false"
+            "mission_objective_defense_input ticket={ticket} step={step} target={owner:?} supplied_look_fire=true forced_pose={} wrote_damage=false",
+            crate::mission_player::test_teleport::forced_pose()
         );
     }
     Ok(Some(Defense {
@@ -405,8 +406,9 @@ pub(super) fn input(
     {
         navigation.throw_seen = Some(step);
         println!(
-            "mission_ripper_throw_observed ticket={ticket} step={step} receipt={:?} actual_hold_seen=true supplied_player_commands=true forced_pose=false",
-            snapshot.player_throw
+            "mission_ripper_throw_observed ticket={ticket} step={step} receipt={:?} actual_hold_seen=true supplied_player_commands=true forced_pose={}",
+            snapshot.player_throw,
+            crate::mission_player::test_teleport::forced_pose()
         );
     }
     let retreat = std::env::var("GIANTS_MISSION_RIPPER_CAPTURE_RETREAT").as_deref() == Ok("1");
@@ -467,8 +469,9 @@ pub(super) fn input(
         if navigation.previous_target_mode == Some(43) && snapshot.target_mode == Some(31) {
             navigation.retreat_completed = true;
             println!(
-                "mission_ripper_retreat_observed ticket={ticket} step={step} owner={:?} from_mode=43 to_mode=31 source=current_owned_actor forced_pose=false",
-                snapshot.target_actor
+                "mission_ripper_retreat_observed ticket={ticket} step={step} owner={:?} from_mode=43 to_mode=31 source=current_owned_actor forced_pose={}",
+                snapshot.target_actor,
+                crate::mission_player::test_teleport::forced_pose()
             );
         }
         navigation.previous_target_mode = snapshot.target_mode;
@@ -721,7 +724,8 @@ pub(super) fn input(
                     navigation.route = None;
                     navigation.route_actor = None;
                     println!(
-                        "mission_ripper_departure_observed ticket={ticket} step={step} support={support} position={position:?} outside_actual_bounds=true supplied_player_commands=true forced_pose=false"
+                        "mission_ripper_departure_observed ticket={ticket} step={step} support={support} position={position:?} outside_actual_bounds=true supplied_player_commands=true forced_pose={}",
+                        crate::mission_player::test_teleport::forced_pose()
                     );
                 } else {
                     departure_goal = Some(runtime.campaign_return_target(ticket).ok_or(
@@ -750,7 +754,8 @@ pub(super) fn input(
                     // Never move an actor or acknowledge navigation success.
                     Err(reason) if departure_goal.is_none() => {
                         println!(
-                            "mission_ripper_input_route_unavailable ticket={ticket} step={step} reason={reason} direct_player_commands=true forced_pose=false navigation_acknowledged=false"
+                            "mission_ripper_input_route_unavailable ticket={ticket} step={step} reason={reason} direct_player_commands=true forced_pose={} navigation_acknowledged=false",
+                            crate::mission_player::test_teleport::forced_pose()
                         );
                         None
                     }
@@ -954,13 +959,15 @@ pub(super) fn input(
         let damage = snapshot.mecc_damage;
         if glow && distance < 9. && request_health_frame() {
             println!(
-                "mission_ripper_health_frame_requested ticket={ticket} step={step} item={item:?} distance={distance} supplied_commands=true forced_pose=false"
+                "mission_ripper_health_frame_requested ticket={ticket} step={step} item={item:?} distance={distance} supplied_commands=true forced_pose={}",
+                crate::mission_player::test_teleport::forced_pose()
             );
         }
         if threatened {
             if step.is_multiple_of(240) {
                 println!(
-                    "mission_ripper_health_approach_held ticket={ticket} step={step} item={item:?} distance={distance} close_living_source=true supplied_commands=true forced_pose=false"
+                    "mission_ripper_health_approach_held ticket={ticket} step={step} item={item:?} distance={distance} close_living_source=true supplied_commands=true forced_pose={}",
+                    crate::mission_player::test_teleport::forced_pose()
                 );
             }
             return Ok(input);
@@ -971,19 +978,21 @@ pub(super) fn input(
         input.boost = false;
         if step.is_multiple_of(240) {
             println!(
-                "mission_ripper_health_approach_input ticket={ticket} step={step} item={item:?} distance={distance} player_damage={damage:?} position={position:?} item_point={point:?} supplied_commands=true forced_pose=false",
+                "mission_ripper_health_approach_input ticket={ticket} step={step} item={item:?} distance={distance} player_damage={damage:?} position={position:?} item_point={point:?} supplied_commands=true forced_pose={}",
+                crate::mission_player::test_teleport::forced_pose()
             );
         }
     }
     if inspect_navigation && input.capture && !navigation.inspection_reported {
         navigation.inspection_reported = true;
         println!(
-            "mission_ripper_navigation_inspected ticket={ticket} step={step} position={position:?} physical={:?} carried_load={:?} supplied_axes={:?} thrust={} boost={} encounter_acceptance=false forced_pose=false os_input=false",
+            "mission_ripper_navigation_inspected ticket={ticket} step={step} position={position:?} physical={:?} carried_load={:?} supplied_axes={:?} thrust={} boost={} encounter_acceptance=false forced_pose={} os_input=false",
             state.mission_physical_snapshot(),
             state.carried_load(),
             input.axes,
             input.thrust,
-            input.boost
+            input.boost,
+            crate::mission_player::test_teleport::forced_pose()
         );
         let distance = |bounds: giants_game::volume_queries::Bounds| {
             (0..3)

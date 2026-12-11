@@ -1179,7 +1179,7 @@ impl State {
                     .and_then(|actor| actor.construction_fields.as_ref())
             {
                 println!(
-                    "mission_ripper_motion ticket={} step={} owner={:?} class={} position={:?} mode={:?} source_path_step={} path_parameter={:?} completed_frame=true forced_pose=false",
+                    "mission_ripper_motion ticket={} step={} owner={:?} class={} position={:?} mode={:?} source_path_step={} path_parameter={:?} completed_frame=true forced_pose={}",
                     frame.ticket,
                     frame.step,
                     owner.id,
@@ -1190,7 +1190,8 @@ impl State {
                     session
                         .ripper_source_path(owner.id)
                         .ok()
-                        .map(|p| p.parameter)
+                        .map(|p| p.parameter),
+                    crate::mission_player::test_teleport::forced_pose()
                 );
             }
         }
