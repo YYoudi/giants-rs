@@ -3155,6 +3155,10 @@ verifies it.
 through the same pointer path before closing;
 `GIANTS_MISSION_SHOP_CANCEL_PROBE=1` closes the first overlay with Escape
 before any click, after which the fixture walks in again.
+`reticle-stand` observes the crosshair from one stand while the fixture aims at
+the nearest damageable building; `GIANTS_MISSION_RETICLE_TRACE=1` prints every
+thirtieth prepass and `GIANTS_MISSION_RETICLE_TRACE_CLASS=<class>` the
+broad-phase box of that class.
 That route needs about 24,000 fixture steps at one step per rendered
 frame; `GIANTS_MISSION_REPLAY_BUDGET=<seconds>` widens the fixture's diagnostic
 deadline for it on a slow or loaded machine.

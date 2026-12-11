@@ -51,6 +51,25 @@ impl Runtime {
             terrain,
             &mut giants_game::mecc_target_owned::OwnedHeaders,
         )
+        .inspect(|output| {
+            // Diagnostic only: every thirtieth prepass of this process.
+            static FRAMES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+            if std::env::var("GIANTS_MISSION_RETICLE_TRACE").as_deref() == Ok("1")
+                && FRAMES.fetch_add(1, std::sync::atomic::Ordering::Relaxed).is_multiple_of(30)
+            {
+                let gap = std::array::from_fn::<_, 3, _>(|i| output.point[i] - view.viewport_origin[i]);
+                println!(
+                    "mission_reticle_trace ticket={ticket} target={:?} near_terrain={} ray={:?} origin={:?} forward={:?} gap={gap:?} geometry_visits={} mesh_visits={:?}",
+                    output.target,
+                    output.near_terrain,
+                    output.ray,
+                    view.viewport_origin,
+                    view.viewport_forward,
+                    output.geometry_visits.len(),
+                    output.mesh_visits,
+                );
+            }
+        })
     }
     /// Explicit diagnostic text for the reticle prepass of actors of one class.
     /// It is never ordinary output and changes no state.

@@ -154,6 +154,21 @@ impl<'a> GeometryServices<'a> {
         let pose =
             crate::contact_pose::Cached::new(fields.object_flags, affine.flags, affine.matrix)?;
         self.visits.push(id);
+        // Diagnostic only: the broad-phase box of one traced class.
+        if std::env::var("GIANTS_MISSION_RETICLE_TRACE_CLASS")
+            .ok()
+            .and_then(|value| value.parse::<i32>().ok())
+            == Some(actor.class)
+        {
+            eprintln!(
+                "mission_reticle_bounds actor={:?} class={} slot={} position={:?} bounds={values:?} auxiliary={}",
+                id,
+                actor.class,
+                slot,
+                fields.position,
+                bounds.current_auxiliary.is_some()
+            );
+        }
         Ok(query::Geometry {
             pose,
             bounds: crate::volume_queries::Bounds {

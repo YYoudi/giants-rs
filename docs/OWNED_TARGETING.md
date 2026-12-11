@@ -188,3 +188,22 @@ Class catalogs of the mission world declare context 9 only for a few bird and
 Vimp classes, so ordinary mission objects keep zero and differ from the player.
 This does not establish complete mission mutation coverage, network team
 assignment, the class805 special header or rendered acceptance on its own.
+
+## Roof top of a barracks stays neutral - observed 12 December 2026
+
+The owner reported the crosshair staying orange on the top of a barracks. A
+relocated control (`reticle-stand`, with `GIANTS_MISSION_RETICLE_TRACE=1` and
+`GIANTS_MISSION_RETICLE_TRACE_CLASS=1226`) reproduces it on a GNU development
+build. Observed: from about 96 units, aimed so that the view ray passes through
+the roof's highest triangle centre, the prepass visits the broad-phase box of
+that barracks (half extents about 50 by 27 by 41, top above the roof) and then
+its collision mesh, and the mesh test returns no point. The terrain ray also
+returns no point, so both flags stay cleared and the crosshair is neutral.
+Direct RPG impacts on the same building are recorded 3 to 6 units lower.
+
+Inferred, not verified: the top cap of the barracks model is outside its
+collision mesh, so the crosshair locks on the walls and the lower roof but not
+on the very top. Unknown: whether the original executable uses the same mesh
+for its crosshair and therefore behaves the same. No rule was changed. The
+trace variables print diagnostics only and alter no state.
+

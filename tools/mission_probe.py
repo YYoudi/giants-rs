@@ -62,6 +62,12 @@ SCENARIOS = {
                             GIANTS_TEST_TELEPORT='step0:near:shop:60'),
         require=PURCHASED + FIRED + ['mission_shop_cancel_supplied'],
         twice=['mission_shop_overlay_mounted ticket='], forbid=REFUSED, timeout=300.),
+    'reticle-stand': dict(
+        summary='Crosshair observed from one stand while the fixture aims at the nearest damageable building.',
+        env=HIGH_VILLAGE | BARRACKS | dict(GIANTS_TEST_TELEPORT='step0:near:building:90',
+                                           GIANTS_MISSION_RETICLE_TRACE='1'),
+        require=['mission_building_input_probe'], stop_on=['mission_building_input_probe'],
+        linger=25., forbid=['panicked at'], timeout=200.),
     'shop-purchase': dict(
         summary='RPG purchase only; stopped by the runner once the overlay has closed.',
         env=RPG_SHOP | NEAR_SHOP, require=PURCHASED, forbid=REFUSED,
