@@ -1,5 +1,18 @@
 # Preview releases and milestone integration
 
+## Preview 2026.12.11.1 - combined lanes, 11 December 2026
+
+Runtime source `ebd9c11a8a5d1fbc7beb5c05f31b17b42afb974a`, GNU Windows executable
+SHA256 `51eb348c712ffb934876937cc2413f045b7bb2dd004afe07cc4afbdf1c165bb2`. First
+download combining the Mecc, Kabuto, Delphi and Ripper lanes, with the game's
+three-state crosshair, the game-team player context and the development teleport
+keys. On this executable: the whole ordinary High Village route on foot (RPG
+bought through the real overlay, ten direct hits destroy a marked barracks), the
+relocated lock, destroy and key scenarios, silent lifecycle and cinematic checks.
+Portable checks: 1,234 GNU tests, 53 Python checks, strict Clippy, formatting,
+site export, all-reference audit without finding. Not validated: sustained Windows
+keyboard input; the crosshair is unexplained on a nearby barracks roof in one run.
+
 ## Supplied-test relocation and fast mission probes - unreleased source, 9 December 2026
 
 `GIANTS_TEST_TELEPORT` relocates the controlled Mecc on the real mission ticket:

@@ -9,7 +9,7 @@ do not establish complete playable missions or fidelity.
 
 1. Obtain your own legal PC installation of Giants: Citizen Kabuto.
 2. Download the Windows x64 ZIP from
-   [preview .12.07.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.07.1).
+   [preview .12.11.1](https://github.com/YYoudi/giants-rs/releases/tag/preview-2026.12.11.1).
    Use this explicit prerelease link to get the executable described below.
 3. Extract the ZIP and keep its bundled notices. Move **giants-rs.exe** beside
    the original **Giants.exe**, in the game folder containing `Bin`. The different

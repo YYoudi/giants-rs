@@ -3150,6 +3150,9 @@ ended as the scenario declares. `shop-fire`, `key-shop-fire`, `shop-purchase`,
 `shop-lock` and `shop-destroy` relocate the player near their subject;
 `walk-destroy` keeps the whole ordinary route and is the only scenario that
 verifies it.
+That route needs about 24,000 fixture steps at one step per rendered
+frame; `GIANTS_MISSION_REPLAY_BUDGET=<seconds>` widens the fixture's diagnostic
+deadline for it on a slow or loaded machine.
 
 `GIANTS_TEST_TELEPORT` lists `trigger:place` requests separated by `;`. A trigger
 is `step<N>` (before controlled step N), `shop_closed` (once a granted purchase

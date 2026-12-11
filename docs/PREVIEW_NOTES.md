@@ -1,8 +1,8 @@
-# Windows preview — combined lanes: Mecc shops and aiming, Kabuto, Delphi, Rippers
+# Windows preview: combined lanes, Mecc shops and aiming, test teleport keys
 
-Preview tag: `preview-2026.12.07.1`.
-Runtime source: `__SOURCE__`.
-Executable SHA256: `__EXE__`.
+Preview tag: `preview-2026.12.11.1`.
+Runtime source: `ebd9c11a8a5d1fbc7beb5c05f31b17b42afb974a`.
+Executable SHA256: `51eb348c712ffb934876937cc2413f045b7bb2dd004afe07cc4afbdf1c165bb2`.
 
 This is an incomplete, unsigned development preview. Approximately 99% of the
 project content is AI-generated according to the owner's estimate and has not
@@ -13,6 +13,12 @@ technical notices. It contains no original game data.
 ## What is new since preview .12.05.1
 
 This is the first download that combines the work of every development lane.
+
+**Development teleport keys.** In a Mecc mission, F1 moves the Mecc near the
+declared shop, F2 near the selected damageable building and F3 back to the
+mission start. These are preview shortcuts, not original controls: they skip
+the route and can skip mission conditions, and a mission without the declared
+object only logs a refusal.
 
 **Mecc shops and aiming.** In High Village, walking into the mini-shop opens its
 overlay. Clicking a row buys the Machine Gun or RPG through the real purchase
@@ -69,16 +75,31 @@ QUICK_START.md for details.
 
 ## Validation of this exact executable
 
-__VALIDATION__
+Passed on this executable; see the list below.
 
-Portable checks on the same source: 1,230 GNU workspace tests passed with 412
-ignored, strict all-target Clippy, formatting, 48 Python checks, dashboard site
+On this exact executable, muted windows driven by supplied commands:
+
+- The whole ordinary route on foot: High Village start, shop, RPG bought through
+  the real overlay, ten direct hits destroy a marked barracks (13 minutes).
+- The same purchase, red lock on the barracks and its destruction starting near
+  the shop (relocated by the test tool, about one minute each).
+- One relocation from the F1 key, supplied to the fixture rather than pressed on
+  a keyboard, then purchase and one shot.
+- Silent lifecycle and cinematic smoke checks.
+
+Portable checks on the same source: 1,234 GNU workspace tests passed with 412
+ignored, strict all-target Clippy, formatting, 53 Python checks, dashboard site
 export and the all-reference source audit with no finding.
+
+Not validated: sustained Windows keyboard input (deferred by the owner). Known
+and unexplained: in one relocated run the crosshair stayed neutral on a barracks
+roof from 63 units away.
 
 ## Remaining work
 
 Shop refusals, repeated purchases, ammunition limits and consumption; the rest of
-the Mecc arsenal; actor occlusion of the crosshair; Windows keyboard acceptance
+the Mecc arsenal; actor occlusion of the crosshair and a crosshair that stays neutral on a nearby
+barracks roof; Windows keyboard acceptance
 (deferred by the owner); Kabuto adrenaline, grabbing, feeding, growth and
 campaign; Delphi combat, spells, bows and campaign; the Mecc squad and bases;
 complete Ripper AI; full saved campaign continuity, checkpoints and native
@@ -86,4 +107,5 @@ world persistence; complete visual and audio fidelity.
 
 The controls that validated gameplay supplied movement, look, pointer and fire
 commands to the real input system. They injected no inventory, health, damage,
-actor pose or readiness. They are separate from sustained Windows input.
+actor pose or readiness, except the labelled test relocations. They are separate
+from sustained Windows input.
