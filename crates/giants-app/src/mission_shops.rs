@@ -10,7 +10,10 @@ pub(crate) fn probe_icon() -> i32 {
     match std::env::var("GIANTS_MISSION_WEAPON_PROBE_ICON").as_deref() {
         Ok("3") => 3,
         Ok("5") | Err(_) => 5,
-        _ => panic!("weapon input fixture supports declared stock icons3/5"),
+        Ok("8") => 8,
+        Ok("0") => 0,
+        Ok("64") => 64,
+        _ => panic!("weapon input fixture supports declared stock icons 0/3/5/8/64"),
     }
 }
 #[derive(Resource, Default)]
@@ -183,8 +186,15 @@ fn mount(world: &mut World, state: &mut State) -> Result<(), String> {
         .mecc
         .iter()
         .filter(|slot| {
-            matches!(slot.icon, 3 | 5 | 6 | 7 | 14 | 15 | 16)
-                && catalog.icons.get(&slot.icon).and_then(|i| i.shop.menu_type) == Some(1)
+            matches!(slot.icon, 3 | 5 | 6 | 7 | 14 | 15 | 16 | 8 | 0 | 64)
+                && matches!(
+                    catalog.icons.get(&slot.icon).and_then(|i| i.shop.menu_type),
+                    Some(1 | 2 | 5)
+                )
+                && catalog
+                    .icons
+                    .get(&slot.icon)
+                    .is_some_and(|i| i.shop.give_ammo.is_some())
         })
         .map(|slot| {
             state
@@ -242,7 +252,7 @@ fn mount(world: &mut World, state: &mut State) -> Result<(), String> {
             ))
             .id()
     };
-    spawn_text(world, root, "Mecc — Weapons".into(), 28.);
+    spawn_text(world, root, "Mecc — Shop".into(), 28.);
     for (icon, name) in choices {
         let choice = world
             .spawn((
@@ -351,6 +361,10 @@ fn update(world: &mut World) {
                         world.write_message(crate::mission_audio::Request{ticket,event:crate::mission_audio::Event::Shop(sound)});
                     }
                     println!("mission_shop_click ticket={ticket} shop={shop:?} icon={icon} granted={} effective={} sound={:?}",click.granted,click.effective_icon,click.sound);
+                    match world.resource::<Runtime>().weapon_shop_items(ticket) {
+                        Ok((slots,counts))=>println!("mission_shop_items ticket={ticket} slots={slots:?} grenade_mine_flare={counts:?}"),
+                        Err(error)=>error!("mission_shop_items_absent ticket={ticket} error={error}"),
+                    }
                 }
                 Err(error)=> {state.notice=error.clone();error!("mission_shop_click_refused ticket={ticket} error={error}");}
             }
@@ -413,6 +427,18 @@ fn pointer_probe(
             } else if *after == 91 {
                 mouse.release(MouseButton::Left);
             }
+        }
+        // Purchase-only control of an item no fire probe selects: leave the
+        // overlay shortly after the granted click.
+        let purchase_only = std::env::var("GIANTS_MISSION_WEAPON_FIRE_PROBE").as_deref() != Ok("1");
+        if purchase_only && state.probe_complete {
+            *after += 1;
+            if *after == 120 {
+                keys.press(KeyCode::Escape);
+                keys.release(KeyCode::Escape);
+                println!("mission_shop_purchase_only_exit ticket={}", entry.ticket);
+            }
+            return;
         }
         if state.probe_complete
             && equipment.ready_for_probe(entry.ticket)

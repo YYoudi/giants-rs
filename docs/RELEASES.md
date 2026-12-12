@@ -7,6 +7,13 @@ build: a second click on a bought row is refused without inventory change, and
 an overlay closed with Escape can be entered again and used. Supplied commands
 only; not in the published download.
 
+## Explosive and other shop items - unreleased source, 12 December 2026
+
+The shop overlay lists the grenade, health syringe and flare rows declared by
+the High Village stock, with their acquired click rules. `shop-grenade` passes
+on a GNU development build. Bought items cannot be used yet; not in the
+published download.
+
 ## Preview 2026.12.11.1 - combined lanes, 11 December 2026
 
 Runtime source `ebd9c11a8a5d1fbc7beb5c05f31b17b42afb974a`, GNU Windows executable

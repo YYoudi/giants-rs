@@ -80,6 +80,14 @@ SCENARIOS = {
         summary='RPG purchase only; stopped by the runner once the overlay has closed.',
         env=RPG_SHOP | NEAR_SHOP, require=PURCHASED, forbid=REFUSED,
         stop_on=['mission_shop_overlay_released'], linger=6., timeout=300.),
+    'shop-grenade': dict(
+        summary='Grenade bought through the real shop overlay; stopped once the overlay has closed.',
+        env=HIGH_VILLAGE | dict(GIANTS_MISSION_SHOP_PROBE='1', GIANTS_MISSION_WEAPON_PROBE_ICON='8',
+                                GIANTS_TEST_TELEPORT='step0:near:shop:60'),
+        require=PURCHASED + ['icon=8 granted=true effective=8', 'mission_shop_items ticket=1',
+                             'grenade_mine_flare=[5,'],
+        stop_on=['mission_shop_overlay_released'], linger=6.,
+        forbid=REFUSED + ['mission_shop_click_refused'], timeout=300.),
     'shop-lock': dict(
         summary='Purchase, then the bought RPG aimed at a marked barracks; ends at the first red lock.',
         env=RPG_SHOP | BARRACKS | SHOP_THEN_BARRACKS | dict(GIANTS_MISSION_RETICLE_CAPTURE='lock'),

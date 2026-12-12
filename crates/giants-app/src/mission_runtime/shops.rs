@@ -182,6 +182,16 @@ impl Runtime {
         }
         Ok(requests)
     }
+    /// Item slots and the grenade, mine and flare counts of the player.
+    pub(crate) fn weapon_shop_items(&self, ticket: u64) -> Result<([i32; 3], [i32; 3]), String> {
+        let active = self
+            .active
+            .as_ref()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("shop items ticket absent")?;
+        let player = active.player_owner()?;
+        active.resident_states.mecc_items(player)
+    }
     pub(crate) fn weapon_shop_click(
         &mut self,
         ticket: u64,

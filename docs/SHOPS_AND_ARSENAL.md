@@ -498,6 +498,42 @@ nearer admissible actor along its ray and lets an excluded actor hide nothing
 open.
 
 
+## Explosive and other items - development, 12 December 2026
+
+The High Village shop declares, for a Mecc, the grenade (menu section 2), the
+health syringe and the flare (section 5) and the bush camouflage (section 3)
+beside its two weapons. The overlay now lists the grenade, syringe and flare
+rows; the `weapon_catalog_icons` example lists a supplied catalog read-only.
+
+The click of a section 2 or 5 icon follows the exact PC reference read
+statically: feedback cue, then a reserve read through the ammunition getter,
+refusal when that reserve already reaches the declared give amount, otherwise
+the reserve is cleared and the award store puts the icon into the first free of
+three item slots and fills its counter up to the declared maximum. These rules
+are in [`mecc_other_inventory`](../crates/giants-game/src/mecc_other_inventory.rs)
+and `item_click` in [`mecc_shop`](../crates/giants-game/src/mecc_shop.rs); CPU
+controls cover first and repeated clicks, full slots, stock, press and refused
+sections.
+
+Observed, unexplained: on that reference the ammunition getter returns the mine
+counter for the grenade, the grenade counter for the mine, the flare counter
+for the syringe, and counters one step off the award stores for icons 40 to 43.
+The prototype getter agrees with its own award store, and the pickup admission
+and award stores of the reference agree with the prototype. The click keeps the
+reference getter; the existing `mecc_ammunition::available` table follows the
+award stores. Consequences kept as read: a second grenade click is refused only
+when the mine count reaches five and raises the grenade count to its maximum of
+eight; a syringe is refused while at least one flare is held; with three other
+items held, the slot write lands on the mortar ammunition word.
+
+`shop-grenade` passes on GNU development executable
+`6f06b77a95cba8acfeb462af0c1b839799f08db1804158d0656caaa216d559d2`: the
+grenade row is bought through the real overlay with a supplied pointer command,
+the log then shows item slots `[8, -1, -1]` and five grenades. Nothing is
+injected. Throwing or using a bought grenade, syringe or flare, their HUD
+presentation and the special-item award of the bush are not acquired; the bush
+row stays unlisted.
+
 ## Weapon selection - source integration, 6 December 2026
 
 The ordinary Mecc controller now consumes the configured next/previous weapon

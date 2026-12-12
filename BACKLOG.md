@@ -64,6 +64,17 @@ purchasable here. Open: acquire the click rule of menu sections 2, 3 and 5
 (including the store and the effect on use) before offering them; a mine is
 not in this shop's stock, so it needs a shop that declares one; the meaning of
 section 2 as opposed to 1 is not acquired.
+Checkpoint, 12 December (later): the click rules of menu sections 2 and 5 are
+read on the exact PC reference (navigation from the prototype PS2 click) and
+ported; the overlay lists the grenade, syringe and flare rows and the
+`shop-grenade` window control passes on a development build. Observed and
+unexplained on that reference: the ammunition getter disagrees with the award
+stores for the grenade, the mine, the syringe and icons 40 to 43; the existing
+`mecc_ammunition::available` table follows the award stores and must be
+reconciled before missile and mortar ammunition work. Open: using a bought
+grenade, syringe or flare and their HUD; the special-item award of the bush
+(section 3) and its effect; a shop that declares a mine; the second award path
+selected by two session globals of the reference.
 
 
 Before further mission completion, deliver an ordinary menu-to-mission path:

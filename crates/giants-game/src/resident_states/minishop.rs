@@ -23,6 +23,24 @@ pub struct Snapshot {
     pub component_frame: u64,
 }
 impl Session {
+    /// Item slots and the grenade, mine and flare counts of a normal Mecc.
+    pub fn mecc_items(&self, player: Id) -> Result<([i32; 3], [i32; 3]), String> {
+        let data = self
+            .get(player)
+            .ok_or("item player absent")?
+            .seed
+            .storage
+            .data()
+            .ok_or("item payload absent")?;
+        let counts = [
+            crate::mecc_other_inventory::counted(data, 8)?,
+            crate::mecc_other_inventory::counted(data, 9)?,
+            crate::mecc_other_inventory::counted(data, 64)?,
+        ]
+        .map(|count| count.unwrap_or(-1));
+        Ok((crate::mecc_other_inventory::slots(2, data)?, counts))
+    }
+
     /// Apply the acquired offline weapon-click component to the canonical player
     /// payload. The caller owns current GUI/pressed/displayed-choice provenance,
     /// entry/exit, actual feedback playback and later wield replacement.
@@ -75,7 +93,7 @@ impl Session {
             Profile::Debug,
         )?;
         let actor = self.residents.get_mut(&player.serial).unwrap();
-        crate::mecc_shop::weapon_click(
+        crate::mecc_shop::click(
             actor.seed.storage.data_mut().unwrap(),
             &stock,
             catalog,
