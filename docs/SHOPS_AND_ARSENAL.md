@@ -515,16 +515,16 @@ and `item_click` in [`mecc_shop`](../crates/giants-game/src/mecc_shop.rs); CPU
 controls cover first and repeated clicks, full slots, stock, press and refused
 sections.
 
-Observed, unexplained: on that reference the ammunition getter returns the mine
-counter for the grenade, the grenade counter for the mine, the flare counter
-for the syringe, and counters one step off the award stores for icons 40 to 43.
-The prototype getter agrees with its own award store, and the pickup admission
-and award stores of the reference agree with the prototype. The click keeps the
-reference getter; the existing `mecc_ammunition::available` table follows the
-award stores. Consequences kept as read: a second grenade click is refused only
-when the mine count reaches five and raises the grenade count to its maximum of
-eight; a syringe is refused while at least one flare is held; with three other
-items held, the slot write lands on the mortar ammunition word.
+Observed, unexplained: the ammunition getter of that reference returns the
+mine counter for the grenade, the grenade counter for the mine, and counters
+one step off for icons 40 to 43, while its award, pickup admission and use
+stores agree with each other and with the prototype. The click and the throw
+follow the three agreeing stores and the prototype: a second grenade click at
+the declared give amount is refused. The getter discrepancy is kept in the
+tests and must be resolved before missile and mortar ammunition work. Other
+consequences kept as read: the syringe reads the flare counter, so it is
+refused while at least one flare is held; with three other items held, the
+slot write lands on the mortar ammunition word.
 
 `shop-grenade` passes on GNU development executable
 `6f06b77a95cba8acfeb462af0c1b839799f08db1804158d0656caaa216d559d2`: the
@@ -533,6 +533,29 @@ the log then shows item slots `[8, -1, -1]` and five grenades. Nothing is
 injected. Throwing or using a bought grenade, syringe or flare, their HUD
 presentation and the special-item award of the bush are not acquired; the bush
 row stays unlisted.
+
+## Throw wind-up and use store - development only, 12 December 2026
+
+Read on the exact PC reference beside the prototype PS2 use routines and
+ported as CPU kernels in
+[`mecc_other_inventory`](../crates/giants-game/src/mecc_other_inventory.rs),
+not yet called by the game:
+
+- a throw request for a held grenade or mine stores its icon, resets the
+  wind-up timer when the timer is not above the request limit and sets the
+  throw flag; a missing item changes nothing but the stored icon;
+- every step advances the timer by its local seconds; when the flag is set and
+  the timer reaches the wind-up duration, the flag clears and the step decides
+  one throw of the stored icon at its launch speed, provided its count is
+  above zero, else a refusal;
+- the use store removes one unit, never below zero, and the item leaves its
+  slots when the count reaches zero.
+
+The limit, duration and two launch speeds are reference globals that the
+caller must supply; their source is not bound yet. Not acquired: the input
+binding of the request, the aim and launch of the projectile, its flight,
+bounce, explosion and damage, and the presentation. A bought grenade therefore
+still cannot be thrown in the game.
 
 ## Weapon selection - source integration, 6 December 2026
 

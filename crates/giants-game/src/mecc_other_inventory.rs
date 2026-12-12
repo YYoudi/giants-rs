@@ -33,16 +33,14 @@ pub fn counter_offset(icon: i32) -> Option<usize> {
         _ => None,
     }
 }
-/// Counter the reference ammunition getter returns for these icons. Observed
-/// statically on the exact PC reference: it differs from the award store for
-/// the grenade and the mine, and the health syringe shares the flare counter.
-/// Unexplained; the prototype getter order agrees with its own award store.
+/// Counter a shop click or a throw reads before granting or using the icon.
+/// It follows the award, pickup admission and use stores of the reference and
+/// the prototype order. The reference ammunition getter differs for the
+/// grenade and the mine (observed statically, unexplained); see the tests.
 pub fn reserve_offset(icon: i32) -> Option<usize> {
     match icon {
-        8 => Some(0x154),
-        9 => Some(0x150),
         0 | 64 => Some(0x158),
-        _ => None,
+        _ => counter_offset(icon),
     }
 }
 
@@ -125,6 +123,137 @@ pub fn award(
         let sum = word(data, at)?.wrapping_add(quantity);
         let result = if sum > maximum { maximum } else { sum };
         staged[at..at + 4].copy_from_slice(&result.to_le_bytes());
+    }
+    data.copy_from_slice(&staged);
+    Ok(())
+}
+
+/// Low animation flag byte of the payload; bit 8 marks a throw under way.
+pub const FLAGS: usize = 0xd8;
+pub const THROW_BIT: u8 = 8;
+/// Icon of the throw under way, -1 when none.
+pub const ITEM: usize = 0x128;
+/// Throw wind-up timer, advanced by the local seconds of every step.
+pub const WINDUP: usize = 0x194;
+
+/// Start of a throw request for a held grenade or mine. `limit` is the
+/// reference global the request compares the current wind-up timer against.
+/// A missing item or a timer above the limit leaves everything unchanged
+/// except that a missing item clears the selected icon.
+pub fn request_throw(state: u8, data: &mut [u8], icon: i32, limit: f32) -> Result<bool, String> {
+    if !matches!(icon, 8 | 9) {
+        return Err("throw request outside acquired grenade and mine icons".into());
+    }
+    if state != 2 {
+        return Err("throw request requires normal debug Mecc state".into());
+    }
+    if !limit.is_finite() {
+        return Err("throw wind-up limit outside finite profile".into());
+    }
+    if !slots(state, data)?.contains(&icon) {
+        let mut staged = data.to_vec();
+        staged[ITEM..ITEM + 4].copy_from_slice(&(-1i32).to_le_bytes());
+        data.copy_from_slice(&staged);
+        return Ok(false);
+    }
+    if f32::from_bits(word(data, WINDUP)? as u32) > limit {
+        return Ok(false);
+    }
+    let mut staged = data.to_vec();
+    staged[ITEM..ITEM + 4].copy_from_slice(&icon.to_le_bytes());
+    staged[WINDUP..WINDUP + 4].copy_from_slice(&0u32.to_le_bytes());
+    staged[FLAGS] |= THROW_BIT;
+    data.copy_from_slice(&staged);
+    Ok(true)
+}
+
+/// Result of one step of the throw wind-up.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Throw {
+    /// No throw under way, or the wind-up has not reached its duration.
+    None,
+    /// The wind-up ended and the held count allows the throw. The caller owns
+    /// the actual launch; on success it applies `consume` and clears the item.
+    Ready { icon: i32, speed: f32 },
+    /// The wind-up ended without a usable item or count.
+    Refused,
+}
+
+/// Advance the wind-up timer by the local `seconds` and decide the throw.
+/// `windup` is the reference global duration; `grenade` and `mine` are the
+/// reference launch speeds of the two icons. Every value must be finite.
+pub fn advance_throw(
+    state: u8,
+    data: &mut [u8],
+    seconds: f32,
+    windup: f32,
+    grenade: f32,
+    mine: f32,
+) -> Result<Throw, String> {
+    if state != 2 {
+        return Err("throw step requires normal debug Mecc state".into());
+    }
+    if ![seconds, windup, grenade, mine]
+        .into_iter()
+        .all(f32::is_finite)
+    {
+        return Err("throw step outside finite profile".into());
+    }
+    let mut staged = data.to_vec();
+    let timer = f32::from_bits(word(data, WINDUP)? as u32) + seconds;
+    staged[WINDUP..WINDUP + 4].copy_from_slice(&timer.to_bits().to_le_bytes());
+    let decision = if staged[FLAGS] & THROW_BIT == 0 || timer < windup {
+        Throw::None
+    } else {
+        staged[FLAGS] &= !THROW_BIT;
+        let icon = word(data, ITEM)?;
+        let held = counter_offset(icon)
+            .map(|at| word(data, at))
+            .transpose()?
+            .is_some_and(|count| count > 0);
+        match (icon, held) {
+            (8, true) => Throw::Ready {
+                icon,
+                speed: grenade,
+            },
+            (9, true) => Throw::Ready { icon, speed: mine },
+            _ => Throw::Refused,
+        }
+    };
+    data.copy_from_slice(&staged);
+    Ok(decision)
+}
+
+/// End a decided throw after the actual launch succeeded.
+pub fn finish_throw(state: u8, data: &mut [u8], icon: i32) -> Result<(), String> {
+    if state != 2 {
+        return Err("throw end requires normal debug Mecc state".into());
+    }
+    consume(state, data, icon)?;
+    let mut staged = data.to_vec();
+    staged[ITEM..ITEM + 4].copy_from_slice(&(-1i32).to_le_bytes());
+    data.copy_from_slice(&staged);
+    Ok(())
+}
+
+/// Acquired use store of one counted explosive or other icon: one unit less,
+/// never below zero; the item leaves its slots when the count reaches zero.
+pub fn consume(state: u8, data: &mut [u8], icon: i32) -> Result<(), String> {
+    let at = counter_offset(icon).ok_or("use outside acquired counted items")?;
+    if state != 2 {
+        return Ok(());
+    }
+    let next = word(data, at)?.wrapping_sub(1);
+    let next = if next > 0 { next } else { 0 };
+    let mut staged = data.to_vec();
+    staged[at..at + 4].copy_from_slice(&next.to_le_bytes());
+    if next == 0 {
+        for slot in 0..3 {
+            let at = OFFSET + 4 * slot;
+            if word(data, at)? == icon {
+                staged[at..at + 4].copy_from_slice(&(-1i32).to_le_bytes());
+            }
+        }
     }
     data.copy_from_slice(&staged);
     Ok(())
@@ -225,9 +354,73 @@ mod tests {
         assert!(!pickup_admitted(2, &data, 9, &c).unwrap());
     }
     #[test]
-    fn reserve_counter_of_the_reference_getter_differs_from_the_award_store() {
-        assert_eq!(reserve_offset(8), Some(0x154));
-        assert_eq!(counter_offset(8), Some(0x150));
-        assert_eq!(reserve_offset(0), reserve_offset(64));
+    fn reserve_follows_the_award_store_and_the_syringe_shares_the_flare_counter() {
+        assert_eq!(reserve_offset(8), counter_offset(8));
+        assert_eq!(reserve_offset(9), counter_offset(9));
+        assert_eq!(reserve_offset(0), Some(0x158));
+    }
+    fn mecc() -> Vec<u8> {
+        let mut data = vec![0u8; 0x200];
+        for at in [OFFSET, OFFSET + 4, OFFSET + 8] {
+            put(&mut data, at, -1);
+        }
+        put(&mut data, OFFSET, 8);
+        put(&mut data, 0x150, 2);
+        put(&mut data, WINDUP, 0f32.to_bits() as i32);
+        put(&mut data, ITEM, -1);
+        data
+    }
+    #[test]
+    fn throw_request_needs_a_held_item_and_an_idle_enough_timer() {
+        let (mut data, mut other) = (mecc(), mecc());
+        assert!(!request_throw(2, &mut data, 9, 0.5).unwrap());
+        assert_eq!((data[FLAGS], word(&data, ITEM).unwrap()), (0, -1));
+        put(&mut other, WINDUP, 0.75f32.to_bits() as i32);
+        assert!(!request_throw(2, &mut other, 8, 0.5).unwrap());
+        assert_eq!(other[FLAGS] & THROW_BIT, 0);
+        assert!(request_throw(2, &mut other, 8, 1.).unwrap());
+        assert_eq!(
+            (
+                other[FLAGS] & THROW_BIT,
+                word(&other, ITEM).unwrap(),
+                word(&other, WINDUP).unwrap()
+            ),
+            (THROW_BIT, 8, 0)
+        );
+    }
+    #[test]
+    fn windup_ends_in_one_throw_that_consumes_the_item_and_empties_its_slots_at_zero() {
+        let mut data = mecc();
+        assert!(request_throw(2, &mut data, 8, 0.5).unwrap());
+        let step = |data: &mut Vec<u8>| advance_throw(2, data, 0.05, 0.2, 20., 15.);
+        assert_eq!(step(&mut data).unwrap(), Throw::None);
+        assert_eq!(step(&mut data).unwrap(), Throw::None);
+        assert_eq!(step(&mut data).unwrap(), Throw::None);
+        assert_eq!(
+            step(&mut data).unwrap(),
+            Throw::Ready {
+                icon: 8,
+                speed: 20.
+            }
+        );
+        assert_eq!(data[FLAGS] & THROW_BIT, 0);
+        finish_throw(2, &mut data, 8).unwrap();
+        assert_eq!(
+            (word(&data, 0x150).unwrap(), word(&data, ITEM).unwrap()),
+            (1, -1)
+        );
+        assert_eq!(slots(2, &data).unwrap(), [8, -1, -1]);
+        finish_throw(2, &mut data, 8).unwrap();
+        assert_eq!(
+            (word(&data, 0x150).unwrap(), slots(2, &data).unwrap()),
+            (0, [-1; 3])
+        );
+        // The timer keeps running without a request and decides nothing.
+        assert_eq!(step(&mut data).unwrap(), Throw::None);
+        put(&mut data, OFFSET + 4, 8);
+        data[FLAGS] |= THROW_BIT;
+        put(&mut data, ITEM, 8);
+        assert_eq!(step(&mut data).unwrap(), Throw::Refused);
+        assert_eq!(data[FLAGS] & THROW_BIT, 0);
     }
 }

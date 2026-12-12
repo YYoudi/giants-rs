@@ -75,6 +75,14 @@ reconciled before missile and mortar ammunition work. Open: using a bought
 grenade, syringe or flare and their HUD; the special-item award of the bush
 (section 3) and its effect; a shop that declares a mine; the second award path
 selected by two session globals of the reference.
+Checkpoint, 12 December (throw): the click and the throw follow the award,
+pickup admission and use stores, which agree with each other and with the
+prototype; only the reference ammunition getter disagrees for the grenade, the
+mine and icons 40 to 43. The throw request, wind-up decision and use store are
+ported as CPU kernels and not yet wired into the game. Open for a real throw:
+the request's input binding, binding of the three reference globals, the aim
+and launch of projectile 2, its flight, bounce, explosion and damage, and its
+presentation.
 
 
 Before further mission completion, deliver an ordinary menu-to-mission path:

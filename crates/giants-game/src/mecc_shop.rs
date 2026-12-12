@@ -272,7 +272,7 @@ mod item_click_tests {
         i32::from_le_bytes(data[at..at + 4].try_into().unwrap())
     }
     #[test]
-    fn grenade_click_fills_an_item_slot_and_the_award_counter() {
+    fn grenade_click_fills_an_item_slot_and_the_award_counter_and_refuses_at_the_give_amount() {
         let (mut data, c, s) = (player(), catalog(), stock());
         let click = item_click(&mut data, &s, &c, 8, true, [-1; 3]).unwrap();
         assert_eq!((click.granted, click.sound), (true, Some(0x675)));
@@ -280,14 +280,18 @@ mod item_click_tests {
             (word(&data, 0x174), word(&data, 0x150), word(&data, 0x154)),
             (8, 5, 0)
         );
-        // The reference reads and clears the reserve its ammunition getter
-        // returns for the grenade, which is not the awarded counter.
+        // The reserve is the awarded counter: a second click at the give
+        // amount is refused.
         let click = item_click(&mut data, &s, &c, 8, true, [-1; 3]).unwrap();
-        assert!(click.granted);
-        assert_eq!((word(&data, 0x150), word(&data, 0x154)), (8, 0));
-        put(&mut data, 0x154, 5);
-        let click = item_click(&mut data, &s, &c, 8, true, [-1; 3]).unwrap();
-        assert_eq!((click.granted, word(&data, 0x150)), (false, 8));
+        assert_eq!((click.granted, click.sound), (false, Some(0x675)));
+        assert_eq!((word(&data, 0x150), word(&data, 0x154)), (5, 0));
+        put(&mut data, 0x150, 4);
+        assert!(
+            item_click(&mut data, &s, &c, 8, true, [-1; 3])
+                .unwrap()
+                .granted
+        );
+        assert_eq!(word(&data, 0x150), 5);
     }
     fn put(data: &mut [u8], at: usize, value: i32) {
         data[at..at + 4].copy_from_slice(&value.to_le_bytes());

@@ -1316,6 +1316,9 @@ REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].update({
 # minimal PC aliases, unknown attribution and explicit control/renderer limits.
 # Exact normalized Git blob at this sole path; no corpus or ABI.
 REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('80dd1c5cc34079b513e05edea2d9767614745161e5448300a2a111e63fca23a9')
+# Reviewed item inventory navigation: prototype pickup/award/slot names only;
+# no new native identity. Exact Git blob.
+REVIEWED_ATTRIBUTION_LABELS['docs/SYMBOL_NAVIGATION.md'].add('2b145b431838ae4952b3a7de0fd4309eeab28bea2c0873f8f4f92d3f489fd591')
 
 # Reviewed lists retained from the origin/main merge: exact revisions
 # already reviewed on main, unchanged here.
