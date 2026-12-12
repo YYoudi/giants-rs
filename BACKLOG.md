@@ -80,11 +80,11 @@ pickup admission and use stores, which agree with each other and with the
 prototype; only the reference ammunition getter disagrees for the grenade, the
 mine and icons 40 to 43. The throw request, wind-up decision and use store are
 ported as CPU kernels; the declared grenade binding, the per-step call and the
-four reference globals are wired on development builds only. Blocker observed
-in a window: the request is refused because the wind-up timer advanced on every
-step exceeds its request limit; the producer that resets or bounds that timer
-while idle is not located on either binary. Open for a real throw: that timer
-reset, the aim and launch of projectile 2, its flight, bounce, explosion and
+four reference globals are wired on development builds only. Resolved: the
+normal primary of the reference restores the saved wind-up timer after its
+call, so the timer advances only during a throw under way; `shop-grenade-throw`
+passes with one accepted request and one decided throw 23 steps later. Open
+for a real throw: the aim and launch of projectile 2, its flight, bounce, explosion and
 damage, and its presentation.
 
 

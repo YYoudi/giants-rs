@@ -3148,16 +3148,15 @@ output and keeps inherited `GIANTS_*` variables out of the scenario. Exit zero
 means every required line was logged, no refused line appeared and the probe
 ended as the scenario declares. `shop-fire`, `key-shop-fire`, `shop-purchase`,
 `shop-repeat`,
-`shop-grenade`, `shop-mg-repeat`, `shop-cancel-reentry`, `shop-lock` and
+`shop-grenade`, `shop-grenade-throw`, `shop-mg-repeat`, `shop-cancel-reentry`, `shop-lock` and
 `shop-destroy` relocate
 the player near their subject;
 `walk-destroy` keeps the whole ordinary route and is the only scenario that
 verifies it.
 `GIANTS_MISSION_THROW_PROBE=1` supplies one press of the declared grenade
 binding one second after a purchased overlay has closed and logs the throw
-request and any wind-up decision (`mission_throw_*`); with no scenario of its
-own, the request is currently refused by the wind-up timer (see
-SHOPS_AND_ARSENAL.md). `GIANTS_MISSION_SHOP_REPEAT_PROBE=1` clicks the bought
+request and the wind-up decision (`mission_throw_*`); `shop-grenade-throw` is
+its scenario and expects one accepted request and one decided throw. `GIANTS_MISSION_SHOP_REPEAT_PROBE=1` clicks the bought
 row a second time through the same pointer path before closing;
 `GIANTS_MISSION_SHOP_CANCEL_PROBE=1` closes the first overlay with Escape
 before any click, after which the fixture walks in again.

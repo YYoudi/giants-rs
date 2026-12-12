@@ -200,9 +200,18 @@ pub fn advance_throw(
         return Err("throw step outside finite profile".into());
     }
     let mut staged = data.to_vec();
-    let timer = f32::from_bits(word(data, WINDUP)? as u32) + seconds;
-    staged[WINDUP..WINDUP + 4].copy_from_slice(&timer.to_bits().to_le_bytes());
-    let decision = if staged[FLAGS] & THROW_BIT == 0 || timer < windup {
+    // Outside a throw under way the normal primary of the reference restores
+    // the saved timer after its call, so an idle timer does not advance.
+    let idle = data[FLAGS] & THROW_BIT == 0;
+    let stored = f32::from_bits(word(data, WINDUP)? as u32);
+    if !stored.is_finite() {
+        return Err("throw wind-up timer outside finite profile".into());
+    }
+    let timer = if idle { stored } else { stored + seconds };
+    if !idle {
+        staged[WINDUP..WINDUP + 4].copy_from_slice(&timer.to_bits().to_le_bytes());
+    }
+    let decision = if idle || timer < windup {
         Throw::None
     } else {
         staged[FLAGS] &= !THROW_BIT;
@@ -415,8 +424,10 @@ mod tests {
             (word(&data, 0x150).unwrap(), slots(2, &data).unwrap()),
             (0, [-1; 3])
         );
-        // The timer keeps running without a request and decides nothing.
+        // An idle timer does not advance and decides nothing.
+        let idle_timer = word(&data, WINDUP).unwrap();
         assert_eq!(step(&mut data).unwrap(), Throw::None);
+        assert_eq!(word(&data, WINDUP).unwrap(), idle_timer);
         put(&mut data, OFFSET + 4, 8);
         data[FLAGS] |= THROW_BIT;
         put(&mut data, ITEM, 8);

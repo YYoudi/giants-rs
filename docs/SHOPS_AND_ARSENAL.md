@@ -551,16 +551,22 @@ not yet called by the game:
 - the use store removes one unit, never below zero, and the item leaves its
   slots when the count reaches zero.
 
-On a development build the declared grenade binding now raises a request and
+On a development build the declared grenade binding raises a request and
 every physical step of the controlled Mecc runs the wind-up decision, with the
-limit, duration and two launch speeds read from the supplied global table when
-the mission's shops are prepared. Observed in a muted window: with a bought
-grenade held, the request at 7.6 s of play is refused because the wind-up
-timer, which the reference advances on every step, already exceeds its 0.5 s
-request limit. The producer that resets or bounds that timer while the Mecc
-is idle has not been located on either binary, so as wired the key changes
-nothing visible and a decided throw would still have no launch. Not acquired:
-that timer reset, the aim and launch of the projectile, its flight, bounce,
+limit (0.5 s), duration (0.2 s) and two launch speeds (100) read from the
+supplied global table when the mission's shops are prepared. The normal
+primary of the reference saves the wind-up timer before its call and restores
+it afterwards, so the timer advances only during a throw under way; a first
+attempt advanced it on every step and its request was refused after half a
+second of play.
+
+`shop-grenade-throw` passes on GNU development executable
+`ea2175aa467aa9425db15e21b79492c3eb7d1f136b7447808650d71cf0c4e6da`: after the
+real purchase, one supplied press of the grenade binding is accepted with a
+zero timer, and 23 physical steps later the wind-up decides one throw of the
+grenade at speed 100. Nothing is injected. The launch of the projectile is
+not acquired, so the decided throw changes no inventory and nothing leaves the
+hand. Not acquired: the aim and launch of the projectile, its flight, bounce,
 explosion and damage, and the presentation. A bought grenade therefore still
 cannot be thrown in the game.
 

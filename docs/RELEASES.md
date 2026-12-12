@@ -12,8 +12,9 @@ only; not in the published download.
 The shop overlay lists the grenade, health syringe and flare rows declared by
 the High Village stock, with their acquired click rules. `shop-grenade` passes
 on a GNU development build. On development builds the declared grenade binding
-runs the acquired wind-up, but its request is refused by an unreset timer and
-no projectile launch is acquired: bought items cannot be used yet. Not in the
+raises an accepted throw request whose wind-up ends in one decided throw
+(`shop-grenade-throw`); no projectile launch is acquired, so bought items
+still cannot be used. Not in the
 published download.
 
 ## Preview 2026.12.11.1 - combined lanes, 11 December 2026
