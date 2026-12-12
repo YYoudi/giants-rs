@@ -38,7 +38,7 @@ REFUSED = ['panicked at', 'mission_shop_prepare_refused', 'mission_shop_entry_re
 NEAR_SHOP = dict(GIANTS_TEST_TELEPORT='step0:near:shop:60')
 SHOP_THEN_BARRACKS = dict(GIANTS_TEST_TELEPORT=
     'step0:near:shop:60;shop_closed:near:building:90;building_contacted:stand')
-REPORTED = ('mission_test_teleport ', 'mission_shop_', 'mission_reticle_', 'mission_building_',
+REPORTED = ('mission_test_teleport ', 'mission_shop_', 'mission_throw_', 'mission_reticle_', 'mission_building_',
             'mission_player_fire_finished', 'mission_player_motion_finished', 'panicked at',
             'refused')
 FIRED = ['mission_shop_fire_probe_completed']

@@ -79,10 +79,13 @@ Checkpoint, 12 December (throw): the click and the throw follow the award,
 pickup admission and use stores, which agree with each other and with the
 prototype; only the reference ammunition getter disagrees for the grenade, the
 mine and icons 40 to 43. The throw request, wind-up decision and use store are
-ported as CPU kernels and not yet wired into the game. Open for a real throw:
-the request's input binding, binding of the three reference globals, the aim
-and launch of projectile 2, its flight, bounce, explosion and damage, and its
-presentation.
+ported as CPU kernels; the declared grenade binding, the per-step call and the
+four reference globals are wired on development builds only. Blocker observed
+in a window: the request is refused because the wind-up timer advanced on every
+step exceeds its request limit; the producer that resets or bounds that timer
+while idle is not located on either binary. Open for a real throw: that timer
+reset, the aim and launch of projectile 2, its flight, bounce, explosion and
+damage, and its presentation.
 
 
 Before further mission completion, deliver an ordinary menu-to-mission path:

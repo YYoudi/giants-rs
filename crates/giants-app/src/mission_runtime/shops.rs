@@ -70,6 +70,11 @@ impl Runtime {
             &std::fs::read(root.join("Bin/GData.gbn")).map_err(|e| e.to_string())?,
         )
         .map_err(|e| e.to_string())?;
+        let mut throw = [0f32; 4];
+        for (value, at) in throw.iter_mut().zip([0x155c, 0x154c, 0x1054, 0x1058]) {
+            *value = globals.scalar(at).map_err(|e| e.to_string())?;
+        }
+        *THROW_GLOBALS.lock().unwrap_or_else(|p| p.into_inner()) = Some(throw);
         for &id in &ids {
             active
                 .resident_states
@@ -192,6 +197,58 @@ impl Runtime {
         let player = active.player_owner()?;
         active.resident_states.mecc_items(player)
     }
+    /// One physical step of the controlled Mecc's grenade throw wind-up, with
+    /// an optional new request. The launch of the projectile is not acquired;
+    /// a decided throw is reported and changes no inventory.
+    pub(crate) fn step_controlled_throw(
+        &mut self,
+        ticket: u64,
+        step: u64,
+        seconds: f32,
+        request: Option<i32>,
+    ) -> Result<Option<(i32, f32)>, String> {
+        let active = self
+            .active
+            .as_mut()
+            .filter(|a| a.ticket == ticket)
+            .ok_or("throw ticket absent")?;
+        let owner = active.player_owner()?;
+        if active.owned_mecc.is_some() || active.controlled_mecc_owner != Some(owner) {
+            return Err("throw step requires its ordinary controlled Mecc owner".into());
+        }
+        // The shops are prepared after the first mission steps; without a
+        // request there is nothing to advance until then.
+        let Some([limit, windup, grenade, mine]) =
+            *THROW_GLOBALS.lock().unwrap_or_else(|p| p.into_inner())
+        else {
+            if request.is_some() {
+                return Err("throw request before the shop preparation of this mission".into());
+            }
+            return Ok(None);
+        };
+        let before = active.resident_states.mecc_items(owner)?;
+        let timer = active.resident_states.mecc_throw_timer(owner)?;
+        if let Some(icon) = request {
+            let accepted = active
+                .resident_states
+                .mecc_request_throw(owner, icon, limit)?;
+            println!(
+                "mission_throw_request ticket={ticket} step={step} icon={icon} accepted={accepted} timer={timer} held={:?}",
+                before.0
+            );
+        }
+        let decision = active
+            .resident_states
+            .mecc_advance_throw(owner, seconds, windup, grenade, mine)?;
+        Ok(match decision {
+            giants_game::mecc_other_inventory::Throw::Ready { icon, speed } => {
+                let after = active.resident_states.mecc_items(owner)?;
+                debug_assert_eq!(before, after);
+                Some((icon, speed))
+            }
+            _ => None,
+        })
+    }
     pub(crate) fn weapon_shop_click(
         &mut self,
         ticket: u64,
@@ -212,3 +269,7 @@ impl Runtime {
             .apply_minishop_weapon_click(shop, player, icon, pressed, displayed, catalog)
     }
 }
+
+/// Request limit, wind-up duration and the grenade and mine launch speeds of
+/// the supplied global table, read when the mission's shops are prepared.
+static THROW_GLOBALS: std::sync::Mutex<Option<[f32; 4]>> = std::sync::Mutex::new(None);

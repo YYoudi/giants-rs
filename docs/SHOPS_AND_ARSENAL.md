@@ -551,11 +551,18 @@ not yet called by the game:
 - the use store removes one unit, never below zero, and the item leaves its
   slots when the count reaches zero.
 
-The limit, duration and two launch speeds are reference globals that the
-caller must supply; their source is not bound yet. Not acquired: the input
-binding of the request, the aim and launch of the projectile, its flight,
-bounce, explosion and damage, and the presentation. A bought grenade therefore
-still cannot be thrown in the game.
+On a development build the declared grenade binding now raises a request and
+every physical step of the controlled Mecc runs the wind-up decision, with the
+limit, duration and two launch speeds read from the supplied global table when
+the mission's shops are prepared. Observed in a muted window: with a bought
+grenade held, the request at 7.6 s of play is refused because the wind-up
+timer, which the reference advances on every step, already exceeds its 0.5 s
+request limit. The producer that resets or bounds that timer while the Mecc
+is idle has not been located on either binary, so as wired the key changes
+nothing visible and a decided throw would still have no launch. Not acquired:
+that timer reset, the aim and launch of the projectile, its flight, bounce,
+explosion and damage, and the presentation. A bought grenade therefore still
+cannot be thrown in the game.
 
 ## Weapon selection - source integration, 6 December 2026
 

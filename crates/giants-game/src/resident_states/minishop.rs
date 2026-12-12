@@ -41,6 +41,71 @@ impl Session {
         Ok((crate::mecc_other_inventory::slots(2, data)?, counts))
     }
 
+    fn check_mecc_items(&self, player: Id) -> Result<(), String> {
+        let actor = self.get(player).ok_or("item player absent or foreign")?;
+        if actor.class != 2
+            || actor.seed.storage.profile() != Profile::Debug
+            || actor.seed.storage.state() != 2
+        {
+            return Err("throw requires its actual debug Mecc player".into());
+        }
+        Ok(())
+    }
+
+    /// Start of a grenade or mine throw request on the canonical player payload.
+    pub fn mecc_request_throw(
+        &mut self,
+        player: Id,
+        icon: i32,
+        limit: f32,
+    ) -> Result<bool, String> {
+        self.check_mecc_items(player)?;
+        let actor = self
+            .residents
+            .get_mut(&player.serial)
+            .ok_or("throw player absent")?;
+        let data = actor
+            .seed
+            .storage
+            .data_mut()
+            .ok_or("throw player payload absent")?;
+        crate::mecc_other_inventory::request_throw(2, data, icon, limit)
+    }
+
+    /// Current wind-up timer of the canonical player payload.
+    pub fn mecc_throw_timer(&self, player: Id) -> Result<f32, String> {
+        let data = self
+            .get(player)
+            .and_then(|actor| actor.seed.storage.data())
+            .ok_or("throw player payload absent")?;
+        let raw = data
+            .get(crate::mecc_other_inventory::WINDUP..crate::mecc_other_inventory::WINDUP + 4)
+            .ok_or("throw timer absent")?;
+        Ok(f32::from_le_bytes(raw.try_into().unwrap()))
+    }
+
+    /// One physical step of the throw wind-up on the canonical player payload.
+    pub fn mecc_advance_throw(
+        &mut self,
+        player: Id,
+        seconds: f32,
+        windup: f32,
+        grenade: f32,
+        mine: f32,
+    ) -> Result<crate::mecc_other_inventory::Throw, String> {
+        self.check_mecc_items(player)?;
+        let actor = self
+            .residents
+            .get_mut(&player.serial)
+            .ok_or("throw player absent")?;
+        let data = actor
+            .seed
+            .storage
+            .data_mut()
+            .ok_or("throw player payload absent")?;
+        crate::mecc_other_inventory::advance_throw(2, data, seconds, windup, grenade, mine)
+    }
+
     /// Apply the acquired offline weapon-click component to the canonical player
     /// payload. The caller owns current GUI/pressed/displayed-choice provenance,
     /// entry/exit, actual feedback playback and later wield replacement.

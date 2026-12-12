@@ -43,6 +43,8 @@ pub(crate) struct Controller {
     boost_press: crate::mecc_input::ActionPress,
     fire_press: crate::mecc_input::ActionPress,
     next_weapon_press: crate::mecc_input::ActionPress,
+    /// Supplied press edge of the declared grenade binding.
+    grenade_press: crate::mecc_input::ActionPress,
     previous_weapon_press: crate::mecc_input::ActionPress,
     steps: u32,
     replay: bool,
@@ -66,6 +68,8 @@ pub(crate) struct Controller {
     // player would. Never changes fuel, actor pose or the ordinary jet service.
     probe_recharge: bool,
     shop_fire_start: Option<u32>,
+    /// First tick after the purchase of the throw control.
+    throw_probe_start: Option<u32>,
     shop_fire_release: Option<u32>,
     ripper_navigation: ripper_probe::Navigation,
     probe_route: Option<route_probe::Route>,
@@ -691,6 +695,7 @@ impl Controller {
             boost_press: Default::default(),
             fire_press: Default::default(),
             next_weapon_press: Default::default(),
+            grenade_press: Default::default(),
             previous_weapon_press: Default::default(),
             steps: 0,
             reticle_error: None,
@@ -823,6 +828,7 @@ impl Controller {
             building_probe_terminal: false,
             probe_recharge: false,
             shop_fire_start: None,
+            throw_probe_start: None,
             shop_fire_release: None,
             ripper_navigation: Default::default(),
             probe_route: None,
@@ -914,6 +920,7 @@ pub(super) fn update(
             controller.pending_mouse = Vec2::ZERO;
             controller.fire_press.clear();
             controller.next_weapon_press.clear();
+            controller.grenade_press.clear();
             controller.previous_weapon_press.clear();
             controller.boost_press.clear();
             // The source callback clears both advisory flags before each
@@ -967,6 +974,7 @@ pub(super) fn update(
         if !active {
             controller.fire_press.clear();
             controller.next_weapon_press.clear();
+            controller.grenade_press.clear();
             controller.previous_weapon_press.clear();
             controller.boost_press.clear();
             controller.pending_mouse = Vec2::ZERO;
@@ -1107,6 +1115,9 @@ pub(super) fn update(
             &buttons,
             ordinary_input,
         );
+        controller
+            .grenade_press
+            .sample(controls, Action::Grenade, &keys, &buttons, ordinary_input);
         let held =
             |action| focused && mecc_input::pressed(controls, action, &keys, &buttons, false);
         let mut axes = if focused {
@@ -1826,6 +1837,18 @@ pub(super) fn update(
                     controller.shop_fire_release.get_or_insert(fired);
                 }
             }
+            if replay_running
+                && std::env::var("GIANTS_MISSION_THROW_PROBE").as_deref() == Ok("1")
+                && shops.probe_complete
+            {
+                // Explicit test command only: one press of the declared grenade
+                // binding one second after the purchased overlay closed.
+                controller.throw_probe_start.get_or_insert(tick);
+                if tick - controller.throw_probe_start.unwrap() == 120 {
+                    controller.grenade_press.sample_edge(true, true);
+                    println!("mission_throw_press_supplied ticket={}", controller.ticket);
+                }
+            }
             let defense = if replay_running
                 && (crate::frontend_scene::building_objectives_probe()
                     || crate::frontend_scene::objective_interaction_probe()
@@ -2049,6 +2072,25 @@ pub(super) fn update(
                         controller.weapon_effect_failed = true;
                         error!("mission_weapon_command_refused ticket={ticket} error={error}");
                     }
+                }
+            }
+            // One physical step of the grenade throw wind-up. The launch of the
+            // projectile is not acquired, so a decided throw changes nothing.
+            if !controller.owned_motion_failed {
+                let request = controller.grenade_press.take(false).then_some(8);
+                let step = u64::from(controller.steps) + 1;
+                match runtime.step_controlled_throw(controller.ticket, step, 1. / 120., request) {
+                    Ok(Some(throw)) => println!(
+                        "mission_throw_decided ticket={} step={step} icon={} speed={} launch=unacquired inventory_unchanged=true",
+                        controller.ticket, throw.0, throw.1
+                    ),
+                    Err(error) => {
+                        error!(
+                            "mission_throw_step_refused ticket={} step={step} error={error}",
+                            controller.ticket
+                        )
+                    }
+                    Ok(None) => {}
                 }
             }
             controller.update_normal_jet(&mut runtime);
