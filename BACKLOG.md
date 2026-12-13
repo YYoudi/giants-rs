@@ -1,5 +1,19 @@
 # Detailed backlog
 
+## Delphi source lane - sword family opened, 13 December 2026
+
+Sword combat is the next Delphi family. The prototype names the attack
+(`reaper_fire_sword`, `reaper_find_sword_object`, `reaper_select_sword`,
+`sword_hit_valid`); the pinned build's attack at the same place in the Delphi
+logic is matched to it by an identical ordered set of sound identifiers. The
+acquired shape: a held fire request latches one swing and counts the
+combination, the swing animation advances through a chain of modes by time
+window, the target is the nearest listed actor within the sword's reach and a
+half-plane in front, damage goes through the common hurt call, and a missed
+swing leaves a line-of-sight-checked impact point. No Rust exists for it yet.
+Next: the request-to-swing piece on the ordinary path, then the target search,
+damage, sounds and effect. Prototypes' structure offsets are never imported.
+
 ## Delphi source lane - crosshair and surface Turbo, 13 December 2026
 
 Ordinary Delphi play now runs the acquired local target phase before each
