@@ -58,8 +58,9 @@ water, and ordinary Windows input.
 
 A tolerant survey runs the same entry, eight idle frames and 600 request frames
 on the other Delphi worlds. Rstory2 (dry), both entered Rstory3 race starts (in
-water) and Rstory4 enter and publish without refusal; Rstory4 publishes no point
-from its start view. Rstory3's first race and Rstory5 refuse at the camera mesh
+water) and Rstory4 enter and publish without refusal; Rstory4's start view is
+level with no terrain within the ray's range, so it publishes no point until
+the player looks down. Rstory3's first race and Rstory5 refuse at the camera mesh
 preparation of one declared world actor, so Delphi cannot enter those two
 worlds yet. The cold collider projection now covers that actor's class
 commands (the collision-consumed bit of one writer and the writers of header
