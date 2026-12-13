@@ -41,6 +41,13 @@ submits its cues through the driver's ordered sound queue; the common actor
 audio service owns the voices, and a new fade event carries the release gain.
 Cue durations are the catalog's real sample counts.
 
+A dash that reaches water: by the acquired reserve kernel, the water flag
+retires the movement in the same frame (its sequence is interrupted, the
+movement control is cleared and a splash is requested), and the reserve phase
+runs before the swimming phase in the composed frame. This is read from the
+code and kernels, not observed in play. Sending the land request while already
+in water is what meets the swimming refusal; the player driver does not do it.
+
 HUD: `mission_delphi_crosshair` projects the aim point through the actual
 publication and draws `Rp_xhair_blue` for a surface point and `Rp_xhair_red`
 when a highlighted or candidate object owns it. The prototype status callback
