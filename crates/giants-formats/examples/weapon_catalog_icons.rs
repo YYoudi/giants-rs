@@ -11,6 +11,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let catalog = giants_formats::weapons::parse_with_profile(&fs::read(path)?, profile)?;
     println!("icons={}", catalog.icons.len());
+    for (&id, p) in &catalog.projectiles {
+        println!(
+            "projectile={id} class={} flags={:#x} interval={} aim_response={} launch_speed={} lifetime={} mass={} gravity_mass={} range={} direct_damage={} effects={:?}",
+            p.class,
+            p.flags,
+            p.interval,
+            p.aim_response,
+            p.launch_speed,
+            p.lifetime,
+            p.mass,
+            p.gravity_mass,
+            p.range,
+            p.direct_damage,
+            p.effects
+        );
+    }
     for (&id, icon) in &catalog.icons {
         let s = icon.shop;
         println!(

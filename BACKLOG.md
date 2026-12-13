@@ -86,6 +86,23 @@ call, so the timer advances only during a throw under way; `shop-grenade-throw`
 passes with one accepted request and one decided throw 23 steps later. Open
 for a real throw: the aim and launch of projectile 2, its flight, bounce, explosion and
 damage, and its presentation.
+Grenade projectile family, opened 13 December (observation only, nothing
+ported). The supplied catalog declares projectile 2: model class 301, lifetime
+1.5 s, mass 10, gravity mass 20, direct damage 80, an explosion and a splash
+effect; its declared launch speed is 60 while the use routine of the reference
+launches at its own global of 100, which difference is unexplained. The mine
+(projectile 13, class 805) declares 4 s, no direct damage and a bounce effect.
+On the prototype PS2 the flight is a dedicated logic: while held it does not
+move; once released it decreases a stored value at a declared rate, applies a
+vertical acceleration, moves along its heading by half of a sum scaled by the
+frame time, tests its path against nearby objects, stops on contact, counts a
+life down and destroys itself at zero, and otherwise halves one of its stored
+speeds and caps a coordinate when its flags allow. The meaning of each stored
+field, the exact PC counterpart of this logic, the creation of the class 301
+object and the explosion damage are not acquired. Order of work: PC
+counterpart and field meanings, creation at the decided throw, flight and
+contact against the existing projectile world queries, then destruction and
+damage through the existing building damage path, presentation last.
 
 
 Before further mission completion, deliver an ordinary menu-to-mission path:
