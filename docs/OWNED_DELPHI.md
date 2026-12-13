@@ -56,6 +56,15 @@ before it recharges. State: runtime connected, CPU control only. Not verified:
 rendered crosshair, dash sound, a linked dash onto an enemy, a dash entering
 water, and ordinary Windows input.
 
+A tolerant survey runs the same entry, eight idle frames and 600 request frames
+on the other Delphi worlds. Rstory2 (dry), both entered Rstory3 race starts (in
+water) and Rstory4 enter and publish without refusal; Rstory4 publishes no point
+from its start view. Rstory3's first race and Rstory5 refuse at the camera mesh
+preparation of one declared world actor ("cold collider command 04 outside
+checked field profile"), so Delphi cannot enter those two worlds yet. No world
+other than the first had a point within the reserve from its start view, so the
+dash itself was exercised on the first world only.
+
 ## Screen-side input - 6 December 2026
 
 The owner reported inverted side keys and inverted left/right mouse rotation in

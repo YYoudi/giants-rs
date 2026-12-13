@@ -1053,28 +1053,125 @@ mod tests {
     #[test]
     #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source menu/environment/upload integration, no GPU/input claim"]
     fn source_delphi_scene_entry_preserves_owner_and_reenters() {
-        delphi_scene_entry(false, false);
+        delphi_scene_entry("Rstory1", false, false, false);
     }
     #[test]
     #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source commands/world, not GPU or OS input"]
     fn source_delphi_fast_water_owns_splash_fade_retirement_and_reentry() {
-        delphi_scene_entry(true, false);
+        delphi_scene_entry("Rstory1", false, true, false);
     }
     #[test]
     #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; source live-effect cancellation/reentry, not GPU"]
     fn source_delphi_fast_water_cancels_live_splash_and_reenters() {
-        delphi_scene_entry(true, true);
+        delphi_scene_entry("Rstory1", false, true, true);
     }
-    fn delphi_scene_entry(fast_water: bool, cancel_splash: bool) {
+    /// Entry, crosshair and held Turbo request of every other Delphi world.
+    /// A refusal is reported per world; this is a survey, not an acceptance.
+    #[test]
+    #[ignore = "Requires GIANTS_DELPHI_ROOT and GIANTS_DELPHI_EXECUTABLE; CPU survey of the other Delphi worlds"]
+    fn source_delphi_worlds_survey_crosshair_and_turbo() {
+        for world in [
+            "Rstory2",
+            "Rstory3_race_1",
+            "Rstory3_race_2",
+            "Rstory3_race_3",
+            "Rstory4",
+            "Rstory5",
+        ] {
+            // An entry refusal of one world is reported; the others still run.
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                delphi_scene_entry(world, true, false, false);
+            }));
+            if let Err(payload) = outcome {
+                let message = payload
+                    .downcast_ref::<String>()
+                    .cloned()
+                    .or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string()))
+                    .unwrap_or_default();
+                println!("source_delphi_world_survey world={world} entry_refused={message}");
+            }
+        }
+    }
+    fn delphi_world_survey(
+        runtime: &mut Runtime,
+        scene: &mut crate::world_scene::Scene,
+        view: &crate::source_view::SourceView,
+        buffers: &mut Assets<bevy::render::storage::ShaderBuffer>,
+        ticket: u64,
+        world: &str,
+    ) {
+        let owner = runtime.active.as_ref().unwrap().player_owner().unwrap();
+        let position = |runtime: &Runtime| {
+            runtime
+                .active
+                .as_ref()
+                .unwrap()
+                .resident_states
+                .get(owner)
+                .unwrap()
+                .construction_fields
+                .as_ref()
+                .unwrap()
+                .position
+        };
+        let mut previous = position(runtime);
+        let (mut shown, mut ready, mut starts, mut travelled) = (0, 0, 0, 0f32);
+        let mut failure = None;
+        for step in 0..608 {
+            // The land request only; in water the driver sends the swim boost.
+            let request = if step >= 8 && !runtime.delphi_in_water().unwrap_or(true) {
+                0x10
+            } else {
+                0
+            };
+            let was_ready = runtime.delphi_crosshair(ticket).is_some_and(|c| c.ready);
+            let before = starts;
+            if let Err(error) = runtime.advance_delphi_motion(
+                giants_game::player_input_channels::Commands {
+                    axes: [0; 4],
+                    buttons: request,
+                },
+                1. / 60.,
+                1.,
+                scene,
+                view,
+                buffers,
+            ) {
+                failure = Some(error);
+                break;
+            }
+            if let Some(crosshair) = runtime.delphi_crosshair(ticket) {
+                shown += 1;
+                ready += usize::from(crosshair.ready);
+            }
+            for event in runtime.take_delphi_sounds(ticket) {
+                if matches!(
+                    event,
+                    crate::mission_audio::Event::ActorSound { sound: 0x33e, .. }
+                ) {
+                    starts += 1;
+                }
+            }
+            let _ = (was_ready, before);
+            let now = position(runtime);
+            travelled += Vec2::new(now[0] - previous[0], now[1] - previous[1]).length();
+            previous = now;
+        }
+        println!(
+            "source_delphi_world_survey world={world} step_failure={failure:?} frames_shown={shown} frames_ready={ready} dash_starts={starts} travelled={travelled} in_water={}",
+            runtime.delphi_in_water().unwrap_or(true)
+        );
+    }
+    fn delphi_scene_entry(world: &str, survey: bool, fast_water: bool, cancel_splash: bool) {
         let root = std::path::PathBuf::from(std::env::var_os("GIANTS_DELPHI_ROOT").unwrap());
-        let source = giants_game::world_source::resolve(&root, "Rstory1").unwrap();
+        let source = giants_game::world_source::resolve(&root, world).unwrap();
         let menu = giants_game::mission_selection::MissionMenu::parse(
             &std::fs::read(root.join("Bin").join(source.catalog)).unwrap(),
             u32::MAX,
             true,
         )
         .unwrap();
-        let asset = Arc::new(giants_game::load_world(&root, "Rstory1").unwrap());
+        let asset = Arc::new(giants_game::load_world(&root, world).unwrap());
         let mut ecs = World::new();
         ecs.init_resource::<Assets<ShaderBuffer>>();
         let view = crate::source_view::SourceView::from_world(&mut ecs);
@@ -1145,7 +1242,8 @@ mod tests {
                 .enter_delphi_scene(&mut scene, &view, &mut buffers)
                 .unwrap()
         );
-        for ticket in [1201, 1202, 1203, 1204] {
+        let tickets: [u64; 4] = [1201, 1202, 1203, 1204];
+        for ticket in tickets.into_iter().take(if survey { 1 } else { 4 }) {
             let characters = runtime.input_context.as_mut().unwrap();
             characters.append(65);
             assert_eq!(characters.snapshot().unwrap().count, (ticket - 1200) as u32);
@@ -1166,7 +1264,7 @@ mod tests {
                 expected_item_word
             );
             let packet = Arc::new(
-                giants_game::mission_loading::prepare(&root, menu.request("Rstory1", 0).unwrap())
+                giants_game::mission_loading::prepare(&root, menu.request(world, 0).unwrap())
                     .unwrap(),
             );
             let plan = packet.instance_plan(&root, "English").unwrap();
@@ -1273,6 +1371,14 @@ mod tests {
             let counts = runtime.active.as_ref().unwrap().resident_states.counts();
             assert!(runtime.prepare_delphi_motion().unwrap());
             assert!(runtime.prepare_delphi_motion().unwrap());
+            if survey {
+                delphi_world_survey(&mut runtime, &mut scene, &view, &mut buffers, ticket, world);
+                let mut queue = CommandQueue::default();
+                clear(&mut runtime, &mut Commands::new(&mut queue, &ecs));
+                queue.apply(&mut ecs);
+                assert_eq!(ecs.query::<Entity>().iter(&ecs).count(), baseline);
+                continue;
+            }
             check_target_camera(&runtime, &scene);
             // Controlled selection checks independent current and published
             // owners; it is not native possession/override/startup proof.

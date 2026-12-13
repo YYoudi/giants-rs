@@ -17,6 +17,13 @@ held (authored-view) route, which needs a held-weapon owner; pending search for
 families without an acquired bounds owner; a dash that enters water; the linked
 dash's re-aim and proxy marker; dash audio acknowledgement; then the sword. The
 original HUD scale, blend and icon offset were not acquired.
+A survey of the other Delphi worlds
+(`source_delphi_worlds_survey_crosshair_and_turbo`) enters Rstory2, two Rstory3
+race starts and Rstory4 and publishes the crosshair there, but cannot enter
+Rstory3's first race or Rstory5: the camera mesh preparation refuses a world
+actor whose class carries a cold collider command outside the checked profile.
+The held request was not exercised on those worlds (no point within the reserve
+from their start view).
 
 ## Delphi source lane - screen-side input, 6 December 2026
 
