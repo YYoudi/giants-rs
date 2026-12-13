@@ -28,6 +28,18 @@ impl Session {
             position: fields.position,
         })
     }
+    /// No attached component owns this resident's frame or damage state.
+    pub(super) fn cold_declared_resident(&self, id: Id) -> bool {
+        self.get(id).is_some_and(|actor| {
+            actor.state23_combat.is_none()
+                && actor.ripper_primary.is_none()
+                && actor.ordinary_motion.is_none()
+                && actor.finalization.is_none()
+                && actor.barracks.is_none()
+                && actor.vimp.is_none()
+                && actor.ripper_held.is_none()
+        })
+    }
     /// Read a live acquired header damage owner. Missing health never becomes
     /// zero; the eligibility caller invokes this only on the ordinary branch.
     fn delphi_readiness_health(&self, id: Id) -> Result<[f32; 2], String> {
@@ -46,10 +58,13 @@ impl Session {
                 frame.accumulated_damage
             }
             (_, 98) if actor.barracks.is_some() => self.barracks_state(id)?.damage,
-            _ => self
-                .radial_actor(id)?
-                .health
-                .ok_or("Delphi candidate health owner unacquired")?[0],
+            (73 | 230, 23) if actor.state23_combat.is_none() => self.state23_snapshot(id)?.damage,
+            // An actor that no component drives still carries the
+            // constructor's cleared header, so its damage word is zero.
+            _ if self.cold_declared_resident(id) => 0.,
+            (class, state) => self.radial_actor(id)?.health.ok_or_else(|| {
+                format!("Delphi candidate health owner unacquired (class {class}, state {state})")
+            })?[0],
         };
         let fields = actor
             .construction_fields

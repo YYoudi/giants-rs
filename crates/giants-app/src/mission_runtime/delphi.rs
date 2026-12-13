@@ -98,8 +98,8 @@ struct CameraStamp {
     physical_number: u64,
     publication: Publication,
 }
-/// Actual preceding camera publication. This supplies no override selector,
-/// target hit, movement readiness or native global-startup acknowledgment.
+/// Actual preceding camera publication. This supplies no override selector or
+/// target hit; the local target phase reads both from their owners.
 struct TargetCamera {
     selected: ActorId,
     owner: ActorId,
@@ -108,13 +108,20 @@ struct TargetCamera {
     publication: Publication,
     /// Viewport origin and forward axis of the actual preceding publication.
     viewport: ([f32; 3], [f32; 3]),
-    /// Target fallback of an ordinary output; a forced view has none.
+    /// Target point of an ordinary output, or a forced view's own origin and
+    /// third axis. There is no default.
     fallback: Option<[f32; 3]>,
+    /// Ordinary camera pose of the last normal output; a forced publication
+    /// has none and never selects the viewport route.
+    camera: Option<giants_game::first_person::Camera>,
 }
 struct TargetInputs<'a> {
     camera: TargetCamera,
     items: &'a giants_game::spell_access::Process,
-    authored_camera: giants_game::delphi_camera::LiveContext<'a>,
+    modes: &'a camera_mode::State,
+    camera_state: &'a mut camera_override::State<ActorId>,
+    dialogs: &'a dyn giants_game::delphi_camera::DialogLevel,
+    aspect: f32,
 }
 impl State {
     fn accept_camera(&mut self, physical_number: u64, receipt: Receipt) -> Result<(), String> {
@@ -197,18 +204,30 @@ impl State {
             return Err("Delphi target camera is stale or has a foreign owner".into());
         }
         let stale = || "Delphi target camera is stale or has a foreign owner".to_owned();
-        let (publication, viewport, fallback) = match (forced, stamp.publication) {
+        let camera = self
+            .pose
+            .output()
+            .map(|output| output.camera)
+            .filter(|_| forced.is_none());
+        let (publication, viewport, fallback) = match (&forced, stamp.publication) {
             // The preceding publication must be this override's current selection.
-            (Some(forced), publication @ Publication::Forced { output, .. }) => {
+            (Some(current), publication @ Publication::Forced { output, .. }) => {
                 let view = camera_view::from_authored(
-                    forced.view,
+                    current.view,
                     giants_game::arithmetic::Precision::Double53,
                 )
                 .map_err(str::to_owned)?;
                 if view.view != output.view {
                     return Err(stale());
                 }
-                (publication, (output.origin, output.axes[2]), None)
+                (
+                    publication,
+                    (output.origin, output.axes[2]),
+                    Some(
+                        self.target_parameters
+                            .point(output.origin, output.axes[2])?,
+                    ),
+                )
             }
             (Some(_), Publication::Normal { .. }) => {
                 return Err("Delphi forced view has no publication".into());
@@ -242,6 +261,7 @@ impl State {
             publication,
             viewport,
             fallback,
+            camera,
         })
     }
     pub fn prepare(
@@ -454,6 +474,25 @@ impl Runtime {
         }
         state.audio_view
     }
+    /// Actual crosshair of the last successful controlled frame, qualified by
+    /// this ticket. The aim point is a world position; `target` is set when a
+    /// highlighted or candidate object owns it, `ready` when the acquired
+    /// movement activation reports a published point within the reserve.
+    pub(crate) fn delphi_crosshair(&self, ticket: u64) -> Option<motion::Crosshair> {
+        let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
+        let state = active.payload.delphi_entry.as_ref()?;
+        let owner = active.player_owner().ok()?;
+        let frame = active.resident_states.delphi_physical(owner)?;
+        if state.pending
+            || state.failure.is_some()
+            || state.motion_failure.is_some()
+            || frame.number == 0
+            || frame.failure.is_some()
+        {
+            return None;
+        }
+        state.motion.as_ref()?.crosshair()
+    }
     pub(crate) fn delphi_landing_owner(&self, ticket: u64) -> Option<ActorId> {
         let active = self.active.as_ref().filter(|a| a.ticket == ticket)?;
         active.payload.delphi_entry.as_ref()?.motion.as_ref()?;
@@ -647,16 +686,11 @@ impl Runtime {
                     TargetInputs {
                         camera: target_camera,
                         items: items.ok_or("Delphi item access requires actual process startup")?,
-                        authored_camera: giants_game::delphi_camera::LiveContext {
-                            state: &mut state.camera,
-                            current_player: controlled,
-                            dialogs: dialogs.ok_or(
-                                "Delphi authored camera requires actual launch dialog owner",
-                            )?,
-                            aspect,
-                            // Target selection has no ordinary producer in this profile.
-                            target: None,
-                        },
+                        modes: &state.modes,
+                        camera_state: &mut state.camera,
+                        dialogs: dialogs
+                            .ok_or("Delphi authored camera requires actual launch dialog owner")?,
+                        aspect,
                     },
                 ),
                 None => Err("Delphi motion component is not prepared".into()),
@@ -972,6 +1006,10 @@ mod tests {
             sample.fallback,
             Some(entry.target_parameters.from_camera(output).unwrap())
         );
+        assert_eq!(
+            sample.camera.map(|camera| (camera.position, camera.angles)),
+            Some((output.camera.position, output.camera.angles))
+        );
     }
     /// Forced publication of the override's current selection.
     fn check_forced_camera(runtime: &Runtime, scene: &crate::world_scene::Scene) {
@@ -998,7 +1036,18 @@ mod tests {
         assert_eq!(output.view, scene.validation_camera.as_ref().unwrap().view);
         assert_eq!(Some(output.origin), scene.camera_origin);
         assert_eq!(sample.viewport, (output.origin, output.axes[2]));
-        assert_eq!(sample.fallback, None);
+        // A forced publication carries no ordinary pose; its fallback is the
+        // view's own origin and third axis.
+        assert!(sample.camera.is_none());
+        assert_eq!(
+            sample.fallback,
+            Some(
+                entry
+                    .target_parameters
+                    .point(output.origin, output.axes[2])
+                    .unwrap()
+            )
+        );
     }
 
     #[test]
@@ -1720,6 +1769,148 @@ mod tests {
                     current_entry(&runtime).pose.output().unwrap().number,
                     pose_number + 2
                 );
+            }
+            // Acquired local target publication and held turbo request. The
+            // crosshair is the caller's aim point, on the idle publication's
+            // axis; the request starts the dash only while the point is ready.
+            // The fast-water variant ends inside water, where the request is the swim boost.
+            if ticket == 1202 && !fast_water {
+                let idle = |buttons| giants_game::player_input_channels::Commands {
+                    axes: [0; 4],
+                    buttons,
+                };
+                let position = |runtime: &Runtime| {
+                    runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .resident_states
+                        .get(owner)
+                        .unwrap()
+                        .construction_fields
+                        .as_ref()
+                        .unwrap()
+                        .position
+                };
+                let reserve = |runtime: &Runtime| {
+                    let actor = runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .resident_states
+                        .get(owner)
+                        .unwrap();
+                    f32::from_le_bytes(
+                        actor.seed.storage.data().unwrap()[0x28..0x2c]
+                            .try_into()
+                            .unwrap(),
+                    )
+                };
+                let dashing = |runtime: &Runtime| {
+                    runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .resident_states
+                        .delphi_movement(owner)
+                        .is_some_and(|movement| movement.sequence.is_some())
+                };
+                let camera = scene.validation_camera.as_ref().unwrap().clone();
+                let clip = camera.clip_from_bevy();
+                let _started = position(&runtime);
+                let (mut shown, mut targeted, mut ready) = (0, 0, 0);
+                let mut axis = 0f32;
+                for _ in 0..8 {
+                    runtime
+                        .advance_delphi_motion(
+                            idle(0),
+                            1. / 60.,
+                            1.,
+                            &mut scene,
+                            &view,
+                            &mut buffers,
+                        )
+                        .unwrap();
+                    if let Some(crosshair) = runtime.delphi_crosshair(ticket) {
+                        let hom = clip
+                            * Vec3::new(
+                                crosshair.point[0],
+                                crosshair.point[2],
+                                -crosshair.point[1],
+                            )
+                            .extend(1.);
+                        assert!(hom.w > 0., "crosshair behind the publication");
+                        let offset = Vec2::new(hom.x / hom.w, hom.y / hom.w).abs().max_element();
+                        axis = axis.max(offset);
+                        shown += 1;
+                        targeted += usize::from(crosshair.target);
+                        ready += usize::from(crosshair.ready);
+                    }
+                }
+                // Idle frames still carry the preceding motion; only the
+                // crosshair's own values are asserted here.
+                println!(
+                    "source_delphi_crosshair frames=8 shown={shown} targeted={targeted} ready={ready} axis_offset={axis} reserve={} targeted_owner=false",
+                    reserve(&runtime)
+                );
+                let (mut dashes, mut starts, mut releases, mut linked) = (0, 0, 0, 0);
+                let mut travelled = 0f32;
+                let mut lowest = reserve(&runtime);
+                let mut previous = position(&runtime);
+                let mut dash_frame = None;
+                for step in 0..600 {
+                    let was_ready = runtime.delphi_crosshair(ticket).is_some_and(|c| c.ready);
+                    let was_dashing = dashing(&runtime);
+                    runtime
+                        .advance_delphi_motion(
+                            idle(0x10),
+                            1. / 60.,
+                            1.,
+                            &mut scene,
+                            &view,
+                            &mut buffers,
+                        )
+                        .unwrap_or_else(|error| panic!("source turbo step={step}: {error}"));
+                    for event in runtime.take_delphi_sounds(ticket) {
+                        match event {
+                            crate::mission_audio::Event::ActorSound { sound: 0x33e, .. } => {
+                                starts += 1
+                            }
+                            crate::mission_audio::Event::ActorSound { sound: 0x33c, .. } => {
+                                releases += 1
+                            }
+                            _ => {}
+                        }
+                    }
+                    let movement = runtime
+                        .active
+                        .as_ref()
+                        .unwrap()
+                        .resident_states
+                        .delphi_movement(owner)
+                        .unwrap();
+                    if was_ready && !was_dashing && dash_frame.is_none() {
+                        assert!(
+                            movement.sequence.is_some(),
+                            "ready request did not start the dash"
+                        );
+                        dashes += 1;
+                        dash_frame = Some(step);
+                    }
+                    if movement.sequence.is_some() && movement.active_target.is_some() {
+                        linked += 1;
+                    }
+                    let now = position(&runtime);
+                    travelled += Vec2::new(now[0] - previous[0], now[1] - previous[1]).length();
+                    previous = now;
+                    lowest = lowest.min(reserve(&runtime));
+                }
+                println!(
+                    "source_delphi_turbo frames=600 dashes={dashes} dash_frame={dash_frame:?} starts={starts} releases={releases} linked_frames={linked} travelled={travelled} reserve_lowest={lowest} reserve_final={} dashing_final={}",
+                    reserve(&runtime),
+                    dashing(&runtime)
+                );
+                assert!(dashes >= 1, "no ready point started a surface dash");
             }
             // Refuse missing process, stale view and an actual unbound writer
             // before another physical prefix; retain failure without replay.

@@ -2,8 +2,24 @@
 use super::*;
 #[path = "delphi_motion/landing.rs"]
 mod landing;
+#[path = "delphi_motion/sequence.rs"]
+mod sequence;
 #[path = "delphi_motion/splash.rs"]
 mod splash;
+#[path = "delphi_motion/target.rs"]
+mod target;
+
+/// Last completed local target phase of the owner, for the HUD. The icon rule
+/// follows the prototype callback: a retained target shows the target image,
+/// otherwise an available point shows the surface image, otherwise none.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Crosshair {
+    /// Acquired crosshair position (the owner's aim point).
+    pub point: [f32; 3],
+    pub target: bool,
+    /// The published point exceeds the owner's reserve.
+    pub ready: bool,
+}
 
 pub(super) struct Driver {
     owner: ActorId,
@@ -16,8 +32,17 @@ pub(super) struct Driver {
     last_commands: [u8; 8],
     sounds: Vec<crate::mission_audio::Event>,
     effects: splash::Effects,
+    /// Post-physical and swimming world of the controlled owner.
     swim_controls: giants_game::delphi_post_physical::World,
     landing: landing::Effects,
+    definitions: giants_game::projectile_definition::DebugDefinitions,
+    proxy: giants_game::delphi_target_proxy::Template,
+    pending: giants_game::delphi_pending_target::Parameters,
+    movement: giants_game::delphi_target_movement::Constants,
+    sequences: giants_game::mecc_jet_owned::Pool,
+    voices: sequence::Voices,
+    cues: sequence::Catalog,
+    crosshair: Option<Crosshair>,
     pub(super) display: giants_game::delphi_display::State,
 }
 impl Driver {
@@ -87,6 +112,8 @@ impl Driver {
         let executable = std::env::var_os("GIANTS_DELPHI_EXECUTABLE")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| root.join("Giants.exe"));
+        let definitions =
+            giants_game::delphi_animation_definitions::Definitions::read(&executable)?;
         let resources = giants_game::delphi_physical::Resources::load_locomotion(
             source,
             active
@@ -98,23 +125,46 @@ impl Driver {
             &executable,
         )?
         .with_manual_rotation()?
+        .with_post_physical()?
+        .with_reserve()?
+        .with_primary_tail()?
+        .with_local_target_phase()?
+        .with_target_movement(
+            definitions.sword_target_movement()?,
+            definitions.sword_target_recovery()?,
+        )?
         .with_authored_camera()?
-        .with_swimming(
-            giants_game::delphi_animation_definitions::Definitions::read(&executable)?
-                .sword_swimming()?,
-        )?
+        .with_swimming(definitions.sword_swimming()?)?
         .with_water_requests()?
-        .with_swim_boost(
-            giants_game::delphi_animation_definitions::Definitions::read(&executable)?
-                .sword_swim_boost()?,
-        )?
-        .with_landing(
-            giants_game::delphi_animation_definitions::Definitions::read(&executable)?
-                .sword_landing()?,
-        )?;
+        .with_swim_boost(definitions.sword_swim_boost()?)?
+        .with_landing(definitions.sword_landing()?)?;
         let contexts = giants_game::attached_effect_context::Pool::from_active_resources(
             active.ticket,
             source,
+        );
+        let spell_definitions = giants_game::projectile_definition::DebugDefinitions::parse(
+            &std::fs::read(root.join("Bin/weapondefs.bin")).map_err(|error| error.to_string())?,
+        )?;
+        let proxy = giants_game::delphi_target_proxy::Template::load(source)?;
+        let pending = giants_game::delphi_pending_target::Parameters::from_globals(&globals)?;
+        let movement = giants_game::delphi_target_movement::Constants::read(&executable)?;
+        let cues = sequence::Catalog::prepare(active)?;
+        // The local target phase reads the owned geometry of the listed
+        // Rippers. Give the ones no component drives their acquired late
+        // initialization once, as their construction does.
+        let world = active.payload.world.as_ref().map_err(Clone::clone)?;
+        let terrain = giants_game::terrain_queries::StaticTerrainQuery::new(
+            &world.terrain,
+            1. / world.terrain.spacing,
+            giants_game::arithmetic::Precision::Double53,
+        )
+        .map_err(str::to_owned)?;
+        let initialized = active
+            .resident_states
+            .prepare_unowned_ripper_environments(active.payload.plan.resources(), &terrain)?;
+        println!(
+            "mission_delphi_list_geometry_initialized ticket={} unowned_rippers={initialized}",
+            active.ticket
         );
         active
             .resident_states
@@ -123,7 +173,7 @@ impl Driver {
             .resident_states
             .prepare_delphi_physical(owner, resources)?;
         println!(
-            "mission_delphi_motion_prepared ticket={} owner={owner:?} objects={} partial_schedule=true gameplay_ready=false",
+            "mission_delphi_motion_prepared ticket={} owner={owner:?} objects={} partial_schedule=true gameplay_ready=false local_target_phase=true",
             active.ticket,
             prepared.player_objects.len()
         );
@@ -140,6 +190,14 @@ impl Driver {
             effects,
             swim_controls: Default::default(),
             landing: Default::default(),
+            definitions: spell_definitions,
+            proxy,
+            pending,
+            movement,
+            sequences: giants_game::mecc_jet_owned::Pool::new(active.ticket),
+            voices: sequence::Voices::default(),
+            cues,
+            crosshair: None,
             // Explicit preview display lifecycle, matching the normal camera
             // policy. This does not claim the native global startup/reset.
             display: giants_game::delphi_display::State::new([[0; 9]; 4]),
@@ -147,6 +205,9 @@ impl Driver {
     }
     pub fn take_sounds(&mut self) -> Vec<crate::mission_audio::Event> {
         std::mem::take(&mut self.sounds)
+    }
+    pub fn crosshair(&self) -> Option<Crosshair> {
+        self.crosshair
     }
     pub fn landing_has_work(&self) -> bool {
         self.landing.has_work()
@@ -218,6 +279,7 @@ impl Driver {
         camera: giants_game::mecc_subjective::PreWorldCamera<'_>,
         target_inputs: TargetInputs<'_>,
     ) -> Result<(), String> {
+        use giants_game::{delphi_items, delphi_post_physical, delphi_reserve, resident_states::*};
         let target_camera = &target_inputs.camera;
         let item_bypass = target_inputs.items.word()?;
         if active.player_owner()? != self.owner || !seconds.is_finite() || seconds <= 0. {
@@ -246,11 +308,8 @@ impl Driver {
                 Publication::Normal { number, .. } => number.to_string(),
                 Publication::Forced { .. } => "forced".to_owned(),
             };
-            let fallback = target_camera
-                .fallback
-                .map_or_else(|| "none".to_owned(), |value| format!("{value:?}"));
             println!(
-                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={origin:?} forward={forward:?} fallback={fallback} item_bypass={item_bypass} app_targeting_ready=false",
+                "mission_delphi_target_camera frame={number} preceding_physical={} camera_sample={} selected={:?} camera_owner={:?} viewport_producer={:?} origin={origin:?} forward={forward:?} item_bypass={item_bypass} local_target_phase=true",
                 target_camera.physical_number,
                 sample,
                 target_camera.selected,
@@ -262,11 +321,73 @@ impl Driver {
         let camera_owner = Some(camera.owner);
         self.display
             .prepare(number, &active.resident_states, camera)?;
+        // The acquired local target caller precedes the owner's physical frame.
+        let mut inputs = target::Inputs {
+            owner,
+            seconds,
+            globals: &self.globals,
+            query: &query,
+            resources: active.payload.plan.resources(),
+            definitions: &self.definitions,
+            template: &self.proxy,
+            pending: self.pending,
+            exponent: self.movement.exponent,
+            half: self.movement.half,
+            modes: target_inputs.modes,
+            camera: target_inputs.camera_state,
+            published: target::Published {
+                camera: target_camera.camera,
+                viewport_origin: target_camera.viewport.0,
+                viewport_forward: target_camera.viewport.1,
+                fallback: target_camera.fallback,
+            },
+            selected: target_camera.selected,
+            item_word: target_inputs.items,
+        };
+        let phase = active.resident_states.advance_delphi_local_target(
+            owner,
+            DelphiLocalTargetContext {
+                number,
+                current_player: Some(target_camera.selected),
+                // The shared suppression word has no producer in this profile.
+                suppressed: false,
+                // Reset by the caller before any read.
+                terrain_selected: 0,
+                globals: &self.globals,
+                exponent: self.movement.exponent,
+            },
+            &mut inputs,
+        )?;
+        let crosshair = (phase.state.point_available != 0).then_some(Crosshair {
+            point: phase.state.aim_point,
+            target: phase.state.highlighted.is_some() || phase.state.candidate.is_some(),
+            ready: phase.state.movement_ready != 0,
+        });
+        if crosshair != self.crosshair || number == 1 {
+            println!(
+                "mission_delphi_crosshair frame={number} point={:?} target={} ready={}",
+                crosshair.map(|c| c.point),
+                crosshair.is_some_and(|c| c.target),
+                crosshair.is_some_and(|c| c.ready)
+            );
+        }
         let sounds = &mut self.sounds;
         let mut request_sounds = vec![];
         let mut splash = self.effects.requests(&mut request_sounds);
         let mut landing = self.landing.requests(self.owner);
-        let result = active.resident_states.advance_delphi_camera_water_landing(
+        let ticket = active.ticket;
+        // The frame's stop requests and the dash sequence keep separate
+        // queues; both join the owner's ordered requests after the frame.
+        let mut sequence_sounds = vec![];
+        let mut transport = sequence::Transport::new(
+            ticket,
+            owner,
+            &mut sequence_sounds,
+            &self.cues.seconds,
+            &mut self.voices,
+        );
+        let mut post_sounds = vec![];
+        let result = active.resident_states.advance_delphi_world_controlled(
             self.owner,
             giants_game::delphi_physical::Environment {
                 number,
@@ -283,31 +404,67 @@ impl Driver {
                 local_owner: true,
                 paused: false,
             },
-            giants_game::delphi_camera::WaterContext {
-                camera: target_inputs.authored_camera,
-                water: giants_game::resident_states::DelphiLandingWater {
-                    landing: &mut landing,
-                    display: Some(giants_game::delphi_display::Current {
-                        state: &self.display,
-                        camera_owner,
-                    }),
-                    water: giants_game::delphi_water::Context {
-                        controls: Some(&mut self.swim_controls),
-                        reset: giants_game::delphi_dry_reset::Context {
-                            // Living owned health makes visibility independent of the
-                            // unbound opaque shared mode. The service refuses otherwise.
-                            view_mode: None,
-                            stop_sound: &mut |sound| {
-                                sounds.push(crate::mission_audio::Event::StopActorSound {
-                                    owner,
-                                    sound,
-                                });
-                                Ok(())
+            giants_game::delphi_camera::LiveContext {
+                state: target_inputs.camera_state,
+                current_player: Some(target_camera.selected),
+                dialogs: target_inputs.dialogs,
+                aspect: target_inputs.aspect,
+                // Target selection has no ordinary producer in this profile.
+                target: None,
+            },
+            giants_game::delphi_dry_reset::Context {
+                // Living owned health makes visibility independent of the
+                // unbound opaque shared mode. The service refuses otherwise.
+                view_mode: None,
+                stop_sound: &mut |sound| {
+                    sounds.push(crate::mission_audio::Event::StopActorSound { owner, sound });
+                    Ok(())
+                },
+            },
+            DelphiTargetedSwimmingContext {
+                targeted: DelphiTargetedContext {
+                    landing: Some(&mut landing),
+                    items: delphi_items::Context {
+                        reserve: delphi_reserve::Context {
+                            post: delphi_post_physical::Context {
+                                world: &mut self.swim_controls,
+                                // Unread: the entry's explicit reset context
+                                // owns the held-visibility gate.
+                                view_mode: 0,
+                                stop_sound: &mut |sound| {
+                                    post_sounds.push(crate::mission_audio::Event::StopActorSound {
+                                        owner,
+                                        sound,
+                                    });
+                                    Ok(())
+                                },
+                            },
+                            recharge_inhibited: false,
+                            // Unread: the typed movement reserve wraps these.
+                            services: &mut delphi_reserve::EmptyContext,
+                        },
+                        // Offline single-owner session of the ordinary path.
+                        session_mode: 0,
+                        peer_ids: &[],
+                        local_peer: 0,
+                        owner_word: None,
+                    },
+                    movement: DelphiMovementContext {
+                        services: DelphiMovementServices {
+                            sequences: &mut self.sequences,
+                            backend: &mut transport,
+                            audio_key: ticket,
+                            constants: self.movement,
+                            notification_context: &giants_game::world_authority::Context::offline(),
+                            // The offline guard never requests transport.
+                            notify: &mut |_, _, _| {
+                                Err("Delphi movement transport is offline".to_owned())
                             },
                         },
-                        splash: &mut splash,
+                        display: &mut |_, id| self.display.gate(number, camera_owner, id),
                     },
                 },
+                splash: &mut splash,
             },
             |xy| {
                 giants_game::physical_ground::Ground::from_sample(
@@ -323,10 +480,30 @@ impl Driver {
             },
         );
         self.sounds.extend(request_sounds);
+        self.sounds.extend(post_sounds);
         result?;
+        // The dash sequence passes after its owner frame, as in the acquired
+        // component order; its pass number stays contiguous with the frames.
+        if let Err(error) = self.sequences.update(
+            number,
+            seconds,
+            false,
+            giants_game::arithmetic::Precision::Double53,
+            &mut sequence::Transport::new(
+                ticket,
+                owner,
+                &mut sequence_sounds,
+                &self.cues.seconds,
+                &mut self.voices,
+            ),
+        ) {
+            return Err(format!("Delphi dash sound pass failed: {error}"));
+        }
         self.effects
             .advance(active, &mut self.contexts, number, seconds)?;
+        self.sounds.extend(sequence_sounds);
         self.number = number;
+        self.crosshair = crosshair;
         let pending_effects = self.contexts.active().len();
         if pending_effects != self.pending_effects {
             println!(

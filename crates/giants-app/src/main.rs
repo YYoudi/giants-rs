@@ -55,6 +55,7 @@ mod mission_building_effects;
 mod mission_buildings;
 mod mission_campaign;
 mod mission_carry;
+mod mission_delphi_crosshair;
 mod mission_dressing;
 mod mission_effects;
 mod mission_environment;
@@ -1953,6 +1954,7 @@ fn launch(arguments: Vec<std::ffi::OsString>) -> Result<(), Box<dyn std::error::
             .add_plugins(mission_showcase::Plugin)
             .add_plugins(mission_dressing::Plugin)
             .add_plugins(mission_weapon::Plugin)
+            .add_plugins(mission_delphi_crosshair::Plugin)
             .add_plugins(blood_scene::Plugin)
             .add_plugins(mission_messages_hud::Plugin)
             .add_plugins(mission_audio::Plugin)

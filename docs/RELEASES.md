@@ -1,5 +1,22 @@
 # Preview releases and milestone integration
 
+## Delphi crosshair and surface Turbo - 13 December 2026
+
+Ordinary Delphi play now publishes the acquired aim point each frame and draws
+it as a crosshair with the supplied Reaper art. Holding the configured Turbo
+input on land sends the acquired request bit; the targeted movement starts
+toward the published point with its reserve drain and sound sequence. An
+installed control on the first Delphi mission covers the crosshair on the view
+axis and a held-request round trip. Four provider gaps found on the real
+mission were closed from the source: the uncached candidate placement, the late
+initialization of undriven Rippers, the constructor-cleared scalar and damage
+words, and the pending search's family limit.
+
+Still open before a preview: in-play acceptance on an identified build, the
+crosshair under the authored-view route, a dash entering water, the linked dash,
+and the other Delphi missions. No new download accompanies these source
+controls.
+
 ## Delphi screen-side input - 6 December 2026
 
 Ordinary Delphi play had inverted side keys and inverted left/right mouse

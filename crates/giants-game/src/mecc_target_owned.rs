@@ -110,6 +110,14 @@ impl<'a> GeometryServices<'a> {
         (self.visits, self.meshes)
     }
     pub(crate) fn geometry(&mut self, key: u32) -> Result<query::Geometry, String> {
+        self.served(key, false)
+    }
+    /// Same geometry with the acquired uncached branch: an actor without the
+    /// affine-cache flag is served from its header placement.
+    pub(crate) fn placement(&mut self, key: u32) -> Result<query::Geometry, String> {
+        self.served(key, true)
+    }
+    fn served(&mut self, key: u32, uncached: bool) -> Result<query::Geometry, String> {
         let id = self.identity(key)?;
         self.session.check_target_geometry(id)?;
         let actor = self
@@ -129,9 +137,26 @@ impl<'a> GeometryServices<'a> {
         let bounds =
             crate::resident_environment::Resources::load(self.source, &spec)?.bounds(slot)?;
         let values = bounds.current_auxiliary.unwrap_or(bounds.primary);
-        let affine = self.session.actor_current_affine(id)?;
-        let pose =
-            crate::contact_pose::Cached::new(fields.object_flags, affine.flags, affine.matrix)?;
+        let flagged = fields.object_flags & 0x20 != 0;
+        let pose = if flagged {
+            let affine = self.session.actor_current_affine(id)?;
+            query::Placement::Cached(crate::contact_pose::Cached::new(
+                fields.object_flags,
+                affine.flags,
+                affine.matrix,
+            )?)
+        } else if uncached {
+            query::Placement::Uncached(crate::uncached_pose::Pose {
+                position: fields.position,
+                angles: fields.angles,
+                scale: fields.scale,
+            })
+        } else {
+            // Keep the cache service's own refusal for a caller without the
+            // acquired uncached branch.
+            self.session.actor_current_affine(id)?;
+            return Err("target geometry requires its current affine cache".into());
+        };
         self.visits.push(id);
         Ok(query::Geometry {
             pose,

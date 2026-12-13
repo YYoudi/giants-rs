@@ -59,6 +59,13 @@ pub(crate) enum Event {
         owner: giants_game::resident_states::Id,
         sound: u32,
     },
+    /// Fade gain of the owner's started voices of one cue; an unstarted or
+    /// absent voice is left to the common service and is not acknowledged.
+    ActorSoundVolume {
+        owner: giants_game::resident_states::Id,
+        sound: u32,
+        fraction: f32,
+    },
     ActorSound {
         owner: giants_game::resident_states::Id,
         sound: u32,
@@ -637,6 +644,35 @@ fn stop_actor_sound(
     Ok(ids)
 }
 
+/// Store the fade fraction on the owner's started voices of one cue. The
+/// common pass applies their gain; an unstarted or absent voice changes
+/// nothing and is not acknowledged here.
+fn fade_actor_sound(
+    mounted: &mut Mounted,
+    owner: giants_game::resident_states::Id,
+    sound: u32,
+    fraction: f32,
+) -> Result<Vec<u32>, String> {
+    if !fraction.is_finite() || !(0. ..=1.).contains(&fraction) {
+        return Err("actor voice fade outside finite unit profile".into());
+    }
+    let ids = mounted
+        .voices
+        .iter_mut()
+        .filter(|(_, v)| v.actor_owner == Some(owner) && v.sound == sound && v.started)
+        .map(|(&id, v)| {
+            v.fraction = fraction;
+            id
+        })
+        .collect::<Vec<_>>();
+    println!(
+        "mission_actor_audio_faded ticket={} owner={owner:?} sound={sound} fraction_bits={} voices={ids:?}",
+        mounted.ticket,
+        fraction.to_bits()
+    );
+    Ok(ids)
+}
+
 /// Synchronous actor-stop access to the common ticket-owned voice store. This
 /// does not acknowledge playback, mount an empty replacement bank, or queue a
 /// stop behind a later actor start.
@@ -1037,6 +1073,14 @@ fn process(
             let action = match request.event {
                 Event::StopActorSound { owner, sound } => {
                     stop_actor_sound(world, mounted, owner, sound)?;
+                    None
+                }
+                Event::ActorSoundVolume {
+                    owner,
+                    sound,
+                    fraction,
+                } => {
+                    fade_actor_sound(mounted, owner, sound, fraction)?;
                     None
                 }
                 Event::InitialCarryPreview { parent, child } => {

@@ -57,6 +57,17 @@ impl<W: World> pending::SelectionServices<Id> for Services<'_, W> {
         )? {
             return Ok(None);
         }
+        // Only the Ripper family has an acquired environment-bounds owner.
+        // An undriven resident of another family is not a pending candidate;
+        // this is a reported limitation, not a measured bounds value.
+        if self.session.cold_declared_resident(target)
+            && !self
+                .session
+                .get(target)
+                .is_some_and(|a| matches!(a.class, 73 | 230))
+        {
+            return Ok(None);
+        }
         let header = self.session.delphi_readiness_header(target)?;
         Ok(Some(pending::Eligible {
             flags: header.flags,

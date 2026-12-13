@@ -3022,6 +3022,27 @@ impl Session {
             .and_then(|a| a.ripper_primary.as_ref())
             .ok_or_else(|| "resident primary absent or foreign".into())
     }
+    /// Constructor-owned selection scalar of an acquired Ripper whose primary
+    /// was never prepared. `None` leaves a prepared primary or another actor
+    /// family to its own required owner; changed constructor fields refuse.
+    pub fn delphi_pending_constructor_scalar(&self, id: Id) -> Result<Option<f32>, String> {
+        let actor = self.get(id).ok_or("Delphi pending scalar actor absent")?;
+        if actor.ripper_primary.is_some() {
+            return Ok(None);
+        }
+        // The constructor clears the whole header: an undriven declared
+        // resident of any acquired cold profile keeps a zero scalar.
+        if !matches!(actor.class, 73 | 230) && self.cold_declared_resident(id) {
+            return Ok(Some(0.));
+        }
+        if !matches!(actor.class, 73 | 230) || actor.seed.storage.state() != 23 {
+            return Ok(None);
+        }
+        Ok(Some(
+            self.ripper_primary_constructor_state::<crate::attached_effect_context::Id>(id)?
+                .parameter_184,
+        ))
+    }
     /// Use the actual static terrain producer for the owned primary. The
     /// remaining services are still required, including real resource absence.
     /// A world with active deformation must use an acquired dynamic provider.
@@ -11760,6 +11781,39 @@ impl Session {
         actor.construction_fields = Some(fields);
         actor.environment = Some(environment);
         Ok(())
+    }
+    /// Acquired late initialization (affine writer, then environment) of every
+    /// listed Ripper that no component has initialized or driven. Actors owned
+    /// by another component are left untouched. Returns how many were
+    /// initialized; the first refusal stops the pass and is reported.
+    pub fn prepare_unowned_ripper_environments(
+        &mut self,
+        resources: &crate::scene_resources::SceneResources,
+        terrain: &crate::terrain_queries::StaticTerrainQuery<'_>,
+    ) -> Result<usize, String> {
+        let mut prepared = 0;
+        for id in self.list(0) {
+            let Some(actor) = self.get(id) else {
+                continue;
+            };
+            let unowned = actor.acquired_construction
+                && actor.seed.storage.state() == 23
+                && matches!(actor.class, 73 | 230)
+                && actor.state23_combat.is_none()
+                && actor.environment.is_none()
+                && actor.ordinary_motion.is_none()
+                && actor.finalization.is_none()
+                && actor.ripper_primary.is_none()
+                && actor.attachment.is_none()
+                && actor.presentation_parent.is_none();
+            if !unowned {
+                continue;
+            }
+            self.prepare_actor_affine(id)?;
+            self.prepare_actor_environment(id, resources, terrain)?;
+            prepared += 1;
+        }
+        Ok(prepared)
     }
     /// Validate current fields, primary slot and affine before returning any
     /// geometry; old constructor/bind poses are never substituted.

@@ -1,5 +1,23 @@
 # Detailed backlog
 
+## Delphi source lane - crosshair and surface Turbo, 13 December 2026
+
+Ordinary Delphi play now runs the acquired local target phase before each
+physical frame on the real mission terrain and actors: the aim point is
+published every frame and drawn as a crosshair with the supplied Reaper art
+(surface art for a terrain point, target art when an object owns the point,
+hidden when no point is available). Holding the configured Turbo input on land
+now sends the acquired request bit, so the targeted movement starts toward the
+published point, drains the reserve, plays its start/loop/release cues and
+recharges. An installed control on the first Delphi mission checks the crosshair
+on the view axis and a full held-request round trip.
+
+Still open: in-play acceptance on an identified build; the crosshair under the
+held (authored-view) route, which needs a held-weapon owner; pending search for
+families without an acquired bounds owner; a dash that enters water; the linked
+dash's re-aim and proxy marker; dash audio acknowledgement; then the sword. The
+original HUD scale, blend and icon offset were not acquired.
+
 ## Delphi source lane - screen-side input, 6 December 2026
 
 The Delphi driver's side keys and horizontal mouse rotation were mirrored on

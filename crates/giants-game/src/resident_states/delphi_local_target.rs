@@ -79,6 +79,17 @@ impl View {
         link_free.state.pending = None;
         link_free.check_physical(number)
     }
+    /// The composed world entry retains the phase's target, highlight, pending
+    /// and proxy identities as typed state until its next phase. Only the item
+    /// target slot still has no consumer there.
+    pub(super) fn check_world_physical(&self, number: u64) -> Result<(), String> {
+        let mut retained = self.clone();
+        retained.state.candidate = None;
+        retained.state.highlighted = None;
+        retained.state.pending = None;
+        retained.state.proxy = None;
+        retained.check_physical(number)
+    }
 }
 
 fn indexed(body: &[u8], base: i64, index: i32, stride: i64) -> Result<u32, String> {

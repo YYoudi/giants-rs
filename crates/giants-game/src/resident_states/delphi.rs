@@ -24,6 +24,13 @@ enum Entry<'a> {
         movement: Option<DelphiMovementContext<'a>>,
         landing: Option<&'a mut dyn DelphiLandingServices>,
         swimming: Option<&'a mut dyn crate::delphi_water::SplashWorld>,
+        /// Optional dry-reset visibility gate of the water composition, ahead
+        /// of the post context's own opaque mode word.
+        reset: Option<crate::delphi_dry_reset::Context<'a>>,
+        /// Authored camera read from the world at the heading phase.
+        live: Option<crate::delphi_camera::LiveContext<'a>>,
+        /// The entry retains the phase's target/proxy links for its consumers.
+        links: bool,
     },
 }
 enum PhaseCamera<'a> {
@@ -456,6 +463,9 @@ impl Session {
                 movement: None,
                 landing: None,
                 swimming: None,
+                reset: None,
+                live: None,
+                links: false,
             },
         )
     }
@@ -484,6 +494,9 @@ impl Session {
                 movement: None,
                 landing: None,
                 swimming: None,
+                reset: None,
+                live: None,
+                links: false,
             },
         )
     }
@@ -513,6 +526,9 @@ impl Session {
                 movement: None,
                 landing: None,
                 swimming: None,
+                reset: None,
+                live: None,
+                links: false,
             },
         )
     }
@@ -545,6 +561,9 @@ impl Session {
                 movement: None,
                 landing: None,
                 swimming: None,
+                reset: None,
+                live: None,
+                links: false,
             },
         )
     }
@@ -688,6 +707,60 @@ impl Session {
                 movement,
                 landing,
                 swimming,
+                reset: None,
+                live: None,
+                links: false,
+            },
+        )
+    }
+    /// Authored camera, water, reserve, item tail and typed movement of one
+    /// ordinary owner frame. The phase's target/proxy links stay retained typed
+    /// state: a linked enemy is dashed to as its published point, without the
+    /// acquired moving-target re-aim, and the proxy marker has no renderer here.
+    #[allow(clippy::too_many_arguments)] // The composition mirrors the acquired callback context.
+    pub fn advance_delphi_world_controlled<'a>(
+        &mut self,
+        id: Id,
+        e: crate::delphi_physical::Environment<'_>,
+        manual: crate::delphi_physical::ManualRotation,
+        camera: crate::delphi_camera::LiveContext<'a>,
+        reset: crate::delphi_dry_reset::Context<'a>,
+        context: DelphiTargetedSwimmingContext<'a>,
+        ground: impl FnMut([f32; 2]) -> Result<crate::physical_ground::Ground, &'static str>,
+        services: &mut crate::actor_animation_phase::Services<'_>,
+    ) -> Result<crate::delphi_physical::View, String> {
+        let DelphiTargetedSwimmingContext { targeted, splash } = context;
+        let DelphiTargetedContext {
+            items,
+            movement,
+            landing,
+        } = targeted;
+        self.advance_delphi_phases(
+            id,
+            e,
+            ground,
+            services,
+            Entry::Controlled {
+                manual,
+                camera: None,
+                post: Some(items.reserve.post),
+                reserve: Some(ReserveEntry {
+                    recharge_inhibited: items.reserve.recharge_inhibited,
+                    services: items.reserve.services,
+                }),
+                primary_tail: Some(TailEntry {
+                    session_mode: items.session_mode,
+                    peer_ids: items.peer_ids,
+                    local_peer: items.local_peer,
+                    owner_word: items.owner_word,
+                    proximity: None,
+                }),
+                movement: Some(movement),
+                landing,
+                swimming: Some(splash),
+                reset: Some(reset),
+                live: Some(camera),
+                links: true,
             },
         )
     }
@@ -707,6 +780,7 @@ impl Session {
         let mut movement = None;
         let mut landing = None;
         let mut display = None;
+        let mut retained_links = false;
         let (
             locomotion,
             manual,
@@ -752,18 +826,24 @@ impl Session {
                 movement: owned_movement,
                 landing: owned_landing,
                 swimming,
+                reset: owned_reset,
+                live,
+                links,
             } => {
                 targeted_swimming = swimming.is_some();
                 movement = owned_movement;
                 landing = owned_landing;
+                retained_links = links;
                 (
                     true,
                     Some(manual),
-                    camera.map(PhaseCamera::Snapshot),
+                    camera
+                        .map(PhaseCamera::Snapshot)
+                        .or_else(|| live.map(PhaseCamera::Live)),
                     post,
                     reserve,
                     primary_tail,
-                    None,
+                    owned_reset,
                     swimming,
                 )
             }
@@ -772,7 +852,9 @@ impl Session {
             .get(id)
             .ok_or("Delphi physical owner absent or foreign")?;
         if let Some(target) = &actor.delphi_local_target {
-            if movement.is_some() {
+            if retained_links {
+                target.check_world_physical(e.number)?;
+            } else if movement.is_some() {
                 target.check_movement_physical(e.number)?;
             } else {
                 target.check_physical(e.number)?;

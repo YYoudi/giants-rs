@@ -1,12 +1,61 @@
 //! Viewport target selection over explicit ordered actors and current geometry.
 //! World admission, context production and collision-pose advancement remain
 //! upstream. This is not the state6 projectile-list query.
-use crate::{contact_pose::Cached, object_segment::Mesh, volume_queries::Bounds};
+use crate::{contact_pose::Cached, object_segment::Mesh, uncached_pose, volume_queries::Bounds};
 use std::collections::BTreeMap;
 
+/// Point transform of a candidate. A flagged actor serves its current affine
+/// cache; without the flag both acquired transforms build the header's own
+/// placement (position, orientation words and scale) instead of refusing.
+#[derive(Clone, Copy, Debug)]
+pub enum Placement {
+    Cached(Cached),
+    Uncached(uncached_pose::Pose),
+}
+impl Placement {
+    pub fn to_world(self, point: [f32; 3]) -> Result<[f32; 3], String> {
+        const PRECISION: crate::arithmetic::Precision = crate::arithmetic::Precision::Double53;
+        match self {
+            Self::Cached(pose) => pose.to_world(point).map_err(str::to_owned),
+            Self::Uncached(pose) => {
+                uncached_pose::transform(uncached_pose::matrix(pose, PRECISION)?, point, PRECISION)
+                    .map_err(str::to_owned)
+            }
+        }
+    }
+    pub fn to_local(self, point: [f32; 3]) -> Result<[f32; 3], String> {
+        const PRECISION: crate::arithmetic::Precision = crate::arithmetic::Precision::Double53;
+        match self {
+            Self::Cached(pose) => pose.to_local(point).map_err(str::to_owned),
+            // Analytic inverse of the uncached world transform: the transpose
+            // of its scaled basis over the squared scale. The source builds
+            // its own inverse basis through the trigonometry helper; bit
+            // identity with that construction is not claimed.
+            Self::Uncached(pose) => {
+                let matrix = uncached_pose::matrix(pose, PRECISION)?;
+                let scale = f64::from(pose.scale);
+                if scale == 0. || !point.into_iter().all(f32::is_finite) {
+                    return Err("uncached target placement cannot be inverted".into());
+                }
+                let out = std::array::from_fn(|row| {
+                    (0..3)
+                        .map(|column| {
+                            let delta = f64::from(point[column]) - f64::from(pose.position[column]);
+                            (delta * f64::from(matrix[row * 4 + column])) / (scale * scale)
+                        })
+                        .sum::<f64>() as f32
+                });
+                if !out.into_iter().all(f32::is_finite) {
+                    return Err("uncached target placement inverse overflow".into());
+                }
+                Ok(out)
+            }
+        }
+    }
+}
 #[derive(Clone)]
 pub struct Geometry {
-    pub pose: Cached,
+    pub pose: Placement,
     /// Current animation bounds, or the actual native fallback model bounds.
     pub bounds: Bounds,
     /// Dedicated collision geometry in local coordinates.
@@ -56,6 +105,11 @@ pub struct Header {
 pub trait Services {
     fn predicate(&mut self, _id: u32) -> Result<bool, String> {
         Err("target query predicate provider absent".into())
+    }
+    /// Whether the geometry provider serves an actor without the affine-cache
+    /// flag from its header placement, as both acquired transforms do.
+    fn uncached_geometry(&mut self, _id: u32) -> Result<bool, String> {
+        Ok(false)
     }
     fn header(&mut self, root: u32) -> Result<Header, String>;
     fn geometry(&mut self, id: u32) -> Result<Geometry, String>;
@@ -211,10 +265,16 @@ pub fn query_with(
                 continue;
             }
         }
-        if actor.flags & 0x20 == 0 {
+        if actor.flags & 0x20 == 0 && !services.uncached_geometry(id)? {
             return Err("target geometry requires its current affine cache".into());
         }
         let geometry = services.geometry(id)?;
+        if matches!(
+            (actor.flags & 0x20 != 0, geometry.pose),
+            (true, Placement::Uncached(_)) | (false, Placement::Cached(_))
+        ) {
+            return Err("target geometry placement differs from the affine-cache flag".into());
+        }
         let start_local = geometry.pose.to_local(input.origin)?;
         let end_local = geometry.pose.to_local(end)?;
         let Some(mut hit) = crate::object_segment::bounds(
@@ -226,7 +286,7 @@ pub fn query_with(
         else {
             continue;
         };
-        let distance_to = |p: [f32; 3]| -> Result<f64, &'static str> {
+        let distance_to = |p: [f32; 3]| -> Result<f64, String> {
             let world = geometry.pose.to_world(p)?;
             let d: [f64; 3] =
                 std::array::from_fn(|i| f64::from(world[i]) - f64::from(input.origin[i]));
@@ -301,7 +361,7 @@ mod tests {
             self.geometry_calls += 1;
             let matrix = std::array::from_fn(|i| f32::from(i / 4 == i % 4));
             Ok(Geometry {
-                pose: Cached::new(0x20, 0x13, matrix)?,
+                pose: Placement::Cached(Cached::new(0x20, 0x13, matrix)?),
                 bounds: Bounds {
                     min: [100., -1., -1.],
                     max: [101., 1., 1.],

@@ -1,5 +1,61 @@
 # Owned Delphi construction, physical state and animation
 
+## Crosshair and surface Turbo - 13 December 2026
+
+`Session::advance_delphi_world_controlled` composes the acquired frame of the
+ordinary land path: the local target phase (terrain ray, candidate geometry,
+eligibility, readiness, pending search, linked helper), then the physical frame
+with the authored camera, reserve, targeted movement, landing and water in one
+owner frame. The lane's physical entry refused frames that carry target or proxy
+links, which would quarantine Delphi whenever an object stands under the
+crosshair; the composed entry keeps those links through its own profile check.
+The App binds the providers to the actual Session, mission terrain and scene
+resources, and reads the preceding camera publication for the viewport basis.
+
+The real mission exposed four gaps in the providers, each closed from the
+source rather than by a default:
+
+- Candidate geometry refused any actor without a current affine cache. Both
+  acquired point transforms have an uncached branch that builds the header's own
+  placement; it is ported for the world transform. Its inverse is the analytic
+  transpose over the squared scale, not a bit match of the source's own inverse
+  basis.
+- Listed Rippers that no component drives had never run their late
+  initialization. The Delphi entry now runs the acquired affine writer and
+  environment initialization once for them.
+- The selection scalar and damage word of an undriven actor had no owner. The
+  generic constructor clears the whole header (observed in the pinned build), so
+  an actor that no component drives reads zero for both. A prepared Ripper
+  primary or combat state keeps its own value.
+- The pending search needs environment bounds that only the Ripper family owns.
+  An undriven resident of another family is not a pending candidate. This is a
+  reported limitation, not a measured bounds value.
+
+The held route reads the held weapon's ray cache. No held-object owner runs in
+this profile, so that route publishes no point and no candidate while the
+authored-view input is held.
+
+Input: holding the configured Turbo input on land now sets the acquired request
+bit next to jump; in water the swim boost bit is unchanged. The dash sequence
+submits its cues through the driver's ordered sound queue; the common actor
+audio service owns the voices, and a new fade event carries the release gain.
+Cue durations are the catalog's real sample counts.
+
+HUD: `mission_delphi_crosshair` projects the aim point through the actual
+publication and draws `Rp_xhair_blue` for a surface point and `Rp_xhair_red`
+when a highlighted or candidate object owns it. The prototype status callback
+shows a target image, a surface image when a spell is selected, or nothing; the
+mapping of its two image identifiers to the two supplied icons is inferred. Size
+and centring are presentation choices.
+
+Installed control on the first Delphi mission (`source_delphi_*`): the crosshair
+is published on every idle frame within 3e-5 of the publication's axis, and 600
+frames of held request start a dash on the first ready frame, emit eight start
+and eight release cues, travel about 631 units and drain the reserve to zero
+before it recharges. State: runtime connected, CPU control only. Not verified:
+rendered crosshair, dash sound, a linked dash onto an enemy, a dash entering
+water, and ordinary Windows input.
+
 ## Screen-side input - 6 December 2026
 
 The owner reported inverted side keys and inverted left/right mouse rotation in

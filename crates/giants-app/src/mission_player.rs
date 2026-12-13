@@ -326,6 +326,10 @@ fn delphi_motion(
         commands.buttons = if held("InpJump") { 0x200 } else { 0 };
         if runtime.delphi_in_water()? && held("InpTurbo") {
             commands.buttons |= 0x2000000;
+        } else if held("InpTurbo") {
+            // Acquired request word: the held turbo input of the ordinary
+            // land path is the input action bit itself.
+            commands.buttons |= 0x10;
         }
         if let Some(supplied) = probe_commands {
             commands = supplied;

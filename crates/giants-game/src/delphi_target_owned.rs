@@ -53,8 +53,13 @@ impl query::Services for Services<'_> {
     fn header(&mut self, _: u32) -> Result<query::Header, String> {
         Err("Delphi policy does not consume a Mecc context header".into())
     }
+    /// Both acquired point transforms serve an unflagged actor from its header
+    /// placement; the pre-physical caller meets such actors every frame.
+    fn uncached_geometry(&mut self, _: u32) -> Result<bool, String> {
+        Ok(true)
+    }
     fn geometry(&mut self, key: u32) -> Result<query::Geometry, String> {
-        self.geometry.geometry(key)
+        self.geometry.placement(key)
     }
     fn mesh(&mut self, key: u32) -> Result<crate::object_segment::Mesh, String> {
         self.geometry.mesh(key)
