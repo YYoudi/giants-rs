@@ -21,7 +21,8 @@ A survey of the other Delphi worlds
 (`source_delphi_worlds_survey_crosshair_and_turbo`) enters Rstory2, two Rstory3
 race starts and Rstory4 and publishes the crosshair there, but cannot enter
 Rstory3's first race or Rstory5: the camera mesh preparation refuses a world
-actor whose class carries a cold collider command outside the checked profile.
+actor (class 1076) whose live state has no owner for its mesh declaration. The
+cold collider projection of its class commands is now covered.
 The held request was not exercised on those worlds (no point within the reserve
 from their start view).
 

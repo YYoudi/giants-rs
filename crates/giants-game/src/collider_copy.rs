@@ -89,6 +89,13 @@ impl Fields {
                     out.center_offset = f32::from_bits(word(1)?);
                     out.height = f32::from_bits(word(5)?);
                 }
+                // Collision-consumed part of the acquired writer: only this
+                // packed-parameter bit; its other header words are not
+                // collider fields.
+                0x04 => out.packed_parameters |= 1 << 16,
+                // Acquired writers of header words that no collider field
+                // reads (the class field loader owns them).
+                0x05..=0x0a => {}
                 0x26 => {
                     out.packed_parameters =
                         (out.packed_parameters & 0x00ff_ffff) | (u32::from(record.bytes[1]) << 24);
