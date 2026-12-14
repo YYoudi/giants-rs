@@ -1,18 +1,29 @@
 # Detailed backlog
 
-## Delphi source lane - sword family opened, 13 December 2026
+## Delphi source lane - sword strike constants, 14 December 2026
 
 Sword combat is the next Delphi family. The prototype names the attack
 (`reaper_fire_sword`, `reaper_find_sword_object`, `reaper_select_sword`,
 `sword_hit_valid`); the pinned build's attack at the same place in the Delphi
-logic is matched to it by an identical ordered set of sound identifiers. The
-acquired shape: a held fire request latches one swing and counts the
-combination, the swing animation advances through a chain of modes by time
-window, the target is the nearest listed actor within the sword's reach and a
-half-plane in front, damage goes through the common hurt call, and a missed
-swing leaves a line-of-sight-checked impact point. No Rust exists for it yet.
-Next: the request-to-swing piece on the ordinary path, then the target search,
-damage, sounds and effect. Prototypes' structure offsets are never imported.
+logic is matched to it by an identical ordered set of sound identifiers.
+
+Acquired and in source (`delphi_sword`, portable tests): the strike time
+window of each attack mode (a window per mode, inclusive on both ends; mode
+0x0c reaches the drop on both sides of its compare), the four global scalars
+(reach, height, damage, boss damage), the header words that exclude a target
+before any distance test, and the hit cue choice. No attack is reachable in
+play: the fire input is not wired.
+
+Still open, in order: what releases the attack control (0x200) after a
+grounded swing while alive, without which wiring the input would latch the
+attack state; the sense of the target scan's distance comparison between
+candidates; the owner of the animation time word; the local-owner hurt
+dispatch through the NPC lane's health owners; the spark context and the
+miss path's terrain line-of-sight check and velocity change; the multiplayer
+notification, which stays refused. An earlier draft of a strike selector,
+a target search and a wall bounce was removed from this lane before commit:
+their rules were inferred, not observed. Prototype structure offsets are
+never imported.
 
 ## Delphi source lane - crosshair and surface Turbo, 13 December 2026
 
