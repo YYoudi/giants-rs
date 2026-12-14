@@ -760,6 +760,7 @@ pub mod delphi_post_physical;
 pub mod delphi_reserve;
 pub mod delphi_support;
 pub mod delphi_sword;
+pub mod delphi_sword_selection;
 pub mod delphi_target_camera;
 pub mod delphi_target_movement;
 pub mod delphi_target_owned;

@@ -14,9 +14,17 @@ window of each attack mode (a window per mode, inclusive on both ends; mode
 before any distance test, and the hit cue choice. No attack is reachable in
 play: the fire input is not wired.
 
-Still open, in order: what releases the attack control (0x200) after a
-grounded swing while alive, without which wiring the input would latch the
-attack state; the sense of the target scan's distance comparison between
+Acquired since (`delphi_sword_selection`, portable tests, no caller yet): the
+grounded living swing of the sword branch. A latched swing enters mode 31, or
+26 / 22 when already inside 20..27 by the forward rate word; while its clip
+runs nothing changes; when the clip has wrapped the attack counter is reset,
+the latch is released and the mode becomes 25 or 21. The post-physical frame
+now reads the strike window at the actual animation time instead of refusing
+every strike mode.
+
+Still open, in order: the resident dispatch that calls the swing kernel once
+the fire input sets bit 0x100 (the attack notification stays refused in
+network sessions); the sense of the target scan's distance comparison between
 candidates; the owner of the animation time word; the local-owner hurt
 dispatch through the NPC lane's health owners; the spark context and the
 miss path's terrain line-of-sight check and velocity change; the multiplayer

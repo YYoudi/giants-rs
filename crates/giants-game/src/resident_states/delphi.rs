@@ -1147,6 +1147,10 @@ impl Session {
                                 physics_flags: word(&out.payload, 0xd00),
                                 spell: word(&out.payload, 0xdb4) as i32,
                                 mode: word(&out.payload, 0x5c) as i32,
+                                animation_seconds: crate::animation_channels::clock(
+                                    &pipeline.channels[0],
+                                )
+                                .seconds,
                                 busy_contexts: [
                                     word(&out.payload, 0xf20),
                                     marker,
@@ -1205,6 +1209,10 @@ impl Session {
                                 physics_flags: word(&out.payload, 0xd00),
                                 spell: word(&out.payload, 0xdb4) as i32,
                                 mode: word(&out.payload, 0x5c) as i32,
+                                animation_seconds: crate::animation_channels::clock(
+                                    &pipeline.channels[0],
+                                )
+                                .seconds,
                                 busy_contexts: [
                                     word(&out.payload, 0xf20),
                                     word(&out.payload, 0xf24),

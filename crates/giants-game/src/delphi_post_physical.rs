@@ -26,6 +26,8 @@ pub struct Input<'a> {
     pub physics_flags: u32,
     pub spell: i32,
     pub mode: i32,
+    /// Primary channel animation time of the frame (the strike window input).
+    pub animation_seconds: f32,
     pub busy_contexts: [u32; 3],
 }
 #[derive(Clone, Debug, Default)]
@@ -152,8 +154,10 @@ pub fn advance(state: &mut State, input: Input<'_>, world: &mut World) -> Result
     if state.controls & 0x400 != 0 {
         return Ok(());
     }
-    if matches!(input.mode, 7 | 12..=16 | 18 | 22 | 26 | 31) {
-        return Err("Delphi sword strike-window and hit producers pending");
+    match crate::delphi_sword::in_strike_window(input.mode, input.animation_seconds) {
+        Ok(true) => return Err("Delphi sword strike and hit producers pending"),
+        Ok(false) => {}
+        Err(_) => return Err("Delphi sword animation time outside finite profile"),
     }
     state.controls &= !0x2000;
     Ok(())
@@ -187,6 +191,7 @@ mod tests {
             physics_flags: 0x40,
             spell: 1,
             mode: 12,
+            animation_seconds: 0.25,
             busy_contexts: [0; 3],
         }
     }
